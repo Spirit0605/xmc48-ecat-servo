@@ -1,0 +1,37 @@
+V0.0.0 the original version code from customer
+V0.0.1 based on the code V0.0.0, test Trap pin
+V0.0.2 based on the code V0.0.1, change code to FOC
+ETHCAT_SSC_AUT_BASE_XMC48_Servo， move training code to the project
+ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.1, debug issue that enter default handler, remove watchdog
+ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.2,  debug the SPI 
+ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.3, based on the V0.02, add UCprobe
+ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.4, based on the V0.03, modify to use MT6835, The second version of board
+ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.5, based on the V0.04，use MT6825, the second version of board
+ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.6, based on the V0.05, test the opamp signal, add ADC group 2
+ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.7, based on the V0.06, the motor could close loop running with sensorless FOC
+ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.8, based on the V0.07, adding the MT6825 to electric angle code.
+ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.9, based on the V0.08, adding AngleSensor.c
+ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.1.0, based on the V0.09， could running at both direction, added the position function, could set stop angle
+ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.1.1, based on the V0.1.0, port code to the xmc4800+ 6ED2747 board
+ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.1.2, based on the V0.1.1， organize code for send, and CHIP ID
+ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.1.3, based on the V0.1.2, add brake
+ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.1.4, based on the V0.1.3， add function that set angle position when running at high speed
+ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.1.5, based on the V0.1.4， modify code from S30 to S40(MG8016)
+ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.1.6, based on the V0.1.5， modify code from s40 to MG10015
+ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.1.7, based on the V0.1.6， add MT6816
+ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.1.8, based on the V0.1.7，  add PI on AngleSensor_Position function
+ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.1.9, based on the V0.1.8， modify motor to S40(MG8016)
+ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.0, based on the V0.1.8， modify the angle_sensor.c format
+ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.1, based on the V0.2.0,  test the switch of forward and reverse running.
+ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.2, based on the V0.2.1,  modify the speed loop as the new requirements.
+ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.3, based on the V0.2.2,  modify angle to absolute position
+ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.4, based on the V0.2.3,    modify speed PID to main loop
+ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.5, based on the V0.2.4,    modify position loop PID
+ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.6, based on the V0.2.5,    modify PID parameter according to speed
+ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.7, based on the V0.2.6,    organize code format for send
+ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.8, based on the V0.2.7，   add anger sensor protection even check, modified over speed protection, improved position function accuracy.
+ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.9, based on the V0.2.8, 	organize code format for send
+ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.0, based on the V0.2.9,	add ADC channels
+ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.1, based on the V0.3.0,	port to Youlian hardware
+ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2, based on the V0.3.1,	the version sent to youlian before receive their hardware
+ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3, based on the V0.3.2,	debug the code based on customer board

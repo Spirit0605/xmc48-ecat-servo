@@ -1,0 +1,333 @@
+<?xml version="1.0" encoding="ASCII"?>
+<ResourceModel:DevicePackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ResourceModel="http://www.infineon.com/Davex/Resource.ecore" URI="http://resources/LFBGA196.0.0/devicepackage/0">
+  <provided xsi:type="ResourceModel:ResourceGroup" name="C3" URI="http://resources/lfbga196.0.0/devicepackage/0/c3">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/PWM_CCU8/v4_1_32/PWM_CCU8_0.app#//@hwResources.6"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinC3"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="C5" URI="http://resources/lfbga196.0.0/devicepackage/0/c5">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/PWM_CCU8/v4_1_32/PWM_CCU8_0.app#//@hwResources.5"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinC5"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="C4" URI="http://resources/lfbga196.0.0/devicepackage/0/c4">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/PWM_CCU8/v4_1_32/PWM_CCU8_2.app#//@hwResources.5"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinC4"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="K7" URI="http://resources/lfbga196.0.0/devicepackage/0/k7">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinK7"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="B6" URI="http://resources/lfbga196.0.0/devicepackage/0/b6">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.53"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinB6"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="B5" URI="http://resources/lfbga196.0.0/devicepackage/0/b5">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.54"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinB5"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="J12" URI="http://resources/lfbga196.0.0/devicepackage/0/j12">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinJ12"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="L6" URI="http://resources/lfbga196.0.0/devicepackage/0/l6">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinL6"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="F12" URI="http://resources/lfbga196.0.0/devicepackage/0/f12">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinF12"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="F11" URI="http://resources/lfbga196.0.0/devicepackage/0/f11">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinF11"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="F10" URI="http://resources/lfbga196.0.0/devicepackage/0/f10">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinF10"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="D4" URI="http://resources/lfbga196.0.0/devicepackage/0/d4">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinD4"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="D6" URI="http://resources/lfbga196.0.0/devicepackage/0/d6">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/SPI_MASTER/v4_3_30/SPI_MASTER_1.app#//@hwResources.21"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinD6"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="D5" URI="http://resources/lfbga196.0.0/devicepackage/0/d5">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/PWM_CCU8/v4_1_32/PWM_CCU8_1.app#//@hwResources.5"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinD5"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="L7" URI="http://resources/lfbga196.0.0/devicepackage/0/l7">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinL7"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="L9" URI="http://resources/lfbga196.0.0/devicepackage/0/l9">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinL9"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="C6" URI="http://resources/lfbga196.0.0/devicepackage/0/c6">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/DIGITAL_IO/v4_0_18/DIGITAL_IO_8.app#//@hwResources.1"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinC6"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="C8" URI="http://resources/lfbga196.0.0/devicepackage/0/c8">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/DIGITAL_IO/v4_0_18/DIGITAL_IO_5.app#//@hwResources.1"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinC8"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="G12" URI="http://resources/lfbga196.0.0/devicepackage/0/g12">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinG12"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="G11" URI="http://resources/lfbga196.0.0/devicepackage/0/g11">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinG11"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="B2" URI="http://resources/lfbga196.0.0/devicepackage/0/b2">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.70"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinB2"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="B4" URI="http://resources/lfbga196.0.0/devicepackage/0/b4">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.56"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinB4"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="C10" URI="http://resources/lfbga196.0.0/devicepackage/0/c10">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinC10"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="A4" URI="http://resources/lfbga196.0.0/devicepackage/0/a4">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.59"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinA4"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="A6" URI="http://resources/lfbga196.0.0/devicepackage/0/a6">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.57"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinA6"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="G7" URI="http://resources/lfbga196.0.0/devicepackage/0/g7">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/SPI_MASTER/v4_3_30/SPI_MASTER_1.app#//@hwResources.22"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinG7"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="G9" URI="http://resources/lfbga196.0.0/devicepackage/0/g9">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinG9"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="G8" URI="http://resources/lfbga196.0.0/devicepackage/0/g8">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinG8"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="G5" URI="http://resources/lfbga196.0.0/devicepackage/0/g5">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinG5"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="F9" URI="http://resources/lfbga196.0.0/devicepackage/0/f9">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinF9"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="P8" URI="http://resources/lfbga196.0.0/devicepackage/0/p8">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinP8"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="P7" URI="http://resources/lfbga196.0.0/devicepackage/0/p7">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinP7"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="D11" URI="http://resources/lfbga196.0.0/devicepackage/0/d11">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinD11"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="D10" URI="http://resources/lfbga196.0.0/devicepackage/0/d10">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinD10"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="H7" URI="http://resources/lfbga196.0.0/devicepackage/0/h7">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinH7"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="M7" URI="http://resources/lfbga196.0.0/devicepackage/0/m7">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinM7"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="M6" URI="http://resources/lfbga196.0.0/devicepackage/0/m6">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinM6"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="E5" URI="http://resources/lfbga196.0.0/devicepackage/0/e5">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinE5"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="E4" URI="http://resources/lfbga196.0.0/devicepackage/0/e4">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/PWM_CCU8/v4_1_32/PWM_CCU8_2.app#//@hwResources.6"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinE4"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="E1" URI="http://resources/lfbga196.0.0/devicepackage/0/e1">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/SPI_MASTER/v4_3_30/SPI_MASTER_1.app#//@hwResources.26"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinE1"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="E3" URI="http://resources/lfbga196.0.0/devicepackage/0/e3">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/PWM_CCU8/v4_1_32/PWM_CCU8_1.app#//@hwResources.6"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinE3"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="D7" URI="http://resources/lfbga196.0.0/devicepackage/0/d7">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/DIGITAL_IO/v4_0_18/DIGITAL_IO_6.app#//@hwResources.1"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinD7"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="D9" URI="http://resources/lfbga196.0.0/devicepackage/0/d9">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinD9"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="N8" URI="http://resources/lfbga196.0.0/devicepackage/0/n8">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinN8"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="N7" URI="http://resources/lfbga196.0.0/devicepackage/0/n7">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinN7"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="E12" URI="http://resources/lfbga196.0.0/devicepackage/0/e12">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinE12"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="E11" URI="http://resources/lfbga196.0.0/devicepackage/0/e11">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinE11"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="E10" URI="http://resources/lfbga196.0.0/devicepackage/0/e10">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinE10"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="F5" URI="http://resources/lfbga196.0.0/devicepackage/0/f5">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinF5"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="F2" URI="http://resources/lfbga196.0.0/devicepackage/0/f2">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinF2"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="F4" URI="http://resources/lfbga196.0.0/devicepackage/0/f4">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/DIGITAL_IO/v4_0_18/DIGITAL_IO_7.app#//@hwResources.1"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinF4"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="K5" URI="http://resources/lfbga196.0.0/devicepackage/0/k5">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinK5"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="K9" URI="http://resources/lfbga196.0.0/devicepackage/0/k9">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinK9"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="K8" URI="http://resources/lfbga196.0.0/devicepackage/0/k8">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinK8"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="B9" URI="http://resources/lfbga196.0.0/devicepackage/0/b9">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.60"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinB9"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="B8" URI="http://resources/lfbga196.0.0/devicepackage/0/b8">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.52"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinB8"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="B7" URI="http://resources/lfbga196.0.0/devicepackage/0/b7">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.67"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinB7"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="K14" URI="http://resources/lfbga196.0.0/devicepackage/0/k14">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.47"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinK14"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="F14" URI="http://resources/lfbga196.0.0/devicepackage/0/f14">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.49"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinF14"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="F13" URI="http://resources/lfbga196.0.0/devicepackage/0/f13">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.71"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinF13"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="B11" URI="http://resources/lfbga196.0.0/devicepackage/0/b11">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.40"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinB11"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="A3" URI="http://resources/lfbga196.0.0/devicepackage/0/a3">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.72"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinA3"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="A2" URI="http://resources/lfbga196.0.0/devicepackage/0/a2">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.55"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinA2"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="L14" URI="http://resources/lfbga196.0.0/devicepackage/0/l14">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.46"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinL14"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="L13" URI="http://resources/lfbga196.0.0/devicepackage/0/l13">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.61"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinL13"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="G14" URI="http://resources/lfbga196.0.0/devicepackage/0/g14">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.51"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinG14"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="K10" URI="http://resources/lfbga196.0.0/devicepackage/0/k10">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/SPI_MASTER/v4_3_30/SPI_MASTER_0.app#//@hwResources.25"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinK10"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="G13" URI="http://resources/lfbga196.0.0/devicepackage/0/g13">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.50"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinG13"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="J9" URI="http://resources/lfbga196.0.0/devicepackage/0/j9">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/SPI_MASTER/v4_3_30/SPI_MASTER_0.app#//@hwResources.22"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinJ9"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="B3" URI="http://resources/lfbga196.0.0/devicepackage/0/b3">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.69"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinB3"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="A9" URI="http://resources/lfbga196.0.0/devicepackage/0/a9">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.39"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinA9"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="A8" URI="http://resources/lfbga196.0.0/devicepackage/0/a8">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.43"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinA8"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="A5" URI="http://resources/lfbga196.0.0/devicepackage/0/a5">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.58"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinA5"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="A7" URI="http://resources/lfbga196.0.0/devicepackage/0/a7">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.68"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinA7"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="M14" URI="http://resources/lfbga196.0.0/devicepackage/0/m14">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.64"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinM14"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="M13" URI="http://resources/lfbga196.0.0/devicepackage/0/m13">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.62"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinM13"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="H14" URI="http://resources/lfbga196.0.0/devicepackage/0/h14">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.66"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinH14"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="D14" URI="http://resources/lfbga196.0.0/devicepackage/0/d14">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.38"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinD14"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="H10" URI="http://resources/lfbga196.0.0/devicepackage/0/h10">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/SPI_MASTER/v4_3_30/SPI_MASTER_0.app#//@hwResources.21"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinH10"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="D13" URI="http://resources/lfbga196.0.0/devicepackage/0/d13">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.37"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinD13"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="H9" URI="http://resources/lfbga196.0.0/devicepackage/0/h9">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/SPI_MASTER/v4_3_30/SPI_MASTER_0.app#//@hwResources.26"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinH9"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="N14" URI="http://resources/lfbga196.0.0/devicepackage/0/n14">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.45"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinN14"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="N13" URI="http://resources/lfbga196.0.0/devicepackage/0/n13">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.63"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinN13"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="J14" URI="http://resources/lfbga196.0.0/devicepackage/0/j14">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.48"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinJ14"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="E14" URI="http://resources/lfbga196.0.0/devicepackage/0/e14">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.65"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinE14"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="F6" URI="http://resources/lfbga196.0.0/devicepackage/0/f6">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinF6"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="A12" URI="http://resources/lfbga196.0.0/devicepackage/0/a12">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.41"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinA12"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="F7" URI="http://resources/lfbga196.0.0/devicepackage/0/f7">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinF7"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="A10" URI="http://resources/lfbga196.0.0/devicepackage/0/a10">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.44"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinA10"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="C7" URI="http://resources/lfbga196.0.0/devicepackage/0/c7">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/SPI_MASTER/v4_3_30/SPI_MASTER_1.app#//@hwResources.25"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinC7"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="A11" URI="http://resources/lfbga196.0.0/devicepackage/0/a11">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/ECAT_SSC/v4_0_30/ECAT_SSC_0.app#//@hwResources.42"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinA11"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="C9" URI="http://resources/lfbga196.0.0/devicepackage/0/c9">
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinC9"/>
+  </provided>
+</ResourceModel:DevicePackage>

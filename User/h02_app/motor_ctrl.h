@@ -1,0 +1,48 @@
+/******************************************************************************
+** Copyright (c) 2015-2023, Infineon Technologies AG
+** All rights reserved.
+** Compile IDE: DAVE 4.5, IAR8.4 or up
+** Author: IFX ICW Chengdu App Team
+*******************************************************************************/
+/******************************************************************************
+ ** file: motor_ctrl.h
+ ** Description: motor control main function extern 
+ 
+ ** History:
+ ** - 2016-05-25  1.0.0   First Version
+ ******************************************************************************/
+
+#ifndef __MOTOR_CTRL_H__
+#define __MOTOR_CTRL_H__
+
+/*****************************************************************************/
+/* Include files                                                             */
+/*****************************************************************************/
+#include "define.h"
+#include "h02_app\Motor_ctrlInit.h"
+
+/*****************************************************************************/
+/* Global pre-processor symbols/macros ('#define')                           */
+/*****************************************************************************/
+
+/*****************************************************************************/
+/* Global type definitions ('typedef')                                       */
+/*****************************************************************************/
+
+/*****************************************************************************/
+/* Global variable declarations ('extern', definition in C source)           */
+/*****************************************************************************/
+extern int32_t MT6816Value;
+
+/*****************************************************************************/
+/* Global function prototypes ('extern', definition in C source)             */
+/*****************************************************************************/
+extern void Motor0_SpeedRpmLpf(void);
+extern void Motor0_CtrlProcess(void); 
+extern void Motor0_TimerEvent(void); 
+extern void Motor0_SpdReg(void);
+extern void Motor0_SpdReg1ms(void);
+
+#endif
+
+

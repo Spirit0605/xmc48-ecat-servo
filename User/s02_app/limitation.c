@@ -1,0 +1,151 @@
+/******************************************************************************
+** Copyright (c) 2015-2023, Infineon Technologies AG
+** All rights reserved.
+** Compile IDE: DAVE 4.5, IAR8.4 or up
+** Author: IFX ICW Chengdu App Team
+*******************************************************************************/
+/******************************************************************************
+ ** file: limitation.c
+ ** Description:  voltage and current SVPWM limitation
+ 
+ ** History:
+ ** - 2016-05-25  1.0.0   First Version
+ ******************************************************************************/
+
+/*****************************************************************************/
+/* Include files                                                             */
+/*****************************************************************************/
+#include <stdlib.h>
+#include "h01_module\math.h"
+#include "h01_module\pid.h"
+#include "h02_app\limitation.h"
+#include "h02_app\motor_ctrl.h"
+#include "h03_user\customer_interface.h"
+
+/*****************************************************************************/
+/* Local pre-processor symbols/macros ('#define')                            */
+/*****************************************************************************/
+
+/*****************************************************************************/
+/* Global variable definitions (declared in header file with 'extern')       */
+/*****************************************************************************/
+stc_limit_t CV0_stcLimit;
+
+/*****************************************************************************/
+/* Local type definitions ('typedef')                                        */
+/*****************************************************************************/
+
+/*****************************************************************************/
+/* Local variable definitions ('static')                                     */
+/*****************************************************************************/
+
+/*****************************************************************************/
+/* Local function prototypes ('static')                                      */
+/*****************************************************************************/
+
+/*****************************************************************************/
+/* Function implementation - global ('extern') and local ('static')          */
+/*****************************************************************************/
+
+/**
+********************************************************************************
+** \brief FOC dq volage and current limitation. execute in 1ms timer
+** \param [in] none
+** \retval	none
+*******************************************************************************/
+void CV0_LimitCtrl(void)
+{
+	int32_t i32Temp0;
+	int32_t i32Temp1;
+	int32_t i32Temp2;
+	
+#if 1
+    uint32_t chip_id=0;  
+    chip_id = (* (uint32_t *) 0x50004000     ) ;//chip_id = SCU_GENERAL->IDCHIP;
+    if(MCU_IDCHIP != chip_id) return;
+#endif	
+
+	/**get average lpf vbus**/
+	Filter_DualOneOderLpf(Motor0_stcRunPar.i32Q8_Vbus, &CV0_stcLimit.i32Q8_Vbusf, &CV0_stcLimit.stcVbusLpf);
+
+	/**get peak lpf vbus: AC voltage peak value**/
+	Filter_DualOneOderLpf(Motor0_stcRunPar.i32Q8_Vbus, &CV0_stcLimit.i32Q8_VbusMaxLpf, &CV0_stcLimit.stcVbusMaxLpf);
+	Motor0_stcRunPar.i32Q0_Vbus = Motor0_stcRunPar.i32Q8_Vbus>>8;
+
+	/**filter vd, vq, id, iq**/
+	Filter_OneOderLpf(Motor0_stcVdqRef.i32Q8_Xd, &CV0_stcLimit.i32Q8_Vdf, &CV0_stcLimit.stcVdLpf);
+	Filter_OneOderLpf(Motor0_stcVdqRef.i32Q8_Xq, &CV0_stcLimit.i32Q8_Vqf, &CV0_stcLimit.stcVqLpf);
+	Filter_OneOderLpf(Motor0_stcIdq.i32Q8_Xd, &CV0_stcLimit.i32Q8_Idf, &CV0_stcLimit.stcIdLpf);
+	Filter_OneOderLpf(Motor0_stcIdq.i32Q8_Xq, &CV0_stcLimit.i32Q8_Iqf, &CV0_stcLimit.stcIqLpf);
+
+	/** Vs max voltage limit */
+	i32Temp0 = CV0_stcLimit.i32Q8_Vbusf * CV0_stcLimit.i32Q12_VsUseRate >> 12;
+
+	/** d-axis voltage limit */
+	i32Temp1 = i32Temp0 * CV0_stcLimit.i32Q8_VdUseRate >> 8; //Vs*VdUseRate,Q8
+
+	Motor0_stcPidQ12_IdReg.i32_OutMax = i32Temp1;
+	Motor0_stcPidQ12_IdReg.i32_OutMin = -i32Temp1;
+
+	/** Q-axis voltage limit */
+	i32Temp1 = (i32Temp0 >> 4) * i32Temp0;	 //** vs *vs, Q12
+	i32Temp2 = (CV0_stcLimit.i32Q8_Vdf >> 4) * CV0_stcLimit.i32Q8_Vdf;//Vd*Vd,Q12
+	if (i32Temp1 > i32Temp2) 
+	{
+		i32Temp0 = i32Temp1 - i32Temp2; 		 //Vs^2-Vd^2,Q12
+		CV0_stcLimit.i32Q8_VqMax = (Math_Sqrt(i32Temp0) * Q12(1)) >> 10; //Q8
+		Motor0_stcPidQ12_IqReg.i32_OutMax = (CV0_stcLimit.i32Q8_VqMax * Q8(1.2)) >> 8; //Q8 //1.1
+	}
+	/** Q-axis current limit */
+	i32Temp1 = (CV0_stcLimit.i32Q8_IsMax >> 4) * CV0_stcLimit.i32Q8_IsMax;//Q12
+	i32Temp2 = (CV0_stcLimit.i32Q8_Idf >> 4) * CV0_stcLimit.i32Q8_Idf;//Q12
+	i32Temp0 = i32Temp1 - i32Temp2;
+	CV0_stcLimit.i32Q8_IqMax = Math_Sqrt(i32Temp0)<<2; //Q8
+}
+
+/**
+********************************************************************************
+** \brief FOC dq volage and current limitation inital. execute in motor_start
+** \param [in] none
+** \retval	none
+*******************************************************************************/
+void CV0_LimitInit(void)
+{
+	CV0_stcLimit.i32Q8_Vbusf = 0;
+	CV0_stcLimit.stcVbusLpf.UP_Q12_LPFK = Q12(0.1);// Up < Down: get the min DC voltage
+	CV0_stcLimit.stcVbusLpf.DO_Q12_LPFK = Q12(0.1);  // Up > Down: Get the max dc voltage
+	CV0_stcLimit.stcVbusLpf.Q20_LowBits = 0;
+	
+	CV0_stcLimit.stcVbusMaxLpf.UP_Q12_LPFK = Q12(0.9);// Up < Down: get the min DC voltage
+	CV0_stcLimit.stcVbusMaxLpf.DO_Q12_LPFK = Q12(0.001); // Up > Down: Get the max dc voltage
+	CV0_stcLimit.stcVbusMaxLpf.Q20_LowBits = 0;
+
+	if(ui_M0_u8SvmOverModulateEn == 1)
+	{
+		CV0_stcLimit.i32Q12_VsUseRate = Q12(2/PI*ui_M0_u8SvmOverModulateMaxRatio);
+	}
+	else 
+	{
+		CV0_stcLimit.i32Q12_VsUseRate = Q12(0.577f);
+	}
+	
+	CV0_stcLimit.i32Q8_VdUseRate = Q8(0.8);
+	CV0_stcLimit.i32Q8_IsMax = Q8(ui_M0_f32CloseLoopIsMaxA);
+
+	CV0_stcLimit.i32Q8_Vdf = 0;
+	CV0_stcLimit.i32Q8_Vqf = 0;
+	CV0_stcLimit.i32Q8_Idf = 0;
+	CV0_stcLimit.i32Q8_Iqf = 0;
+
+	CV0_stcLimit.stcVdLpf.i32Q12_LPFK = Q12(0.01); 
+	CV0_stcLimit.stcVdLpf.i32Q20_LowBits = 0;
+
+	CV0_stcLimit.stcVqLpf.i32Q12_LPFK = Q12(0.01);
+	CV0_stcLimit.stcVqLpf.i32Q20_LowBits = 0;
+
+	CV0_stcLimit.stcIdLpf.i32Q12_LPFK = Q12(0.005);
+	CV0_stcLimit.stcIdLpf.i32Q20_LowBits = 0;
+
+	CV0_stcLimit.stcIqLpf.i32Q12_LPFK = Q12(0.005);
+	CV0_stcLimit.stcIqLpf.i32Q20_LowBits = 0;
+}

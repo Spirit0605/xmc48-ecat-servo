@@ -1,0 +1,843 @@
+/******************************************************************************
+** Copyright (c) 2015-2023, Infineon Technologies AG
+** All rights reserved.
+** Compile IDE: DAVE 4.5, IAR8.4 or up
+** Author: IFX ICW Chengdu App Team
+*******************************************************************************/
+/******************************************************************************
+ ** file: motor_ctrlInit.c
+ ** Description: 1. init motor control main parameters 
+ **              2. motor start/stop control
+ ** History:
+ ** - 2016-05-25  1.0.0   First Version
+ ******************************************************************************/
+
+/*****************************************************************************/
+/* Include files                                                             */
+/*****************************************************************************/
+#include "h03_user\chip_init.h"
+#include "h03_user\customer_interface.h"
+#include "h03_user\hardware_config.h"
+#include "h02_app\motor_ctrlInit.h"
+#include "h02_app\adc_sample.h"
+#include "h02_app\limitation.h"
+#include "h02_app\Motor_startup.h"
+#include "h02_app\protect.h"
+#include "h02_app\angle_sensor.h"
+
+
+/*****************************************************************************/
+/* Global variable definitions (declared in header file with 'extern')       */
+/*****************************************************************************/
+//coordinate transform
+stc_uvw_t          Motor0_stcIuvw;    // sampled u-v-w current
+stc_uvw_t          Motor0_stcIuvwAbs; // sampled abs u-v-w current
+stc_ab_t           Motor0_stcIab;     // sampled alpha-beta current
+stc_dq_t           Motor0_stcIdq;     // sampled d-q current
+stc_dq_t           Motor0_stcIdqRef;  // reference d-q current
+
+stc_dq_t           Motor0_stcVdqRef;  // reference d-q voltage
+stc_ab_t           Motor0_stcVabRef;  // reference alpha-beta voltage
+stc_ab_t           Motor0_stcVabReal; // actual alpha-beta voltage
+
+// PWM
+stc_svm_gen_t      Motor0_stcSvmGen;  // svpwm result
+stc_svm_calc_t     Motor0_stcSvmCalc; // calculate svpwm
+
+//dead time
+stc_DtComp_t       Motor0_stcDeadTimeComp;
+
+
+
+//PID
+stc_pid_t          Motor0_stcPidQ12_IdReg;  //Q12 format q axis current PI
+stc_pid_t          Motor0_stcPidQ12_IqReg;  //Q12 format d axis current PI
+stc_pid_t          Motor0_stcPidQ15_SpdReg; //Q15 format speed axis PI
+stc_pid_t		   Motor0_stcPidQ15_PosReg; //Q12 format position Loop PI
+
+//motor control
+stc_motor_Run_t    Motor0_stcRunPar;
+stc_soft_timers_t  Motor0_stcSoftTimer;
+
+//speed loop PI cycle
+stc_spdLoop_t      Motor0_SpdLoopCtrl;
+stc_SpdFedBack_t   Motor0_stcSpdFedBack;
+
+//speed hz/rpm filter 
+stc_SpdHzRpmLpfPar_t Motor0_stcSpdLpfPar;
+
+//power calculation
+stc_PowerCal_t  Motor0_stcPowerPar;
+
+//protect
+stc_ProtectDcVoltage_t Motor0_stcProtectDc;      // dc voltage protect 
+stc_ProtectOC_t        Motor0_stcProtectOc;      // over current protect 
+stc_ProtectLock_t      Motor0_stcProtectLock;    // lock rotor or stall or lose step protect 
+stc_ProtectLosePhase_t Motor0_stcProtectLose;    // lose phase protect 
+stc_ProtectIpm_t       Motor0_stcProtectIpmTemp; // IPM temperature protect 
+stc_ledstate_t         Motor0_stcLedCtrl;        // Led flick control 
+
+//power speed limitation
+stc_powerSpdLimit_t   Motor0_stcPowerSpdLimit;
+
+//angle sensor
+stc_AngleSensor_t     Motor0_stcAngleSensor;
+stc_AngleSensor_Linear_t Motor0_stcAngleFactor;
+
+
+/*****************************************************************************/
+/* Local type definitions ('typedef')                                        */
+/*****************************************************************************/
+
+/*****************************************************************************/
+/* Local variable definitions ('static')                                     */
+/*****************************************************************************/
+
+/*****************************************************************************/
+/* Local function prototypes ('static')                                      */
+/*****************************************************************************/
+
+/*****************************************************************************/
+/* Function implementation - global ('extern') and local ('static')          */
+/*****************************************************************************/
+
+/**
+********************************************************************************
+** \brief motor protect parameter inital, executed in function Motor0_InitPar()
+** \param [in] none
+** \retval	none
+*******************************************************************************/
+void Motor0_ProtectInit(int32_t sample_freq)
+{
+	static uint8_t cInitPowerOn = 0;
+	if (cInitPowerOn == 0) 
+	{
+		cInitPowerOn = 1;
+		/* dc voltage protect */
+		Motor0_stcProtectDc.u8DcEnFlg = ui_M0_u8VbusProtectEn;
+		Motor0_stcProtectDc.u16PowerOnDelayMs = 2000;  // 2 seconds
+		Motor0_stcProtectDc.cDCOver = 0; 
+		Motor0_stcProtectDc.cDCUnder = 0;	
+		Motor0_stcProtectDc.cDCError = 0;
+		Motor0_stcProtectDc.u16MaxEmgV = ui_M0_u16VbusEmgMaxV;
+		Motor0_stcProtectDc.u16MinEmgV = ui_M0_u16VbusEmgMinV;
+		Motor0_stcProtectDc.u16MaxV = ui_M0_u16VbusMaxV;
+		Motor0_stcProtectDc.u16MinV = ui_M0_u16VbusMinV;
+		Motor0_stcProtectDc.u16Cnt = 0;
+		Motor0_stcProtectDc.u16OverMaxTimeMs = ui_M0_u16VbusOverTimeMs;
+		Motor0_stcProtectDc.u16UnderMaxTimeMs = ui_M0_u16VbusUnderTimeMs;
+		Motor0_stcProtectDc.u16ClearErrorTimeMs = ui_M0_u16VbusErrorClearTimeMs; 
+		Motor0_stcProtectDc.u16MaxClearV = ui_M0_u16VbusExitHighV;		
+		Motor0_stcProtectDc.u16MinClearV = ui_M0_u16VbusExitLowV;
+
+		Motor0_stcProtectIpmTemp.u8En = ui_M0_u8IpmTempProtectEn;
+		Motor0_stcProtectIpmTemp.i16Temperature = 25;
+		Motor0_stcProtectIpmTemp.cTempOver = 0;
+		Motor0_stcProtectIpmTemp.stcTempAdLpfPar.i32Q12_LPFK = Q12(2*PI*1/(1000/20));
+		Motor0_stcProtectIpmTemp.stcTempAdLpfPar.i32Q20_LowBits = 0;
+		Motor0_stcProtectIpmTemp.i16MaxTemperature = ui_M0_u8IpmTempMax;
+		Motor0_stcProtectIpmTemp.i16RecoverTemperature = ui_M0_u8IpmTempExtHigh;
+	}
+	
+	/* over current  */
+	Motor0_stcProtectOc.u8SwOcEnFlg = ui_M0_u8SwOcProtectEn;
+	Motor0_stcProtectOc.i32Q8_CurrentMaxA = Q8(ui_M0_f32CurrentMaxA);
+	Motor0_stcProtectOc.u8OverPwmCycle = ui_M0_u8SwOcPwmCycle;
+	Motor0_stcProtectOc.u16ClearErrorTime5Ms = ui_M0_u16OcRestartTime5Ms;
+	Motor0_stcProtectOc.u16ClearRetryTime5Ms = ui_M0_u16OcClearRetryTime5Ms;
+	if(ui_M0_u8SWHwRetryTimes < 1) ui_M0_u8SWHwRetryTimes = 1;
+	Motor0_stcProtectOc.u8RetryTimes = ui_M0_u8SWHwRetryTimes-1;
+	/* over aver current*/
+	Motor0_stcProtectOc.u16AverCurrentCnt1 = 0;//record value ervery 50ms
+	Motor0_stcProtectOc.u16AverCurrentCnt2 = 0;//read 4 times 50ms value, calculate aver value in 4*50ms 
+	Motor0_stcProtectOc.u16AverCurrentCntRef1 = (uint16_t)(ui_M0_f32CurrentAverTimeAcc/(1000.0/sample_freq)/4);//the cnt points in 50ms, exe it ever 4 ISR
+	Motor0_stcProtectOc.u16AverCurrentCntRef2 = ARRAY_NUM;//total sample time is ARRAY_NUM*ui_M0_f32CurrentAverTimeAcc
+	Motor0_stcProtectOc.i32AverCurrentSum = 0;
+	Motor0_stcProtectOc.i32AverCurrentSumRef = Q8(ui_M0_f32CurrentAverMaxA)*Motor0_stcProtectOc.u16AverCurrentCntRef1;//50ms sum value
+	Motor0_stcProtectOc.i32AverCurrentSum2 = 0;
+	Motor0_stcProtectOc.i32AverCurrentSumRef2 = Motor0_stcProtectOc.i32AverCurrentSumRef*ARRAY_NUM;
+
+	for(uint8_t i=0;i<Motor0_stcProtectOc.u16AverCurrentCntRef2;i++)
+	{
+		Motor0_stcProtectOc.i32AverCurrentArray[i] = 0;
+	}
+	
+	/* lock rotor  */
+	Motor0_stcProtectLock.u8LockEnFlg = ui_M0_u8LockProtectEn;
+	Motor0_stcProtectLock.u16SpdErrorInterCnt = 0;
+	Motor0_stcProtectLock.u16SpdErrorInterCntCycle = 10*sample_freq/1000/4;  //10ms
+	Motor0_stcProtectLock.u16SpdLockCnt = 0;
+	Motor0_stcProtectLock.u16SpdLockCntMax = ui_M0_u16LockRotorTimeMs/10;
+	Motor0_stcProtectLock.i16SpdMin = ui_M0_u16LockRotorRpm;
+	Motor0_stcProtectLock.i32SpdErrorInter = 0;
+
+	Motor0_stcProtectLock.u16EmfErrorInterCnt = 0;
+	Motor0_stcProtectLock.u16EmfErrorInterCntCycle = ui_M0_u16StepOutTimeMs*sample_freq/1000/4;
+	Motor0_stcProtectLock.u16EmfLockCnt = 0;
+	Motor0_stcProtectLock.u16EmfLockCntMax = Q0(sample_freq/1000*ui_M0_u16StepOutTimeMs*0.35)/4;//0.35
+	Motor0_stcProtectLock.i32Q8_EmfRatioMax = Q8(ui_M0_f32StepOutEmfRatio);
+	Motor0_stcProtectLock.i32EmfErrorInter  = 0;
+	Motor0_stcProtectLock.i32EmfErrorEqNegInter = 0;
+	/* clear error */
+	Motor0_stcProtectLock.u16ClearErrorTime5Ms = ui_M0_u16LockRestartTime5Ms;
+	Motor0_stcProtectLock.u16ClearRetryTime5Ms = ui_M0_u16LockClearRetryTime5Ms;
+	Motor0_stcProtectLock.u8RetryTimes = ui_M0_u8LockRetryTimes;
+
+	/* lose phase  */
+	Motor0_stcProtectLose.u8LoseEnFlg = ui_M0_u8LoseProtectEn;
+	Motor0_stcProtectLose.u8ShiftBit = ui_M0_LoseShiftBit;
+	Motor0_stcProtectLose.u8StartFlg = 0;
+	Motor0_stcProtectLose.u16DelayCnt = 0;
+	Motor0_stcProtectLose.u16DelayTimeMs = ui_M0_LoseDetectDelayMs*sample_freq/1000/4;
+	Motor0_stcProtectLose.u16DetectCnt = 0;
+	Motor0_stcProtectLose.u16DetectTime = 1 << ui_M0_LoseShiftBit;
+	Motor0_stcProtectLose.u16DetectLowLimit = ui_M0_LoseDetectLowLimtA;
+	Motor0_stcProtectLose.u16DetectUpLimit = ui_M0_LoseDetectUpLimtA;
+	Motor0_stcProtectLose.i32IqRefAve = 0;
+	Motor0_stcProtectLose.i32IqRefSum = 0;
+	Motor0_stcProtectLose.i32AccUVEr = 0;
+	Motor0_stcProtectLose.i32AccVWEr = 0;
+	Motor0_stcProtectLose.i32AccUWEr = 0;
+	/* clear error */
+	Motor0_stcProtectLose.u16ClearErrorTime5Ms = ui_M0_u16LoseRestartTime5Ms;
+	Motor0_stcProtectLose.u16ClearRetryTime5Ms = ui_M0_u16LoseClearRetryTime5Ms;
+	Motor0_stcProtectLose.u8RetryTimes = ui_M0_u8LoseRetryTimes;
+	
+	Motor0_stcLedCtrl.u16BaseCycleTime = 300/5; //500ms
+}
+/**
+********************************************************************************
+** \brief motor pid parameter inital, executed in function Motor0_InitPar()
+** \param [in] none
+** \retval	none
+*******************************************************************************/
+
+void Motor0_PidInit(void)
+{
+    Motor0_stcPidQ12_IdReg.i32QN_Kp = Q12(ui_M0_f32dKp);
+    Motor0_stcPidQ12_IdReg.i32QN_Ki = Q12(ui_M0_f32dKi);
+    Motor0_stcPidQ12_IdReg.i32_Pout = 0;
+    Motor0_stcPidQ12_IdReg.i32_Iout = 0;
+    Motor0_stcPidQ12_IdReg.i32_Out = 0;
+    Motor0_stcPidQ12_IdReg.i32_OutPre = 0;
+    Motor0_stcPidQ12_IdReg.i32QN_Iout = 0;
+    Motor0_stcPidQ12_IdReg.i32_OutMax = Q8(50);
+    Motor0_stcPidQ12_IdReg.i32_OutMin = Q8(-50);
+    Motor0_stcPidQ12_IdReg.i32_E0 = 0;
+    Motor0_stcPidQ12_IdReg.i32_E1 = 0;
+    Motor0_stcPidQ12_IdReg.i32_E0Max = Q8(20.0); //2A
+    Motor0_stcPidQ12_IdReg.i32_E0Min = Q8(-20.0); //-2A
+
+    Motor0_stcPidQ12_IqReg.i32QN_Kp = Q12(ui_M0_f32qKp);
+    Motor0_stcPidQ12_IqReg.i32QN_Ki = Q12(ui_M0_f32qKi);
+    Motor0_stcPidQ12_IqReg.i32_Pout = 0;
+    Motor0_stcPidQ12_IqReg.i32_Iout = 0;
+    Motor0_stcPidQ12_IqReg.i32_Out = 0;
+    Motor0_stcPidQ12_IqReg.i32_OutPre = 0;
+    Motor0_stcPidQ12_IqReg.i32QN_Iout = 0;
+    Motor0_stcPidQ12_IqReg.i32_OutMax = Q8(50);
+    Motor0_stcPidQ12_IqReg.i32_OutMin = Q8(-50);//Q8(-24);//-24
+    Motor0_stcPidQ12_IqReg.i32_E0 = 0;
+    Motor0_stcPidQ12_IqReg.i32_E1 = 0;
+    Motor0_stcPidQ12_IqReg.i32_E0Max = Q8(20); //2A
+    Motor0_stcPidQ12_IqReg.i32_E0Min = Q8(-20);//-2A
+
+    Motor0_stcPidQ15_SpdReg.i32QN_Kp = Q15(ui_M0_f32spdKp_start);
+    Motor0_stcPidQ15_SpdReg.i32QN_Ki = Q15(ui_M0_f32spdKi_start);
+    Motor0_stcPidQ15_SpdReg.i32_Pout = 0;
+    Motor0_stcPidQ15_SpdReg.i32_Iout = 0;
+    Motor0_stcPidQ15_SpdReg.i32_Out = 0;
+    Motor0_stcPidQ15_SpdReg.i32_OutPre = 0;
+    Motor0_stcPidQ15_SpdReg.i32QN_Iout = 0;
+    Motor0_stcPidQ15_SpdReg.i32_OutMax = Q8(ui_M0_f32StartupIsMaxA);
+    Motor0_stcPidQ15_SpdReg.i32_OutMin =  -Q8(ui_M0_f32StartupIsMaxA);
+	Motor0_stcPidQ15_SpdReg.i32_IOutMax = Q8(ui_M0_f32StartupIsMaxA);
+    Motor0_stcPidQ15_SpdReg.i32_IOutMin =  -Q8(ui_M0_f32StartupIsMaxA);
+    Motor0_stcPidQ15_SpdReg.i32_E0 = 0;
+    Motor0_stcPidQ15_SpdReg.i32_E1 = 0;
+    Motor0_stcPidQ15_SpdReg.i32_E0Max = Q8(200); //10hz
+    Motor0_stcPidQ15_SpdReg.i32_E0Min = Q8(-200); //-10hz
+
+	Motor0_SpdLoopCtrl.SpdLoopCnt = 0;
+	Motor0_SpdLoopCtrl.SpdLoopCyl = ui_M0_u8SpdPiCycleMs;
+
+	Motor0_stcPidQ15_PosReg.i32QN_Kp = Q15(ui_M0_f32PosKp);
+    Motor0_stcPidQ15_PosReg.i32QN_Ki = Q15(ui_M0_f32PosKi);
+    Motor0_stcPidQ15_PosReg.i32_Pout = 0;
+    Motor0_stcPidQ15_PosReg.i32_Iout = 0;
+    Motor0_stcPidQ15_PosReg.i32_Out = 0;
+    Motor0_stcPidQ15_PosReg.i32_OutPre = Motor0_stcRunPar.i32CmdSpdRpm;//0;
+    Motor0_stcPidQ15_PosReg.i32QN_Iout = 0;
+    Motor0_stcPidQ15_PosReg.i32_OutMax = ui_M0_i32SpdRpmMax;
+    Motor0_stcPidQ15_PosReg.i32_OutMin = 30;//ui_M0_i32SpdRpmMin;
+    Motor0_stcPidQ15_PosReg.i32_IOutMax = 10;
+    Motor0_stcPidQ15_PosReg.i32_IOutMin = -10;//ui_M0_i32SpdRpmMin;
+    Motor0_stcPidQ15_PosReg.i32_E0 = 0;
+    Motor0_stcPidQ15_PosReg.i32_E1 = 0;
+    Motor0_stcPidQ15_PosReg.i32_E0Max = 16384;////Q8(20); //2A
+    Motor0_stcPidQ15_PosReg.i32_E0Min = -16384;//0;//Q8(-20);//-2A
+}
+
+/**
+********************************************************************************
+** \brief motor power speed limitation parameter inital, executed in function Motor0_InitPar()
+** \param [in] none
+** \retval	none
+*******************************************************************************/
+void Motor0_PowerSpdLimitInit(void)
+{
+    Motor0_stcPowerSpdLimit.u8PowerSpdLimitEn = ui_M0_u8PowerLimitEn;
+	Motor0_stcPowerSpdLimit.u8PowerSpdLimitMode = ui_M0_u8PowerLimitMode;
+	Motor0_stcPowerSpdLimit.i32PowerRefMaxW  = ui_M0_u16PowerMaxW;
+	Motor0_stcPowerSpdLimit.u32PowerOverCnt = 0;
+	Motor0_stcPowerSpdLimit.u32PowerOverCntMaxMs = 1000*ui_M0_u16PowerOverTimeS;
+	Motor0_stcPowerSpdLimit.u8PiRegulateCycleMs = 10;  //10ms
+	Motor0_stcPowerSpdLimit.u32PowerOverCnt = 0;
+	Motor0_stcPowerSpdLimit.u32PowerFaultClearTime5Ms = 1000/5*ui_M0_u16PowerFultClearTimeS;
+	Motor0_stcPowerSpdLimit.i32Q8_SpdPiCurrentMax = 0;
+	Motor0_stcPowerSpdLimit.u8Mode1TargetSpdLimitFlg = 0;
+
+	/* POWER_LIMIT_BY_CURRENT_DOWN : for fan application */
+	if(Motor0_stcPowerSpdLimit.u8PowerSpdLimitMode == POWER_LIMIT_BY_CURRENT_DOWN)
+	{
+		Motor0_stcPowerSpdLimit.stcPiPower.i32QN_Kp = 0;
+		Motor0_stcPowerSpdLimit.stcPiPower.i32QN_Iout = 0;
+		Motor0_stcPowerSpdLimit.stcPiPower.i32QN_Iout = 0;
+		Motor0_stcPowerSpdLimit.stcPiPower.i32_OutPre = Q8(ui_M0_f32CloseLoopIsMaxA);
+		Motor0_stcPowerSpdLimit.stcPiPower.i32_OutMax = Q8(ui_M0_f32CloseLoopIsMaxA);
+		Motor0_stcPowerSpdLimit.stcPiPower.i32_OutMin = 0;
+		Motor0_stcPowerSpdLimit.stcPiPower.i32_E0 = 0;
+		Motor0_stcPowerSpdLimit.stcPiPower.i32_E1 = 0;
+		
+		int16_t ErrorMax1 = 20; // 20 watt
+		Motor0_stcPowerSpdLimit.stcPiPower.i32_E0Max = ErrorMax1;
+		Motor0_stcPowerSpdLimit.stcPiPower.i32_E0Min = -ErrorMax1;
+		/* configure Ki based on system inertia: in this fan example, configure 200*10ms reach to max current */
+		Motor0_stcPowerSpdLimit.stcPiPower.i32QN_Ki = Q15(ui_M0_f32CloseLoopIsMaxA/200/ErrorMax1);  // 2 seconds reach to max current: 
+		if(Motor0_stcPowerSpdLimit.stcPiPower.i32QN_Ki < 1) Motor0_stcPowerSpdLimit.stcPiPower.i32QN_Ki = 1;
+	}
+	else if(Motor0_stcPowerSpdLimit.u8PowerSpdLimitMode == POWER_LIMIT_BY_SPEED_DOWN)
+	{
+		Motor0_stcPowerSpdLimit.stcPiPower.i32QN_Kp = 0;
+		Motor0_stcPowerSpdLimit.stcPiPower.i32QN_Iout = 0;
+		Motor0_stcPowerSpdLimit.stcPiPower.i32QN_Iout = 0;
+		Motor0_stcPowerSpdLimit.stcPiPower.i32_OutPre = Q0(ui_M0_f32CloseLoopTargetSpdHz*60);
+		Motor0_stcPowerSpdLimit.stcPiPower.i32_OutMax = Q0(ui_M0_f32CloseLoopTargetSpdHz*60);
+		Motor0_stcPowerSpdLimit.stcPiPower.i32_OutMin = ui_M0_u16PowerLimitMinSpd;
+		Motor0_stcPowerSpdLimit.stcPiPower.i32_E0 = 0;
+		Motor0_stcPowerSpdLimit.stcPiPower.i32_E1 = 0;
+		int16_t ErrorMax = 30; // 30 watt
+		Motor0_stcPowerSpdLimit.stcPiPower.i32_E0Max = ErrorMax;   // power error max
+		Motor0_stcPowerSpdLimit.stcPiPower.i32_E0Min = -ErrorMax>>1;  // power error min
+		Motor0_stcPowerSpdLimit.stcPiPower.i32QN_Ki = Q15(2.0f*2/100.0);
+		if(Motor0_stcPowerSpdLimit.stcPiPower.i32QN_Ki < 1) Motor0_stcPowerSpdLimit.stcPiPower.i32QN_Ki = 1;
+	}
+	else // other power limitation is not implemented in this project
+	{
+		
+	}
+}
+
+
+/**
+********************************************************************************
+** \brief motor svpwm parameter inital, executed in function Motor0_InitPar()
+**        Note 1: 5 segment pwm is not enabled at inital stage.
+** \param [in] none
+** \retval	none
+*******************************************************************************/
+void Motor0_SVMInit(void)
+{
+    Motor0_stcSvmGen.i8ShuntNum = SHUNT_M0_NUM;
+	Motor0_stcSvmGen.i16Cycle = PWM_M0_ReadPwmTimerCycle();
+	Motor0_stcSvmGen.i16PWMTriggerCycle = PWM_M0_ReadAlgoTimerCycle();
+    Motor0_stcSvmGen.i16DeadTime = Q0(ui_M0_f32DeadTimeUs * PWM_FREQUENCY_Mhz);
+	Motor0_stcSvmGen.i8DualShuntEn = 0;
+	#if (SHUNT_M0_NUM == 1)
+		Motor0_stcSvmGen.i16pwmCCMin = 0;
+		Motor0_stcSvmGen.i16DutyMax = Motor0_stcSvmGen.i16Cycle;
+		Motor0_stcSvmGen.i16AdcTrigT2 = Motor0_stcSvmGen.i16Cycle*Q8(3)>>9;
+		Motor0_stcSvmGen.i16AdcTrigT1 = Motor0_stcSvmGen.i16Cycle>>1;
+		Motor0_stcSvmGen.i16AdcTrigCCT2 = (Motor0_stcSvmGen.i16PWMTriggerCycle) - Motor0_stcSvmGen.i16AdcTrigT2;
+		Motor0_stcSvmGen.i16AdcTrigCCT1 = (Motor0_stcSvmGen.i16PWMTriggerCycle) - Motor0_stcSvmGen.i16AdcTrigT1;
+		Motor0_stcSvmGen.i16SampleWind = Q0(ui_M0_f32AdcSingleShuntSampleWindowUs * PWM_FREQUENCY_Mhz);
+		Motor0_stcSvmGen.i16SampleOffeset = Q0(ui_M0_f32AdcSingleShuntTrigOffsetUs * PWM_FREQUENCY_Mhz);
+		Motor0_stcSvmGen.i16AdcTrigIndex = 0;
+	#else
+		Motor0_stcSvmGen.i16pwmCCMin = Q0(ui_M0_f32AdcMultiShuntSampleWindowUs * PWM_FREQUENCY_Mhz)>>1;
+		if(ui_M0_u8Svm5SegEn == 1)
+		{
+			Motor0_stcSvmGen.i16DutyMax = Motor0_stcSvmGen.i16Cycle - Motor0_stcSvmGen.i16pwmCCMin;
+		}
+		else
+		{
+			Motor0_stcSvmGen.i16DutyMax = Motor0_stcSvmGen.i16Cycle - (Motor0_stcSvmGen.i16pwmCCMin*2);
+		}
+	#endif
+	stc_svm_cfg_t stc_SvmGenCfg;
+	stc_SvmGenCfg.u16Cycle   = Motor0_stcSvmGen.i16Cycle;
+	stc_SvmGenCfg.u16DutyMax = Motor0_stcSvmGen.i16DutyMax;
+	stc_SvmGenCfg.u16DpwmEn  = 0;
+	stc_SvmGenCfg.u16Q8_DpwmRatio = Q8(ui_M0_f32Svm5SegDuty);
+
+	#if(MOTOR0_MATH_EN == TRUE)
+	  Svm_InitCalc_hwDiv(&stc_SvmGenCfg, &Motor0_stcSvmCalc);
+	#else
+	  Svm_InitCalc(&stc_SvmGenCfg, &Motor0_stcSvmCalc);
+	#endif
+}
+
+/**
+********************************************************************************
+** \brief motor dead time compensation parameter inital, executed in function Motor0_InitPar()
+**        Note 1: dead time include 2 part: the pwm configure dead time and IGBT or MOS turn of/off dealy time
+** \param [in] none
+** \retval	none
+*******************************************************************************/
+void Motor0_DeadTimeCompensateInit(int32_t sample_freq)
+{
+	stc_DtComp_cfg_t stc_DtCfg;
+	
+	stc_DtCfg.u8ShuntNumber = 2;//SHUNT_M0_NUM;
+	stc_DtCfg.u8CompTimeRiseTs = sample_freq/1000/2; //0.5ms
+	stc_DtCfg.u16PwmDeadTime = Motor0_stcSvmGen.i16DeadTime + Q0(ui_M0_f32DtTonoffDelayUs*PWM_FREQUENCY_Mhz);
+	if(ui_M0_f32DtCompMaxCurrentA == 0) 
+	{
+		stc_DtCfg.i32Q8_DtMaxRatio = Q8(ui_M0_f32DtMaxRatio);
+		stc_DtCfg.i32Q8_DtMinRatio = Q8(ui_M0_f32DtMaxRatio);
+	}
+	else
+	{
+		stc_DtCfg.i32Q8_CurrentRatio = Q8(1.0f/ui_M0_f32DtCompMaxCurrentA);
+		stc_DtCfg.i32Q8_DtMaxRatio = Q8(ui_M0_f32DtMaxRatio);
+		stc_DtCfg.i32Q8_DtMinRatio = Q8(ui_M0_f32DtMinRatio);
+	}
+	stc_DtCfg.i32Q15_DtLpfKts = Q15((2.0f*PI*ui_M0_f32DtFiterCutFreqRatio/sample_freq)/ \
+									(1.0f+2.0f*PI*ui_M0_f32DtFiterCutFreqRatio/sample_freq));
+	stc_DtCfg.i32Q12_DtInitLpf = (stc_DtCfg.i32Q15_DtLpfKts*Q8(ui_M0_f32DtFiterCutFreqMin))>>11;
+	stc_DtCfg.i32Q12_DtMaxLpf = (stc_DtCfg.i32Q15_DtLpfKts*Q8(ui_M0_f32DtFiterCutFreqMax))>>11;
+	stc_DtCfg.i32Q12_DtMinLpf = stc_DtCfg.i32Q12_DtInitLpf;
+	Deadtime_Init(stc_DtCfg, &Motor0_stcDeadTimeComp);	
+}
+
+
+/**
+********************************************************************************
+** \brief motor speed low pass inital, executed in function Motor0_InitPar()
+**        Note 1: motor speed rpm lpf parameter is set as experience, use can modify it:
+**        Motor0_stcSpdLpfPar.stcSpdRpmLpfPar.i32Q12_LPFK = 2*Pi*fc/Ts (change fc)
+**        Note 2: Motor0_stcSpdLpfPar.stcSpdHzLpfPar.i32Q12_LPFK is the main filter for speed PI control
+** \param [in] none
+** \retval	none
+*******************************************************************************/
+void Motor0_SpdLpfParInit(int32_t sample_freq)
+{
+	Motor0_stcSpdLpfPar.i32Q15_SpdLpfKts = Q15((2.0f*PI*ui_M0_f32SpdHzFiterCutoffFreqRatio/sample_freq)/ \
+									(1.0f+2.0f*PI*ui_M0_f32SpdHzFiterCutoffFreqRatio/sample_freq));
+	Motor0_stcSpdLpfPar.i32Q12_SpdLpfMin = (Motor0_stcSpdLpfPar.i32Q15_SpdLpfKts*Q8(ui_M0_f32SpdHzFiterCutoffFreqMin))>>11;
+	Motor0_stcSpdLpfPar.i32Q12_SpdLpfMax = (Motor0_stcSpdLpfPar.i32Q15_SpdLpfKts*Q8(ui_M0_f32SpdHzFiterCutoffFreqMax))>>11;
+	if(Motor0_stcSpdLpfPar.i32Q12_SpdLpfMin < 1) Motor0_stcSpdLpfPar.i32Q12_SpdLpfMin = 1;
+	if(Motor0_stcSpdLpfPar.i32Q12_SpdLpfMax < 5) Motor0_stcSpdLpfPar.i32Q12_SpdLpfMax = 5;
+
+	Motor0_stcSpdLpfPar.stcSpdHzLpfPar.i32Q20_LowBits = 0;
+	Motor0_stcSpdLpfPar.stcSpdHzLpfPar.i32Q12_LPFK = Motor0_stcSpdLpfPar.i32Q12_SpdLpfMin;
+	Motor0_stcSpdLpfPar.stcSpdRpmLpfPar.i32Q20_LowBits = 0;
+	Motor0_stcSpdLpfPar.stcSpdRpmLpfPar.i32Q12_LPFK = Q12(2*PI*5/(1000));
+	if(Motor0_stcSpdLpfPar.stcSpdRpmLpfPar.i32Q12_LPFK < 1) Motor0_stcSpdLpfPar.stcSpdRpmLpfPar.i32Q12_LPFK = 1;
+}
+
+/**
+********************************************************************************
+** \brief motor power calculation inital, executed in function Motor0_InitPar()
+** \param [in] none
+** \retval	none
+*******************************************************************************/
+void Motor0_PowerCalInit(void)
+{
+	Motor0_stcPowerPar.i32Q8_PowerK = Q8(3.0f/2);
+	Motor0_stcPowerPar.i32PowerLpf = 0;
+	Motor0_stcPowerPar.i32PowerRt = 0;
+	Motor0_stcPowerPar.stcPowerLpfPar.i32Q12_LPFK = Q12(2*PI*2/(1000));
+	Motor0_stcPowerPar.stcPowerLpfPar.i32Q20_LowBits = 0;
+}
+
+/**
+********************************************************************************
+** \brief basic foc control parameters initial, executed in function Motor0_InitPar()
+** \param [in] none
+** \retval	none
+*******************************************************************************/
+void Motor0_FocBasicParInit(void)
+{
+	Motor0_stcIuvw.i32Q8_Xu = 0;
+	Motor0_stcIuvw.i32Q8_Xv = 0;
+	Motor0_stcIuvw.i32Q8_Xw = 0;
+	Motor0_stcIab.i32Q8_Xa = 0;
+	Motor0_stcIab.i32Q8_Xb = 0;
+	Motor0_stcIdq.i32Q8_Xd = 0;
+	Motor0_stcIdq.i32Q8_Xq = 0;
+	Motor0_stcIdq.i32Q12_Cos = 0;
+	Motor0_stcIdq.i32Q12_Sin = 0;
+	Motor0_stcIdqRef.i32Q8_Xd = 0;
+	Motor0_stcIdqRef.i32Q8_Xq = 0;
+	Motor0_stcIdqRef.i32Q12_Cos = 0;
+	Motor0_stcIdqRef.i32Q12_Sin = 0;
+	Motor0_stcVdqRef.i32Q8_Xd = 0;
+	Motor0_stcVdqRef.i32Q8_Xq = 0;
+	Motor0_stcVdqRef.i32Q12_Cos = 0;
+	Motor0_stcVdqRef.i32Q12_Sin = 0;
+	Motor0_stcVabRef.i32Q8_Xa = 0;
+	Motor0_stcVabRef.i32Q8_Xb = 0;
+	Motor0_stcVabReal.i32Q8_Xa = 0;
+	Motor0_stcVabReal.i32Q8_Xb = 0;
+
+	Motor0_stcRunPar.i32TargetSpdRpm = Q0(0);
+	Motor0_stcRunPar.i32Q8_EstimWmHzf = 0;
+	Motor0_stcRunPar.i32SpdRpmLpf = 0;
+	Motor0_stcRunPar.i32CmdSpdRpmMax = ui_M0_i32SpdRpmMax;
+    Motor0_stcRunPar.i32CmdSpdRpmMin = ui_M0_i32SpdRpmMin;
+	Motor0_stcRunPar.i32Q8_EstimWmHz = 0;
+	Motor0_stcRunPar.i32Q22_DeltaThetaTs = 0; 
+	Motor0_stcRunPar.i32Q22_DeltaThetaKTs = Q22(1.0f*ui_M0_i32PolePairs/ui_M0_i32CurrentCarryFreq);
+	Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Q8(ui_M0_f32CloseLoopTargetSpdHz);
+	Motor0_stcRunPar.i32Q22_TargetSpeedWmHz = Q22(ui_M0_f32CloseLoopTargetSpdHz);
+	Motor0_stcRunPar.i32Q22_TargetWmIncTs = Q22(ui_M0_f32SpdAccHz/1000/20); // 1ms/20 timer change
+	Motor0_stcRunPar.i32Q22_TargetWmDecTs = Q22(ui_M0_f32SpdDecHz/1000/20); // 1ms/20 timer change
+
+	Motor0_stcRunPar.i32Q22_ElecAngle = Q22(ui_M0_f32StartupAngle);
+	Motor0_stcRunPar.u8SpeedPiEn = 0;
+	Motor0_stcRunPar.u8StartupCompleteFlag = 0;
+	Motor0_stcRunPar.u8RunningStage = MOTOR_START_BSCCharge;
+	Motor0_stcRunPar.u8RunningLevel = ui_M0_u8RunLevel;
+	Motor0_stcRunPar.u8CloseLoopFlag = 0;
+	Motor0_stcRunPar.u8ChangeSpeedEn = 0;
+	Motor0_stcRunPar.u8ChangePiParEn = 0;
+	Motor0_stcRunPar.u8RunMode = 0;
+	Motor0_stcRunPar.u8PosCompleteFlag = 0;
+	Motor0_stcRunPar.i32Q8CmdIqRefMax = Q8(ui_M0_f32CloseLoopIsMaxA);
+
+	Motor0_stcSoftTimer.u32Timer0 = 0;
+	Motor0_stcSoftTimer.u32Timer1 = 0;
+}
+/**
+********************************************************************************
+** \brief basic foc control parameters initial, executed in function Motor0_InitPar()
+** \param [in] none
+** \retval	none
+*******************************************************************************/
+uint16_t debugShiftValue = 1;
+int32_t i32AngleAddValue = 1;
+void Motor0_AngleSensorInit(void)
+{
+	stc_AngleSensor_Cfig_t Angle_stcCfg;
+	Angle_stcCfg.i16Q8_AngleTestVqRef = Q8(1);
+	Angle_stcCfg.i32Q22_AngleTestDeltaThetaTs = Motor0_stcRunPar.i32Q22_DeltaThetaKTs>>6;
+	Angle_stcCfg.i32Q8_SpeedCalculateFactor = Q16(ui_M0_i32CurrentCarryFreq)/ANGLE_RANGE;//carryFre<33K//Q8(ui_M0_i32CurrentCarryFreq);//60*ui_M0_i32CurrentCarryFreq;
+	Angle_stcCfg.i32AngleOffsetValueCW = ui_M0_i32AngleSenOffsetAngleCW;
+	Angle_stcCfg.i32AngleOffsetValueCCW = ui_M0_i32AngleSenOffsetAngleCCW;
+	Angle_stcCfg.i32_OneCycleAngle = ANGLE_RANGE/ui_M0_i32PolePairs;
+	Angle_stcCfg.i32_AngleToElecAngle = Q22(1)/Angle_stcCfg.i32_OneCycleAngle;//Q22*Q8/i32Q8_OneCycleAngle
+	Angle_stcCfg.i32SpeedShift = 1<<debugShiftValue;
+	Angle_stcCfg.i32PosCtrlMaxSpeed = ui_M0_i32AngleSenPosCtrlMaxSpeed;
+	Angle_stcCfg.i32PosCtrlMinSpeed = ui_M0_i32AngleSenPosCtrlMinSpeed;
+	Angle_stcCfg.i32PosAngleAccuracy = ui_M0_i32AngleSenPosAccuracy;
+	Angle_stcCfg.u8PosCtrlDirection = Motor0_stcRunPar.u8RunDir;//ui_M0_u8RunDir;
+	//Angle_stcCfg.i32PosBrakeDiff = ui_M1_i32AngleSenPosBrakeDiff;
+	Angle_stcCfg.i32PosProtectCntRef = ui_M0_i32AngleSenPosProtectCnt;
+	Angle_stcCfg.i32Q8PosCtrlStopSpeedHz = Q8(ui_M0_i32AngleSenPosStopSpeed);
+	Angle_stcCfg.i32Q12PosAngleAddValue = Q12(i32AngleAddValue);
+	AngleSensor_Init(&Motor0_stcAngleFactor,&Motor0_stcAngleSensor, Angle_stcCfg);
+}
+
+/**
+********************************************************************************
+** \brief inital all necessary motor control variable and function
+**         1. function is executed in Motor0_Start() and before while loop
+**         2. Motor0_StartupInit() should be execute at the end of this function
+** \param [in] none
+** \retval	none
+*******************************************************************************/
+void Motor0_InitPar(void)
+{
+	/* foc basic process variable init */
+	Motor0_FocBasicParInit();
+	/* angle sensor*/
+	Motor0_AngleSensorInit();
+
+	/* svpwm init */
+	Motor0_SVMInit();
+
+	
+	/* dead time compensation init */
+	Motor0_DeadTimeCompensateInit(ui_M0_i32CurrentCarryFreq);
+
+	/* pid init */
+	Motor0_PidInit();
+
+	
+	/* FOC dq voltage and current limit control init */
+	CV0_LimitInit();
+	
+	/* estimate speed lpf parameter init*/
+	Motor0_SpdLpfParInit(ui_M0_i32CurrentCarryFreq);
+
+	/* Power calculate init*/
+	Motor0_PowerCalInit();
+	
+	/* systic timer */
+	Timer_Init();
+	
+	/* protect inital */
+	Motor0_ProtectInit(ui_M0_i32CurrentCarryFreq);
+
+	/* power-speed limitation */
+	Motor0_PowerSpdLimitInit();
+	
+	/* startup init*/
+	Motor0_StartupInit(&Motor0_stcStartup, ui_M0_i32CurrentCarryFreq);
+
+	/* adc sample init*/
+	Adc_M0_InitPar(ui_M0_i32CurrentCarryFreq);
+
+	/* button init*/
+	//ButtonsInit(&Button_Set);
+}
+
+/**
+********************************************************************************
+** \brief motor start control: function is executed in while loop
+**         1. when Motor0_stcRunPar.u8Status = MOTOR_INIT, this function will execute
+**         2. when completed the motor stopping process, u8Status = MOTOR_RUNNING
+**         3. during motor start process, all necessary function and variable will be re-initialed
+**         4. AD middel offset check will be re-deteced after inital all parameters
+** \param [in] none
+** \retval	 Motor0_stcRunPar.u8Status
+*******************************************************************************/
+void Motor0_Start(void) 
+{
+    static uint8_t FalutIO_HighLevelCount = 0;
+    static uint8_t FalutIO_LowLevelCount = 0;
+    if(Motor0_stcRunPar.u8InitStage == 0) 
+    {
+    	#if(MOTOR0_TRAP_EN == TRUE)
+        if(true ==PWM_M0_TrapClear())
+		#else
+		if(MCU_FO_InputRead() == TRUE)  // here add code for extern GPIO interrupt
+		#endif
+        {
+            if(++FalutIO_HighLevelCount > 5)
+            {
+                FalutIO_HighLevelCount = 0;
+				FalutIO_LowLevelCount = 0;
+                Motor0_stcRunPar.u8InitStage = 1;
+            }
+        }
+        else
+        {
+            if(FalutIO_LowLevelCount++ > 2) 
+            {
+                FalutIO_LowLevelCount = 0;
+				FalutIO_HighLevelCount = 0;
+				PWM_M0_OutputDisable();
+                Motor0_stcRunPar.u32ErrorType |= ERROR_HWOC;
+            }
+        }
+    }
+	else if(Motor0_stcRunPar.u8InitStage == 1) 
+	{
+		Motor0_InitPar();
+		Motor0_stcRunPar.u8InitStage = 2;
+	} 
+	else if(Motor0_stcRunPar.u8InitStage == 2) 
+	{
+		if(Adc_M0_u8Status == SENSOR_RUNNING)
+		{
+			if(true == PWM_M0_OutputEnable())
+			{
+				Motor0_stcRunPar.u8InitStage = 0;
+				Motor0_stcRunPar.u8Status = MOTOR_RUNNING;
+				Motor0_stcRunPar.u8ControlDoingFlag = TRUE;
+			}
+			else
+			{
+				 Motor0_stcRunPar.u32ErrorType |= ERROR_HWOC;
+			}
+		}
+	}
+}
+
+/**
+********************************************************************************
+** \brief decrease stop timer in 1ms timer event
+**     
+** \param [in] none
+** \retval	 Motor0_stcRunPar.u32BrakeTime
+*******************************************************************************/
+uint8_t Flag1ms_ForMotorStop; // for special Iqref = 0 control
+void Motor0_StopTimerDec(void)
+{
+	if(Motor0_stcRunPar.u32BrakeTime != 0 ) Motor0_stcRunPar.u32BrakeTime--;
+	Flag1ms_ForMotorStop = 1;
+}
+
+/**
+********************************************************************************
+** \brief motor stop control: function is executed in while loop
+**         1. when Motor0_stcRunPar.u8Status = MOTOR_STOPPING, this function will execute
+**         2. when completed the motor stopping process, u8Status = MOTOR_STOP
+**         3. motor stop has different mode: speed down and stop, direct brake stop, direct pwm off stop
+**         4. speed down stop process has over timer check protect
+**         5. when motor need catch spin or revise direction, Motor0_SpdSetCmd will hand this logical control
+** \param [in] none
+** \retval	 Motor0_stcRunPar.u32BrakeTime
+*******************************************************************************/
+void Motor0_Stop(void)
+{		
+	/** u8StopStage = 0: select stop mode **/
+	if(Motor0_stcRunPar.u8StopStage == 0)
+	{
+		#if (HARDWARE_BOARD_TEST == FALSE)
+		if(Motor0_stcRunPar.i32SpdRpmLpf < ui_M0_u16StopNormalDownSpdRpm || (Motor0_stcRunPar.u32ErrorType != ERROR_NONE) || \
+			(Motor0_stcSpdSet.cSpdStopBrakeFlag == MOTOR_STOP_BRAKE))
+		{
+			if(ui_M0_u8PwmStopIqZero != 0)
+			{
+				Motor0_stcRunPar.u8StopStage = 2;
+			}
+			else
+			{
+				Motor0_stcRunPar.u8StopStage = 3;
+			}
+			if(Motor0_stcRunPar.u32ErrorType != ERROR_NONE)
+			{
+				Motor0_stcRunPar.i32CmdSpdRpm = 0;
+			}
+		}
+		else
+		{
+			Motor0_stcRunPar.u32BrakeTime = ui_M0_u32StopNormalDownOTimeMs;
+			Motor0_stcRunPar.u8StopStage = 1;
+		}
+		#else
+		Motor0_stcRunPar.u32BrakeTime = 0;
+		Motor0_stcRunPar.u8StopStage = 4;
+		Motor0_stcRunPar.u8ControlDoingFlag = 0;
+		#endif
+	}
+	/** u8StopStage = 1: motor speed down to ui_M0_u16StopNormalDownSpdRpm **/
+	if(Motor0_stcRunPar.u8StopStage == 1) 
+	{
+		uint16_t StopMaxSpd;
+		if(Motor0_stcSpdSet.cSpdStopInvDirFlag == 0)
+		{
+			StopMaxSpd = ui_M0_u16StopNormalDownSpdRpm;
+		}
+		else // InvDir stop speed down max speed
+		{
+			StopMaxSpd = ui_M0_u16StopInvDirDownSpdRpm;
+		}
+		if(Motor0_stcRunPar.i32SpdRpmLpf < StopMaxSpd)
+		{
+			if(ui_M0_u8PwmStopIqZero == 0)
+			{
+				Motor0_stcRunPar.u8StopStage = 3;
+			}
+			else
+			{
+				Motor0_stcRunPar.u8StopStage = 2;
+			}
+		}
+		if((Motor0_stcRunPar.u32BrakeTime == 0) || (Motor0_stcRunPar.u32ErrorType != 0))
+		{
+			Motor0_stcRunPar.u8StopStage = 3;
+		}
+	}
+    
+    if(Motor0_stcRunPar.u8StopStage == 2)
+    {
+        if((Motor0_stcRunPar.u32ErrorType  == ERROR_LOCK) || (Motor0_stcRunPar.u32ErrorType  == ERROR_NONE))
+        {
+           Motor0_stcRunPar.u8SpeedPiEn = 0;
+           //Motor0_stcFieldWeaken.u8En = 0;
+          // Motor0_stcFieldWeaken.u8Exe = 0;
+           if(Flag1ms_ForMotorStop == 1)
+           {
+               Flag1ms_ForMotorStop = 0;
+               if(Motor0_stcIdqRef.i32Q8_Xq > 0)
+               {
+                 Motor0_stcIdqRef.i32Q8_Xq --;
+               }
+           }
+		   Motor0_stcIdqRef.i32Q8_Xq = 0;
+           if((Motor0_stcIdqRef.i32Q8_Xq == 0) && (Motor0_stcIdqRef.i32Q8_Xd == 0))
+           {
+              Motor0_stcRunPar.u8StopStage = 3;
+           } 
+        }
+        else
+        {
+            Motor0_stcRunPar.u8StopStage = 3;
+        }
+    }
+	
+	/** u8StopStage = 3: pwm off and pwm brake and delay time check **/
+	if(Motor0_stcRunPar.u8StopStage == 3)
+	{
+		Motor0_stcRunPar.u8ControlDoingFlag = 0;
+		if(Motor0_stcRunPar.u32ErrorType != 0)
+		{
+			if(ui_M0_u8StopFaultMode == MOTOR_STOP_BRAKE) 
+			{
+				PWM_M0_OutputBrake();
+			} 
+			else
+			{
+				PWM_M0_OutputDisable();
+			}
+		}
+		else
+		{
+			if(Motor0_stcSpdSet.cSpdStopBrakeFlag == MOTOR_STOP_BRAKE)
+			{
+				PWM_M0_OutputBrake();
+			} 
+			else
+			{
+				PWM_M0_OutputDisable();
+			}
+		}
+		if(Motor0_stcSpdSet.cSpdStopInvDirFlag == 0)
+		{
+			Motor0_stcRunPar.u32BrakeTime = ui_M0_u8StopEndDelayTimeMs;
+		}
+		else
+		{
+			Motor0_stcRunPar.u32BrakeTime = ui_M0_u16StopInvDirEndDelayTimeMs;
+		}
+		Motor0_stcRunPar.i32Q8_EstimWmHzf = 0;
+		Motor0_stcRunPar.i32Q8_EstimWmHz = 0;
+		Motor0_stcRunPar.i32TargetSpdRpm  = 0;
+		Motor0_stcRunPar.i32SpdRpmLpf = 0;
+		Motor0_stcRunPar.u8StopStage = 4;
+	}
+	
+	/** u8StopStage = 4: delay a time to set motor stop status and exit stop process **/
+	if(Motor0_stcRunPar.u8StopStage == 4)
+	{
+		if(Motor0_stcRunPar.u32BrakeTime == 0)
+		{
+			PWM_M0_OutputDisable();
+			Motor0_stcRunPar.u8Status = MOTOR_STOP;
+			Motor0_stcRunPar.i32Q8_EstimWmHzf = 0;
+			Motor0_stcRunPar.i32Q8_EstimWmHz = 0;
+			Motor0_stcRunPar.i32TargetSpdRpm  = 0;
+			Motor0_stcRunPar.i32SpdRpmLpf = 0;
+			Motor0_stcRunPar.u8StopStage = 0;
+			Motor0_stcSpdSet.cSpdStopInvDirFlag = 0;
+			Motor0_stcSpdSet.cSpdStopBrakeFlag = 0;
+			Motor0_stcSpdSet.i32CmdSpd = 0;
+			Motor0_stcPowerPar.i32PowerLpf = 0;
+			//Motor0_stcRunPar.i32CmdSpdRpm = 0; //for compressor 
+		}
+	}
+}

@@ -1,0 +1,1274 @@
+###############################################################################
+#
+# IAR ELF Linker V8.40.1.212/W32 for ARM                  11/Mar/2026  17:30:11
+# Copyright 2007-2019 IAR Systems AB.
+#
+#    Output file  =
+#        E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Exe\XMC4800ServoMotor.elf
+#    Map file     =
+#        E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\List\XMC4800ServoMotor.map
+#    Command line =
+#        -f C:\Users\ZZK-03~1\AppData\Local\Temp\EWE7D6.tmp
+#        ("E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\adc_sample.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\chip_init.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\clock_xmc4.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\clock_xmc4_conf.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\coeappl.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\coordinate_transform.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\cpu_ctrl_xmc4.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\cpu_ctrl_xmc4_conf.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\customer_interface.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\DAVE.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\digital_io.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\digital_io_conf.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\e_eeprom_xmc4.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\e_eeprom_xmc4_conf.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\ecat_ssc.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\ecat_ssc_conf.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\ecatappl.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\ecatcoe.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\ecatslv.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\event_detector.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\event_detector_conf.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\event_generator.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\event_generator_conf.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\filter.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\global_ccu4.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\global_ccu4_conf.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\global_ccu8.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\global_ccu8_conf.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\interrupt.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\interrupt_conf.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\isr.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\limitation.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\mailbox.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\main.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\math.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\motor_ctrl.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\motor_ctrlInit.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\objdef.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\pid.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\power_speed_limitation.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\probe_scope.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\pwm_ccu8.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\pwm_ccu8_conf.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\sdoserv.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\speed_set.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\spi_master.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\spi_master_conf.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\startup_XMC4800.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\system_XMC4800.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\systimer.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\systimer_conf.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\timer.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\timer_conf.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\timer_event.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\vadc_global_config.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\vadc_global_config_conf.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\vadc_group_config.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\vadc_group_config_conf.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc4_eru.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc4_flash.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc4_gpio.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc4_rtc.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc4_scu.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc_can.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc_ccu4.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc_ccu8.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc_common.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc_dac.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc_dma.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc_dsd.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc_ebu.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc_ecat.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc_eru.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\XMC_ESC.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc_eschw.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc_eth_mac.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc_eth_phy_dp83848.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc_eth_phy_ksz8031rnl.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc_eth_phy_ksz8081rnb.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc_fce.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc_gpio.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc_hrpwm.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc_i2c.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc_i2s.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc_ledts.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc_posif.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc_rtc.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc_sdmmc.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc_spi.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc_uart.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc_usbd.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc_usbh.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc_usic.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc_vadc.o"
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\xmc_wdt.o"
+#        --no_out_extension -o
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Exe\XMC4800ServoMotor.elf"
+#        --map
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\List\XMC4800ServoMotor.map"
+#        --config D:\IAR_EWARM\arm\config\linker\Infineon\XMC4800xxxxx2048.icf
+#        --semihosting
+#        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\User\XMC4800ServoMotor.a"
+#        --entry __iar_program_start --vfe --text_out locale)
+#
+###############################################################################
+
+*******************************************************************************
+*** RUNTIME MODEL ATTRIBUTES
+***
+
+CppFlavor       = *
+__Heap_Handler  = DLMalloc
+__SystemLibrary = DLib
+__dlib_version  = 6
+
+
+*******************************************************************************
+*** HEAP SELECTION
+***
+
+The advanced heap was selected because the application calls memory
+allocation functions outside of system library functions, and there
+are calls to deallocation functions in the application.
+
+
+*******************************************************************************
+*** PLACEMENT SUMMARY
+***
+
+"A0":  place at address 0x800'0000 { ro section .intvec };
+"P1":  place in [from 0x0 to 0x0] |
+                [from 0x800'0000 to 0x81f'ffff] { ro };
+define block CSTACK with size = 2K, alignment = 8 { };
+define block HEAP with size = 4K, alignment = 8 { };
+"P3":  place in [from 0x1ffe'8000 to 0x1fff'ffff] |
+                [from 0x2000'0000 to 0x2001'ffff repeat 2] {
+          rw, block CSTACK, block HEAP };
+initialize by copy { rw };
+
+No sections matched the following patterns:
+
+  ro section application_specific_ro  in "P2"
+  rw section application_specific_rw  in "P4"
+
+
+  Section            Kind         Address    Size  Object
+  -------            ----         -------    ----  ------
+"A0":                                       0x200
+  .intvec            ro code   0x800'0000   0x200  startup_XMC4800.o [1]
+                             - 0x800'0200   0x200
+
+"P1":                                      0xa51f
+  Veneer             ro code   0x800'0200     0x8  - Linker created -
+  Veneer             ro code   0x800'0208     0x8  - Linker created -
+  Veneer             ro code   0x800'0210     0x8  - Linker created -
+  Veneer             ro code   0x800'0218     0x8  - Linker created -
+  Veneer             ro code   0x800'0220     0x8  - Linker created -
+  Veneer             ro code   0x800'0228     0x8  - Linker created -
+  Veneer             ro code   0x800'0230     0x8  - Linker created -
+  .text              ro code   0x800'0238  0x5fae  adc_sample.o [1]
+  .text              ro code   0x800'61e6    0x3a  zero_init3.o [5]
+  .text              ro code   0x800'6220    0xd8  FltMul.o [4]
+  .text              ro code   0x800'62f8    0x2a  FltToS32.o [4]
+  .text              ro code   0x800'6324    0x24  FltCmpGe.o [4]
+  .text              ro code   0x800'6348    0xa6  ABImemcpy.o [5]
+  .text              ro code   0x800'63f0    0x68  memcmp.o [5]
+  .text              ro code   0x800'6458     0x2  adc_sample.o [1]
+  Veneer             ro code   0x800'645c     0x8  - Linker created -
+  .text              ro code   0x800'6464   0x9a8  angle_sensor.o [2]
+  .text              ro code   0x800'6e0c    0x1c  FltCmpEq.o [4]
+  .text              ro code   0x800'6e28    0xfc  FltDiv.o [4]
+  .text              ro code   0x800'6f24    0x24  S32ToFlt.o [4]
+  .text              ro code   0x800'6f48    0xe2  FltAdd.o [4]
+  .text              ro code   0x800'702c    0x1c  U32ToFlt.o [4]
+  .text              ro code   0x800'7048    0x1a  U32ToDbl.o [4]
+  .text              ro code   0x800'7064    0x22  S32ToDbl.o [4]
+  .text              ro code   0x800'7088   0x246  DblDiv.o [4]
+  .text              ro code   0x800'72d0   0x1a2  DblMul.o [4]
+  .text              ro code   0x800'7474    0x3a  DblToS32.o [4]
+  .text              ro code   0x800'74b0    0x84  adc_sample.o [1]
+  .text              ro code   0x800'7534    0x74  FltSub.o [4]
+  .rodata            const     0x800'75a8   0x204  adc_sample.o [1]
+  .text              ro code   0x800'77ac   0x1ec  lz77_init.o [5]
+  .text              ro code   0x800'7998     0x6  abort.o [3]
+  .text              ro code   0x800'79a0    0x14  exit.o [6]
+  .text              ro code   0x800'79b4   0x198  adc_sample.o [1]
+  .rodata            const     0x800'7b4c   0x164  adc_sample.o [1]
+  .rodata            const     0x800'7cb0   0x100  adc_sample.o [1]
+  .rodata            const     0x800'7db0   0x100  adc_sample.o [1]
+  .rodata            const     0x800'7eb0    0xc8  adc_sample.o [1]
+  .rodata            const     0x800'7f78    0xc0  adc_sample.o [1]
+  .rodata            const     0x800'8038    0xc0  adc_sample.o [1]
+  .rodata            const     0x800'80f8    0xac  adc_sample.o [1]
+  .rodata            const     0x800'81a4    0xa0  adc_sample.o [1]
+  .rodata            const     0x800'8244    0x90  adc_sample.o [1]
+  .rodata            const     0x800'82d4    0x90  adc_sample.o [1]
+  .rodata            const     0x800'8364    0x90  adc_sample.o [1]
+  .rodata            const     0x800'83f4    0x90  adc_sample.o [1]
+  .rodata            const     0x800'8484    0x8c  adc_sample.o [1]
+  .rodata            const     0x800'8510    0x8c  adc_sample.o [1]
+  .rodata            const     0x800'859c    0x50  adc_sample.o [1]
+  .rodata            const     0x800'85ec    0x50  adc_sample.o [1]
+  .rodata            const     0x800'863c    0x50  adc_sample.o [1]
+  .rodata            const     0x800'868c    0x50  adc_sample.o [1]
+  .rodata            const     0x800'86dc    0x48  angle_sensor.o [2]
+  .rodata            const     0x800'8724    0x40  adc_sample.o [1]
+  .rodata            const     0x800'8764    0x3c  adc_sample.o [1]
+  .text              ro code   0x800'87a0    0x28  data_init.o [5]
+  .iar.init_table    const     0x800'87c8    0x2c  - Linker created -
+  .rodata            const     0x800'87f4    0x20  adc_sample.o [1]
+  .text              ro code   0x800'8814    0x1e  cmain.o [5]
+  .text              ro code   0x800'8832     0x4  low_level_init.o [3]
+  .text              ro code   0x800'8836     0x4  exit.o [3]
+  .text              ro code   0x800'883c     0xa  cexit.o [5]
+  .rodata            const     0x800'8848    0x1c  adc_sample.o [1]
+  .rodata            const     0x800'8864    0x1c  adc_sample.o [1]
+  .text              ro code   0x800'8880    0x18  startup_XMC4800.o [1]
+  .rodata            const     0x800'8898    0x14  adc_sample.o [1]
+  .rodata            const     0x800'88ac    0x14  adc_sample.o [1]
+  .rodata            const     0x800'88c0    0x14  adc_sample.o [1]
+  .rodata            const     0x800'88d4    0x14  adc_sample.o [1]
+  .rodata            const     0x800'88e8    0x14  adc_sample.o [1]
+  .rodata            const     0x800'88fc    0x14  adc_sample.o [1]
+  .rodata            const     0x800'8910    0x14  adc_sample.o [1]
+  .rodata            const     0x800'8924    0x14  adc_sample.o [1]
+  .rodata            const     0x800'8938    0x14  adc_sample.o [1]
+  .rodata            const     0x800'894c    0x14  adc_sample.o [1]
+  .rodata            const     0x800'8960    0x14  adc_sample.o [1]
+  .rodata            const     0x800'8974    0x14  adc_sample.o [1]
+  .rodata            const     0x800'8988    0x14  adc_sample.o [1]
+  .rodata            const     0x800'899c    0x10  adc_sample.o [1]
+  .rodata            const     0x800'89ac    0x10  adc_sample.o [1]
+  .rodata            const     0x800'89bc    0x10  adc_sample.o [1]
+  .rodata            const     0x800'89cc    0x10  adc_sample.o [1]
+  .rodata            const     0x800'89dc    0x10  adc_sample.o [1]
+  .rodata            const     0x800'89ec     0xc  adc_sample.o [1]
+  .rodata            const     0x800'89f8     0xc  adc_sample.o [1]
+  .rodata            const     0x800'8a04     0xc  adc_sample.o [1]
+  .rodata            const     0x800'8a10     0xc  adc_sample.o [1]
+  .rodata            const     0x800'8a1c     0xc  adc_sample.o [1]
+  .rodata            const     0x800'8a28     0xc  adc_sample.o [1]
+  .rodata            const     0x800'8a34     0xc  adc_sample.o [1]
+  .rodata            const     0x800'8a40     0xc  adc_sample.o [1]
+  .rodata            const     0x800'8a4c     0xc  adc_sample.o [1]
+  .rodata            const     0x800'8a58     0xc  adc_sample.o [1]
+  .rodata            const     0x800'8a64     0xc  adc_sample.o [1]
+  .rodata            const     0x800'8a70     0xc  adc_sample.o [1]
+  .rodata            const     0x800'8a7c     0xc  adc_sample.o [1]
+  .rodata            const     0x800'8a88     0xc  adc_sample.o [1]
+  .rodata            const     0x800'8a94     0xc  adc_sample.o [1]
+  .rodata            const     0x800'8aa0     0xc  adc_sample.o [1]
+  .rodata            const     0x800'8aac     0xc  adc_sample.o [1]
+  .rodata            const     0x800'8ab8     0xc  adc_sample.o [1]
+  .rodata            const     0x800'8ac4     0xc  adc_sample.o [1]
+  .text              ro code   0x800'8ad0     0xc  cstartup_M.o [5]
+  .rodata            const     0x800'8adc     0x8  adc_sample.o [1]
+  .rodata            const     0x800'8ae4     0x8  adc_sample.o [1]
+  .rodata            const     0x800'8aec     0x8  adc_sample.o [1]
+  .rodata            const     0x800'8af4     0x8  adc_sample.o [1]
+  .rodata            const     0x800'8afc     0x8  adc_sample.o [1]
+  .rodata            const     0x800'8b04     0x8  adc_sample.o [1]
+  .rodata            const     0x800'8b0c     0x8  adc_sample.o [1]
+  .rodata            const     0x800'8b14     0x8  adc_sample.o [1]
+  .rodata            const     0x800'8b1c     0x8  adc_sample.o [1]
+  .rodata            const     0x800'8b24     0x8  adc_sample.o [1]
+  .rodata            const     0x800'8b2c     0x8  adc_sample.o [1]
+  .rodata            const     0x800'8b34     0x8  adc_sample.o [1]
+  .rodata            const     0x800'8b3c     0x8  adc_sample.o [1]
+  .rodata            const     0x800'8b44     0x8  adc_sample.o [1]
+  .rodata            const     0x800'8b4c     0x8  adc_sample.o [1]
+  .rodata            const     0x800'8b54     0x8  adc_sample.o [1]
+  .rodata            const     0x800'8b5c     0x4  adc_sample.o [1]
+  .rodata            const     0x800'8b60     0x4  adc_sample.o [1]
+  .rodata            const     0x800'8b64     0x4  adc_sample.o [1]
+  .rodata            const     0x800'8b68     0x4  adc_sample.o [1]
+  .rodata            const     0x800'8b6c     0x4  adc_sample.o [1]
+  .rodata            const     0x800'8b70     0x4  adc_sample.o [1]
+  .rodata            const     0x800'8b74     0x4  adc_sample.o [1]
+  .rodata            const     0x800'8b78     0x4  adc_sample.o [1]
+  .rodata            const     0x800'8b7c     0x4  adc_sample.o [1]
+  .rodata            const     0x800'8b80     0x4  adc_sample.o [1]
+  .rodata            const     0x800'8b84     0x4  adc_sample.o [1]
+  .rodata            const     0x800'8b88     0x4  adc_sample.o [1]
+  .rodata            const     0x800'8b8c     0x4  adc_sample.o [1]
+  .rodata            const     0x800'8b90     0x4  adc_sample.o [1]
+  .text              ro code   0x800'8b94     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8b98     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8b9c     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8ba0     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8ba4     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8ba8     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8bac     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8bb0     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8bb4     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8bb8     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8bbc     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8bc0     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8bc4     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8bc8     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8bcc     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8bd0     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8bd4     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8bd8     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8bdc     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8be0     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8be4     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8be8     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8bec     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8bf0     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8bf4     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8bf8     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8bfc     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c00     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c04     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c08     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c0c     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c10     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c14     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c18     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c1c     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c20     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c24     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c28     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c2c     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c30     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c34     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c38     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c3c     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c40     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c44     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c48     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c4c     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c50     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c54     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c58     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c5c     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c60     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c64     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c68     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c6c     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c70     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c74     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c78     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c7c     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c80     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c84     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c88     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c8c     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c90     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c94     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c98     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8c9c     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8ca0     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8ca4     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8ca8     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8cac     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8cb0     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8cb4     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8cb8     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8cbc     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8cc0     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8cc4     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8cc8     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8ccc     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8cd0     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8cd4     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8cd8     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8cdc     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8ce0     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8ce4     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8ce8     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8cec     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8cf0     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8cf4     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8cf8     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8cfc     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8d00     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8d04     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8d08     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8d0c     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8d10     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8d14     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8d18     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8d1c     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8d20     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8d24     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8d28     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8d2c     0x4  startup_XMC4800.o [1]
+  .text              ro code   0x800'8d30     0x4  startup_XMC4800.o [1]
+  .rodata            const     0x800'8d34     0x0  zero_init3.o [5]
+  .rodata            const     0x800'8d34     0x0  lz77_init.o [5]
+  Initializer bytes  const     0x800'8d34  0x19eb  <for P3 s0>
+                             - 0x800'a71f  0xa51f
+
+"P3", part 1 of 3:                         0x34e3
+  P3 s0                       0x1ffe'8000  0x34e3  <Init block>
+    .data            inited   0x1ffe'8000  0x1368  adc_sample.o [1]
+    Veneer           inited   0x1ffe'9368     0x8  - Linker created -
+    Veneer           inited   0x1ffe'9370     0x8  - Linker created -
+    Veneer           inited   0x1ffe'9378     0x8  - Linker created -
+    Veneer           inited   0x1ffe'9380     0x8  - Linker created -
+    Veneer           inited   0x1ffe'9388     0x8  - Linker created -
+    Veneer           inited   0x1ffe'9390     0x8  - Linker created -
+    .textrw          inited   0x1ffe'9398  0x11fc  adc_sample.o [1]
+    .textrw          inited   0x1ffe'a594   0xa3c  angle_sensor.o [2]
+    .data            inited   0x1ffe'afd0   0x354  adc_sample.o [1]
+    .data            inited   0x1ffe'b324    0x34  adc_sample.o [1]
+    .data            inited   0x1ffe'b358    0x34  adc_sample.o [1]
+    .data            inited   0x1ffe'b38c    0x34  adc_sample.o [1]
+    .data            inited   0x1ffe'b3c0    0x34  adc_sample.o [1]
+    .data            inited   0x1ffe'b3f4    0x24  adc_sample.o [1]
+    .data            inited   0x1ffe'b418    0x24  adc_sample.o [1]
+    .data            inited   0x1ffe'b43c    0x18  adc_sample.o [1]
+    .data            inited   0x1ffe'b454    0x14  adc_sample.o [1]
+    .data            inited   0x1ffe'b468    0x10  adc_sample.o [1]
+    .data            inited   0x1ffe'b478    0x10  adc_sample.o [1]
+    .data            inited   0x1ffe'b488     0x8  adc_sample.o [1]
+    .data            inited   0x1ffe'b490     0x8  adc_sample.o [1]
+    .data            inited   0x1ffe'b498     0x8  adc_sample.o [1]
+    .data            inited   0x1ffe'b4a0     0x8  adc_sample.o [1]
+    .data            inited   0x1ffe'b4a8     0x8  adc_sample.o [1]
+    .data            inited   0x1ffe'b4b0     0x4  adc_sample.o [1]
+    .data            inited   0x1ffe'b4b4     0x4  adc_sample.o [1]
+    .data            inited   0x1ffe'b4b8     0x4  adc_sample.o [1]
+    .data            inited   0x1ffe'b4bc     0x4  adc_sample.o [1]
+    .data            inited   0x1ffe'b4c0     0x4  adc_sample.o [1]
+    .data            inited   0x1ffe'b4c4     0x4  adc_sample.o [1]
+    .data            inited   0x1ffe'b4c8     0x4  adc_sample.o [1]
+    .data            inited   0x1ffe'b4cc     0x4  adc_sample.o [1]
+    .data            inited   0x1ffe'b4d0     0x4  adc_sample.o [1]
+    .data            inited   0x1ffe'b4d4     0x4  adc_sample.o [1]
+    .data            inited   0x1ffe'b4d8     0x4  adc_sample.o [1]
+    .data            inited   0x1ffe'b4dc     0x2  adc_sample.o [1]
+    .data            inited   0x1ffe'b4de     0x2  adc_sample.o [1]
+    .data            inited   0x1ffe'b4e0     0x2  adc_sample.o [1]
+    .data            inited   0x1ffe'b4e2     0x1  adc_sample.o [1]
+                            - 0x1ffe'b4e3  0x34e3
+
+"P3", part 2 of 3:                         0x1120
+  .bss               zero     0x1ffe'b4e4  0x1000  adc_sample.o [1]
+  .bss               zero     0x1ffe'c4e4    0xe4  angle_sensor.o [2]
+  .bss               zero     0x1ffe'c5c8    0x18  angle_sensor.o [2]
+  .bss               zero     0x1ffe'c5e0     0xc  adc_sample.o [1]
+  .bss               zero     0x1ffe'c5ec     0xc  adc_sample.o [1]
+  .bss               zero     0x1ffe'c5f8     0x4  adc_sample.o [1]
+  .bss               zero     0x1ffe'c5fc     0x4  adc_sample.o [1]
+  .bss               zero     0x1ffe'c600     0x2  adc_sample.o [1]
+  .bss               zero     0x1ffe'c602     0x1  adc_sample.o [1]
+  .bss               zero     0x1ffe'c603     0x1  adc_sample.o [1]
+                            - 0x1ffe'c604  0x1120
+
+"P3", part 3 of 3:                          0x814
+  .noinit            uninit   0x1ffe'c604    0x10  adc_sample.o [1]
+  .noinit            uninit   0x1ffe'c614     0x4  adc_sample.o [1]
+  CSTACK                      0x1ffe'c618   0x800  <Block>
+    CSTACK           uninit   0x1ffe'c618   0x800  <Block tail>
+                            - 0x1ffe'ce18   0x814
+
+Unused ranges:
+
+         From           To       Size
+         ----           --       ----
+          0x0          0x0        0x1
+   0x800'a71f   0x81f'ffff  0x1f'58e1
+  0x1ffe'b4e3  0x1ffe'b4e3        0x1
+  0x1ffe'ce18  0x1fff'ffff   0x1'31e8
+  0x2000'0000  0x2001'ffff   0x2'0000
+  0x2002'0000  0x2003'ffff   0x2'0000
+
+
+*******************************************************************************
+*** INIT TABLE
+***
+
+          Address      Size
+          -------      ----
+Zero (__iar_zero_init3)
+    1 destination range, total size 0x1120:
+          0x1ffe'b4e4  0x1120
+
+Copy/lz77 (__iar_lz77_init3)
+    1 source range, total size 0x19eb (49% of destination):
+           0x800'8d34  0x19eb
+    1 destination range, total size 0x34e3:
+          0x1ffe'8000  0x34e3
+
+
+
+*******************************************************************************
+*** MODULE SUMMARY
+***
+
+    Module             ro code  rw code  ro data  rw data
+    ------             -------  -------  -------  -------
+command line/config:
+    -----------------------------------------------------
+    Total:
+
+E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj: [1]
+    adc_sample.o        25'036    4'604    9'767   10'419
+    startup_XMC4800.o      952
+    -----------------------------------------------------
+    Total:              25'988    4'604    9'767   10'419
+
+XMC4800ServoMotor.a: [2]
+    angle_sensor.o       2'472    2'620    1'356      252
+    -----------------------------------------------------
+    Total:               2'472    2'620    1'356      252
+
+dl7M_tln.a: [3]
+    abort.o                  6
+    exit.o                   4
+    low_level_init.o         4
+    -----------------------------------------------------
+    Total:                  14
+
+m7M_tl.a: [4]
+    DblDiv.o               582
+    DblMul.o               418
+    DblToS32.o              58
+    FltAdd.o               226
+    FltCmpEq.o              28
+    FltCmpGe.o              36
+    FltDiv.o               252
+    FltMul.o               216
+    FltSub.o               116
+    FltToS32.o              42
+    S32ToDbl.o              34
+    S32ToFlt.o              36
+    U32ToDbl.o              26
+    U32ToFlt.o              28
+    -----------------------------------------------------
+    Total:               2'098
+
+rt7M_tl.a: [5]
+    ABImemcpy.o            166
+    cexit.o                 10
+    cmain.o                 30
+    cstartup_M.o            12
+    data_init.o             40
+    lz77_init.o            492
+    memcmp.o               104
+    zero_init3.o            58
+    -----------------------------------------------------
+    Total:                 912
+
+shb_l.a: [6]
+    exit.o                  20
+    -----------------------------------------------------
+    Total:                  20
+
+    Gaps                    22                 2
+    Linker created          64       48       68    2'048
+---------------------------------------------------------
+    Grand Total:        31'590    7'272   11'193   12'719
+
+
+*******************************************************************************
+*** ENTRY LIST
+***
+
+Entry                       Address   Size  Type      Object
+-----                       -------   ----  ----      ------
+.iar.init_table$$Base    0x800'87c8          --   Gb  - Linker created -
+.iar.init_table$$Limit   0x800'87f4          --   Gb  - Linker created -
+?main                    0x800'8815         Code  Gb  cmain.o [5]
+Adc_M0_stcSample        0x1ffe'8e34   0x14  Data  Gb  adc_sample.o [1]
+Adc_M0_u8Status         0x1ffe'8e48    0x1  Data  Gb  adc_sample.o [1]
+Adc_i16RsltOfAdc        0x1ffe'b170   0x40  Data  Gb  adc_sample.o [1]
+AngleSensor_ElecAngleLinear
+                         0x800'64c7   0x3c  Code  Gb  angle_sensor.o [2]
+AngleSensor_Init         0x800'671b   0x98  Code  Gb  angle_sensor.o [2]
+AngleSensor_Position     0x800'6503  0x218  Code  Gb  angle_sensor.o [2]
+AngleSensor_SpeedCalculate
+                         0x800'6465   0x62  Code  Gb  angle_sensor.o [2]
+ApplicationObjDic       0x1ffe'900c  0x118  Data  Gb  adc_sample.o [1]
+CCU43_1_IRQHandler       0x800'606d  0x12e  Code  Gb  adc_sample.o [1]
+CCU80_0_IRQHandler       0x800'1321   0x22  Code  Gb  adc_sample.o [1]
+CLOCK_XMC4_0            0x1ffe'8e49    0x1  Data  Gb  adc_sample.o [1]
+CSTACK$$Base            0x1ffe'c618          --   Gb  - Linker created -
+CSTACK$$Limit           0x1ffe'ce18          --   Gb  - Linker created -
+CV0_LimitCtrl            0x800'1345  0x36e  Code  Gb  adc_sample.o [1]
+CV0_stcLimit            0x1ffe'80a4   0x6c  Data  Gb  adc_sample.o [1]
+DAVE_Init                0x800'05c9  0xb0e  Code  Gb  adc_sample.o [1]
+Deadtime_Compensation   0x1ffe'a595  0x12a  Code  Gb  angle_sensor.o [2]
+Deadtime_CurrentFilterSet
+                         0x800'6807   0x1c  Code  Gb  angle_sensor.o [2]
+Deadtime_Init            0x800'67b3   0x54  Code  Gb  angle_sensor.o [2]
+DemoAngle               0x1ffe'b30c    0x4  Data  Gb  adc_sample.o [1]
+DemoAngle1              0x1ffe'b310    0x4  Data  Gb  adc_sample.o [1]
+DemoAngle2              0x1ffe'b314    0x4  Data  Gb  adc_sample.o [1]
+DemoIqRefMax            0x1ffe'b320    0x4  Data  Gb  adc_sample.o [1]
+DemoPowernOnDelayTemp_M0
+                        0x1ffe'8fe0    0x4  Data  Gb  adc_sample.o [1]
+DemoReadAngle1          0x1ffe'b318    0x4  Data  Gb  adc_sample.o [1]
+DemoReadAngle2          0x1ffe'b31c    0x4  Data  Gb  adc_sample.o [1]
+DemoRunSpdTime_M0       0x1ffe'8fe4    0x4  Data  Gb  adc_sample.o [1]
+DemoSpeed               0x1ffe'8fe8    0x4  Data  Gb  adc_sample.o [1]
+DemoSpeed1              0x1ffe'8fec    0x4  Data  Gb  adc_sample.o [1]
+DemoSpeed2              0x1ffe'8ff0    0x4  Data  Gb  adc_sample.o [1]
+DemoStep_M0             0x1ffe'8e77    0x1  Data  Gb  adc_sample.o [1]
+Demo_start_M0           0x1ffe'8e76    0x1  Data  Gb  adc_sample.o [1]
+Demo_start_pos          0x1ffe'8e78    0x1  Data  Gb  adc_sample.o [1]
+ECAT0_0_IRQHandler       0x800'5d85  0x2de  Code  Gb  adc_sample.o [1]
+ED_SYNC1                0x1ffe'8d74   0x10  Data  Gb  adc_sample.o [1]
+ED_SYNC1_ETL_Config      0x800'8b14    0x8  Data  Gb  adc_sample.o [1]
+ED_SYNC_0               0x1ffe'8d64   0x10  Data  Gb  adc_sample.o [1]
+ED_SYNC_0_ETL_Config     0x800'8b0c    0x8  Data  Gb  adc_sample.o [1]
+EG_SYNC0                0x1ffe'8534   0x10  Data  Gb  adc_sample.o [1]
+EG_SYNC0_OGU_Config      0x800'8b5c    0x4  Data  Gb  adc_sample.o [1]
+EG_SYNC1                0x1ffe'8544   0x10  Data  Gb  adc_sample.o [1]
+EG_SYNC1_OGU_Config      0x800'8b60    0x4  Data  Gb  adc_sample.o [1]
+ERU1_0_IRQHandler        0x800'2641  0x182  Code  Gb  adc_sample.o [1]
+ERU1_3_IRQHandler        0x800'27d1   0xbe  Code  Gb  adc_sample.o [1]
+E_EEPROM_XMC4_0         0x1ffe'9000    0x1  Data  Gb  adc_sample.o [1]
+E_EEPROM_XMC4_Init       0x800'10e5  0x1e2  Code  Gb  adc_sample.o [1]
+EcatWdValue             0x1ffe'8ea2    0x2  Data  Gb  adc_sample.o [1]
+EepromLoaded            0x1ffe'8e60    0x1  Data  Gb  adc_sample.o [1]
+EepromReadSize          0x1ffe'8e7c    0x2  Data  Gb  adc_sample.o [1]
+EsmTimeoutCounter       0x1ffe'8e82    0x2  Data  Gb  adc_sample.o [1]
+Flag1ms_ForMotorStop    0x1ffe'8e6b    0x1  Data  Gb  adc_sample.o [1]
+FocTimeCost             0x1ffe'b296    0x2  Data  Gb  adc_sample.o [1]
+FocTimeCostTemp         0x1ffe'b298    0x2  Data  Gb  adc_sample.o [1]
+GLOBAL_CCU4_0           0x1ffe'b468   0x10  Data  Gb  adc_sample.o [1]
+GLOBAL_CCU8_0           0x1ffe'b478   0x10  Data  Gb  adc_sample.o [1]
+GenObjDic               0x1ffe'9124  0x1e0  Data  Gb  adc_sample.o [1]
+HW_EepromReload          0x800'5d35   0x4a  Code  Gb  adc_sample.o [1]
+HW_EepromWrite           0x800'5b19  0x21c  Code  Gb  adc_sample.o [1]
+HW_Init                  0x800'5399  0x77a  Code  Gb  adc_sample.o [1]
+IN_GENERIC0x6000        0x1ffe'9350    0xc  Data  Gb  adc_sample.o [1]
+IN_GENERICProcessDataMapping0x1A00
+                        0x1ffe'b3c0   0x34  Data  Gb  adc_sample.o [1]
+InStream_Read            0x800'77c1   0x28  Code  Lc  lz77_init.o [5]
+InStream_StepRegion      0x800'77ad   0x14  Code  Lc  lz77_init.o [5]
+LED_Status_OFF           0x800'0533    0x2  Code  Gb  adc_sample.o [1]
+LED_Status_ON            0x800'0531    0x2  Code  Gb  adc_sample.o [1]
+LatchInputSync0Counter  0x1ffe'8e96    0x2  Data  Gb  adc_sample.o [1]
+LatchInputSync0Value    0x1ffe'8e94    0x2  Data  Gb  adc_sample.o [1]
+LedAlarmFlickControl     0x800'6c19   0xfc  Code  Gb  angle_sensor.o [2]
+MCU_Reset                0x800'052f    0x2  Code  Gb  adc_sample.o [1]
+MU128                   0x1ffe'b300    0x4  Data  Gb  adc_sample.o [1]
+MU128_rx_buffer         0x1ffe'b234    0x4  Data  Gb  adc_sample.o [1]
+MU128_rx_init           0x1ffe'b25a    0x2  Data  Gb  adc_sample.o [1]
+MU128_tx_buffer         0x1ffe'9008    0x4  Data  Gb  adc_sample.o [1]
+MU128_tx_init           0x1ffe'b258    0x2  Data  Gb  adc_sample.o [1]
+MU200                   0x1ffe'b2fc    0x4  Data  Gb  adc_sample.o [1]
+MU200_rx_buffer         0x1ffe'b230    0x4  Data  Gb  adc_sample.o [1]
+MU200_rx_init           0x1ffe'b256    0x2  Data  Gb  adc_sample.o [1]
+MU200_tx_buffer         0x1ffe'9004    0x4  Data  Gb  adc_sample.o [1]
+MU200_tx_init           0x1ffe'b254    0x2  Data  Gb  adc_sample.o [1]
+Motor0_CtrlProcess      0x1ffe'9e75  0x5e6  Code  Gb  adc_sample.o [1]
+Motor0_FocBasicParInit   0x800'301d  0x170  Code  Gb  adc_sample.o [1]
+Motor0_PidInit           0x800'2d49  0x1b2  Code  Gb  adc_sample.o [1]
+Motor0_PowerSpdLimitInit
+                         0x800'2efb  0x116  Code  Gb  adc_sample.o [1]
+Motor0_ProtectInit       0x800'2a19  0x330  Code  Gb  adc_sample.o [1]
+Motor0_ProtectInit::cInitPowerOn
+                        0x1ffe'b252    0x1  Data  Lc  adc_sample.o [1]
+Motor0_SpdLoopCtrl      0x1ffe'b238    0x2  Data  Gb  adc_sample.o [1]
+Motor0_SpdReg1ms         0x800'28a5  0x172  Code  Gb  adc_sample.o [1]
+Motor0_SpdSetCmd         0x800'3a65  0x1b6  Code  Gb  adc_sample.o [1]
+Motor0_Start::FalutIO_HighLevelCount
+                        0x1ffe'8e69    0x1  Data  Lc  adc_sample.o [1]
+Motor0_Start::FalutIO_LowLevelCount
+                        0x1ffe'8e6a    0x1  Data  Lc  adc_sample.o [1]
+Motor0_Startup          0x1ffe'a6bf  0x338  Code  Gb  angle_sensor.o [2]
+Motor0_StartupInit       0x800'6823  0x21e  Code  Gb  angle_sensor.o [2]
+Motor0_stcAngleFactor   0x1ffe'931c   0x14  Data  Gb  adc_sample.o [1]
+Motor0_stcAngleSensor   0x1ffe'8008   0x9c  Data  Gb  adc_sample.o [1]
+Motor0_stcDeadTimeComp  0x1ffe'8f68   0x54  Data  Gb  adc_sample.o [1]
+Motor0_stcIab           0x1ffe'b204    0x8  Data  Gb  adc_sample.o [1]
+Motor0_stcIdq           0x1ffe'afd0   0x10  Data  Gb  adc_sample.o [1]
+Motor0_stcIdqRef        0x1ffe'8d84   0x10  Data  Gb  adc_sample.o [1]
+Motor0_stcIuvw          0x1ffe'c5e0    0xc  Data  Gb  adc_sample.o [1]
+Motor0_stcIuvwAbs       0x1ffe'c5ec    0xc  Data  Gb  adc_sample.o [1]
+Motor0_stcLedCtrl       0x1ffe'b224    0xc  Data  Gb  adc_sample.o [1]
+Motor0_stcPidQ12_IdReg  0x1ffe'b01c   0x3c  Data  Gb  adc_sample.o [1]
+Motor0_stcPidQ12_IqReg  0x1ffe'b058   0x3c  Data  Gb  adc_sample.o [1]
+Motor0_stcPidQ15_PosReg
+                        0x1ffe'b0d0   0x3c  Data  Gb  adc_sample.o [1]
+Motor0_stcPidQ15_SpdReg
+                        0x1ffe'b094   0x3c  Data  Gb  adc_sample.o [1]
+Motor0_stcPowerPar      0x1ffe'8450   0x14  Data  Gb  adc_sample.o [1]
+Motor0_stcPowerSpdLimit
+                        0x1ffe'817c   0x5c  Data  Gb  adc_sample.o [1]
+Motor0_stcProtectDc     0x1ffe'b1b0   0x20  Data  Gb  adc_sample.o [1]
+Motor0_stcProtectIpmTemp
+                        0x1ffe'b1d0   0x18  Data  Gb  adc_sample.o [1]
+Motor0_stcProtectLock   0x1ffe'b140   0x30  Data  Gb  adc_sample.o [1]
+Motor0_stcProtectLose   0x1ffe'b10c   0x34  Data  Gb  adc_sample.o [1]
+Motor0_stcProtectOc     0x1ffe'afe0   0x3c  Data  Gb  adc_sample.o [1]
+Motor0_stcRunPar        0x1ffe'8110   0x6c  Data  Gb  adc_sample.o [1]
+Motor0_stcSoftTimer     0x1ffe'b21c    0x8  Data  Gb  adc_sample.o [1]
+Motor0_stcSpdLpfPar     0x1ffe'8434   0x1c  Data  Gb  adc_sample.o [1]
+Motor0_stcSpdSet        0x1ffe'b1f8    0xc  Data  Gb  adc_sample.o [1]
+Motor0_stcStartup       0x1ffe'c4e4   0xe4  Data  Gb  angle_sensor.o [2]
+Motor0_stcSvmCalc       0x1ffe'829c   0x34  Data  Gb  adc_sample.o [1]
+Motor0_stcSvmGen        0x1ffe'8260   0x3c  Data  Gb  adc_sample.o [1]
+Motor0_stcVabReal       0x1ffe'b214    0x8  Data  Gb  adc_sample.o [1]
+Motor0_stcVabRef        0x1ffe'b20c    0x8  Data  Gb  adc_sample.o [1]
+Motor0_stcVdqRef        0x1ffe'b1e8   0x10  Data  Gb  adc_sample.o [1]
+Motor_PowerSpdLimt       0x800'31cd   0xc6  Code  Gb  adc_sample.o [1]
+NTC_table                0x800'86dc   0x48  Data  Gb  angle_sensor.o [2]
+OUT_GENERIC0x7000       0x1ffe'935c    0xc  Data  Gb  adc_sample.o [1]
+OUT_GENERICProcessDataMapping0x1600
+                        0x1ffe'b38c   0x34  Data  Gb  adc_sample.o [1]
+ObjDicList              0x1ffe'8ec8    0x4  Data  Gb  adc_sample.o [1]
+OutStream_Write          0x800'77e9   0x42  Code  Lc  lz77_init.o [5]
+PWM_CCU8_Init            0x800'3299  0x7b0  Code  Gb  adc_sample.o [1]
+PWM_CCU8_M0_Trigger     0x1ffe'8500   0x34  Data  Gb  adc_sample.o [1]
+PWM_CCU8_M0_Trigger_config_handle
+                         0x800'83f4   0x90  Data  Gb  adc_sample.o [1]
+PWM_CCU8_M0_Trigger_dt_config
+                         0x800'8a94    0xc  Data  Gb  adc_sample.o [1]
+PWM_CCU8_M0_Trigger_event0_config
+                         0x800'8b88    0x4  Data  Gb  adc_sample.o [1]
+PWM_CCU8_M0_Trigger_event1_config
+                         0x800'8b8c    0x4  Data  Gb  adc_sample.o [1]
+PWM_CCU8_M0_Trigger_event2_config
+                         0x800'8b90    0x4  Data  Gb  adc_sample.o [1]
+PWM_CCU8_M0_Trigger_timer_handle
+                         0x800'89dc   0x10  Data  Gb  adc_sample.o [1]
+PWM_CCU8_M0_U           0x1ffe'8464   0x34  Data  Gb  adc_sample.o [1]
+PWM_CCU8_M0_U_ch1_out0_config
+                         0x800'8a34    0xc  Data  Gb  adc_sample.o [1]
+PWM_CCU8_M0_U_ch1_out1_config
+                         0x800'8a40    0xc  Data  Gb  adc_sample.o [1]
+PWM_CCU8_M0_U_config_handle
+                         0x800'8244   0x90  Data  Gb  adc_sample.o [1]
+PWM_CCU8_M0_U_dt_config
+                         0x800'8a28    0xc  Data  Gb  adc_sample.o [1]
+PWM_CCU8_M0_U_event0_config
+                         0x800'8b64    0x4  Data  Gb  adc_sample.o [1]
+PWM_CCU8_M0_U_event1_config
+                         0x800'8b68    0x4  Data  Gb  adc_sample.o [1]
+PWM_CCU8_M0_U_event2_config
+                         0x800'8b6c    0x4  Data  Gb  adc_sample.o [1]
+PWM_CCU8_M0_U_timer_handle
+                         0x800'89ac   0x10  Data  Gb  adc_sample.o [1]
+PWM_CCU8_M0_V           0x1ffe'8498   0x34  Data  Gb  adc_sample.o [1]
+PWM_CCU8_M0_V_ch1_out0_config
+                         0x800'8a58    0xc  Data  Gb  adc_sample.o [1]
+PWM_CCU8_M0_V_ch1_out1_config
+                         0x800'8a64    0xc  Data  Gb  adc_sample.o [1]
+PWM_CCU8_M0_V_config_handle
+                         0x800'82d4   0x90  Data  Gb  adc_sample.o [1]
+PWM_CCU8_M0_V_dt_config
+                         0x800'8a4c    0xc  Data  Gb  adc_sample.o [1]
+PWM_CCU8_M0_V_event0_config
+                         0x800'8b70    0x4  Data  Gb  adc_sample.o [1]
+PWM_CCU8_M0_V_event1_config
+                         0x800'8b74    0x4  Data  Gb  adc_sample.o [1]
+PWM_CCU8_M0_V_event2_config
+                         0x800'8b78    0x4  Data  Gb  adc_sample.o [1]
+PWM_CCU8_M0_V_timer_handle
+                         0x800'89bc   0x10  Data  Gb  adc_sample.o [1]
+PWM_CCU8_M0_W           0x1ffe'84cc   0x34  Data  Gb  adc_sample.o [1]
+PWM_CCU8_M0_W_ch1_out0_config
+                         0x800'8a7c    0xc  Data  Gb  adc_sample.o [1]
+PWM_CCU8_M0_W_ch1_out1_config
+                         0x800'8a88    0xc  Data  Gb  adc_sample.o [1]
+PWM_CCU8_M0_W_config_handle
+                         0x800'8364   0x90  Data  Gb  adc_sample.o [1]
+PWM_CCU8_M0_W_dt_config
+                         0x800'8a70    0xc  Data  Gb  adc_sample.o [1]
+PWM_CCU8_M0_W_event0_config
+                         0x800'8b7c    0x4  Data  Gb  adc_sample.o [1]
+PWM_CCU8_M0_W_event1_config
+                         0x800'8b80    0x4  Data  Gb  adc_sample.o [1]
+PWM_CCU8_M0_W_event2_config
+                         0x800'8b84    0x4  Data  Gb  adc_sample.o [1]
+PWM_CCU8_M0_W_timer_handle
+                         0x800'89cc   0x10  Data  Gb  adc_sample.o [1]
+PWM_M0_HighSidePwmDisable
+                        0x1ffe'982f  0x12e  Code  Gb  adc_sample.o [1]
+PWM_M0_HighSidePwmEnale
+                        0x1ffe'995d   0xce  Code  Gb  adc_sample.o [1]
+PWM_M0_OutputBrake      0x1ffe'9a2b  0x266  Code  Gb  adc_sample.o [1]
+PWM_M0_OutputDisable    0x1ffe'95ef  0x240  Code  Gb  adc_sample.o [1]
+PWM_M0_OutputEnable     0x1ffe'93d9  0x216  Code  Gb  adc_sample.o [1]
+PWM_M0_Status           0x1ffe'c602    0x1  Data  Gb  adc_sample.o [1]
+PWM_M0_TimerInit         0x800'0239  0x130  Code  Gb  adc_sample.o [1]
+PWM_M0_TimerStart        0x800'0369  0x1c6  Code  Gb  adc_sample.o [1]
+PWM_M0_TrapClear        0x1ffe'9399   0x40  Code  Gb  adc_sample.o [1]
+PWM_M0_UpdateCCBuff     0x1ffe'9c91   0x6e  Code  Gb  adc_sample.o [1]
+Pid_Inc                 0x1ffe'a4cf   0x5c  Code  Gb  adc_sample.o [1]
+Pid_Pos                 0x1ffe'a45b   0x74  Code  Gb  adc_sample.o [1]
+Protect_DcVoltage       0x1ffe'a9f7  0x102  Code  Gb  angle_sensor.o [2]
+Protect_IpmTemperature   0x800'6b63   0xb6  Code  Gb  angle_sensor.o [2]
+Protect_LosePhase       0x1ffe'ac09   0xc2  Code  Gb  angle_sensor.o [2]
+Protect_LosePhaseErrorClear
+                         0x800'6ac9   0x9a  Code  Gb  angle_sensor.o [2]
+Protect_OverCurrentErrorClear
+                         0x800'6a41   0x88  Code  Gb  angle_sensor.o [2]
+Protect_SwOverAverCurrent
+                        0x1ffe'ab41   0xc8  Code  Gb  angle_sensor.o [2]
+Protect_SwOverCurrent   0x1ffe'aaf9   0x46  Code  Gb  angle_sensor.o [2]
+Read0x10F8               0x800'0535   0x74  Code  Gb  adc_sample.o [1]
+Region$$Table$$Base      0x800'87c8          --   Gb  - Linker created -
+Region$$Table$$Limit     0x800'87f4          --   Gb  - Linker created -
+SMActivate              0x1ffe'8e5f    0x1  Data  Gb  adc_sample.o [1]
+SPI_MASTER_0            0x1ffe'8e08    0xc  Data  Gb  adc_sample.o [1]
+SPI_MASTER_0_Channel_Config
+                        0x1ffe'b34c    0xc  Data  Gb  adc_sample.o [1]
+SPI_MASTER_0_Config      0x800'8484   0x8c  Data  Gb  adc_sample.o [1]
+SPI_MASTER_0_MISO        0x800'8b24    0x8  Data  Gb  adc_sample.o [1]
+SPI_MASTER_0_MISO_Config
+                        0x1ffe'b338   0x14  Data  Gb  adc_sample.o [1]
+SPI_MASTER_0_MOSI        0x800'8b1c    0x8  Data  Gb  adc_sample.o [1]
+SPI_MASTER_0_MOSI_Config
+                        0x1ffe'b324   0x14  Data  Gb  adc_sample.o [1]
+SPI_MASTER_0_SCLKOUT     0x800'8b2c    0x8  Data  Gb  adc_sample.o [1]
+SPI_MASTER_0_SCLKOUT_Config
+                         0x800'88fc   0x14  Data  Gb  adc_sample.o [1]
+SPI_MASTER_0_SS_0        0x800'8b34    0x8  Data  Gb  adc_sample.o [1]
+SPI_MASTER_0_SS_0_Config
+                         0x800'8910   0x14  Data  Gb  adc_sample.o [1]
+SPI_MASTER_0_runtime    0x1ffe'b3f4   0x24  Data  Gb  adc_sample.o [1]
+SPI_MASTER_1            0x1ffe'8e14    0xc  Data  Gb  adc_sample.o [1]
+SPI_MASTER_1_Channel_Config
+                        0x1ffe'b380    0xc  Data  Gb  adc_sample.o [1]
+SPI_MASTER_1_Config      0x800'8510   0x8c  Data  Gb  adc_sample.o [1]
+SPI_MASTER_1_MISO        0x800'8b44    0x8  Data  Gb  adc_sample.o [1]
+SPI_MASTER_1_MISO_Config
+                        0x1ffe'b36c   0x14  Data  Gb  adc_sample.o [1]
+SPI_MASTER_1_MOSI        0x800'8b3c    0x8  Data  Gb  adc_sample.o [1]
+SPI_MASTER_1_MOSI_Config
+                        0x1ffe'b358   0x14  Data  Gb  adc_sample.o [1]
+SPI_MASTER_1_SCLKOUT     0x800'8b4c    0x8  Data  Gb  adc_sample.o [1]
+SPI_MASTER_1_SCLKOUT_Config
+                         0x800'8924   0x14  Data  Gb  adc_sample.o [1]
+SPI_MASTER_1_SS_0        0x800'8b54    0x8  Data  Gb  adc_sample.o [1]
+SPI_MASTER_1_SS_0_Config
+                         0x800'8938   0x14  Data  Gb  adc_sample.o [1]
+SPI_MASTER_1_runtime    0x1ffe'b418   0x24  Data  Gb  adc_sample.o [1]
+SYSTIMER_0              0x1ffe'8e79    0x1  Data  Gb  adc_sample.o [1]
+Svm_Calc                0x1ffe'ad01  0x2c2  Code  Gb  angle_sensor.o [2]
+Svm_InitCalc             0x800'6d15   0x84  Code  Gb  angle_sensor.o [2]
+Sync0WdCounter          0x1ffe'8e8c    0x2  Data  Gb  adc_sample.o [1]
+Sync0WdValue            0x1ffe'8e8e    0x2  Data  Gb  adc_sample.o [1]
+Sync1WdCounter          0x1ffe'8e90    0x2  Data  Gb  adc_sample.o [1]
+Sync1WdValue            0x1ffe'8e92    0x2  Data  Gb  adc_sample.o [1]
+SyncManInfo             0x1ffe'8e2c    0x8  Data  Gb  adc_sample.o [1]
+SysTickTimer_Handler     0x800'16c9    0xc  Code  Gb  adc_sample.o [1]
+SysTick_Handler          0x800'44e9  0x29c  Code  Gb  adc_sample.o [1]
+SystemCoreClock         0x1ffe'c614    0x4  Data  Gb  adc_sample.o [1]
+SystemInit               0x800'79b5  0x198  Code  Wk  adc_sample.o [1]
+TIMER_0                 0x1ffe'82d0   0x28  Data  Gb  adc_sample.o [1]
+TIMER_0_config          0x1ffe'b4a0    0x8  Data  Gb  adc_sample.o [1]
+TestTrap                0x1ffe'c603    0x1  Data  Gb  adc_sample.o [1]
+Timer_Init::cPowerOnInit
+                        0x1ffe'8e7b    0x1  Data  Lc  adc_sample.o [1]
+Timer_Trigger           0x1ffe'a545   0x44  Code  Gb  adc_sample.o [1]
+Timer_stcTrigger        0x1ffe'8e20    0xc  Data  Gb  adc_sample.o [1]
+VADC0_G0_1_IRQHandler   0x1ffe'9d01  0x166  Code  Gb  adc_sample.o [1]
+VADC0_Init               0x800'4a73  0x11c  Code  Gb  adc_sample.o [1]
+VADC1_Init               0x800'4b8f  0x130  Code  Gb  adc_sample.o [1]
+VADC2_Init               0x800'4cc5  0x220  Code  Gb  adc_sample.o [1]
+VADC3_Init               0x800'4ee5   0x3c  Code  Gb  adc_sample.o [1]
+VADC_GLOBAL_CONFIG_0    0x1ffe'b43c   0x18  Data  Gb  adc_sample.o [1]
+VADC_GLOBAL_CONFIG_0_Init
+                         0x800'47c9  0x2aa  Code  Gb  adc_sample.o [1]
+XMC_SCU_CLOCK_Init       0x800'4fb9  0x3b2  Code  Gb  adc_sample.o [1]
+__Vectors                0x800'0000          --   Gb  startup_XMC4800.o [1]
+__Vectors_End            0x800'0200         Data  Gb  startup_XMC4800.o [1]
+__Vectors_Size {Abs}          0x200          --   Gb  startup_XMC4800.o [1]
+__aeabi_cfcmpeq          0x800'6e0d         Code  Gb  FltCmpEq.o [4]
+__aeabi_cfrcmple         0x800'6325         Code  Gb  FltCmpGe.o [4]
+__aeabi_d2iz             0x800'7475         Code  Gb  DblToS32.o [4]
+__aeabi_ddiv             0x800'7089         Code  Gb  DblDiv.o [4]
+__aeabi_dmul             0x800'72d1         Code  Gb  DblMul.o [4]
+__aeabi_f2iz             0x800'62f9         Code  Gb  FltToS32.o [4]
+__aeabi_fadd             0x800'6f49         Code  Gb  FltAdd.o [4]
+__aeabi_fdiv             0x800'6e29         Code  Gb  FltDiv.o [4]
+__aeabi_fmul             0x800'6221         Code  Gb  FltMul.o [4]
+__aeabi_i2d              0x800'7065         Code  Gb  S32ToDbl.o [4]
+__aeabi_i2f              0x800'6f25         Code  Gb  S32ToFlt.o [4]
+__aeabi_memcpy           0x800'6349         Code  Gb  ABImemcpy.o [5]
+__aeabi_memcpy4          0x800'6369         Code  Gb  ABImemcpy.o [5]
+__aeabi_memcpy8          0x800'6369         Code  Gb  ABImemcpy.o [5]
+__aeabi_ui2d             0x800'7049         Code  Gb  U32ToDbl.o [4]
+__aeabi_ui2f             0x800'702d         Code  Gb  U32ToFlt.o [4]
+__cmain                  0x800'8815         Code  Gb  cmain.o [5]
+__exit                   0x800'79a1   0x14  Code  Gb  exit.o [6]
+__iar_data_init3         0x800'87a1   0x28  Code  Gb  data_init.o [5]
+__iar_fadd               0x800'7535         Code  Gb  FltSub.o [4]
+__iar_fsub               0x800'6f55         Code  Gb  FltAdd.o [4]
+__iar_fsubStart          0x800'6f65         Code  Gb  FltAdd.o [4]
+__iar_lz77_init3         0x800'782b  0x16e  Code  Gb  lz77_init.o [5]
+__iar_program_start      0x800'8ad1         Code  Gb  cstartup_M.o [5]
+__iar_zero_init3         0x800'61e7   0x3a  Code  Gb  zero_init3.o [5]
+__low_level_init         0x800'8833    0x4  Code  Gb  low_level_init.o [3]
+__vector_table           0x800'0000         Data  Gb  startup_XMC4800.o [1]
+_call_main               0x800'8821         Code  Gb  cmain.o [5]
+_exit                    0x800'883d         Code  Gb  cexit.o [5]
+_main                    0x800'882f         Code  Gb  cmain.o [5]
+aEepromData             0x1ffe'8564  0x800  Data  Gb  adc_sample.o [1]
+aName0x1000              0x800'8a04    0xc  Data  Gb  adc_sample.o [1]
+aName0x1001              0x800'899c   0x10  Data  Gb  adc_sample.o [1]
+aName0x1008              0x800'8a10    0xc  Data  Gb  adc_sample.o [1]
+aName0x1009              0x800'8898   0x14  Data  Gb  adc_sample.o [1]
+aName0x100A              0x800'88ac   0x14  Data  Gb  adc_sample.o [1]
+aName0x1018              0x800'8764   0x3c  Data  Gb  adc_sample.o [1]
+aName0x10F1              0x800'8724   0x40  Data  Gb  adc_sample.o [1]
+aName0x10F8              0x800'88d4   0x14  Data  Gb  adc_sample.o [1]
+aName0x1600              0x800'7f78   0xc0  Data  Gb  adc_sample.o [1]
+aName0x1A00              0x800'8038   0xc0  Data  Gb  adc_sample.o [1]
+aName0x1C00              0x800'88e8   0x14  Data  Gb  adc_sample.o [1]
+aName0x1C12              0x800'8848   0x1c  Data  Gb  adc_sample.o [1]
+aName0x1C13              0x800'8864   0x1c  Data  Gb  adc_sample.o [1]
+aName0x1C32              0x800'7cb0  0x100  Data  Gb  adc_sample.o [1]
+aName0x1C33              0x800'7db0  0x100  Data  Gb  adc_sample.o [1]
+aName0x6000              0x800'81a4   0xa0  Data  Gb  adc_sample.o [1]
+aName0x7000              0x800'80f8   0xac  Data  Gb  adc_sample.o [1]
+aPdInputData            0x1ffe'9310    0xc  Data  Gb  adc_sample.o [1]
+aPdOutputData           0x1ffe'9304    0xc  Data  Gb  adc_sample.o [1]
+aSdoInfoHeader          0x1ffe'9340   0x10  Data  Gb  adc_sample.o [1]
+aSubindexDesc           0x1ffe'9330   0x10  Data  Gb  adc_sample.o [1]
+abort                    0x800'7999    0x6  Code  Gb  abort.o [3]
+acDevicename            0x1ffe'b488    0x8  Data  Gb  adc_sample.o [1]
+acHardwareversion       0x1ffe'b4b4    0x4  Data  Gb  adc_sample.o [1]
+acSoftwareversion       0x1ffe'b490    0x8  Data  Gb  adc_sample.o [1]
+asEntryDesc0x1018        0x800'87f4   0x20  Data  Gb  adc_sample.o [1]
+asEntryDesc0x10F1        0x800'88c0   0x14  Data  Gb  adc_sample.o [1]
+asEntryDesc0x1600        0x800'859c   0x50  Data  Gb  adc_sample.o [1]
+asEntryDesc0x1A00        0x800'85ec   0x50  Data  Gb  adc_sample.o [1]
+asEntryDesc0x1C00        0x800'8a1c    0xc  Data  Gb  adc_sample.o [1]
+asEntryDesc0x1C12        0x800'89ec    0xc  Data  Gb  adc_sample.o [1]
+asEntryDesc0x1C13        0x800'89f8    0xc  Data  Gb  adc_sample.o [1]
+asEntryDesc0x1C3x        0x800'7eb0   0xc8  Data  Gb  adc_sample.o [1]
+asEntryDesc0x6000        0x800'863c   0x50  Data  Gb  adc_sample.o [1]
+asEntryDesc0x7000        0x800'868c   0x50  Data  Gb  adc_sample.o [1]
+b32BitDc                0x1ffe'8e55    0x1  Data  Gb  adc_sample.o [1]
+b3BufferMode            0x1ffe'8e57    0x1  Data  Gb  adc_sample.o [1]
+bApplEsmPending         0x1ffe'8e59    0x1  Data  Gb  adc_sample.o [1]
+bDcRunning              0x1ffe'8e53    0x1  Data  Gb  adc_sample.o [1]
+bDcSyncActive           0x1ffe'8e52    0x1  Data  Gb  adc_sample.o [1]
+bEcatFirstOutputsReceived
+                        0x1ffe'8e50    0x1  Data  Gb  adc_sample.o [1]
+bEcatInputUpdateRunning
+                        0x1ffe'8e4f    0x1  Data  Gb  adc_sample.o [1]
+bEcatOutputUpdateRunning
+                        0x1ffe'8e4e    0x1  Data  Gb  adc_sample.o [1]
+bEcatWaitForAlControlRes
+                        0x1ffe'8e5a    0x1  Data  Gb  adc_sample.o [1]
+bEscIntEnabled          0x1ffe'8e56    0x1  Data  Gb  adc_sample.o [1]
+bInitFinished           0x1ffe'8e4d    0x1  Data  Gb  adc_sample.o [1]
+bLocalErrorFlag         0x1ffe'8e58    0x1  Data  Gb  adc_sample.o [1]
+bMbxRepeatToggle        0x1ffe'8e64    0x1  Data  Gb  adc_sample.o [1]
+bMbxRunning             0x1ffe'8e63    0x1  Data  Gb  adc_sample.o [1]
+bMinCycleTimeMeasurementStarted
+                        0x1ffe'8e4c    0x1  Data  Gb  adc_sample.o [1]
+bNoMbxMemoryAvailable   0x1ffe'8e68    0x1  Data  Gb  adc_sample.o [1]
+bReceiveMbxIsLocked     0x1ffe'8e61    0x1  Data  Gb  adc_sample.o [1]
+bSdoInWork              0x1ffe'8e70    0x1  Data  Gb  adc_sample.o [1]
+bSdoSegAccess           0x1ffe'8e73    0x1  Data  Gb  adc_sample.o [1]
+bSdoSegFollows          0x1ffe'8e72    0x1  Data  Gb  adc_sample.o [1]
+bSdoSegLastToggle       0x1ffe'8e75    0x1  Data  Gb  adc_sample.o [1]
+bSendMbxIsFull          0x1ffe'8e62    0x1  Data  Gb  adc_sample.o [1]
+bSmSyncSequenceValid    0x1ffe'8e54    0x1  Data  Gb  adc_sample.o [1]
+bStoreCompleteAccess    0x1ffe'8e6e    0x1  Data  Gb  adc_sample.o [1]
+bSyncSetByUser          0x1ffe'8e6c    0x1  Data  Gb  adc_sample.o [1]
+bWdTrigger              0x1ffe'8e51    0x1  Data  Gb  adc_sample.o [1]
+debugShiftValue         0x1ffe'8eb2    0x2  Data  Gb  adc_sample.o [1]
+debug_Iout              0x1ffe'c5d4    0x4  Data  Gb  angle_sensor.o [2]
+debug_Pout              0x1ffe'c5d8    0x4  Data  Gb  angle_sensor.o [2]
+debug_ReadValue         0x1ffe'c5c8    0x4  Data  Gb  angle_sensor.o [2]
+debug_Set0Flag          0x1ffe'c5dc    0x4  Data  Gb  angle_sensor.o [2]
+debug_calAngle1         0x1ffe'c5cc    0x4  Data  Gb  angle_sensor.o [2]
+debug_calAngle2         0x1ffe'c5d0    0x4  Data  Gb  angle_sensor.o [2]
+debug_reverseHz         0x1ffe'b308    0x4  Data  Gb  adc_sample.o [1]
+exit                     0x800'8837    0x4  Code  Gb  exit.o [3]
+g_chipid                0x1ffe'c604   0x10  Data  Gb  adc_sample.o [1]
+g_systick_count         0x1ffe'c5fc    0x4  Data  Gb  adc_sample.o [1]
+g_timer_list            0x1ffe'8ff4    0x4  Data  Gb  adc_sample.o [1]
+g_timer_tbl             0x1ffe'82f8  0x120  Data  Gb  adc_sample.o [1]
+g_timer_tracker         0x1ffe'8ff8    0x4  Data  Gb  adc_sample.o [1]
+global_config            0x800'7b6c   0x18  Data  Gb  adc_sample.o [1]
+group0_config            0x800'8aa0    0xc  Data  Gb  adc_sample.o [1]
+group0_init_config       0x800'894c   0x14  Data  Gb  adc_sample.o [1]
+group1_config            0x800'8aac    0xc  Data  Gb  adc_sample.o [1]
+group1_init_config       0x800'8960   0x14  Data  Gb  adc_sample.o [1]
+group2_config            0x800'8ab8    0xc  Data  Gb  adc_sample.o [1]
+group2_init_config       0x800'8974   0x14  Data  Gb  adc_sample.o [1]
+group3_config            0x800'8ac4    0xc  Data  Gb  adc_sample.o [1]
+group3_init_config       0x800'8988   0x14  Data  Gb  adc_sample.o [1]
+i16Q12_SinTb             0x800'75a8  0x204  Data  Gb  adc_sample.o [1]
+i16WaitForPllRunningCnt
+                        0x1ffe'8e8a    0x2  Data  Gb  adc_sample.o [1]
+i16WaitForPllRunningTimeout
+                        0x1ffe'8e88    0x2  Data  Gb  adc_sample.o [1]
+i32AngleAddValue        0x1ffe'8fbc    0x4  Data  Gb  adc_sample.o [1]
+main                     0x800'16dd  0xf5c  Code  Gb  adc_sample.o [1]
+memcmp                   0x800'63f1         Code  Gb  memcmp.o [5]
+nAlStatus               0x1ffe'8e5d    0x1  Data  Gb  adc_sample.o [1]
+nEcatStateTrans         0x1ffe'8e9a    0x2  Data  Gb  adc_sample.o [1]
+nEscAddrInputData       0x1ffe'8ea6    0x2  Data  Gb  adc_sample.o [1]
+nEscAddrOutputData      0x1ffe'8ea4    0x2  Data  Gb  adc_sample.o [1]
+nMaxEscAddress          0x1ffe'8ea0    0x2  Data  Gb  adc_sample.o [1]
+nMaxSyncMan             0x1ffe'8e5c    0x1  Data  Gb  adc_sample.o [1]
+nPdInputSize            0x1ffe'8e9c    0x2  Data  Gb  adc_sample.o [1]
+nPdOutputSize           0x1ffe'8e9e    0x2  Data  Gb  adc_sample.o [1]
+nSdoInfoFragmentsLeft   0x1ffe'8eb8    0x2  Data  Gb  adc_sample.o [1]
+nSdoSegBytesToHandle    0x1ffe'8fd4    0x4  Data  Gb  adc_sample.o [1]
+nSdoSegCompleteSize     0x1ffe'8fd8    0x4  Data  Gb  adc_sample.o [1]
+nSdoSegIndex            0x1ffe'8eba    0x2  Data  Gb  adc_sample.o [1]
+nSdoSegService          0x1ffe'8e71    0x1  Data  Gb  adc_sample.o [1]
+nSdoSegSubindex         0x1ffe'8e74    0x1  Data  Gb  adc_sample.o [1]
+pAPPL_EEPROM_Read       0x1ffe'8f30    0x4  Data  Gb  adc_sample.o [1]
+pAPPL_EEPROM_Reload     0x1ffe'8f38    0x4  Data  Gb  adc_sample.o [1]
+pAPPL_EEPROM_Store      0x1ffe'8f3c    0x4  Data  Gb  adc_sample.o [1]
+pAPPL_EEPROM_Write      0x1ffe'8f34    0x4  Data  Gb  adc_sample.o [1]
+pAPPL_MainLoop          0x1ffe'8f40    0x4  Data  Gb  adc_sample.o [1]
+pCoeSendStored          0x1ffe'8f54    0x4  Data  Gb  adc_sample.o [1]
+pEEPROM                 0x1ffe'8f2c    0x4  Data  Gb  adc_sample.o [1]
+pSdoPendFunc            0x1ffe'8fc8    0x4  Data  Gb  adc_sample.o [1]
+pSdoResStored           0x1ffe'8fd0    0x4  Data  Gb  adc_sample.o [1]
+pSdoSegData             0x1ffe'8fcc    0x4  Data  Gb  adc_sample.o [1]
+pSdoSegObjEntry         0x1ffe'8fdc    0x4  Data  Gb  adc_sample.o [1]
+pStoreData              0x1ffe'8fc4    0x4  Data  Gb  adc_sample.o [1]
+psReadMbx               0x1ffe'8f5c    0x4  Data  Gb  adc_sample.o [1]
+psRepeatMbx             0x1ffe'8f60    0x4  Data  Gb  adc_sample.o [1]
+psStoreMbx              0x1ffe'8f64    0x4  Data  Gb  adc_sample.o [1]
+psWriteMbx              0x1ffe'8f58    0x4  Data  Gb  adc_sample.o [1]
+read_Temp               0x1ffe'b25c    0x2  Data  Gb  adc_sample.o [1]
+sCycleDiag              0x1ffe'8eb4    0x2  Data  Gb  adc_sample.o [1]
+sEntryDesc0x1000         0x800'8adc    0x8  Data  Gb  adc_sample.o [1]
+sEntryDesc0x1001         0x800'8ae4    0x8  Data  Gb  adc_sample.o [1]
+sEntryDesc0x1008         0x800'8aec    0x8  Data  Gb  adc_sample.o [1]
+sEntryDesc0x1009         0x800'8af4    0x8  Data  Gb  adc_sample.o [1]
+sEntryDesc0x100A         0x800'8afc    0x8  Data  Gb  adc_sample.o [1]
+sEntryDesc0x10F8         0x800'8b04    0x8  Data  Gb  adc_sample.o [1]
+sErrorSettings          0x1ffe'8dfc    0xc  Data  Gb  adc_sample.o [1]
+sIdentity               0x1ffe'b454   0x14  Data  Gb  adc_sample.o [1]
+sMbxReceiveQueue        0x1ffe'8dc8   0x34  Data  Gb  adc_sample.o [1]
+sMbxSendQueue           0x1ffe'8d94   0x34  Data  Gb  adc_sample.o [1]
+sRxPDOassign            0x1ffe'b4a8    0x4  Data  Gb  adc_sample.o [1]
+sSyncManInPar           0x1ffe'821c   0x44  Data  Gb  adc_sample.o [1]
+sSyncManOutPar          0x1ffe'81d8   0x44  Data  Gb  adc_sample.o [1]
+sSyncmanagertype        0x1ffe'b498    0x8  Data  Gb  adc_sample.o [1]
+sTxPDOassign            0x1ffe'b4ac    0x4  Data  Gb  adc_sample.o [1]
+testspi_send            0x1ffe'b304    0x4  Data  Gb  adc_sample.o [1]
+u16ALEventMask          0x1ffe'8ea8    0x2  Data  Gb  adc_sample.o [1]
+u16EepromStoreTimeoutCounter
+                        0x1ffe'8e7e    0x2  Data  Gb  adc_sample.o [1]
+u16EepromStoreTimeoutValue
+                        0x1ffe'8e80    0x2  Data  Gb  adc_sample.o [1]
+u16ErrorRegister        0x1ffe'c600    0x2  Data  Gb  adc_sample.o [1]
+u16EscAddrReceiveMbx    0x1ffe'8eae    0x2  Data  Gb  adc_sample.o [1]
+u16EscAddrSendMbx       0x1ffe'8eb0    0x2  Data  Gb  adc_sample.o [1]
+u16LocalErrorCode       0x1ffe'8e98    0x2  Data  Gb  adc_sample.o [1]
+u16ReceiveMbxSize       0x1ffe'8eac    0x2  Data  Gb  adc_sample.o [1]
+u16SendMbxSize          0x1ffe'8eaa    0x2  Data  Gb  adc_sample.o [1]
+u16SmSync0Counter       0x1ffe'8e84    0x2  Data  Gb  adc_sample.o [1]
+u16SmSync0Value         0x1ffe'8e86    0x2  Data  Gb  adc_sample.o [1]
+u16StoreIndex           0x1ffe'8eb6    0x2  Data  Gb  adc_sample.o [1]
+u32CheckForDcOverrunCnt
+                        0x1ffe'8ec4    0x4  Data  Gb  adc_sample.o [1]
+u32CycleTimeStartValue  0x1ffe'8f44    0x4  Data  Gb  adc_sample.o [1]
+u32Devicetype           0x1ffe'b4b0    0x4  Data  Gb  adc_sample.o [1]
+u32LastDc32Value        0x1ffe'8ec0    0x4  Data  Gb  adc_sample.o [1]
+u32MinCycleTimeStartValue
+                        0x1ffe'8f48    0x4  Data  Gb  adc_sample.o [1]
+u32MinCycleTimeValue    0x1ffe'8f50    0x4  Data  Gb  adc_sample.o [1]
+u32StoreDataSize        0x1ffe'8fc0    0x4  Data  Gb  adc_sample.o [1]
+u32SystemTimeReadFailure
+                        0x1ffe'8f4c    0x4  Data  Gb  adc_sample.o [1]
+u64Timestamp            0x1ffe'8000    0x8  Data  Gb  adc_sample.o [1]
+u8EcatErrorLed          0x1ffe'8e5b    0x1  Data  Gb  adc_sample.o [1]
+u8MailboxSendReqStored  0x1ffe'8e67    0x1  Data  Gb  adc_sample.o [1]
+u8MbxReadCounter        0x1ffe'8e66    0x1  Data  Gb  adc_sample.o [1]
+u8MbxWriteCounter       0x1ffe'8e65    0x1  Data  Gb  adc_sample.o [1]
+u8PendingSdo            0x1ffe'8e6d    0x1  Data  Gb  adc_sample.o [1]
+u8StoreSubindex         0x1ffe'8e6f    0x1  Data  Gb  adc_sample.o [1]
+u8dummy                 0x1ffe'8e5e    0x1  Data  Gb  adc_sample.o [1]
+ui_M0_LoseDetectDelayMs
+                        0x1ffe'b28c    0x2  Data  Gb  adc_sample.o [1]
+ui_M0_LoseDetectLowLimtA
+                        0x1ffe'b28e    0x2  Data  Gb  adc_sample.o [1]
+ui_M0_LoseDetectUpLimtA
+                        0x1ffe'b290    0x2  Data  Gb  adc_sample.o [1]
+ui_M0_LoseShiftBit      0x1ffe'b24b    0x1  Data  Gb  adc_sample.o [1]
+ui_M0_f32AdcMultiShuntSampleWindowUs
+                        0x1ffe'8edc    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32AdcMultiShuntTrigOffsetUs
+                        0x1ffe'b2b4    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32CloseLoopIsMaxA
+                        0x1ffe'8ed0    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32CloseLoopTargetSpdHz
+                        0x1ffe'b2e4    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32CloseStableTimeS
+                        0x1ffe'b4d8    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32CurrentAverMaxA
+                        0x1ffe'b2f4    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32CurrentAverTimeAcc
+                        0x1ffe'b247    0x1  Data  Gb  adc_sample.o [1]
+ui_M0_f32CurrentMaxA    0x1ffe'b2f0    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32DeadTimeUs     0x1ffe'8ed8    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32DtCompMaxCurrentA
+                        0x1ffe'8f10    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32DtFiterCutFreqMax
+                        0x1ffe'8f28    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32DtFiterCutFreqMin
+                        0x1ffe'8f24    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32DtFiterCutFreqRatio
+                        0x1ffe'8f20    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32DtMaxRatio     0x1ffe'8f14    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32DtMinRatio     0x1ffe'8f18    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32DtTonoffDelayUs
+                        0x1ffe'8f1c    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32MaxBscChargeDuty
+                        0x1ffe'b4bc    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32MinBscChargeDuty
+                        0x1ffe'c5f8    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32PosKi          0x1ffe'b2d8    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32PosKi2         0x1ffe'b4d0    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32PosKp          0x1ffe'b2dc    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32PosKp2         0x1ffe'b4d4    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32ShortTestTimeUs
+                        0x1ffe'b4c0    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32SpdAccHz       0x1ffe'b2a8    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32SpdDecHz       0x1ffe'b2ac    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32SpdHzFiterCutoffFreqMax
+                        0x1ffe'8ef0    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32SpdHzFiterCutoffFreqMin
+                        0x1ffe'8eec    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32SpdHzFiterCutoffFreqRatio
+                        0x1ffe'8ee8    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32StartupAngle   0x1ffe'b2e0    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32StartupIsMaxA  0x1ffe'b2a4    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32StepOutEmfRatio
+                        0x1ffe'b2f8    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32Svm5SegDuty    0x1ffe'8ee0    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32dKi            0x1ffe'b2b8    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32dKp            0x1ffe'b2bc    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32qKi            0x1ffe'b2c0    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32qKp            0x1ffe'b2c4    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32spdKi          0x1ffe'b2c8    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32spdKi_start    0x1ffe'b2d0    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32spdKp          0x1ffe'b2cc    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_f32spdKp_start    0x1ffe'b2d4    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_i32AngleSenOffsetAngleCCW
+                        0x1ffe'8ef8    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_i32AngleSenOffsetAngleCW
+                        0x1ffe'8ef4    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_i32AngleSenPosAccuracy
+                        0x1ffe'8f04    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_i32AngleSenPosCtrlMaxSpeed
+                        0x1ffe'8efc    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_i32AngleSenPosCtrlMinSpeed
+                        0x1ffe'8f00    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_i32AngleSenPosProtectCnt
+                        0x1ffe'8f08    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_i32AngleSenPosStopSpeed
+                        0x1ffe'8f0c    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_i32CurrentCarryFreq
+                        0x1ffe'8ed4    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_i32PWMCarryFreq   0x1ffe'b2b0    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_i32PolePairs      0x1ffe'8ecc    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_i32PosPIStartPoint
+                        0x1ffe'b4c4    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_i32PosPISwitchPoint
+                        0x1ffe'b4c8    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_i32PosPISwitchPoint2
+                        0x1ffe'b4cc    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_i32SpdRpmMax      0x1ffe'b29c    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_i32SpdRpmMin      0x1ffe'b2a0    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_u16ConstChargeTimeMs
+                        0x1ffe'b4de    0x2  Data  Gb  adc_sample.o [1]
+ui_M0_u16LockClearRetryTime5Ms
+                        0x1ffe'b28a    0x2  Data  Gb  adc_sample.o [1]
+ui_M0_u16LockRestartTime5Ms
+                        0x1ffe'b288    0x2  Data  Gb  adc_sample.o [1]
+ui_M0_u16LockRotorRpm   0x1ffe'b282    0x2  Data  Gb  adc_sample.o [1]
+ui_M0_u16LockRotorTimeMs
+                        0x1ffe'b284    0x2  Data  Gb  adc_sample.o [1]
+ui_M0_u16LoseClearRetryTime5Ms
+                        0x1ffe'b294    0x2  Data  Gb  adc_sample.o [1]
+ui_M0_u16LoseRestartTime5Ms
+                        0x1ffe'b292    0x2  Data  Gb  adc_sample.o [1]
+ui_M0_u16OcClearRetryTime5Ms
+                        0x1ffe'b280    0x2  Data  Gb  adc_sample.o [1]
+ui_M0_u16OcRestartTime5Ms
+                        0x1ffe'b27e    0x2  Data  Gb  adc_sample.o [1]
+ui_M0_u16PowerFultClearTimeS
+                        0x1ffe'b26a    0x2  Data  Gb  adc_sample.o [1]
+ui_M0_u16PowerLimitMinSpd
+                        0x1ffe'b266    0x2  Data  Gb  adc_sample.o [1]
+ui_M0_u16PowerMaxW      0x1ffe'b264    0x2  Data  Gb  adc_sample.o [1]
+ui_M0_u16PowerOverMaxWt
+                        0x1ffe'b4e0    0x2  Data  Gb  adc_sample.o [1]
+ui_M0_u16PowerOverTimeS
+                        0x1ffe'b268    0x2  Data  Gb  adc_sample.o [1]
+ui_M0_u16SlopChargeTimeMs
+                        0x1ffe'b4dc    0x2  Data  Gb  adc_sample.o [1]
+ui_M0_u16StepOutTimeMs  0x1ffe'b286    0x2  Data  Gb  adc_sample.o [1]
+ui_M0_u16StopInvDirDownSpdRpm
+                        0x1ffe'b260    0x2  Data  Gb  adc_sample.o [1]
+ui_M0_u16StopInvDirEndDelayTimeMs
+                        0x1ffe'b262    0x2  Data  Gb  adc_sample.o [1]
+ui_M0_u16StopNormalDownSpdRpm
+                        0x1ffe'b25e    0x2  Data  Gb  adc_sample.o [1]
+ui_M0_u16VbusEmgMaxV    0x1ffe'b26c    0x2  Data  Gb  adc_sample.o [1]
+ui_M0_u16VbusEmgMinV    0x1ffe'b26e    0x2  Data  Gb  adc_sample.o [1]
+ui_M0_u16VbusErrorClearTimeMs
+                        0x1ffe'b27c    0x2  Data  Gb  adc_sample.o [1]
+ui_M0_u16VbusExitHighV  0x1ffe'b274    0x2  Data  Gb  adc_sample.o [1]
+ui_M0_u16VbusExitLowV   0x1ffe'b276    0x2  Data  Gb  adc_sample.o [1]
+ui_M0_u16VbusMaxV       0x1ffe'b270    0x2  Data  Gb  adc_sample.o [1]
+ui_M0_u16VbusMinV       0x1ffe'b272    0x2  Data  Gb  adc_sample.o [1]
+ui_M0_u16VbusOverTimeMs
+                        0x1ffe'b278    0x2  Data  Gb  adc_sample.o [1]
+ui_M0_u16VbusUnderTimeMs
+                        0x1ffe'b27a    0x2  Data  Gb  adc_sample.o [1]
+ui_M0_u32StopNormalDownOTimeMs
+                        0x1ffe'b2e8    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_u32Svm5SegSpdRpm  0x1ffe'b4ba    0x2  Data  Gb  adc_sample.o [1]
+ui_M0_u8DtCompEn        0x1ffe'b4b8    0x1  Data  Gb  adc_sample.o [1]
+ui_M0_u8FaultClearEn    0x1ffe'b4e2    0x1  Data  Gb  adc_sample.o [1]
+ui_M0_u8IpmTempExtHigh  0x1ffe'b24f    0x1  Data  Gb  adc_sample.o [1]
+ui_M0_u8IpmTempMax      0x1ffe'b24e    0x1  Data  Gb  adc_sample.o [1]
+ui_M0_u8IpmTempProtectEn
+                        0x1ffe'b24d    0x1  Data  Gb  adc_sample.o [1]
+ui_M0_u8LockProtectEn   0x1ffe'b248    0x1  Data  Gb  adc_sample.o [1]
+ui_M0_u8LockRetryTimes  0x1ffe'b249    0x1  Data  Gb  adc_sample.o [1]
+ui_M0_u8LoseProtectEn   0x1ffe'b24a    0x1  Data  Gb  adc_sample.o [1]
+ui_M0_u8LoseRetryTimes  0x1ffe'b24c    0x1  Data  Gb  adc_sample.o [1]
+ui_M0_u8PowerLimitEn    0x1ffe'b241    0x1  Data  Gb  adc_sample.o [1]
+ui_M0_u8PowerLimitMode  0x1ffe'b242    0x1  Data  Gb  adc_sample.o [1]
+ui_M0_u8PwmStopIqZero   0x1ffe'b240    0x1  Data  Gb  adc_sample.o [1]
+ui_M0_u8RunDir          0x1ffe'b23a    0x1  Data  Gb  adc_sample.o [1]
+ui_M0_u8RunLevel        0x1ffe'b23c    0x1  Data  Gb  adc_sample.o [1]
+ui_M0_u8SWHwRetryTimes  0x1ffe'b246    0x1  Data  Gb  adc_sample.o [1]
+ui_M0_u8SpdPiCycleMs    0x1ffe'b23b    0x1  Data  Gb  adc_sample.o [1]
+ui_M0_u8StopEndDelayTimeMs
+                        0x1ffe'b2ec    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_u8StopFaultMode   0x1ffe'b23d    0x1  Data  Gb  adc_sample.o [1]
+ui_M0_u8StopInvDir      0x1ffe'b23f    0x1  Data  Gb  adc_sample.o [1]
+ui_M0_u8StopNormalMode  0x1ffe'b23e    0x1  Data  Gb  adc_sample.o [1]
+ui_M0_u8Svm5SegEn       0x1ffe'8e4a    0x1  Data  Gb  adc_sample.o [1]
+ui_M0_u8SvmOverModulateEn
+                        0x1ffe'8e4b    0x1  Data  Gb  adc_sample.o [1]
+ui_M0_u8SvmOverModulateMaxRatio
+                        0x1ffe'8ee4    0x4  Data  Gb  adc_sample.o [1]
+ui_M0_u8SwOcProtectEn   0x1ffe'b244    0x1  Data  Gb  adc_sample.o [1]
+ui_M0_u8SwOcPwmCycle    0x1ffe'b245    0x1  Data  Gb  adc_sample.o [1]
+ui_M0_u8VbusProtectEn   0x1ffe'b243    0x1  Data  Gb  adc_sample.o [1]
+
+
+[1] = E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj
+[2] = XMC4800ServoMotor.a
+[3] = dl7M_tln.a
+[4] = m7M_tl.a
+[5] = rt7M_tl.a
+[6] = shb_l.a
+
+  31'590 bytes of readonly  code memory
+   7'272 bytes of readwrite code memory
+  11'193 bytes of readonly  data memory
+  12'719 bytes of readwrite data memory
+
+Errors: none
+Warnings: none
