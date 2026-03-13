@@ -107,6 +107,7 @@ build adc_sample.pbi : index adc_sample.xcl
 build limitation.pbi : index limitation.xcl
 build motor_ctrl.pbi : index motor_ctrl.xcl
 build motor_ctrlInit.pbi : index motor_ctrlInit.xcl
+build motor_SetRunMode.pbi : index motor_SetRunMode.xcl
 build power_speed_limitation.pbi : index power_speed_limitation.xcl
 build speed_set.pbi : index speed_set.xcl
 build timer_event.pbi : index timer_event.xcl
@@ -122,8 +123,8 @@ build XMC4800ServoMotor_part4.pbi : link xmc_can.pbi xmc_ccu4.pbi xmc_ccu8.pbi x
 build XMC4800ServoMotor_part5.pbi : link xmc_eth_mac.pbi xmc_eth_phy_dp83848.pbi xmc_eth_phy_ksz8031rnl.pbi xmc_eth_phy_ksz8081rnb.pbi xmc_fce.pbi xmc_gpio.pbi xmc_hrpwm.pbi xmc_i2c.pbi xmc_i2s.pbi xmc_ledts.pbi
 build XMC4800ServoMotor_part6.pbi : link xmc_posif.pbi xmc_rtc.pbi xmc_sdmmc.pbi xmc_spi.pbi xmc_uart.pbi xmc_usbd.pbi xmc_usbh.pbi xmc_usic.pbi xmc_vadc.pbi xmc_wdt.pbi
 build XMC4800ServoMotor_part7.pbi : link probe_scope.pbi coeappl.pbi ecatappl.pbi ecatcoe.pbi ecatslv.pbi mailbox.pbi objdef.pbi sdoserv.pbi XMC_ESC.pbi coordinate_transform.pbi
-build XMC4800ServoMotor_part8.pbi : link filter.pbi math.pbi pid.pbi adc_sample.pbi limitation.pbi motor_ctrl.pbi motor_ctrlInit.pbi power_speed_limitation.pbi speed_set.pbi timer_event.pbi
-build XMC4800ServoMotor_part9.pbi : link chip_init.pbi customer_interface.pbi isr.pbi main.pbi
+build XMC4800ServoMotor_part8.pbi : link filter.pbi math.pbi pid.pbi adc_sample.pbi limitation.pbi motor_ctrl.pbi motor_ctrlInit.pbi motor_SetRunMode.pbi power_speed_limitation.pbi speed_set.pbi
+build XMC4800ServoMotor_part9.pbi : link timer_event.pbi chip_init.pbi customer_interface.pbi isr.pbi main.pbi
 build XMC4800ServoMotor.pbd : link XMC4800ServoMotor_part0.pbi XMC4800ServoMotor_part1.pbi XMC4800ServoMotor_part2.pbi XMC4800ServoMotor_part3.pbi XMC4800ServoMotor_part4.pbi XMC4800ServoMotor_part5.pbi XMC4800ServoMotor_part6.pbi XMC4800ServoMotor_part7.pbi XMC4800ServoMotor_part8.pbi XMC4800ServoMotor_part9.pbi
 build XMC4800ServoMotor.pbw : browsedata XMC4800ServoMotor.pbd
 

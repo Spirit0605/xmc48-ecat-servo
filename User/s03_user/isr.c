@@ -31,6 +31,9 @@
 #include "h03_user\chip_init.h"
 #include "DAVE.h"
 
+#include "h02_app\motor_SetRunMode.h"
+
+
 #if defined (__ICCARM__)
 #if(IEC60730_EN == TRUE)
 #include "IEC60730_XMC_InterruptTest.h"
@@ -68,7 +71,6 @@ uint32_t readStatus;//for debug
 /*****************************************************************************/
 /* Function implementation - global ('extern') and local ('static')          */
 /*****************************************************************************/
-int32_t MU200 = 0,MU128 = 0,testspi_send = 1;
 __RAM_FUNC void ISR_Motor0MainCtrlHandler(void)
 {
 	//DIGITAL_IO_SetOutputHigh(&TEST_IO);
@@ -80,15 +82,8 @@ __RAM_FUNC void ISR_Motor0MainCtrlHandler(void)
         //ADC for Cur
 	ADC_M0_ReadCurrentAd(Motor0_stcSvmGen.i8DualShuntEn, Motor0_stcSvmGen.i8SectorPre);
 
-        //get angle of MU200
-          if(Motor0_stcRunPar.i32Q0_Vbus > 20&&testspi_send){
-            
-            MU200 = AngleSensorMU200_Read();
-            MU128 = AngleSensorMU128_Read();
-//            testspi_send = 0;
-          
-          }
-
+        Motor0_SetRunMode();
+        
 	Motor0_CtrlProcess();
 
 	 /*class b: interrupt test and cpu register check */

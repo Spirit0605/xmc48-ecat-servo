@@ -564,19 +564,20 @@ void HW_Test(void)
 ** \param [in] none
 ** \retval	none
 *******************************************************************************/
-int32_t MU150 = 0;
+int32_t MU200 = 0,MU128 = 0,testspi_send = 1;        
 __RAM_FUNC void Motor0_CtrlProcess(void)
 {
 	Adc_M0_CurrentCalculate(Motor0_stcSvmGen.i8SectorPre);
 	Clark(&Motor0_stcIuvw, &Motor0_stcIab);
-//	while (SPI_MASTER_0.runtime->tx_busy || SPI_MASTER_0.runtime->rx_busy) 
-//	{
-//		;//DIGITAL_IO_ToggleOutput(&TEST_IO);
-//	}
-//	while (SPI_MASTER_1.runtime->tx_busy || SPI_MASTER_1.runtime->rx_busy) 
-//	{
-//		;
-//	}
+        
+//get angle from MU200
+          if(Motor0_stcRunPar.i32Q0_Vbus > 20&&testspi_send){
+            
+            MU200 = AngleSensorMU200_Read();
+            MU128 = AngleSensorMU128_Read();
+//            testspi_send = 0;
+          
+          }
 //	Motor0_stcAngleSensor.i32AngleSensorValue = (MT_rx_buffer[1]<<10)|((MT_rx_buffer[2]&0XFC)<<2)|(MT_rx_buffer[3]>>4);
 //	Motor0_stcAngleSensor.fAngleSensorValue = Motor0_stcAngleSensor.i32AngleSensorValue*360.0/262144;
 //	Motor0_stcAngleSensor.i32AngleSensorValue1 = MT6816Value<<10;//MT6816_rx_buffer1[1]<<10;

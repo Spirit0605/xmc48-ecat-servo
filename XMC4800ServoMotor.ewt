@@ -3064,10 +3064,13 @@
                 <name>$PROJ_DIR$\User\h02_app\limitation.h</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\User\h02_app\motor_ctrl.h</name>
+                <name>$PROJ_DIR$\User\h02_app\Motor_ctrl.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\User\h02_app\Motor_ctrlInit.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\User\h02_app\motor_SetRunMode.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\User\h02_app\motor_startup.h</name>
@@ -3082,7 +3085,7 @@
                 <name>$PROJ_DIR$\User\h02_app\speed_set.h</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\User\h02_app\timer_event.h</name>
+                <name>$PROJ_DIR$\User\h02_app\Timer_Event.h</name>
             </file>
         </group>
         <group>
@@ -3128,6 +3131,9 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\User\s02_app\motor_ctrlInit.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\User\s02_app\motor_SetRunMode.c</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\User\s02_app\power_speed_limitation.c</name>

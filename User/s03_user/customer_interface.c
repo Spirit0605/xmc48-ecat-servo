@@ -76,7 +76,7 @@ float    ui_M0_f32Ke          = 54.5;        // (Vrms/Krpm) inductive voltage be
 #endif
 
 #if 1 //servo motor MG10015
-int32_t  ui_M0_i32PolePairs   = 21;        // the pole pairs of motor
+int32_t  ui_M0_i32PolePairs   = 10;        // the pole pairs of motor
 float    ui_M0_f32Ld          = 0.029; // (mh) d axis reductance
 float    ui_M0_f32Lq          = 0.049; // (mh) q axis reductance
 float    ui_M0_f32Rs          = 0.155;   // (ohm) 2 line phase resistance
@@ -335,7 +335,7 @@ uint16_t  ui_M0_u16VbusErrorClearTimeMs  = 2000;      // (ms) time delay to clea
 
 /* SW/HW over current error */
 uint8_t   ui_M0_u8SwOcProtectEn          = 1;         // enable or disable software over current protect
-float     ui_M0_f32CurrentMaxA           = 3.0;       // (A) software over current peak value
+float     ui_M0_f32CurrentMaxA           = 13.0;       // (A) software over current peak value
 uint8_t   ui_M0_u8SwOcPwmCycle           = 2;         // (v) software over current detect pwm cycle
 uint8_t   ui_M0_u8SWHwRetryTimes         = 5;         // (number of times) software and hardware over current retry times
 uint16_t  ui_M0_u16OcRestartTime5Ms      = 5*1000/5;  // (5ms) time delay to clear over current if oc happened
