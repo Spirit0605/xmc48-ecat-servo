@@ -460972,7 +460972,7 @@
     "scope": null
   },
   {
-    "ID": "c:chip_init.c@1918@macro@MU128_SINGLE_RW_BUF_LEN",
+    "ID": "c:chip_init.c@1976@macro@MU128_SINGLE_RW_BUF_LEN",
     "What": "MacroDef",
     "defdec": "Def",
     "display": "MU128_SINGLE_RW_BUF_LEN",
@@ -460986,7 +460986,7 @@
     "scope": null
   },
   {
-    "ID": "c:chip_init.c@1953@macro@MU128_MULTI_RW_BUF_LEN",
+    "ID": "c:chip_init.c@2011@macro@MU128_MULTI_RW_BUF_LEN",
     "What": "MacroDef",
     "defdec": "Def",
     "display": "MU128_MULTI_RW_BUF_LEN",
@@ -461084,7 +461084,7 @@
     "scope": null
   },
   {
-    "ID": "c:chip_init.c@2570@macro@MT6816_MULTI_RW_BUF_LEN",
+    "ID": "c:chip_init.c@2686@macro@MT6816_MULTI_RW_BUF_LEN",
     "What": "MacroDef",
     "defdec": "Def",
     "display": "MT6816_MULTI_RW_BUF_LEN",
@@ -461182,7 +461182,7 @@
     "scope": null
   },
   {
-    "ID": "c:chip_init.c@3920@F@delay_ms@i",
+    "ID": "c:chip_init.c@4036@F@delay_ms@i",
     "What": "Variable",
     "defdec": "Def",
     "display": "i",
@@ -461196,7 +461196,7 @@
     "scope": null
   },
   {
-    "ID": "c:chip_init.c@3944@F@delay_ms@cycles",
+    "ID": "c:chip_init.c@4060@F@delay_ms@cycles",
     "What": "Variable",
     "defdec": "Def",
     "display": "cycles",
@@ -461238,7 +461238,7 @@
     "scope": null
   },
   {
-    "ID": "c:chip_init.c@4864@F@PWM_M0_TimerInit@deadUp",
+    "ID": "c:chip_init.c@4980@F@PWM_M0_TimerInit@deadUp",
     "What": "Variable",
     "defdec": "Def",
     "display": "deadUp",
@@ -461252,7 +461252,7 @@
     "scope": null
   },
   {
-    "ID": "c:chip_init.c@4937@F@PWM_M0_TimerInit@deadDn",
+    "ID": "c:chip_init.c@5053@F@PWM_M0_TimerInit@deadDn",
     "What": "Variable",
     "defdec": "Def",
     "display": "deadDn",
@@ -461266,7 +461266,7 @@
     "scope": null
   },
   {
-    "ID": "c:chip_init.c@5372@F@PWM_M0_TimerInit@temp_period",
+    "ID": "c:chip_init.c@5488@F@PWM_M0_TimerInit@temp_period",
     "What": "Variable",
     "defdec": "Def",
     "display": "temp_period",
@@ -461280,7 +461280,7 @@
     "scope": null
   },
   {
-    "ID": "c:chip_init.c@6351@F@PWM_M0_TimerInit@periodK",
+    "ID": "c:chip_init.c@6467@F@PWM_M0_TimerInit@periodK",
     "What": "Variable",
     "defdec": "Def",
     "display": "periodK",
@@ -461294,7 +461294,7 @@
     "scope": null
   },
   {
-    "ID": "c:chip_init.c@6434@F@PWM_M0_TimerInit@temp_period_algo",
+    "ID": "c:chip_init.c@6550@F@PWM_M0_TimerInit@temp_period_algo",
     "What": "Variable",
     "defdec": "Def",
     "display": "temp_period_algo",
@@ -461308,7 +461308,7 @@
     "scope": null
   },
   {
-    "ID": "c:chip_init.c@6625@F@PWM_M0_TimerInit@temp_triggerCompare",
+    "ID": "c:chip_init.c@6741@F@PWM_M0_TimerInit@temp_triggerCompare",
     "What": "Variable",
     "defdec": "Def",
     "display": "temp_triggerCompare",
@@ -461364,7 +461364,7 @@
     "scope": null
   },
   {
-    "ID": "c:chip_init.c@9037@F@PWM_M0_WriteCompareMax@Period",
+    "ID": "c:chip_init.c@9153@F@PWM_M0_WriteCompareMax@Period",
     "What": "Variable",
     "defdec": "Def",
     "display": "Period",
@@ -461434,7 +461434,7 @@
     "scope": null
   },
   {
-    "ID": "c:chip_init.c@13993@F@PWM_M0_OutputEnable@status",
+    "ID": "c:chip_init.c@14109@F@PWM_M0_OutputEnable@status",
     "What": "Variable",
     "defdec": "Def",
     "display": "status",
@@ -461462,7 +461462,7 @@
     "scope": null
   },
   {
-    "ID": "c:chip_init.c@17519@F@PWM_M0_OutputDisable@status",
+    "ID": "c:chip_init.c@17635@F@PWM_M0_OutputDisable@status",
     "What": "Variable",
     "defdec": "Def",
     "display": "status",
@@ -461490,7 +461490,7 @@
     "scope": null
   },
   {
-    "ID": "c:chip_init.c@20175@F@PWM_M0_HighSidePwmDisable@status",
+    "ID": "c:chip_init.c@20291@F@PWM_M0_HighSidePwmDisable@status",
     "What": "Variable",
     "defdec": "Def",
     "display": "status",
@@ -461518,7 +461518,7 @@
     "scope": null
   },
   {
-    "ID": "c:chip_init.c@21172@F@PWM_M0_HighSidePwmEnale@status",
+    "ID": "c:chip_init.c@21288@F@PWM_M0_HighSidePwmEnale@status",
     "What": "Variable",
     "defdec": "Def",
     "display": "status",
@@ -461546,7 +461546,7 @@
     "scope": null
   },
   {
-    "ID": "c:chip_init.c@22248@F@PWM_M0_LowSidePwmEnale@status",
+    "ID": "c:chip_init.c@22364@F@PWM_M0_LowSidePwmEnale@status",
     "What": "Variable",
     "defdec": "Def",
     "display": "status",
@@ -461574,7 +461574,7 @@
     "scope": null
   },
   {
-    "ID": "c:chip_init.c@25287@F@PWM_M0_OutputBrake@status",
+    "ID": "c:chip_init.c@25403@F@PWM_M0_OutputBrake@status",
     "What": "Variable",
     "defdec": "Def",
     "display": "status",
@@ -461784,7 +461784,7 @@
     "scope": null
   },
   {
-    "ID": "c:chip_init.c@40846@F@AngleSensorMU200_Init@readValue_init_SPI1",
+    "ID": "c:chip_init.c@40962@F@AngleSensorMU200_Init@readValue_init_SPI1",
     "What": "Variable",
     "defdec": "Def",
     "display": "readValue_init_SPI1",
@@ -461812,7 +461812,7 @@
     "scope": null
   },
   {
-    "ID": "c:chip_init.c@41482@F@AngleSensorMU200_Read@readValue_SPI1",
+    "ID": "c:chip_init.c@41598@F@AngleSensorMU200_Read@readValue_SPI1",
     "What": "Variable",
     "defdec": "Def",
     "display": "readValue_SPI1",
@@ -461840,7 +461840,7 @@
     "scope": null
   },
   {
-    "ID": "c:chip_init.c@42001@F@AngleSensorMU128_Init@readValue_init_SPI0",
+    "ID": "c:chip_init.c@42125@F@AngleSensorMU128_Init@readValue_init_SPI0",
     "What": "Variable",
     "defdec": "Def",
     "display": "readValue_init_SPI0",
@@ -461868,7 +461868,7 @@
     "scope": null
   },
   {
-    "ID": "c:chip_init.c@42667@F@AngleSensorMU128_Read@readValue_SPI0",
+    "ID": "c:chip_init.c@42791@F@AngleSensorMU128_Read@readValue_SPI0",
     "What": "Variable",
     "defdec": "Def",
     "display": "readValue_SPI0",
