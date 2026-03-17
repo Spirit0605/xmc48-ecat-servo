@@ -564,18 +564,17 @@ void HW_Test(void)
 ** \param [in] none
 ** \retval	none
 *******************************************************************************/
-int32_t MU200 = 0,MU128 = 0,testspi_send = 1;        
+int32_t MU200 = 0,MU128 = 0,BIT_MOVE = 0;        
 __RAM_FUNC void Motor0_CtrlProcess(void)
 {
 	Adc_M0_CurrentCalculate(Motor0_stcSvmGen.i8SectorPre);
 	Clark(&Motor0_stcIuvw, &Motor0_stcIab);
         
 //get angle from MU200
-          if(Motor0_stcRunPar.i32Q0_Vbus > 20&&testspi_send){
+          if(Motor0_stcRunPar.i32Q0_Vbus > 20){
             
             MU200 = AngleSensorMU200_Read();
             MU128 = AngleSensorMU128_Read();
-//            testspi_send = 0;
           
           }
 //	Motor0_stcAngleSensor.i32AngleSensorValue = (MT_rx_buffer[1]<<10)|((MT_rx_buffer[2]&0XFC)<<2)|(MT_rx_buffer[3]>>4);
@@ -583,22 +582,29 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 //	Motor0_stcAngleSensor.i32AngleSensorValue1 = MT6816Value<<10;//MT6816_rx_buffer1[1]<<10;
 
 //        MU150 = (MU150_rx_buffer[1]&0xFF<<11)|((MU150_rx_buffer[2])<<2)|(MU150_rx_buffer[3]>>5);
-        Motor0_stcAngleSensor.fAngleSensorValue = MU200 ;
-        
+
+        Motor0_stcAngleSensor.i32AngleSensorValue = MU200>>4; //原15BIT
+//        Motor0_stcAngleSensor.i32AngleSensorValue1 = MU128 ;
+//        Motor0_stcAngleSensor.fAngleSensorValue = Motor0_stcAngleSensor.i32AngleSensorValue;
+          
 	AngleSensor_SpeedCalculate(&Motor0_stcAngleSensor);
+	
+	AngleSensor_ElecAngleLinear(&Motor0_stcAngleFactor,&Motor0_stcAngleSensor);
+	Motor0_stcRunPar.u8PosCompleteFlag = AngleSensor_Position(&Motor0_stcAngleSensor,&Motor0_stcAngleFactor);
 
 	if(Motor0_stcRunPar.u8ControlDoingFlag == TRUE) 
 	{
 		Park(&Motor0_stcIab, &Motor0_stcIdq);
-		#if (HARDWARE_BOARD_TEST == FALSE)
-		if((Motor0_stcStartup.u8DisablePwmFlag == 0) && (Motor0_stcStartup.u8IpdDoingFlag == 0))
-		{
-			AngleSensor_ElecAngleLinear(&Motor0_stcAngleFactor,&Motor0_stcAngleSensor);
-			Motor0_stcRunPar.u8PosCompleteFlag = AngleSensor_Position(&Motor0_stcAngleSensor,&Motor0_stcAngleFactor);
+		// #if (HARDWARE_BOARD_TEST == FALSE)
+		// if((Motor0_stcStartup.u8DisablePwmFlag == 0) && (Motor0_stcStartup.u8IpdDoingFlag == 0))
+		// {
+		// 	AngleSensor_ElecAngleLinear(&Motor0_stcAngleFactor,&Motor0_stcAngleSensor);
+		// 	Motor0_stcRunPar.u8PosCompleteFlag = AngleSensor_Position(&Motor0_stcAngleSensor,&Motor0_stcAngleFactor);
 			
-		}
-		#endif
+		// }
+		// #endif
 
+		
 		Motor0_ThetaGen();
 		Motor0_SpeedHzLpf();
 

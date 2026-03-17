@@ -35,7 +35,7 @@
         <LeaveTargetRunning>_ 0</LeaveTargetRunning>
     </JLinkDriver>
     <DebugChecksum>
-        <Checksum>3206824065</Checksum>
+        <Checksum>2263543864</Checksum>
     </DebugChecksum>
     <Exceptions>
         <StopOnUncaught>_ 0</StopOnUncaught>
@@ -75,6 +75,9 @@
         <Fmt0>stc_motor_Run_t-u32ErrorType	4	0</Fmt0>
         <Fmt1>stc_motor_Run_t-u32ErrorTypeBack	4	0</Fmt1>
     </struct_types>
+    <watch_formats>
+        <Fmt0>{W}42:spd_dir	3	0</Fmt0>
+    </watch_formats>
     <Trace2>
         <Enabled>0</Enabled>
         <ShowSource>0</ShowSource>

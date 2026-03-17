@@ -92,9 +92,14 @@
 							<option id="com.ifx.xmc4000.option.targetPath.1397773338.2104049336" name="Target Path" superClass="com.ifx.xmc4000.option.targetPath.1397773338"/>
 							<option id="com.ifx.xmc4000.option.target.fpu.1762006044.538018038" name="Fpu (-mfpu)" superClass="com.ifx.xmc4000.option.target.fpu.1762006044"/>
 							<option id="com.ifx.xmc4000.option.targetName.218969877.1769191040" name="Target Name" superClass="com.ifx.xmc4000.option.targetName.218969877"/>
-							<tool id="com.ifx.xmc4000.appRelease.compiler.1616759206" name="ARM-GCC C Compiler" superClass="com.ifx.xmc4000.appRelease.compiler.1424693992"/>
+							<targetPlatform archList="all" binaryParser="org.eclipse.cdt.core.GNU_ELF" id="com.ifx.xmc4000.targetPlatform" isAbstract="false" name="Windows Platform" osList="win32" superClass="com.ifx.xmc4000.targetPlatform"/>
+							<tool id="com.ifx.xmc4000.appRelease.compiler.1616759206" name="ARM-GCC C Compiler" superClass="com.ifx.xmc4000.appRelease.compiler.1424693992">
+								<inputType id="org.eclipse.cdt.cross.arm.gnu.sourcery.windows.c.compiler.base.input.303438962" superClass="org.eclipse.cdt.cross.arm.gnu.sourcery.windows.c.compiler.base.input"/>
+							</tool>
 							<tool id="com.ifx.xmc4000.appRelease.cppcompiler.1971178991" name="ARM-GCC C++ Compiler" superClass="com.ifx.xmc4000.appRelease.cppcompiler.1164590428"/>
-							<tool id="com.ifx.xmc4000.appRelease.assembler.1681623046" name="ARM-GCC Assembler" superClass="com.ifx.xmc4000.appRelease.assembler.1980174375"/>
+							<tool id="com.ifx.xmc4000.appRelease.assembler.1681623046" name="ARM-GCC Assembler" superClass="com.ifx.xmc4000.appRelease.assembler.1980174375">
+								<inputType id="org.eclipse.cdt.cross.arm.gnu.sourcery.windows.assembler.base.input.2045029031" superClass="org.eclipse.cdt.cross.arm.gnu.sourcery.windows.assembler.base.input"/>
+							</tool>
 							<tool id="com.ifx.xmc4000.appRelease.linker.84299880" name="ARM-GCC C Linker" superClass="com.ifx.xmc4000.appRelease.linker.455312128"/>
 							<tool id="com.ifx.xmc4000.appRelease.cpplinker.1022767270" name="ARM-GCC C++ Linker" superClass="com.ifx.xmc4000.appRelease.cpplinker.470208010"/>
 							<tool id="com.ifx.xmc4000.libLinker.1751923997" name="ARM-GCC Archiver" superClass="com.ifx.xmc4000.libLinker.1723810189"/>

@@ -56,11 +56,10 @@
     <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinL9"/>
   </provided>
   <provided xsi:type="ResourceModel:ResourceGroup" name="C6" URI="http://resources/lfbga196.0.0/devicepackage/0/c6">
-    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/DIGITAL_IO/v4_0_18/DIGITAL_IO_8.app#//@hwResources.1"/>
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/DIGITAL_IO/v4_0_18/DIGITAL_IO_5.app#//@hwResources.1"/>
     <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinC6"/>
   </provided>
   <provided xsi:type="ResourceModel:ResourceGroup" name="C8" URI="http://resources/lfbga196.0.0/devicepackage/0/c8">
-    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/DIGITAL_IO/v4_0_18/DIGITAL_IO_5.app#//@hwResources.1"/>
     <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinC8"/>
   </provided>
   <provided xsi:type="ResourceModel:ResourceGroup" name="G12" URI="http://resources/lfbga196.0.0/devicepackage/0/g12">
@@ -169,7 +168,6 @@
     <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinF2"/>
   </provided>
   <provided xsi:type="ResourceModel:ResourceGroup" name="F4" URI="http://resources/lfbga196.0.0/devicepackage/0/f4">
-    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/DIGITAL_IO/v4_0_18/DIGITAL_IO_7.app#//@hwResources.1"/>
     <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinF4"/>
   </provided>
   <provided xsi:type="ResourceModel:ResourceGroup" name="K5" URI="http://resources/lfbga196.0.0/devicepackage/0/k5">

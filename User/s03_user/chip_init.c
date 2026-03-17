@@ -33,19 +33,6 @@
 /******************************************************************************/
 /* Local pre-processor symbols/macros('define')                               */
 /******************************************************************************/
-#define MU200_SINGLE_RW_BUF_LEN 2
-#define MU200_MULTI_RW_BUF_LEN 4//3
-uint8_t MU200_tx_init[MU200_SINGLE_RW_BUF_LEN] = {0xB0,0x83};
-uint8_t MU200_rx_init[MU200_SINGLE_RW_BUF_LEN];
-uint8_t MU200_tx_buffer[MU200_MULTI_RW_BUF_LEN] = {0xA6,0x00,0x00,0x00};
-uint8_t MU200_rx_buffer[MU200_MULTI_RW_BUF_LEN];
-
-#define MU128_SINGLE_RW_BUF_LEN 2
-#define MU128_MULTI_RW_BUF_LEN 4//3
-uint8_t MU128_tx_init[MU128_SINGLE_RW_BUF_LEN] = {0xB0,0x83};
-uint8_t MU128_rx_init[MU128_SINGLE_RW_BUF_LEN];
-uint8_t MU128_tx_buffer[MU128_MULTI_RW_BUF_LEN] = {0xA6,0x00,0x00,0x00};
-uint8_t MU128_rx_buffer[MU128_MULTI_RW_BUF_LEN];
 
 /******************************************************************************/
 /* Global variable definitions (declared in header file with ('extern')       */
@@ -53,13 +40,20 @@ uint8_t MU128_rx_buffer[MU128_MULTI_RW_BUF_LEN];
 int16_t  Adc_i16RsltOfAdc[4][8]; //adc result
 int16_t  Adc_i16RsltOf3Shunt[3]; //adc result
 
-#define MT6816_MULTI_RW_BUF_LEN 2//3
+#define MU200_SINGLE_RW_BUF_LEN 2
+#define MU200_MULTI_RW_BUF_LEN 4//3
+uint8_t MU200_tx_init[MU200_SINGLE_RW_BUF_LEN] = {0xB0,0x83};
+uint8_t MU200_rx_init[MU200_SINGLE_RW_BUF_LEN];
+uint8_t MU200_tx_buffer[MU200_MULTI_RW_BUF_LEN] = {0xA6,0x00,0x00,0x00};
+uint8_t MU200_rx_buffer[MU200_MULTI_RW_BUF_LEN+2];//前面要留两个空字节不然位移后数据不对
 
-uint8_t MT6816_tx_buffer1[MT6816_MULTI_RW_BUF_LEN] = {0x83,0x00};
-uint8_t MT6816_rx_buffer1[MT6816_MULTI_RW_BUF_LEN];
+#define MU128_SINGLE_RW_BUF_LEN 2
+#define MU128_MULTI_RW_BUF_LEN 4//3
+uint8_t MU128_tx_init[MU128_SINGLE_RW_BUF_LEN] = {0xB0,0x83};
+uint8_t MU128_rx_init[MU128_SINGLE_RW_BUF_LEN];
+uint8_t MU128_tx_buffer[MU128_MULTI_RW_BUF_LEN] = {0xA6,0x00,0x00,0x00};
+uint8_t MU128_rx_buffer[MU128_MULTI_RW_BUF_LEN+2];//前面要留两个空字节不然位移后数据不对
 
-uint8_t MT6816_tx_buffer2[MT6816_MULTI_RW_BUF_LEN] = {0x84,0x00};
-uint8_t MT6816_rx_buffer2[MT6816_MULTI_RW_BUF_LEN];
 
 /******************************************************************************/
 /* Local type definitions ('typedef')                                         */
@@ -725,9 +719,9 @@ __RAM_FUNC void ADC_M0_ReadCurrentAd(uint8_t u8dualShuntSmaleFlag, uint8_t u8Svp
 	#if(SHUNT_M0_NUM == 1)
 		Adc_i16RsltOfAdc[ADC_M0_GRP_IDC_NUM][ADC_M0_CH_IDC] = XMC_VADC_GROUP_GetResult(ADC_M0_GRP_IDC, ADC_M0_CH_IDC);
 		Adc_i16RsltOfAdc[ADC_M0_GRP_IDC_NUM_ALIAS][ADC_M0_CH_IDC_ALIAS] = XMC_VADC_GROUP_GetResult(ADC_M0_GRP_IDC_ALIAS, ADC_M0_CH_IDC_ALIAS);
-	#elif(SHUNT_M0_NUM == 2)
-		Adc_i16RsltOfAdc[ADC_M0_GRP_U_NUM][ADC_M0_CH_U] = XMC_VADC_GROUP_GetResult(ADC_M0_GRP_U, ADC_M0_CH_U);
-		Adc_i16RsltOfAdc[ADC_M0_GRP_W_NUM][ADC_M0_CH_W] = XMC_VADC_GROUP_GetResult(ADC_M0_GRP_W, ADC_M0_CH_W);
+	#elif(SHUNT_M0_NUM == 2)//电流采样极性反了，需要用4095-ADC值
+		Adc_i16RsltOfAdc[ADC_M0_GRP_U_NUM][ADC_M0_CH_U] = 4095 - XMC_VADC_GROUP_GetResult(ADC_M0_GRP_U, ADC_M0_CH_U);
+		Adc_i16RsltOfAdc[ADC_M0_GRP_W_NUM][ADC_M0_CH_W] = 4095 - XMC_VADC_GROUP_GetResult(ADC_M0_GRP_W, ADC_M0_CH_W);
 	#else 
 		ADC_M0_ReadShunt3CurrentChannel(u8dualShuntSmaleFlag, u8SvpwmSectorPre);
 	#endif
@@ -782,7 +776,7 @@ int8_t AngleSensorMU200_Init()
 	int32_t readValue_init_SPI1;
         while(MU200_rx_init[0] != MU200_tx_init[0])
         {
-                  DIGITAL_IO_SetOutputLow(&SPI1_CS);
+//                  DIGITAL_IO_SetOutputLow(&SPI1_CS);
             while (SPI_MASTER_1.runtime->tx_busy || SPI_MASTER_1.runtime->rx_busy) 
             {
                     ;
@@ -790,7 +784,7 @@ int8_t AngleSensorMU200_Init()
             if (!SPI_MASTER_1.runtime->tx_busy && !SPI_MASTER_1.runtime->rx_busy) {
 
                   readValue_init_SPI1 = SPI_MASTER_Transfer(&SPI_MASTER_1, MU200_tx_init, MU200_rx_init, 2);
-                  DIGITAL_IO_SetOutputHigh(&SPI1_CS);
+//                  DIGITAL_IO_SetOutputHigh(&SPI1_CS);
             }
         }
 	return readValue_init_SPI1;
@@ -799,17 +793,17 @@ int8_t AngleSensorMU200_Init()
 int32_t AngleSensorMU200_Read()
 {
 	int32_t readValue_SPI1;
-  DIGITAL_IO_SetOutputLow(&SPI1_CS);
+//  DIGITAL_IO_SetOutputLow(&SPI1_CS);
 	while (SPI_MASTER_1.runtime->tx_busy || SPI_MASTER_1.runtime->rx_busy) 
 	{
 		;
 	}
 	if (!SPI_MASTER_1.runtime->tx_busy && !SPI_MASTER_1.runtime->rx_busy) {
 
-			SPI_MASTER_Transfer(&SPI_MASTER_1, MU200_tx_buffer, MU200_rx_buffer, 4);
-  DIGITAL_IO_SetOutputHigh(&SPI1_CS);
+			SPI_MASTER_Transfer(&SPI_MASTER_1, MU200_tx_buffer, &MU200_rx_buffer[2], 4);
+//  DIGITAL_IO_SetOutputHigh(&SPI1_CS);
 	}
-	readValue_SPI1 = (MU200_rx_buffer[1]&0xFF<<11)|((MU200_rx_buffer[2])<<3)|(MU200_rx_buffer[3]>>5);
+	readValue_SPI1 = (((MU200_rx_buffer[3]&0xFF)<<11)|((MU200_rx_buffer[4])<<3)|(MU200_rx_buffer[5]>>5));
 	return readValue_SPI1;
 }
 
@@ -818,7 +812,7 @@ int8_t AngleSensorMU128_Init()
         int32_t readValue_init_SPI0;
         while(MU128_rx_init[0] != MU128_tx_init[0])
         {
-            DIGITAL_IO_SetOutputLow(&SPI0_CS);
+//            DIGITAL_IO_SetOutputLow(&SPI0_CS);
             while (SPI_MASTER_0.runtime->tx_busy || SPI_MASTER_0.runtime->rx_busy) 
             {
                     ;
@@ -826,14 +820,14 @@ int8_t AngleSensorMU128_Init()
             if (!SPI_MASTER_0.runtime->tx_busy && !SPI_MASTER_0.runtime->rx_busy) {
 
                   readValue_init_SPI0 = SPI_MASTER_Transfer(&SPI_MASTER_0, MU128_tx_init, MU128_rx_init, 2);
-                  DIGITAL_IO_SetOutputHigh(&SPI0_CS);
+//                  DIGITAL_IO_SetOutputHigh(&SPI0_CS);
             }
         }
 	return readValue_init_SPI0;
 }
 int32_t AngleSensorMU128_Read()
 {
-  DIGITAL_IO_SetOutputLow(&SPI0_CS);
+//  DIGITAL_IO_SetOutputLow(&SPI0_CS);
 	int32_t readValue_SPI0;
 	while (SPI_MASTER_0.runtime->tx_busy || SPI_MASTER_0.runtime->rx_busy) 
 	{
@@ -841,9 +835,9 @@ int32_t AngleSensorMU128_Read()
 	}
 	if (!SPI_MASTER_0.runtime->tx_busy && !SPI_MASTER_0.runtime->rx_busy) {
 
-			SPI_MASTER_Transfer(&SPI_MASTER_0, MU128_tx_buffer, MU128_rx_buffer, 4);
-  DIGITAL_IO_SetOutputHigh(&SPI0_CS);
+			SPI_MASTER_Transfer(&SPI_MASTER_0, MU128_tx_buffer, &MU128_rx_buffer[2], 4);
+//  DIGITAL_IO_SetOutputHigh(&SPI0_CS);
 	}
-	readValue_SPI0 = (MU128_rx_buffer[1]&0xFF<<11)|((MU128_rx_buffer[2])<<3)|(MU128_rx_buffer[3]>>5);
+	readValue_SPI0 = (((MU128_rx_buffer[3]&0xFF)<<11)|((MU128_rx_buffer[4])<<3)|(MU128_rx_buffer[5]>>5));
 	return readValue_SPI0;
 }

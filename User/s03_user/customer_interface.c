@@ -85,7 +85,7 @@ float    ui_M0_f32Ke          = 54.5;        // (Vrms/Krpm) inductive voltage be
 /*
  * motor max and min speed
  */
-int32_t  ui_M0_i32SpdRpmMax = 1900;    // (rpm) motor max spd rpm
+int32_t  ui_M0_i32SpdRpmMax = 4400;    // (rpm) motor max spd rpm
 int32_t  ui_M0_i32SpdRpmMin = 0;     // (rpm) motor min spd rpm
 /*
  * motor run max current
@@ -151,9 +151,9 @@ float ui_M0_f32ShortTestTimeUs = 2.0;      // (us), > dead time; test motor u,v,
 /*******************************************************************************
  * PID parameters: current PI calculation: Kp = 2*PI*fc*L; Ki = 2*PI*fc*R*Ts;
  ******************************************************************************/
-float ui_M0_f32dKi           = 0.1/4;//0.1/2;//0.05f;     // d PI Ki
+float ui_M0_f32dKi           = 0.05/4;//0.1/2;//0.05f;     // d PI Ki
 float ui_M0_f32dKp           = 0.9/4;//0.9/2;//0.3f;    // d PI Kp
-float ui_M0_f32qKi           = 0.1/4;//0.1/2;//0.05f;     // q PI Ki
+float ui_M0_f32qKi           = 0.05/4;//0.1/2;//0.05f;     // q PI Ki
 float ui_M0_f32qKp           = 0.9/4;//0.9/2;//0.3f;    // q PI Kp
 
 float ui_M0_f32spdKi         = 0.0016;//0.016;//0.00025f*8;  // spd PI ki
@@ -274,8 +274,8 @@ float ui_M0_f32SpdHzFiterCutoffFreqMax   = 20.0f;  // (hz) maximum cut-off frequ
 /*******************************************************************************
  * Angle sensor parameters set  
  ******************************************************************************/
-int32_t ui_M0_i32AngleSenOffsetAngleCW  = -3599911;//angle sensor offset to elec angle at CW direction//Q22
-int32_t ui_M0_i32AngleSenOffsetAngleCCW  = -1989500;//angle sensor offset to elec angle at CCW direction//Q22
+int32_t ui_M0_i32AngleSenOffsetAngleCW  = -1543179-11943;//angle sensor offset to elec angle at CW direction//Q22
+int32_t ui_M0_i32AngleSenOffsetAngleCCW  = 80240;//angle sensor offset to elec angle at CCW direction//Q22
 int32_t ui_M0_i32AngleSenPosCtrlMaxSpeed = 200; //position control Max speed//after set i32PosAngleValue, speed from max to min
 int32_t ui_M0_i32AngleSenPosCtrlMinSpeed = 50;  //position control Min speed
 int32_t ui_M0_i32AngleSenPosAccuracy = 50;//20; //Q18 format, 262143 = 360 degree//i32AngleSensorValue - i32PosAngleValue< ui_M0_i32AngleSenPosAccuracy will finish Postion function

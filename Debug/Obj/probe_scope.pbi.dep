@@ -1,8 +1,6 @@
-probe_scope.pbi: \
-  E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\ProbeScope\probe_scope.c \
-  E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\ProbeScope/probe_scope_cfg.h \
-  E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\ProbeScope/probe_scope.h \
-  D:\IAR_EWARM\arm\inc\c\stdint.h D:\IAR_EWARM\arm\inc\c\ycheck.h \
-  D:\IAR_EWARM\arm\inc\c\yvals.h D:\IAR_EWARM\arm\inc\c\DLib_Defaults.h \
-  D:\\IAR_EWARM\\arm\\inc\\c\\DLib_Config_Normal.h \
-  D:\IAR_EWARM\arm\inc\c\DLib_Product.h
+probe_scope.pbi: D:\IAR_EWARM\arm\inc\c\DLib_Product.h \
+  D:\IAR_EWARM\arm\inc\c\DLib_Defaults.h D:\IAR_EWARM\arm\inc\c\yvals.h \
+  D:\IAR_EWARM\arm\inc\c\ycheck.h D:\IAR_EWARM\arm\inc\c\stdint.h \
+  E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\ProbeScope\probe_scope.h \
+  E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\ProbeScope\probe_scope_cfg.h \
+  E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\ProbeScope\probe_scope.c

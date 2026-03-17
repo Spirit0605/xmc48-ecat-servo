@@ -22,12 +22,14 @@
 /* Global type definitions ('typedef')                                       */
 /*****************************************************************************/
 typedef enum {
-    NONE_MODE,           // 无效模式
-	  VF,                 // 开环控制，控制输出频率及输出电压
-    VPos,                // 开环控制，控制输出位置及输出电压,用于对齐0位
+    NONE_MODE,          // 无效模式
+    VF,                 // 开环控制，控制输出频率及输出电压
+    VPos,               // 开环控制，控制输出位置及输出电压,用于对齐0位
+    Vcl,                // 开环控制，电角度取自编码器
     FOC_TORQUE,       	// 力矩模式：直接控制输出扭矩
+    FOC_SPEED,        	// 转速模式：控制电机转速（闭环）
     FOC_POS,     	// 位置模式：控制机械位置（闭环）
-    FOC_SPEED        	// 转速模式：控制电机转速（闭环）
+    Reverse
 }CONTROL_MOTOR_TYPE_ENUM;
 /*****************************************************************************/
 /* Global variable declarations ('extern', definition in C source)           */
