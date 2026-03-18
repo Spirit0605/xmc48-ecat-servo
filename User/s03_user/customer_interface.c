@@ -95,8 +95,8 @@ float   ui_M0_f32StartupIsMaxA    = 10.0f; //20.0 (A) motor startup run max curr
 /*
  * motor accelerate and dec speed
  */
-float    ui_M0_f32SpdAccHz  = 10.0f;      // (hz) max acceleration hz spd. eg. 1.67hz/s = 1.67*60 = 100rpm/s
-float    ui_M0_f32SpdDecHz  = 10.0f;//800.0f;      // (hz) min deceleration hz spd. eg. 1.67hz/s = 1.67*60 = 100rpm/s
+float    ui_M0_f32SpdAccHz  = 100.0f;      // (hz) max acceleration hz spd. eg. 1.67hz/s = 1.67*60 = 100rpm/s
+float    ui_M0_f32SpdDecHz  = 100.0f;//800.0f;      // (hz) min deceleration hz spd. eg. 1.67hz/s = 1.67*60 = 100rpm/s
 /*
  * motor default run direction
  */
@@ -156,9 +156,9 @@ float ui_M0_f32dKp           = 0.9/4;//0.9/2;//0.3f;    // d PI Kp
 float ui_M0_f32qKi           = 0.05/4;//0.1/2;//0.05f;     // q PI Ki
 float ui_M0_f32qKp           = 0.9/4;//0.9/2;//0.3f;    // q PI Kp
 
-float ui_M0_f32spdKi         = 0.0016;//0.016;//0.00025f*8;  // spd PI ki
+float ui_M0_f32spdKi         = 0.0004;//0.016;//0.00025f*8;  // spd PI ki
 float ui_M0_f32spdKp         = 2.304/2;//0.72;//0.06f*4;    // spd PI Kp
-float ui_M0_f32spdKi_start   = 0.0016*8;   // spd Ki when motor in startup process
+float ui_M0_f32spdKi_start   = 0.0004*8;   // spd Ki when motor in startup process
 float ui_M0_f32spdKp_start   = 2.304*2;     // spd Kp when motor in startup process
 uint8_t ui_M0_u8SpdPiCycleMs = 1;        // (ms) spd PI regulate cycle
 
@@ -335,7 +335,7 @@ uint16_t  ui_M0_u16VbusErrorClearTimeMs  = 2000;      // (ms) time delay to clea
 
 /* SW/HW over current error */
 uint8_t   ui_M0_u8SwOcProtectEn          = 1;         // enable or disable software over current protect
-float     ui_M0_f32CurrentMaxA           = 13.0;       // (A) software over current peak value
+float     ui_M0_f32CurrentMaxA           = 43.0;       // (A) software over current peak value
 uint8_t   ui_M0_u8SwOcPwmCycle           = 2;         // (v) software over current detect pwm cycle
 uint8_t   ui_M0_u8SWHwRetryTimes         = 5;         // (number of times) software and hardware over current retry times
 uint16_t  ui_M0_u16OcRestartTime5Ms      = 5*1000/5;  // (5ms) time delay to clear over current if oc happened

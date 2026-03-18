@@ -97,6 +97,7 @@ __RAM_FUNC void Timer_Trigger(void) //call in 1ms timer event
 	}
 }
 
+#include "ProbeScope\Vofa.h"
 /**
 ********************************************************************************
 ** \brief motor control low priority function timer handler
@@ -127,6 +128,7 @@ void Timer0_Event(void)
 		CV0_LimitCtrl();
 		Protect_DcVoltage(Motor0_stcRunPar.i32Q0_Vbus, &Motor0_stcProtectDc);
 		
+                Vofa_Sendgraph();
 	} 
 	else if(TRUE == Timer_stcTrigger.cT5ms) 
 	{

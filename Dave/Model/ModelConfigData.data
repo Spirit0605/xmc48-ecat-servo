@@ -171,6 +171,12 @@
   <nodes xsi:type="ApplicationModel:AppNode">
     <resource xsi:type="ResourceModel:App" href="APPS/INTERRUPT/v4_0_10/INTERRUPT_5.app#/"/>
   </nodes>
+  <nodes xsi:type="ApplicationModel:AppNode">
+    <resource xsi:type="ResourceModel:App" href="APPS/UART/v4_1_14/UART_0.app#/"/>
+  </nodes>
+  <nodes xsi:type="ApplicationModel:AppNode">
+    <resource xsi:type="ResourceModel:App" href="APPS/GLOBAL_DMA/v4_0_10/GLOBAL_DMA_0.app#/"/>
+  </nodes>
   <connections xsi:type="ApplicationModel:NodeConnection" source="//@nodes.1" target="//@nodes.0"/>
   <connections xsi:type="ApplicationModel:NodeConnection" source="//@nodes.6" target="//@nodes.0"/>
   <connections xsi:type="ApplicationModel:NodeConnection" source="//@nodes.8" target="//@nodes.9"/>
@@ -197,6 +203,10 @@
   <connections xsi:type="ApplicationModel:NodeConnection" source="//@nodes.51" target="//@nodes.10"/>
   <connections xsi:type="ApplicationModel:NodeConnection" source="//@nodes.55" target="//@nodes.19"/>
   <connections xsi:type="ApplicationModel:NodeConnection" source="//@nodes.56" target="//@nodes.0"/>
+  <connections xsi:type="ApplicationModel:NodeConnection" source="//@nodes.57" target="//@nodes.10"/>
+  <connections xsi:type="ApplicationModel:NodeConnection" source="//@nodes.57" target="//@nodes.0"/>
+  <connections xsi:type="ApplicationModel:NodeConnection" source="//@nodes.57" target="//@nodes.58"/>
+  <connections xsi:type="ApplicationModel:NodeConnection" source="//@nodes.58" target="//@nodes.0"/>
   <hwConnections href="APPS/CPU_CTRL_XMC4/v4_0_18/CPU_CTRL_XMC4_0.app#//@connections.7"/>
   <hwConnections href="APPS/CPU_CTRL_XMC4/v4_0_18/CPU_CTRL_XMC4_0.app#//@connections.8"/>
   <hwConnections href="APPS/CPU_CTRL_XMC4/v4_0_18/CPU_CTRL_XMC4_0.app#//@connections.9"/>
@@ -464,4 +474,15 @@
   <hwConnections href="APPS/DIGITAL_IO/v4_0_18/DIGITAL_IO_6.app#//@connections.3"/>
   <hwConnections href="APPS/DIGITAL_IO/v4_0_18/DIGITAL_IO_6.app#//@connections.4"/>
   <hwConnections href="APPS/PWM_CCU8/v4_1_32/PWM_CCU8_0.app#//@connections.17"/>
+  <hwConnections href="APPS/UART/v4_1_14/UART_0.app#//@connections.0"/>
+  <hwConnections href="APPS/UART/v4_1_14/UART_0.app#//@connections.1"/>
+  <hwConnections href="APPS/UART/v4_1_14/UART_0.app#//@connections.8"/>
+  <hwConnections href="APPS/UART/v4_1_14/UART_0.app#//@connections.9"/>
+  <hwConnections href="APPS/UART/v4_1_14/UART_0.app#//@connections.18"/>
+  <hwConnections href="APPS/UART/v4_1_14/UART_0.app#//@connections.19"/>
+  <hwConnections href="APPS/UART/v4_1_14/UART_0.app#//@connections.20"/>
+  <hwConnections href="APPS/UART/v4_1_14/UART_0.app#//@connections.21"/>
+  <hwConnections href="APPS/UART/v4_1_14/UART_0.app#//@connections.14"/>
+  <hwConnections href="APPS/UART/v4_1_14/UART_0.app#//@connections.11"/>
+  <hwConnections href="APPS/UART/v4_1_14/UART_0.app#//@connections.16"/>
 </ApplicationModel:ApplicationData>

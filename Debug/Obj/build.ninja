@@ -40,6 +40,8 @@ build global_ccu4.pbi : index global_ccu4.xcl
 build global_ccu4_conf.pbi : index global_ccu4_conf.xcl
 build global_ccu8.pbi : index global_ccu8.xcl
 build global_ccu8_conf.pbi : index global_ccu8_conf.xcl
+build global_dma.pbi : index global_dma.xcl
+build global_dma_conf.pbi : index global_dma_conf.xcl
 build interrupt.pbi : index interrupt.xcl
 build interrupt_conf.pbi : index interrupt_conf.xcl
 build pwm_ccu8.pbi : index pwm_ccu8.xcl
@@ -50,6 +52,8 @@ build systimer.pbi : index systimer.xcl
 build systimer_conf.pbi : index systimer_conf.xcl
 build timer.pbi : index timer.xcl
 build timer_conf.pbi : index timer_conf.xcl
+build uart.pbi : index uart.xcl
+build uart_conf.pbi : index uart_conf.xcl
 build vadc_global_config.pbi : index vadc_global_config.xcl
 build vadc_global_config_conf.pbi : index vadc_global_config_conf.xcl
 build vadc_group_config.pbi : index vadc_group_config.xcl
@@ -91,6 +95,7 @@ build xmc_usic.pbi : index xmc_usic.xcl
 build xmc_vadc.pbi : index xmc_vadc.xcl
 build xmc_wdt.pbi : index xmc_wdt.xcl
 build probe_scope.pbi : index probe_scope.xcl
+build Vofa.pbi : index Vofa.xcl
 build coeappl.pbi : index coeappl.xcl
 build ecatappl.pbi : index ecatappl.xcl
 build ecatcoe.pbi : index ecatcoe.xcl
@@ -117,14 +122,14 @@ build isr.pbi : index isr.xcl
 build main.pbi : index main.xcl
 build XMC4800ServoMotor_part0.pbi : link system_XMC4800.pbi clock_xmc4.pbi clock_xmc4_conf.pbi cpu_ctrl_xmc4.pbi cpu_ctrl_xmc4_conf.pbi DAVE.pbi digital_io.pbi digital_io_conf.pbi e_eeprom_xmc4.pbi e_eeprom_xmc4_conf.pbi
 build XMC4800ServoMotor_part1.pbi : link ecat_ssc.pbi ecat_ssc_conf.pbi event_detector.pbi event_detector_conf.pbi event_generator.pbi event_generator_conf.pbi global_ccu4.pbi global_ccu4_conf.pbi global_ccu8.pbi global_ccu8_conf.pbi
-build XMC4800ServoMotor_part2.pbi : link interrupt.pbi interrupt_conf.pbi pwm_ccu8.pbi pwm_ccu8_conf.pbi spi_master.pbi spi_master_conf.pbi systimer.pbi systimer_conf.pbi timer.pbi timer_conf.pbi
-build XMC4800ServoMotor_part3.pbi : link vadc_global_config.pbi vadc_global_config_conf.pbi vadc_group_config.pbi vadc_group_config_conf.pbi xmc_eschw.pbi xmc4_eru.pbi xmc4_flash.pbi xmc4_gpio.pbi xmc4_rtc.pbi xmc4_scu.pbi
-build XMC4800ServoMotor_part4.pbi : link xmc_can.pbi xmc_ccu4.pbi xmc_ccu8.pbi xmc_common.pbi xmc_dac.pbi xmc_dma.pbi xmc_dsd.pbi xmc_ebu.pbi xmc_ecat.pbi xmc_eru.pbi
-build XMC4800ServoMotor_part5.pbi : link xmc_eth_mac.pbi xmc_eth_phy_dp83848.pbi xmc_eth_phy_ksz8031rnl.pbi xmc_eth_phy_ksz8081rnb.pbi xmc_fce.pbi xmc_gpio.pbi xmc_hrpwm.pbi xmc_i2c.pbi xmc_i2s.pbi xmc_ledts.pbi
-build XMC4800ServoMotor_part6.pbi : link xmc_posif.pbi xmc_rtc.pbi xmc_sdmmc.pbi xmc_spi.pbi xmc_uart.pbi xmc_usbd.pbi xmc_usbh.pbi xmc_usic.pbi xmc_vadc.pbi xmc_wdt.pbi
-build XMC4800ServoMotor_part7.pbi : link probe_scope.pbi coeappl.pbi ecatappl.pbi ecatcoe.pbi ecatslv.pbi mailbox.pbi objdef.pbi sdoserv.pbi XMC_ESC.pbi coordinate_transform.pbi
-build XMC4800ServoMotor_part8.pbi : link filter.pbi math.pbi pid.pbi adc_sample.pbi limitation.pbi motor_ctrl.pbi motor_ctrlInit.pbi motor_SetRunMode.pbi power_speed_limitation.pbi speed_set.pbi
-build XMC4800ServoMotor_part9.pbi : link timer_event.pbi chip_init.pbi customer_interface.pbi isr.pbi main.pbi
+build XMC4800ServoMotor_part2.pbi : link global_dma.pbi global_dma_conf.pbi interrupt.pbi interrupt_conf.pbi pwm_ccu8.pbi pwm_ccu8_conf.pbi spi_master.pbi spi_master_conf.pbi systimer.pbi systimer_conf.pbi
+build XMC4800ServoMotor_part3.pbi : link timer.pbi timer_conf.pbi uart.pbi uart_conf.pbi vadc_global_config.pbi vadc_global_config_conf.pbi vadc_group_config.pbi vadc_group_config_conf.pbi xmc_eschw.pbi xmc4_eru.pbi
+build XMC4800ServoMotor_part4.pbi : link xmc4_flash.pbi xmc4_gpio.pbi xmc4_rtc.pbi xmc4_scu.pbi xmc_can.pbi xmc_ccu4.pbi xmc_ccu8.pbi xmc_common.pbi xmc_dac.pbi xmc_dma.pbi
+build XMC4800ServoMotor_part5.pbi : link xmc_dsd.pbi xmc_ebu.pbi xmc_ecat.pbi xmc_eru.pbi xmc_eth_mac.pbi xmc_eth_phy_dp83848.pbi xmc_eth_phy_ksz8031rnl.pbi xmc_eth_phy_ksz8081rnb.pbi xmc_fce.pbi xmc_gpio.pbi
+build XMC4800ServoMotor_part6.pbi : link xmc_hrpwm.pbi xmc_i2c.pbi xmc_i2s.pbi xmc_ledts.pbi xmc_posif.pbi xmc_rtc.pbi xmc_sdmmc.pbi xmc_spi.pbi xmc_uart.pbi xmc_usbd.pbi
+build XMC4800ServoMotor_part7.pbi : link xmc_usbh.pbi xmc_usic.pbi xmc_vadc.pbi xmc_wdt.pbi probe_scope.pbi Vofa.pbi coeappl.pbi ecatappl.pbi ecatcoe.pbi ecatslv.pbi
+build XMC4800ServoMotor_part8.pbi : link mailbox.pbi objdef.pbi sdoserv.pbi XMC_ESC.pbi coordinate_transform.pbi filter.pbi math.pbi pid.pbi adc_sample.pbi limitation.pbi
+build XMC4800ServoMotor_part9.pbi : link motor_ctrl.pbi motor_ctrlInit.pbi motor_SetRunMode.pbi power_speed_limitation.pbi speed_set.pbi timer_event.pbi chip_init.pbi customer_interface.pbi isr.pbi main.pbi
 build XMC4800ServoMotor.pbd : link XMC4800ServoMotor_part0.pbi XMC4800ServoMotor_part1.pbi XMC4800ServoMotor_part2.pbi XMC4800ServoMotor_part3.pbi XMC4800ServoMotor_part4.pbi XMC4800ServoMotor_part5.pbi XMC4800ServoMotor_part6.pbi XMC4800ServoMotor_part7.pbi XMC4800ServoMotor_part8.pbi XMC4800ServoMotor_part9.pbi
 build XMC4800ServoMotor.pbw : browsedata XMC4800ServoMotor.pbd
 

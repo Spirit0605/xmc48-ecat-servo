@@ -57,7 +57,7 @@
 const DIGITAL_IO_t TEST_IO =
 {
   .gpio_port = XMC_GPIO_PORT0,
-  .gpio_pin = 8U,
+  .gpio_pin = 6U,
   .gpio_config = {
     .mode = XMC_GPIO_MODE_OUTPUT_PUSH_PULL,
     .output_level = XMC_GPIO_OUTPUT_LEVEL_LOW,
@@ -73,30 +73,6 @@ const DIGITAL_IO_t Trap_IO =
   .gpio_pin = 7U,
   .gpio_config = {
     .mode = XMC_GPIO_MODE_INPUT_PULL_UP,
-
-  },
-  .hwctrl = XMC_GPIO_HWCTRL_DISABLED
-};
-		
-const DIGITAL_IO_t SPI0_CS =
-{
-  .gpio_port = XMC_GPIO_PORT0,
-  .gpio_pin = 9U,
-  .gpio_config = {
-    .mode = XMC_GPIO_MODE_OUTPUT_PUSH_PULL,
-    .output_level = XMC_GPIO_OUTPUT_LEVEL_HIGH,
-
-  },
-  .hwctrl = XMC_GPIO_HWCTRL_DISABLED
-};
-		
-const DIGITAL_IO_t SPI1_CS =
-{
-  .gpio_port = XMC_GPIO_PORT0,
-  .gpio_pin = 6U,
-  .gpio_config = {
-    .mode = XMC_GPIO_MODE_OUTPUT_PUSH_PULL,
-    .output_level = XMC_GPIO_OUTPUT_LEVEL_HIGH,
 
   },
   .hwctrl = XMC_GPIO_HWCTRL_DISABLED

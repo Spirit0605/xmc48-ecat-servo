@@ -69,10 +69,6 @@ extern const DIGITAL_IO_t TEST_IO;
 	
 extern const DIGITAL_IO_t Trap_IO; 
 	
-extern const DIGITAL_IO_t SPI0_CS; 
-	
-extern const DIGITAL_IO_t SPI1_CS; 
-	
  
 #endif  /* DIGITAL_IO_EXTERN_H */
 

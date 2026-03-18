@@ -24,6 +24,7 @@
     <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinB5"/>
   </provided>
   <provided xsi:type="ResourceModel:ResourceGroup" name="J12" URI="http://resources/lfbga196.0.0/devicepackage/0/j12">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/UART/v4_1_14/UART_0.app#//@hwResources.11"/>
     <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinJ12"/>
   </provided>
   <provided xsi:type="ResourceModel:ResourceGroup" name="L6" URI="http://resources/lfbga196.0.0/devicepackage/0/l6">
@@ -327,5 +328,9 @@
   </provided>
   <provided xsi:type="ResourceModel:ResourceGroup" name="C9" URI="http://resources/lfbga196.0.0/devicepackage/0/c9">
     <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinC9"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="G10" URI="http://resources/lfbga196.0.0/devicepackage/0/g10">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/UART/v4_1_14/UART_0.app#//@hwResources.10"/>
+    <resourcesList name="pin" requiredResourceUri="http://resources/LFBGA196.0.0/devicepackage/0/pinG10"/>
   </provided>
 </ResourceModel:DevicePackage>

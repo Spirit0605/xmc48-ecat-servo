@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<Project MotherSystem_Version="" Name="ETHCAT_SSC_AUT_BASE_XMC48_Servo" Path="E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3">
+<Project MotherSystem_Version="" Name="ETHCAT_SSC_AUT_BASE_XMC48_ServoV0.3.3" Path="E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3">
     <COMPILER>
         <Name>ARM_GCC_HOME</Name>
         <Version/>
@@ -112,6 +112,16 @@
                 <Type>C File</Type>
             </Source_File>
             <Source_File>
+                <File_Name>global_dma.c</File_Name>
+                <Path>\Dave\Generated\GLOBAL_DMA\global_dma.c</Path>
+                <Type>C File</Type>
+            </Source_File>
+            <Source_File>
+                <File_Name>global_dma_conf.c</File_Name>
+                <Path>\Dave\Generated\GLOBAL_DMA\global_dma_conf.c</Path>
+                <Type>C File</Type>
+            </Source_File>
+            <Source_File>
                 <File_Name>interrupt.c</File_Name>
                 <Path>\Dave\Generated\INTERRUPT\interrupt.c</Path>
                 <Type>C File</Type>
@@ -159,6 +169,16 @@
             <Source_File>
                 <File_Name>timer_conf.c</File_Name>
                 <Path>\Dave\Generated\TIMER\timer_conf.c</Path>
+                <Type>C File</Type>
+            </Source_File>
+            <Source_File>
+                <File_Name>uart.c</File_Name>
+                <Path>\Dave\Generated\UART\uart.c</Path>
+                <Type>C File</Type>
+            </Source_File>
+            <Source_File>
+                <File_Name>uart_conf.c</File_Name>
+                <Path>\Dave\Generated\UART\uart_conf.c</Path>
                 <Type>C File</Type>
             </Source_File>
             <Source_File>
@@ -334,6 +354,21 @@
                 <Type>H File</Type>
             </Header_File>
             <Header_File>
+                <File_Name>global_dma.h</File_Name>
+                <Path>\Dave\Generated\GLOBAL_DMA\global_dma.h</Path>
+                <Type>H File</Type>
+            </Header_File>
+            <Header_File>
+                <File_Name>global_dma_conf.h</File_Name>
+                <Path>\Dave\Generated\GLOBAL_DMA\global_dma_conf.h</Path>
+                <Type>H File</Type>
+            </Header_File>
+            <Header_File>
+                <File_Name>global_dma_extern.h</File_Name>
+                <Path>\Dave\Generated\GLOBAL_DMA\global_dma_extern.h</Path>
+                <Type>H File</Type>
+            </Header_File>
+            <Header_File>
                 <File_Name>interrupt.h</File_Name>
                 <Path>\Dave\Generated\INTERRUPT\interrupt.h</Path>
                 <Type>H File</Type>
@@ -406,6 +441,21 @@
             <Header_File>
                 <File_Name>timer_extern.h</File_Name>
                 <Path>\Dave\Generated\TIMER\timer_extern.h</Path>
+                <Type>H File</Type>
+            </Header_File>
+            <Header_File>
+                <File_Name>uart.h</File_Name>
+                <Path>\Dave\Generated\UART\uart.h</Path>
+                <Type>H File</Type>
+            </Header_File>
+            <Header_File>
+                <File_Name>uart_conf.h</File_Name>
+                <Path>\Dave\Generated\UART\uart_conf.h</Path>
+                <Type>H File</Type>
+            </Header_File>
+            <Header_File>
+                <File_Name>uart_extern.h</File_Name>
+                <Path>\Dave\Generated\UART\uart_extern.h</Path>
                 <Type>H File</Type>
             </Header_File>
             <Header_File>

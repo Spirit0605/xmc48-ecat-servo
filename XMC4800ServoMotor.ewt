@@ -2470,6 +2470,15 @@
                 <name>$PROJ_DIR$\Dave\Generated\GLOBAL_CCU8\global_ccu8_extern.h</name>
             </file>
             <file>
+                <name>$PROJ_DIR$\Dave\Generated\GLOBAL_DMA\global_dma.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\GLOBAL_DMA\global_dma_conf.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\GLOBAL_DMA\global_dma_extern.h</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\Dave\Generated\INTERRUPT\interrupt.h</name>
             </file>
             <file>
@@ -2513,6 +2522,15 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\TIMER\timer_extern.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\UART\uart.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\UART\uart_conf.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\UART\uart_extern.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\VADC_GLOBAL_CONFIG\vadc_global_config.h</name>
@@ -2596,6 +2614,12 @@
                 <name>$PROJ_DIR$\Dave\Generated\GLOBAL_CCU8\global_ccu8_conf.c</name>
             </file>
             <file>
+                <name>$PROJ_DIR$\Dave\Generated\GLOBAL_DMA\global_dma.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\GLOBAL_DMA\global_dma_conf.c</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\Dave\Generated\INTERRUPT\interrupt.c</name>
             </file>
             <file>
@@ -2624,6 +2648,12 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\TIMER\timer_conf.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\UART\uart.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\UART\uart_conf.c</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\VADC_GLOBAL_CONFIG\vadc_global_config.c</name>
@@ -2956,6 +2986,12 @@
         <file>
             <name>$PROJ_DIR$\ProbeScope\probe_scope_cfg.h</name>
         </file>
+        <file>
+            <name>$PROJ_DIR$\ProbeScope\Vofa.c</name>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\ProbeScope\Vofa.h</name>
+        </file>
     </group>
     <group>
         <name>SSC</name>
@@ -3067,13 +3103,13 @@
                 <name>$PROJ_DIR$\User\h02_app\Motor_ctrl.h</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\User\h02_app\Motor_ctrlInit.h</name>
+                <name>$PROJ_DIR$\User\h02_app\motor_ctrlInit.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\User\h02_app\motor_SetRunMode.h</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\User\h02_app\motor_startup.h</name>
+                <name>$PROJ_DIR$\User\h02_app\Motor_startup.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\User\h02_app\power_speed_limitation.h</name>
