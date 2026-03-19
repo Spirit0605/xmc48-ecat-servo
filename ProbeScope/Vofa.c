@@ -8,31 +8,238 @@
 #include "define.h"
 #include "DAVE.h"
 
+#include "h02_app\motor_SetRunMode.h"
+#include "h02_app\motor_ctrlInit.h"
+
 #include "ProbeScope\Vofa.h"
 
 
+uint8_t Rec_Data; 
 void Uart_Init()
 {
-    uint8_t Rec_Data[50]; 
     UART_EnableEvent(&UART_0,XMC_UART_CH_EVENT_STANDARD_RECEIVE);
-    UART_Receive(&UART_0,Rec_Data,1);
+    UART_Receive(&UART_0,&Rec_Data,1);
 }
 
+
+uint8_t Serial_RxPacket[100];				//定义接收数据包数组，数据包格式"@MSG\r\n"
+uint8_t pRxPacket = 0;	//定义表示当前接收数据位置的静态变量
+
+
+uint8_t data_flag = 0,data_case;//数据处理标志位
+uint8_t data_buf[100];
+float data_recieved;
+uint8_t data_recieved_num,numnb;
+uint8_t prnum=0xFF; // 0xFF 表示未检测到小数点
+int8_t data_sign = 1; // 1 或 -1，表示数值符号（正/负）
+//将串口里DATA_BUF转换为FLOAT形式
+float Usart_Package_Data2float(void)
+{
+	int len = pRxPacket + 1; // pRxPacket 指向最后一个数字的索引
+	if (len <= 0) return 0.0f;
+
+	float value = 0.0f;
+
+	if (prnum == 0xFF) {
+		// 没有小数点，按整数处理
+		for (int i = 0; i < len; ++i) {
+			value = value * 10.0f + (float)Serial_RxPacket[i];
+		}
+	} else {
+		// 有小数点：prnum 表示小数点前数字的个数（即小数点所在索引）
+		int int_len = prnum;
+		// 整数部分 
+		for (int i = 0; i < int_len; ++i) {
+			value = value * 10.0f + (float)Serial_RxPacket[i];
+		}
+		// 小数部分
+		float denom = 10.0f;
+		for (int i = int_len; i < len; ++i) {
+			value += (float)Serial_RxPacket[i] / denom;
+			denom *= 10.0f;
+		}
+	}
+
+	// 应用符号并清空接收缓冲与小数点标记
+	value *= (float)data_sign;
+	for (int i = 0; i < len; ++i) Serial_RxPacket[i] = 0;
+	prnum = 0xFF;
+	data_sign = 1;
+	pRxPacket = 0; // 重置索引，准备接收下一个包
+
+	return value;
+} 
+
+uint8_t ctrl_flag ;
+//串口数据包处理
+void Usart_Package_Resolve(uint8_t *Flag , float *Data )
+{	
+		if(data_flag == 1)
+		{
+			//根据不同帧头反回不同的值及控制标志
+			switch(data_case)
+			{
+				case '~'://设置模式
+					*Data = Usart_Package_Data2float();
+					*Flag = data_case;
+					break;						
+				case '!'://停
+					*Data = Usart_Package_Data2float();
+					*Flag = data_case;
+					break;			
+				case '@'://设置目标值（转速）
+					*Data = Usart_Package_Data2float();
+					*Flag = data_case;					
+					break;
+				case '#'://设置目标值（Iq）				
+					*Data = Usart_Package_Data2float();
+					*Flag = data_case;		
+					break;
+				case '$'://设置电流
+					*Data = Usart_Package_Data2float();
+					*Flag = data_case;
+					break;
+				default:
+				break;
+			}
+			data_case = 0;
+			data_flag = 0;
+		}
+}
+
+
+void Usart_isr_data_get(uint8_t RxData)
+{	
+	static uint8_t RxState = 0;		//定义表示当前状态机状态的静态变量
+	
+			/*当前状态为0，接收数据包包头*/
+		if (RxState == 0)
+		{			
+			if ( ( RxData == '~'||RxData == '!' || RxData == '@'|| RxData == '#'|| RxData == '$'||  RxData == '%'|| RxData == '^'||RxData == '&') && data_flag == 0)		//如果数据确实是包头，并且上一个数据包已处理完毕
+			{
+				data_case = RxData;
+				RxState = 1;			//置下一个状态
+				pRxPacket = 0;			//数据包的位置归零
+			}
+		}
+		/*当前状态为1，接收数据包数据，同时判断是否接收到了第一个包尾*/
+		else if (RxState == 1)
+		{			
+			if( ('0'<=RxData) && (RxData<='9') )
+			{						
+				//接收到了正常的数据				
+				Serial_RxPacket[pRxPacket] = RxData-'0';		//将数据存入数据包数组的指定位置
+				pRxPacket ++;			//数据包的位置自增
+				
+			}
+			else if (RxData == '-')	//检测到负号
+			{
+				data_sign = -1;
+			}
+			else if (RxData == '.')	//检测到小数点
+			{//记录是第几个数据是小数点
+				prnum = pRxPacket;
+			}
+			else if (RxData == '\r')			//如果收到第一个包尾
+			{
+				RxState = 2;			//置下一个状态
+			}
+			else RxState = 0;
+		}
+		/*当前状态为2，接收数据包第二个包尾*/
+		else if (RxState == 2)
+		{
+			if (RxData == '\n')			//如果收到第二个包尾
+			{
+				RxState = 0;			//状态归0
+				//Serial_RxPacket[pRxPacket] = '\0';			//将收到的字符数据包添加一个字符串结束标志
+				data_flag = 1;
+				pRxPacket--;//让该值直接指向最后记录的数字
+			}
+		}
+}
+
+extern int32_t Set_Spd,Set_Iq;
+extern CONTROL_MOTOR_TYPE_ENUM Set_RunMode;
+int32_t SETEST_0,SETEST_1;
+float SETEST_2;
+//转换接收的数据run_in_main
+void Solve_Cmd(void)
+{
+    uint8_t cmd_temp;
+    float data_temp;
+    Usart_Package_Resolve(&cmd_temp, &data_temp);
+    
+	switch(cmd_temp)
+	{
+		case '~'://设置模式
+				switch ( (int8_t)data_temp )
+				{
+				case 0://
+						/* code */
+
+						break;
+				case 1:
+						/* code */
+						
+						break;
+				case 2:
+						/* code */
+						
+						break;
+
+				default:
+						break;
+				}
+		case '!':
+				Set_RunMode = NONE_MODE;
+				Motor0_stcRunPar.u8StopFlag = 1;
+				break;
+		case '@':
+				Motor0_stcRunPar.u8StopFlag = 0;				
+				Set_RunMode = FOC_SPEED;
+				Set_Spd = 0;
+                                SETEST_2 = data_temp;
+                                SETEST_0 = INT32_C(data_temp);
+				break;
+		case '#':
+				Motor0_stcRunPar.u8StopFlag = 0;		
+				Set_RunMode = FOC_TORQUE;
+				Set_Iq = 0;
+                                SETEST_2 = data_temp;
+                                SETEST_1 = Q8(data_temp);
+				break;
+		case '$':
+				
+				break;
+		case '%':
+				
+				break;
+		default:
+				break;
+	}
+}
+
+
+uint8_t _ReceiveData = 0;
 void uart_rx_callback(void)
 {
     UART_STATUS_t ret;
-uint8_t _ReceiveData = 0;
 
-    ret = UART_Receive(&UART_0,&_ReceiveData,1);
+    ret = UART_Receive(&UART_0,&Rec_Data,1);
     
     if(ret == UART_STATUS_SUCCESS)
     {
-        // UART_Transmit(&UART_0,&_ReceiveData,3);
-        UART_StartTransmitDMA(&UART_0,&_ReceiveData,1);
+		Usart_isr_data_get(Rec_Data);
+		                
+//		UART_StartTransmitDMA(&UART_0,&Rec_Data,1);
 
     }
 }
 
+
+//VOFA_SEND~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+//VOVOのFA~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 #define DATA_LENGTH_MAX 50
 uint8_t Uart_SendDbCommBuf[DATA_LENGTH_MAX]; // receive data
 uint8_t Uart_RecDbCommBuf[DATA_LENGTH_MAX]; // send data
@@ -65,7 +272,7 @@ void Vofa_SendFloat(BSP_FLOAT_UNION* data,uint8_t len)
 
 }
 
-#include "h02_app\motor_ctrlInit.h"
+
 extern int32_t MU200,MU128;
 uint8_t debug_graph = 5;
 //run in lms timer_event

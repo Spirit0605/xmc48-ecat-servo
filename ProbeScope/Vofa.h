@@ -19,6 +19,9 @@ typedef union
 /* 声明指针类型 */
 typedef BSP_FLOAT_UNION *BSP_FLOAT_UNION_HANDLE;
 
+extern void Uart_Init();
+
+void Solve_Cmd();
 
 void Vofa_SendFloat(BSP_FLOAT_UNION* data,uint8_t len);
 void Vofa_Sendgraph();

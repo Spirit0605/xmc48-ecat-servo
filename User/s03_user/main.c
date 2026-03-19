@@ -51,6 +51,8 @@ volatile uint8_t classb_error; // for debug watch
 #endif
 #if(uCPROBE_GUI_OSCILLOSCOPE == TRUE)
 #include "ProbeScope\probe_scope.h"
+#else
+#include "ProbeScope\Vofa.h"
 #endif
 /******************************************************************************/
 /* Local pre-processor symbols/macros('define')                               */
@@ -244,6 +246,8 @@ int main(void) // XMC4800-2048
   
 #if(uCPROBE_GUI_OSCILLOSCOPE == TRUE)
   ProbeScope_Init(ui_M0_i32CurrentCarryFreq);
+#else 
+  Uart_Init();
 #endif
 
 
@@ -325,7 +329,8 @@ int main(void) // XMC4800-2048
     {
        Motor0_Stop();
     }
-
+    
+    Solve_Cmd();
 	#if defined (__ICCARM__)
     #if (IEC60730_EN == TRUE) /*flash test*/  
 		if(ClassB_ErrorFlag == FALSE)
