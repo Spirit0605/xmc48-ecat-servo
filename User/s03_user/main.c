@@ -181,8 +181,6 @@ void SysTickTimer_Handler(void *args) //systick timer interrupt
  * invoking the APP initialization dispatcher routine - DAVE_Init() and hosting the place-holder for user application
  * code.
  */ 
-uint8_t testMT6816 = 0;
-int32_t MT6816Value; 
 
 int main(void) // XMC4800-2048   
 {

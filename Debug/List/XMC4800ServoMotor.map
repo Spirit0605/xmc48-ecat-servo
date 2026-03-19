@@ -1,6 +1,6 @@
 ###############################################################################
 #
-# IAR ELF Linker V8.40.1.212/W32 for ARM                  18/Mar/2026  17:56:35
+# IAR ELF Linker V8.40.1.212/W32 for ARM                  19/Mar/2026  11:29:50
 # Copyright 2007-2019 IAR Systems AB.
 #
 #    Output file  =
@@ -8,7 +8,7 @@
 #    Map file     =
 #        E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\List\XMC4800ServoMotor.map
 #    Command line =
-#        -f C:\Users\ZZK-03~1\AppData\Local\Temp\EWABF7.tmp
+#        -f C:\Users\ZZK-03~1\AppData\Local\Temp\EWEC96.tmp
 #        ("E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\adc_sample.o"
 #        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\chip_init.o"
 #        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\clock_xmc4.o"
@@ -166,7 +166,7 @@ No sections matched the following patterns:
   .intvec            ro code   0x800'0000   0x200  startup_XMC4800.o [1]
                              - 0x800'0200   0x200
 
-"P1":                                      0xb022
+"P1":                                      0xb023
   Veneer             ro code   0x800'0200     0x8  - Linker created -
   Veneer             ro code   0x800'0208     0x8  - Linker created -
   Veneer             ro code   0x800'0210     0x8  - Linker created -
@@ -409,8 +409,8 @@ No sections matched the following patterns:
   .text              ro code   0x800'9734     0x4  startup_XMC4800.o [1]
   .rodata            const     0x800'9738     0x0  zero_init3.o [5]
   .rodata            const     0x800'9738     0x0  lz77_init.o [5]
-  Initializer bytes  const     0x800'9738  0x1aea  <for P3 s0>
-                             - 0x800'b222  0xb022
+  Initializer bytes  const     0x800'9738  0x1aeb  <for P3 s0>
+                             - 0x800'b223  0xb023
 
 "P3", part 1 of 3:                         0x3691
   P3 s0                       0x1ffe'8000  0x3691  <Init block>
@@ -485,7 +485,7 @@ Unused ranges:
          From           To       Size
          ----           --       ----
           0x0          0x0        0x1
-   0x800'b222   0x81f'ffff  0x1f'4dde
+   0x800'b223   0x81f'ffff  0x1f'4ddd
   0x1ffe'b691  0x1ffe'b693        0x3
   0x1ffe'cfe8  0x1fff'ffff   0x1'3018
   0x2000'0000  0x2001'ffff   0x2'0000
@@ -503,8 +503,8 @@ Zero (__iar_zero_init3)
           0x1ffe'b694  0x113c
 
 Copy/lz77 (__iar_lz77_init3)
-    1 source range, total size 0x1aea (49% of destination):
-           0x800'9738  0x1aea
+    1 source range, total size 0x1aeb (49% of destination):
+           0x800'9738  0x1aeb
     1 destination range, total size 0x3691:
           0x1ffe'8000  0x3691
 
@@ -527,9 +527,9 @@ E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_
     Total:              28'420    4'868   10'142   10'605
 
 XMC4800ServoMotor.a: [2]
-    angle_sensor.o       2'472    2'620    1'364      252
+    angle_sensor.o       2'472    2'620    1'365      252
     -----------------------------------------------------
-    Total:               2'472    2'620    1'364      252
+    Total:               2'472    2'620    1'365      252
 
 dl7M_tln.a: [3]
     abort.o                  6
@@ -576,7 +576,7 @@ shb_l.a: [6]
     Gaps                    22                 2
     Linker created          64       56       72    2'048
 ---------------------------------------------------------
-    Grand Total:        34'022    7'544   11'580   12'905
+    Grand Total:        34'022    7'544   11'581   12'905
 
 
 *******************************************************************************
@@ -1309,7 +1309,7 @@ ui_M0_u8VbusProtectEn   0x1ffe'b35b    0x1  Data  Gb  adc_sample.o [1]
 
   34'022 bytes of readonly  code memory
    7'544 bytes of readwrite code memory
-  11'580 bytes of readonly  data memory
+  11'581 bytes of readonly  data memory
   12'905 bytes of readwrite data memory
 
 Errors: none

@@ -90,13 +90,13 @@ int32_t  ui_M0_i32SpdRpmMin = 0;     // (rpm) motor min spd rpm
 /*
  * motor run max current
  */
-float   ui_M0_f32CloseLoopIsMaxA  = 10.0f; //20.0 (A) motor close loop run max current
-float   ui_M0_f32StartupIsMaxA    = 10.0f; //20.0 (A) motor startup run max current
+float   ui_M0_f32CloseLoopIsMaxA  = 45.0f; //20.0 (A) motor close loop run max current
+float   ui_M0_f32StartupIsMaxA    = 48.0f; //20.0 (A) motor startup run max current
 /*
  * motor accelerate and dec speed
  */
-float    ui_M0_f32SpdAccHz  = 100.0f;      // (hz) max acceleration hz spd. eg. 1.67hz/s = 1.67*60 = 100rpm/s
-float    ui_M0_f32SpdDecHz  = 100.0f;//800.0f;      // (hz) min deceleration hz spd. eg. 1.67hz/s = 1.67*60 = 100rpm/s
+float    ui_M0_f32SpdAccHz  = 200.0f;      // (hz) max acceleration hz spd. eg. 1.67hz/s = 1.67*60 = 100rpm/s
+float    ui_M0_f32SpdDecHz  = 200.0f;//800.0f;      // (hz) min deceleration hz spd. eg. 1.67hz/s = 1.67*60 = 100rpm/s
 /*
  * motor default run direction
  */
@@ -340,7 +340,7 @@ uint8_t   ui_M0_u8SwOcPwmCycle           = 2;         // (v) software over curre
 uint8_t   ui_M0_u8SWHwRetryTimes         = 5;         // (number of times) software and hardware over current retry times
 uint16_t  ui_M0_u16OcRestartTime5Ms      = 5*1000/5;  // (5ms) time delay to clear over current if oc happened
 uint16_t  ui_M0_u16OcClearRetryTime5Ms   = 30*1000/5; // (5ms) time delay to clear over current after retry counter reach max 
-float     ui_M0_f32CurrentAverMaxA		 = 18;		  // (A) software over average current value,keep >200ms will protect
+float     ui_M0_f32CurrentAverMaxA	 = 58;		  // (A) software over average current value,keep >200ms will protect
 uint8_t   ui_M0_f32CurrentAverTimeAcc	 = 50;		  // (ms)software over average current time accuracy, 50ms record once
 /* lock rotor error */
 uint8_t   ui_M0_u8LockProtectEn           = 0;        // enable or disable lock rotor protect
