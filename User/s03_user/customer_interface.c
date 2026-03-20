@@ -274,8 +274,8 @@ float ui_M0_f32SpdHzFiterCutoffFreqMax   = 20.0f;  // (hz) maximum cut-off frequ
 /*******************************************************************************
  * Angle sensor parameters set  
  ******************************************************************************/
-int32_t ui_M0_i32AngleSenOffsetAngleCW  = -1543179-11943;//angle sensor offset to elec angle at CW direction//Q22
-int32_t ui_M0_i32AngleSenOffsetAngleCCW  = 80240;//angle sensor offset to elec angle at CCW direction//Q22
+int32_t ui_M0_i32AngleSenOffsetAngleCW  = 18199936;//angle sensor offset to elec angle at CW direction//Q22
+int32_t ui_M0_i32AngleSenOffsetAngleCCW  = 1302400+127840;//angle sensor offset to elec angle at CCW direction//Q22
 int32_t ui_M0_i32AngleSenPosCtrlMaxSpeed = 200; //position control Max speed//after set i32PosAngleValue, speed from max to min
 int32_t ui_M0_i32AngleSenPosCtrlMinSpeed = 50;  //position control Min speed
 int32_t ui_M0_i32AngleSenPosAccuracy = 50;//20; //Q18 format, 262143 = 360 degree//i32AngleSensorValue - i32PosAngleValue< ui_M0_i32AngleSenPosAccuracy will finish Postion function

@@ -61,7 +61,7 @@ void Motor0_SetRunMode()
 
       break;
     case Vcl:
-      Motor0_stcRunPar.i32CmdSpdRpm = Set_Spd;
+      Motor0_stcRunPar.i32CmdSpdRpm = 1;
       Motor0_stcStartup.u8IpdDoingFlag = 1; //关电流环
       Motor0_stcRunPar.u8CloseLoopFlag = 1; //电角度取自传感器
       Motor0_stcRunPar.u8SpeedPiEn = 0;     //关速度环
@@ -71,7 +71,7 @@ void Motor0_SetRunMode()
 
       break;
     case FOC_TORQUE:
-      Motor0_stcRunPar.i32CmdSpdRpm = Set_Spd;
+      Motor0_stcRunPar.i32CmdSpdRpm = 1;
       Motor0_stcStartup.u8IpdDoingFlag = 0; //开电流环
       Motor0_stcRunPar.u8CloseLoopFlag = 1; //电角度取自传感器
       Motor0_stcRunPar.u8SpeedPiEn = 0;     //关速度环

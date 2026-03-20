@@ -198,16 +198,14 @@ void Solve_Cmd(void)
 		case '@':
 				Motor0_stcRunPar.u8StopFlag = 0;				
 				Set_RunMode = FOC_SPEED;
-				Set_Spd = 0;
-                                SETEST_2 = data_temp;
-                                SETEST_0 = INT32_C(data_temp);
+				Set_Spd = INT32_C(data_temp);
 				break;
 		case '#':
 				Motor0_stcRunPar.u8StopFlag = 0;		
 				Set_RunMode = FOC_TORQUE;
-				Set_Iq = 0;
+				Set_Iq = Q8(data_temp);
                                 SETEST_2 = data_temp;
-                                SETEST_1 = Q8(data_temp);
+//                                SETEST_0= Q8(data_temp);
 				break;
 		case '$':
 				
@@ -274,7 +272,7 @@ void Vofa_SendFloat(BSP_FLOAT_UNION* data,uint8_t len)
 
 
 extern int32_t MU200,MU128;
-uint8_t debug_graph = 5;
+uint8_t debug_graph = 7;
 //run in lms timer_event
 void Vofa_Sendgraph()
 {
@@ -345,19 +343,20 @@ void Vofa_Sendgraph()
 //		DataSend[5].DataFloat = Motor0_stcRunPar.i32CmdPosTarget;
         break;
 	  case 7:   //转速环调试
-            DataSend[0].DataFloat = Motor0_stcProtectIpmTemp.i16Temperature;
+//            DataSend[0].DataFloat = Motor0_stcProtectIpmTemp.i16Temperature;
 //            DataSend[0].DataFloat = Motor0_stcIuvw.i32Q8_Xu;
-            DataSend[1].DataFloat = Motor0_stcRunPar.u32ErrorTypeBack;
-            DataSend[2].DataFloat = Motor0_stcIuvw.i32Q8_Xw;
+            DataSend[4].DataFloat = Motor0_stcRunPar.u32ErrorType;
+//            DataSend[2].DataFloat = Motor0_stcIdqRef.i32Q8_Xq;
+            DataSend[2].DataFloat = SETEST_2;
             DataSend[3].DataFloat = Motor0_stcIdq.i32Q8_Xq;
-            DataSend[4].DataFloat = Motor0_stcRunPar.i32SpdRpmLpf ;
-//            DataSend[5].DataFloat = Motor0_stcRunPar.i32Q0_Vbus ;
+            DataSend[1].DataFloat = Motor0_stcRunPar.i32SpdRpmLpf ;
+            DataSend[0].DataFloat = Motor0_stcRunPar.i32Q0_Vbus ;
             DataSend[5].DataFloat = Motor0_stcPowerPar.i32PowerLpf;
         break;
 	  case 8:   //杜撰调试
             DataSend[0].DataFloat = Motor0_stcProtectIpmTemp.i16Temperature;
 //            DataSend[0].DataFloat = Motor0_stcIuvw.i32Q8_Xu;
-            DataSend[1].DataFloat = Motor0_stcRunPar.u32ErrorTypeBack;
+            DataSend[1].DataFloat = Motor0_stcRunPar.u32ErrorType;
             DataSend[2].DataFloat = Motor0_stcIdq.i32Q8_Xd;
             DataSend[3].DataFloat = Motor0_stcIdq.i32Q8_Xq;
 //            DataSend[4].DataFloat = Motor0_stcSvmGen.i32Aon;
