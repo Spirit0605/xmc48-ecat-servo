@@ -17,7 +17,7 @@
 #include "h03_user\isr.h"
 #include "h02_app\angle_sensor.h"
 
-CONTROL_MOTOR_TYPE_ENUM Set_RunMode = NONE_MODE;
+CONTROL_MOTOR_TYPE_ENUM Set_CtrlMode = NONE_MODE;
 
 int32_t Set_Ud = 0,Set_Uq = 0;
 float Set_F = 0,Set_Pos = 0;//freq of ele (HZ)
@@ -26,13 +26,16 @@ int32_t Set_Id = 0,Set_Iq = 0;
 
 int32_t Set_Spd = 1;
 
-
-void Motor0_SetRunMode()
+/******************************************************************************/
+/* Global variable definitions (declared in header file with ('extern')       */
+/* definitions                                                                */
+/******************************************************************************/
+void Motor0_SetCtrlMode()
 {
   if(Motor0_stcRunPar.u32ErrorType != 0)
-    Set_RunMode = NONE_MODE;
+    Set_CtrlMode = NONE_MODE;
   
-  switch(Set_RunMode)
+  switch(Set_CtrlMode)
   {
     case NONE_MODE:
 //      Motor0_stcRunPar.u8StopFlag = (Motor0_stcRunPar.u8StopFlag && Motor0_stcRunPar.u32ErrorType == 0)?0:1;
@@ -49,7 +52,7 @@ void Motor0_SetRunMode()
 
       break;
     case VPos:
-      Motor0_stcRunPar.i32CmdSpdRpm = Set_Spd;
+      Motor0_stcRunPar.i32CmdSpdRpm = 1;
       Motor0_stcStartup.u8IpdDoingFlag = 1; //关电流环
       Motor0_stcRunPar.u8CloseLoopFlag = 0; //电角度不取自传感器
       Motor0_stcRunPar.u8SpeedPiEn = 0;     //关速度环
@@ -96,13 +99,123 @@ void Motor0_SetRunMode()
       break;
   }
   
-  
 }
 
+void EleAngle_Zero_Align(void);
+
+uint8_t Set_RunMode = 0;
+//RUN IN 1ms TimerEvent
+void Motor0_SetRunMode()
+{
+  switch(Set_RunMode)
+  {
+    case 0:
 
 
+      break;
+    case  1://对齐电角度
+      Set_CtrlMode = VPos;
+      Set_Ud = 322;
 
+      EleAngle_Zero_Align();
+      break;
+    case 2://停机  
+      if(Motor0_stcRunPar.u8Status == MOTOR_RUNNING)
+      {
+          Motor0_stcRunPar.u8StopFlag = 1;
+      }
+      else if(Motor0_stcRunPar.u8Status == MOTOR_STOP)
+      {
+          Motor0_stcRunPar.u8StopFlag = 0;
+          Set_RunMode = 0;
+      }
 
+      break;
+    default:
+      break;
+  }
+}
+
+void EleAngle_Zero_Align(void)
+{
+
+  static uint8_t status_zero_align = 0;//每＋1表示强拖到下一个位置，0-4分别是0°，36°，-36°，0°，完成
+  static uint16_t alig_time_count = 0;//对齐计时器，计时0.25s记录一次数据
+
+  static int32_t zero_offset[5] = {0};//每个位置记录的电角度偏差
+  static uint8_t offset_num = 0;//记录偏差的次数，0~4
+
+  if(alig_time_count++ >= 2000)//每200ms记录一次数据，200*5ms=1000ms
+  {
+    zero_offset[offset_num] = Motor0_stcAngleSensor.i32Q22_ElecAngleCal - Q22(Set_Pos);
+    zero_offset[offset_num] += (zero_offset[offset_num] < 0) ? Q22(1):0;
+    offset_num++;
+
+    alig_time_count = 0;
+    status_zero_align++;  
+  }
+
+  switch (status_zero_align)
+  {
+      case 0:	//未启动或完成
+          /* code */
+          Set_Pos = 0;//强拖到0°电角度
+          break;
+      case 1:
+          /* code */
+          Set_Pos = 0.1;//强拖到36°电角度
+          break;
+      case 2:
+          /* code */
+          Set_Pos = 0.9;//强拖到-36°电角度
+          break;
+      case 3:
+          /* code */
+          Set_Pos = 0;//强拖到0°电角度
+          break;
+      case 4:
+          /* code */
+          //取平均值
+          int32_t sum_offst = 0;
+          for(uint8_t i=0;i<offset_num;i++)
+          {
+              sum_offst += zero_offset[i];
+          }
+          int32_t average_offst = sum_offst / offset_num;
+
+          //计算平均绝对偏差防止有数据和平均值偏差太大
+          int32_t avg_offset_level = 0;
+          for(uint8_t i = 0;i<offset_num;i++)
+          {
+              avg_offset_level += abs(zero_offset[i] - average_offst);
+          }
+          
+          if(avg_offset_level < 316543)
+          {
+              //偏差值在允许范围内，修正编码器零位
+              ui_M0_i32AngleSenOffsetAngleCW += average_offst;
+              ui_M0_i32AngleSenOffsetAngleCW -= (ui_M0_i32AngleSenOffsetAngleCW > Q22(1))?Q22(1):0;//范围保持在0-360电角度
+          }
+          else
+          {
+              //偏差值过大，保持原零位不变
+          }
+          status_zero_align = 0;
+          offset_num = 0;
+          Set_RunMode = 0; //回到默认模式
+          Set_CtrlMode = NONE_MODE; //回到默认模式
+          Set_Ud = 0; 
+
+          Motor0_stcRunPar.u8StopFlag = 1;
+          //初始化各个标志位
+          
+          break;
+      default://完成四段强拖，计算平均偏差，修正编码器零位，重新初始化相关变量,并退出当前模式
+          
+          break;
+  }
+
+}
 
 
 

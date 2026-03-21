@@ -160,9 +160,10 @@ void Usart_isr_data_get(uint8_t RxData)
 }
 
 extern int32_t Set_Spd,Set_Iq;
-extern CONTROL_MOTOR_TYPE_ENUM Set_RunMode;
+extern CONTROL_MOTOR_TYPE_ENUM Set_CtrlMode;
 int32_t SETEST_0,SETEST_1;
 float SETEST_2;
+extern uint8_t Set_RunMode ;
 //转换接收的数据run_in_main
 void Solve_Cmd(void)
 {
@@ -192,17 +193,17 @@ void Solve_Cmd(void)
 						break;
 				}
 		case '!':
-				Set_RunMode = NONE_MODE;
-				Motor0_stcRunPar.u8StopFlag = 1;
+				Set_CtrlMode = NONE_MODE;
+				Set_RunMode = data_temp;
 				break;
 		case '@':
 				Motor0_stcRunPar.u8StopFlag = 0;				
-				Set_RunMode = FOC_SPEED;
+				Set_CtrlMode = FOC_SPEED;
 				Set_Spd = INT32_C(data_temp);
 				break;
 		case '#':
 				Motor0_stcRunPar.u8StopFlag = 0;		
-				Set_RunMode = FOC_TORQUE;
+				Set_CtrlMode = FOC_TORQUE;
 				Set_Iq = Q8(data_temp);
                                 SETEST_2 = data_temp;
 //                                SETEST_0= Q8(data_temp);

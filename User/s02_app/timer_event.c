@@ -30,6 +30,8 @@
 #include "h02_app\speed_set.h"
 #include "h03_user\isr.h"
 
+#include "h02_app\motor_SetRunMode.h"
+
 /*****************************************************************************/
 /* Local pre-processor symbols/macros ('#define')                            */
 /*****************************************************************************/
@@ -128,7 +130,9 @@ void Timer0_Event(void)
 		CV0_LimitCtrl();
 		Protect_DcVoltage(Motor0_stcRunPar.i32Q0_Vbus, &Motor0_stcProtectDc);
 		
-                Vofa_Sendgraph();
+		
+		Motor0_SetRunMode();
+		Vofa_Sendgraph();
 	} 
 	else if(TRUE == Timer_stcTrigger.cT5ms) 
 	{

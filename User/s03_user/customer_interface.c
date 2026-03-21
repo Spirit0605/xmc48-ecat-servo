@@ -335,7 +335,7 @@ uint16_t  ui_M0_u16VbusErrorClearTimeMs  = 2000;      // (ms) time delay to clea
 
 /* SW/HW over current error */
 uint8_t   ui_M0_u8SwOcProtectEn          = 1;         // enable or disable software over current protect
-float     ui_M0_f32CurrentMaxA           = 43.0;       // (A) software over current peak value
+float     ui_M0_f32CurrentMaxA           = 63.0;       // (A) software over current peak value
 uint8_t   ui_M0_u8SwOcPwmCycle           = 2;         // (v) software over current detect pwm cycle
 uint8_t   ui_M0_u8SWHwRetryTimes         = 5;         // (number of times) software and hardware over current retry times
 uint16_t  ui_M0_u16OcRestartTime5Ms      = 5*1000/5;  // (5ms) time delay to clear over current if oc happened

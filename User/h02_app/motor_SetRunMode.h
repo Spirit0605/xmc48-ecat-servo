@@ -38,8 +38,9 @@ typedef enum {
 /*****************************************************************************/
 /* Global function prototypes ('extern', definition in C source)             */
 /*****************************************************************************/
-extern void Motor0_SetRunMode(void);
+extern void Motor0_SetCtrlMode(void);
 
+extern void Motor0_SetRunMode(void);
 
 #endif
 
