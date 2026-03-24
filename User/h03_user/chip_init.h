@@ -69,7 +69,7 @@ extern __RAM_FUNC void PWM_M0_LowSidePwmEnale(void);
 extern __RAM_FUNC uint8_t PWM_M0_OutputEnable(void);
 extern __RAM_FUNC uint8_t PWM_M0_TrapClear(void);
 extern void PWM_M0_TimerStart(void);
-extern __RAM_FUNC void PWM_M0_UpdateCCBuff(stc_svm_gen_t *pstcVal, uint8_t RunDir);
+extern __RAM_FUNC void PWM_M0_UpdateCCBuff(stc_svm_gen_t *pstcVal);
 extern __RAM_FUNC void PWM_M0_UpdateBrakeCCBuff(uint16_t compValue);
 extern __RAM_FUNC uint8_t MCU_FO_InputRead(void);
 extern void MCU_Relay_OutputWrite(uint8_t level);

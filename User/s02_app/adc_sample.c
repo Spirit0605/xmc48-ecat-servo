@@ -192,44 +192,7 @@ void Adc_M0_OffesetDetect(void)
 	}
 }
 
-__RAM_FUNC void Adc_M0_3ShuntCurrentSense(uint8_t u8Sector, uint8_t u8dualShuntSmaleFlag)
-{
-  #if(3 == SHUNT_M0_NUM)
-	if(u8dualShuntSmaleFlag == 1)
-	{
-		if((u8Sector == 2) || (u8Sector == 3)) //sample V,W
-		{
-			Motor0_stcIuvw.i32Q8_Xv = ((Adc_M0_stcOffset.i32Xv - Adc_i16RsltOf3Shunt[CH_V]) * Adc_M0_stcSample.i32Q14_CurrentFactor) >> 6;
-			Motor0_stcIuvw.i32Q8_Xw = ((Adc_M0_stcOffset.i32Xw - Adc_i16RsltOf3Shunt[CH_W]) * Adc_M0_stcSample.i32Q14_CurrentFactor) >> 6;
-			Motor0_stcIuvw.i32Q8_Xu = -(Motor0_stcIuvw.i32Q8_Xv + Motor0_stcIuvw.i32Q8_Xw);
-		}
-		else if((u8Sector == 4) || (u8Sector == 6)) //sample U,V
-		{
-			Motor0_stcIuvw.i32Q8_Xu = ((Adc_M0_stcOffset.i32Xu - Adc_i16RsltOf3Shunt[CH_U]) * Adc_M0_stcSample.i32Q14_CurrentFactor) >> 6;
-			Motor0_stcIuvw.i32Q8_Xv = ((Adc_M0_stcOffset.i32Xv - Adc_i16RsltOf3Shunt[CH_V]) * Adc_M0_stcSample.i32Q14_CurrentFactor) >> 6;
-			Motor0_stcIuvw.i32Q8_Xw = -(Motor0_stcIuvw.i32Q8_Xu + Motor0_stcIuvw.i32Q8_Xv);
-		}
-		else if((u8Sector == 1) || (u8Sector == 5)) //sample U,W
-		{
-			Motor0_stcIuvw.i32Q8_Xu = ((Adc_M0_stcOffset.i32Xu - Adc_i16RsltOf3Shunt[CH_U]) * Adc_M0_stcSample.i32Q14_CurrentFactor) >> 6;
-			Motor0_stcIuvw.i32Q8_Xw = ((Adc_M0_stcOffset.i32Xw - Adc_i16RsltOf3Shunt[CH_W]) * Adc_M0_stcSample.i32Q14_CurrentFactor) >> 6;
-			Motor0_stcIuvw.i32Q8_Xv = -(Motor0_stcIuvw.i32Q8_Xu + Motor0_stcIuvw.i32Q8_Xw);
-		}
-	}
-	else
-	{
-		Motor0_stcIuvw.i32Q8_Xu = ((Adc_M0_stcOffset.i32Xu - Adc_i16RsltOf3Shunt[CH_U]) * Adc_M0_stcSample.i32Q14_CurrentFactor) >> 6;
-		Motor0_stcIuvw.i32Q8_Xv = ((Adc_M0_stcOffset.i32Xv - Adc_i16RsltOf3Shunt[CH_V]) * Adc_M0_stcSample.i32Q14_CurrentFactor) >> 6;
-		Motor0_stcIuvw.i32Q8_Xw = ((Adc_M0_stcOffset.i32Xw - Adc_i16RsltOf3Shunt[CH_W]) * Adc_M0_stcSample.i32Q14_CurrentFactor) >> 6;
-	}
-	if(Motor0_stcRunPar.u8RunDir == CCW)
-	{
-		int32_t temp = Motor0_stcIuvw.i32Q8_Xu;
-		Motor0_stcIuvw.i32Q8_Xu = Motor0_stcIuvw.i32Q8_Xv;
-		Motor0_stcIuvw.i32Q8_Xv = temp;
-	}
-#endif
-}
+
 
 /**
 ********************************************************************************
@@ -255,18 +218,10 @@ __RAM_FUNC void Adc_M0_CurrentCalculate(uint8_t u8SectorPre)
 		Motor0_stcIuvw.i32Q8_Xw = *Adc_M0_UiViWiMap[u8SectorPre][2];
         
 #elif(2 == SHUNT_M0_NUM)
-		if(Motor0_stcRunPar.u8RunDir == CW)
-		{
 			Motor0_stcIuvw.i32Q8_Xu = ((Adc_M0_stcOffset.i32Xu - Adc_i16RsltOfAdc[ADC_M0_GRP_U_NUM][ADC_M0_CH_U]) * Adc_M0_stcSample.i32Q14_CurrentFactor) >> 6;//for sample resister
 			Motor0_stcIuvw.i32Q8_Xw = ((Adc_M0_stcOffset.i32Xw - Adc_i16RsltOfAdc[ADC_M0_GRP_W_NUM][ADC_M0_CH_W]) * Adc_M0_stcSample.i32Q14_CurrentFactor) >> 6;//for sample resister
 			Motor0_stcIuvw.i32Q8_Xv = -(Motor0_stcIuvw.i32Q8_Xu + Motor0_stcIuvw.i32Q8_Xw);
-		}
-		else
-		{
-			Motor0_stcIuvw.i32Q8_Xw = ((Adc_M0_stcOffset.i32Xu - Adc_i16RsltOfAdc[ADC_M0_GRP_U_NUM][ADC_M0_CH_U]) * Adc_M0_stcSample.i32Q14_CurrentFactor) >> 6;//for sample resister
-			Motor0_stcIuvw.i32Q8_Xu = ((Adc_M0_stcOffset.i32Xw - Adc_i16RsltOfAdc[ADC_M0_GRP_W_NUM][ADC_M0_CH_W]) * Adc_M0_stcSample.i32Q14_CurrentFactor) >> 6;//for sample resister
-			Motor0_stcIuvw.i32Q8_Xv = -(Motor0_stcIuvw.i32Q8_Xu + Motor0_stcIuvw.i32Q8_Xw);
-		}
+
 #else
 		Adc_M0_3ShuntCurrentSense(u8SectorPre, Motor0_stcSvmGen.i8DualShuntEn);
 #endif

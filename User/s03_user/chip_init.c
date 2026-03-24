@@ -505,7 +505,7 @@ void PWM_M0_TimerStart(void)
   PWM_M0_TrapEnable();
 }
 
-__RAM_FUNC void PWM_M0_UpdateCCBuff(stc_svm_gen_t *pstcVal, uint8_t RunDir) //call in PWM interrupt
+__RAM_FUNC void PWM_M0_UpdateCCBuff(stc_svm_gen_t *pstcVal) //call in PWM interrupt
 {
 	#if(SHUNT_M0_NUM == 1)
 		if(RunDir == CW)
@@ -534,24 +534,14 @@ __RAM_FUNC void PWM_M0_UpdateCCBuff(stc_svm_gen_t *pstcVal, uint8_t RunDir) //ca
     	XMC_CCU8_EnableShadowTransfer(PWM_CCU8_M0_V.ccu8_module_ptr, PWM_CCU8_M0_V.shadow_txfr_msk);
     	XMC_CCU8_EnableShadowTransfer(PWM_CCU8_M0_W.ccu8_module_ptr, PWM_CCU8_M0_W.shadow_txfr_msk);
 	#else
-		if(RunDir == CW)
-		{
+
 			XMC_CCU8_SLICE_SetTimerCompareMatchChannel1(PWM_CCU8_M0_U.ccu8_slice_ptr,pstcVal->i16Aon);
 			XMC_CCU8_SLICE_SetTimerCompareMatchChannel1(PWM_CCU8_M0_V.ccu8_slice_ptr,pstcVal->i16Bon);
 			XMC_CCU8_SLICE_SetTimerCompareMatchChannel1(PWM_CCU8_M0_W.ccu8_slice_ptr,pstcVal->i16Con);
 			XMC_CCU8_SLICE_SetTimerCompareMatchChannel2(PWM_CCU8_M0_U.ccu8_slice_ptr,pstcVal->i16Aon);
 			XMC_CCU8_SLICE_SetTimerCompareMatchChannel2(PWM_CCU8_M0_V.ccu8_slice_ptr,pstcVal->i16Bon);
 			XMC_CCU8_SLICE_SetTimerCompareMatchChannel2(PWM_CCU8_M0_W.ccu8_slice_ptr,pstcVal->i16Con);
-		}
-		else
-		{
-			XMC_CCU8_SLICE_SetTimerCompareMatchChannel1(PWM_CCU8_M0_U.ccu8_slice_ptr,pstcVal->i16Bon);
-			XMC_CCU8_SLICE_SetTimerCompareMatchChannel1(PWM_CCU8_M0_V.ccu8_slice_ptr,pstcVal->i16Aon);
-			XMC_CCU8_SLICE_SetTimerCompareMatchChannel1(PWM_CCU8_M0_W.ccu8_slice_ptr,pstcVal->i16Con);
-			XMC_CCU8_SLICE_SetTimerCompareMatchChannel2(PWM_CCU8_M0_U.ccu8_slice_ptr,pstcVal->i16Bon);
-			XMC_CCU8_SLICE_SetTimerCompareMatchChannel2(PWM_CCU8_M0_V.ccu8_slice_ptr,pstcVal->i16Aon);
-			XMC_CCU8_SLICE_SetTimerCompareMatchChannel2(PWM_CCU8_M0_W.ccu8_slice_ptr,pstcVal->i16Con);
-		}	
+
 		XMC_CCU8_EnableShadowTransfer(PWM_CCU8_M0_U.ccu8_module_ptr, PWM_CCU8_M0_U.shadow_txfr_msk);
     	XMC_CCU8_EnableShadowTransfer(PWM_CCU8_M0_V.ccu8_module_ptr, PWM_CCU8_M0_V.shadow_txfr_msk);
     	XMC_CCU8_EnableShadowTransfer(PWM_CCU8_M0_W.ccu8_module_ptr, PWM_CCU8_M0_W.shadow_txfr_msk);

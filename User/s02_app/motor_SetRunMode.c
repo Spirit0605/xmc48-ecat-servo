@@ -24,7 +24,9 @@ float Set_F = 0,Set_Pos = 0;//freq of ele (HZ)
 
 int32_t Set_Id = 0,Set_Iq = 0;
 
-int32_t Set_Spd = 1;
+int32_t Set_Spd = 1;//RPM
+
+int32_t Set_MechPos = 0;//
 
 /******************************************************************************/
 /* Global variable definitions (declared in header file with ('extern')       */
@@ -35,6 +37,14 @@ void Motor0_SetCtrlMode()
   if(Motor0_stcRunPar.u32ErrorType != 0)
     Set_CtrlMode = NONE_MODE;
   
+  if(Set_CtrlMode != NONE_MODE )
+  {	
+    if(Motor0_stcRunPar.u8Status == MOTOR_STOP)
+    {
+      Motor0_stcRunPar.u8Status = MOTOR_INIT;
+    } 
+  }
+
   switch(Set_CtrlMode)
   {
     case NONE_MODE:
@@ -92,7 +102,12 @@ void Motor0_SetCtrlMode()
 
       break;
     case FOC_POS:
-    
+        // Motor1_stcPidQ15_PosReg.i32_OutMax = Motor1_stcRunPar.i32CmdSpdRpmMax;
+        // Motor1_stcPidQ15_PosReg.i32_OutMin = -Motor1_stcRunPar.i32CmdSpdRpmMax;
+
+        // Pid_Pos( (Motor1_stcRunPar.i32CmdPosTarget - Motor1_stcAngleSensor.i32MechAngleValue), &Motor1_stcPidQ15_PosReg, 15); 
+        // Motor1_stcRunPar.i32CmdSpdRpm = Motor1_stcPidQ15_PosReg.i32_Out;
+        // pos_loop_count = 0;
 
 
       break;
@@ -205,7 +220,7 @@ void EleAngle_Zero_Align(void)
           }
           status_zero_align = 0;
           offset_num = 0;
-          Set_RunMode = 0; //回到默认模式
+          Set_RunMode = 2; //回到停机模式
           Set_CtrlMode = NONE_MODE; //回到默认模式
           Set_Ud = 0; 
 

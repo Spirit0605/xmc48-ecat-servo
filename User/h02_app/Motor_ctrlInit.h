@@ -46,7 +46,7 @@ typedef struct
 {
 	int32_t  i32CmdSpdRpm;     // (rpm) user set motor command speed. > 0: CW, < 0: CCW; 0: stop
 	int32_t  u32CmdSpdRpm;     // (rpm) the absolute of i32CmdSpdRpm
-	int32_t  i32TargetSpdRpm;  // (rpm) speed PI reference speed
+	int32_t  i32TargetSpdRpm;  // (rpm) speed PI reference speed 用于显示值和判断转速指令下发
 	int32_t  i32Q8_EstimWmHzf; // (hz) estimated motor run speed Q8 hz
 	int32_t  i32SpdRpmLpf;     // (rpm) motor rpm speed lpf for user
 	uint8_t  u8Status;         // motor run status: MOTOR_STOP, MOTOR_RUNNING, MOTOR_INIT, MOTOR_STOPPING
@@ -62,10 +62,10 @@ typedef struct
 	int32_t  i32Q22_DeltaThetaTs; 
 	int32_t  i32Q22_DeltaThetaKTs;
 	
-	int32_t  i32Q8_TargetSpeedWmHz;
-	int32_t	 i32Q22_TargetSpeedWmHz;
-	int32_t	 i32Q22_TargetWmIncTs;
-	int32_t	 i32Q22_TargetWmDecTs;
+	int32_t  i32Q8_TargetSpeedWmHz;	//实际用于计算转速环的目标转速
+	int32_t	 i32Q22_TargetSpeedWmHz;//用于限速斜坡计算的目标转速，单位Q22Hz，提供更高的精度以实现平滑的加减速斜坡
+	int32_t	 i32Q22_TargetWmIncTs;	//加速斜坡增量，单位Q22Hz每控制周期，提供更高的精度以实现平滑的加速斜坡
+	int32_t	 i32Q22_TargetWmDecTs;	//减速斜坡增量，单位Q22Hz每控制周期，提供更高的精度以实现平滑的减速斜坡
 
 	int32_t  i32Q22_ElecAngle;
 	uint8_t  u8SpeedPiEn;
@@ -83,6 +83,7 @@ typedef struct
 	uint8_t  u8RunMode;
 	uint8_t  u8PosCompleteFlag;
 	int32_t  i32Q8CmdIqRefMax;
+	int32_t  i32CmdPosTarget;
 } stc_motor_Run_t;
 
 typedef struct
