@@ -169,8 +169,9 @@ void Solve_Cmd(void)
 {
     uint8_t cmd_temp;
     float data_temp;
-    Usart_Package_Resolve(&cmd_temp, &data_temp);
-    
+    if(data_flag == 1)
+    {
+        Usart_Package_Resolve(&cmd_temp, &data_temp);
 	switch(cmd_temp)
 	{
 		case '~'://设置模式
@@ -217,6 +218,7 @@ void Solve_Cmd(void)
 		default:
 				break;
 	}
+    }
 }
 
 

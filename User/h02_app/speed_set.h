@@ -26,6 +26,11 @@
 /*****************************************************************************/
 /* Global type definitions ('typedef')                                       */
 /*****************************************************************************/
+// 速度命令状态结构体：
+//  i32CmdSpd               当前执行的速度命令 (RPM，带符号)，由 Motor0_SpdSetCmd 更新
+//  i32CommandNotZeroSpdPre 上一次非零速度命令，用于反向检测（反风/随风）
+//  cSpdStopBrakeFlag       停止时的制动模式：ui_M0_u8StopNormalMode / ui_M0_u8StopInvDir
+//  cSpdStopInvDirFlag      是否已进入“反向制动”流程 (1: 是)，此时禁止普通运行命令直接开启
 typedef struct  {
 	int32_t	 i32CmdSpd;
 	int32_t  i32CommandNotZeroSpdPre;

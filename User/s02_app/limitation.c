@@ -48,6 +48,12 @@ stc_limit_t CV0_stcLimit;
 /*****************************************************************************/
 
 /**
+ * 该模块实现FOC电压与电流限制逻辑：
+ * - 1ms定时器周期执行，实时根据母线电压、dq轴电压、电流分量计算限幅值
+ * - 控制ID、IQ PI输出幅值，防止过压/过流导致饱和或失速
+ * - 采用一阶低通滤波(滤波器函数依赖于H01模块)
+ */
+/**
 ********************************************************************************
 ** \brief FOC dq volage and current limitation. execute in 1ms timer
 ** \param [in] none
@@ -65,42 +71,52 @@ void CV0_LimitCtrl(void)
     if(MCU_IDCHIP != chip_id) return;
 #endif	
 
-	/**get average lpf vbus**/
+	/* 过滤母线电压：平均值与峰值贡献后续限幅（BUS电压变化时动态调整） */
+	/**
+	 * 母线电压滤波：
+	 * - i32Q8_Vbusf：平均值滤波结果
+	 * - i32Q8_VbusMaxLpf：峰值滤波结果（用于计算最大可用矢量电压Vs）
+	 */
 	Filter_DualOneOderLpf(Motor0_stcRunPar.i32Q8_Vbus, &CV0_stcLimit.i32Q8_Vbusf, &CV0_stcLimit.stcVbusLpf);
 
-	/**get peak lpf vbus: AC voltage peak value**/
+	/**
+	 * 获取母线峰值，支持基于 AC 最大电压的限幅 (过压/欠压安全门限)
+	 */
 	Filter_DualOneOderLpf(Motor0_stcRunPar.i32Q8_Vbus, &CV0_stcLimit.i32Q8_VbusMaxLpf, &CV0_stcLimit.stcVbusMaxLpf);
 	Motor0_stcRunPar.i32Q0_Vbus = Motor0_stcRunPar.i32Q8_Vbus>>8;
 
-	/**filter vd, vq, id, iq**/
+	/**
+	 * d/q 轴电压与电流一阶滤波：用于限幅计算并减小噪声影响
+	 */
 	Filter_OneOderLpf(Motor0_stcVdqRef.i32Q8_Xd, &CV0_stcLimit.i32Q8_Vdf, &CV0_stcLimit.stcVdLpf);
 	Filter_OneOderLpf(Motor0_stcVdqRef.i32Q8_Xq, &CV0_stcLimit.i32Q8_Vqf, &CV0_stcLimit.stcVqLpf);
 	Filter_OneOderLpf(Motor0_stcIdq.i32Q8_Xd, &CV0_stcLimit.i32Q8_Idf, &CV0_stcLimit.stcIdLpf);
 	Filter_OneOderLpf(Motor0_stcIdq.i32Q8_Xq, &CV0_stcLimit.i32Q8_Iqf, &CV0_stcLimit.stcIqLpf);
 
-	/** Vs max voltage limit */
+	/* 计算最大可用矢量电压 Vs（基于母线电压与SVM过调比） */
 	i32Temp0 = CV0_stcLimit.i32Q8_Vbusf * CV0_stcLimit.i32Q12_VsUseRate >> 12;
 
-	/** d-axis voltage limit */
+	/* d轴电压限制：占用比例 VdUseRate，控制或限制d轴电压输出 */
 	i32Temp1 = i32Temp0 * CV0_stcLimit.i32Q8_VdUseRate >> 8; //Vs*VdUseRate,Q8
 
 	Motor0_stcPidQ12_IdReg.i32_OutMax = i32Temp1;
 	Motor0_stcPidQ12_IdReg.i32_OutMin = -i32Temp1;
 
-	/** Q-axis voltage limit */
-	i32Temp1 = (i32Temp0 >> 4) * i32Temp0;	 //** vs *vs, Q12
-	i32Temp2 = (CV0_stcLimit.i32Q8_Vdf >> 4) * CV0_stcLimit.i32Q8_Vdf;//Vd*Vd,Q12
+	/* Q轴电压限制计算: 依据三相电压矢量约束 Vs² = Vd² + Vq²，求得 VqMax */
+	i32Temp1 = (i32Temp0 >> 4) * i32Temp0; 	 // ** vs*vs, Q12
+	i32Temp2 = (CV0_stcLimit.i32Q8_Vdf >> 4) * CV0_stcLimit.i32Q8_Vdf; // Vd*Vd, Q12
 	if (i32Temp1 > i32Temp2) 
 	{
-		i32Temp0 = i32Temp1 - i32Temp2; 		 //Vs^2-Vd^2,Q12
-		CV0_stcLimit.i32Q8_VqMax = (Math_Sqrt(i32Temp0) * Q12(1)) >> 10; //Q8
-		Motor0_stcPidQ12_IqReg.i32_OutMax = (CV0_stcLimit.i32Q8_VqMax * Q8(1.2)) >> 8; //Q8 //1.1
+		i32Temp0 = i32Temp1 - i32Temp2; 		  // Vs^2 - Vd^2, Q12
+		CV0_stcLimit.i32Q8_VqMax = (Math_Sqrt(i32Temp0) * Q12(1)) >> 10; // Q8
+		/* 预留约20%裕度，避免IQ环由于Vq临界导致饱和 */
+		Motor0_stcPidQ12_IqReg.i32_OutMax = (CV0_stcLimit.i32Q8_VqMax * Q8(1.2)) >> 8; // Q8
 	}
-	/** Q-axis current limit */
-	i32Temp1 = (CV0_stcLimit.i32Q8_IsMax >> 4) * CV0_stcLimit.i32Q8_IsMax;//Q12
-	i32Temp2 = (CV0_stcLimit.i32Q8_Idf >> 4) * CV0_stcLimit.i32Q8_Idf;//Q12
+	/* Q轴电流限制：在最大电流和d轴电流约束下求IQ最大值 */
+	i32Temp1 = (CV0_stcLimit.i32Q8_IsMax >> 4) * CV0_stcLimit.i32Q8_IsMax; // Q12
+	i32Temp2 = (CV0_stcLimit.i32Q8_Idf >> 4) * CV0_stcLimit.i32Q8_Idf; // Q12
 	i32Temp0 = i32Temp1 - i32Temp2;
-	CV0_stcLimit.i32Q8_IqMax = Math_Sqrt(i32Temp0)<<2; //Q8
+	CV0_stcLimit.i32Q8_IqMax = Math_Sqrt(i32Temp0)<<2; // Q8
 }
 
 /**
@@ -110,7 +126,7 @@ void CV0_LimitCtrl(void)
 ** \retval	none
 *******************************************************************************/
 void CV0_LimitInit(void)
-{
+{	/* 初始参数：各电压/电流滤波器和最大可以使用的电压、电流比例 */
 	CV0_stcLimit.i32Q8_Vbusf = 0;
 	CV0_stcLimit.stcVbusLpf.UP_Q12_LPFK = Q12(0.1);// Up < Down: get the min DC voltage
 	CV0_stcLimit.stcVbusLpf.DO_Q12_LPFK = Q12(0.1);  // Up > Down: Get the max dc voltage

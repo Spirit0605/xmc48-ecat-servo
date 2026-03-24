@@ -47,36 +47,49 @@
 /*****************************************************************************/
 /* Function implementation - global ('extern') and local ('static')          */
 /*****************************************************************************/
+// 功率-转速限制控制函数
+// 参数：
+//  MotorPower      当前电机实际功率 (W)
+//  MotorSpdRpm     当前电机实际转速 (RPM)
+//  MotorCmdSpdRpm  目标转速命令 (RPM)
+//  IqRefMax       参考最大Iq电流限幅
+//  pstc           功率-转速限制参数结构体指针
 void Motor_PowerSpdLimt(int32_t MotorPower, int32_t MotorSpdRpm, int32_t MotorCmdSpdRpm, int32_t IqRefMax, stc_powerSpdLimit_t* pstc)
 {
+	// 如果未使能，直接退出
 	if(pstc->u8PowerSpdLimitEn == 0) return;
 	
+	// PI 调节周期控制（按 ms）
 	if(++pstc->u8PiRegulateCnt >= pstc->u8PiRegulateCycleMs)
 	{
 		pstc->u8PiRegulateCnt = 0;
 		if(pstc->u8PowerSpdLimitMode == POWER_LIMIT_BY_CURRENT_DOWN)
 		{
+			// 电流下降模式：用功率差驱动 PI，获得电流上限
 			pstc->stcPiPower.i32_OutMax = IqRefMax;
 			Pid_Inc(pstc->i32PowerRefMaxW - MotorPower, &pstc->stcPiPower, 15);
 			pstc->i32Q8_SpdPiCurrentMax = pstc->stcPiPower.i32_Out;
 		}
 		else
 		{
+			// 速度下降模式：用功率差驱动 PI，获得目标速度限制
 			pstc->stcPiPower.i32_OutMax = abs(MotorCmdSpdRpm);
 			Pid_Inc(pstc->i32PowerRefMaxW - MotorPower, &pstc->stcPiPower, 15);
+			// 状态量判断，用于防止抖动：
 			if(pstc->stcPiPower.i32_E0 > 0) 
 			{
-				pstc->u8Mode1TargetSpdLimitFlg = 0;
+				pstc->u8Mode1TargetSpdLimitFlg = 0; // 不限速
 			} 
 			else if(pstc->stcPiPower.i32_E0  < -20) 
 			{
-				pstc->u8Mode1TargetSpdLimitFlg = 1;
+				pstc->u8Mode1TargetSpdLimitFlg = 1; // 开始限速
 			}
+			// 输出目标速度 (Q8 Hz 注：<<8 为定点，/60 由 rpm 转 Hz)
 			pstc->i32Q8_TargetSpdHz = (pstc->stcPiPower.i32_Out<<8)/60;
 		}
 	}
 
-	// check power over
+	// 检测功率过载
 	if(MotorPower > pstc->i32PowerRefMaxW + ui_M0_u16PowerOverMaxWt)
 	{
 		if(++pstc->u32PowerOverCnt >= pstc->u32PowerOverCntMaxMs)
@@ -88,6 +101,7 @@ void Motor_PowerSpdLimt(int32_t MotorPower, int32_t MotorSpdRpm, int32_t MotorCm
 	}
 	else if(MotorPower < pstc->i32PowerRefMaxW + 10)
 	{
+		// 过载计数器恢复
 		if(pstc->u32PowerOverCnt != 0)
 		{
 			pstc->u32PowerOverCnt--;
@@ -96,6 +110,7 @@ void Motor_PowerSpdLimt(int32_t MotorPower, int32_t MotorSpdRpm, int32_t MotorCm
 }
 
 
+// 清除功率故障（仅在电机停止状态时清除）
 void Motor_PowerFaultClear(stc_powerSpdLimit_t* pstc)
 {
 	if(Motor0_stcRunPar.u8Status == MOTOR_STOP) 

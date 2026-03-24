@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <title>&#x5c01;&#x5e93;&#x529f;&#x80fd;&#x6a21;&#x5757;&#x4e0e;&#x63a5;&#x53e3;&#xff08;&#x5df2;&#x6574;&#x7406;&#xff09;</title>
+            <style>
+/* From extension vscode.github */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+.vscode-dark img[src$=\#gh-light-mode-only],
+.vscode-light img[src$=\#gh-dark-mode-only],
+.vscode-high-contrast:not(.vscode-high-contrast-light) img[src$=\#gh-light-mode-only],
+.vscode-high-contrast-light img[src$=\#gh-dark-mode-only] {
+	display: none;
+}
+
+</style>
+            
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Microsoft/vscode/extensions/markdown-language-features/media/markdown.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Microsoft/vscode/extensions/markdown-language-features/media/highlight.css">
+<style>
+            body {
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe WPC', 'Segoe UI', system-ui, 'Ubuntu', 'Droid Sans', sans-serif;
+                font-size: 14px;
+                line-height: 1.6;
+            }
+        </style>
+        <style>
+.task-list-item {
+    list-style-type: none;
+}
+
+.task-list-item-checkbox {
+    margin-left: -20px;
+    vertical-align: middle;
+    pointer-events: none;
+}
+</style>
+<style>
+:root {
+  --color-note: #0969da;
+  --color-tip: #1a7f37;
+  --color-warning: #9a6700;
+  --color-severe: #bc4c00;
+  --color-caution: #d1242f;
+  --color-important: #8250df;
+}
+
+</style>
+<style>
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-note: #2f81f7;
+    --color-tip: #3fb950;
+    --color-warning: #d29922;
+    --color-severe: #db6d28;
+    --color-caution: #f85149;
+    --color-important: #a371f7;
+  }
+}
+
+</style>
+<style>
+.markdown-alert {
+  padding: 0.5rem 1rem;
+  margin-bottom: 16px;
+  color: inherit;
+  border-left: .25em solid #888;
+}
+
+.markdown-alert>:first-child {
+  margin-top: 0
+}
+
+.markdown-alert>:last-child {
+  margin-bottom: 0
+}
+
+.markdown-alert .markdown-alert-title {
+  display: flex;
+  font-weight: 500;
+  align-items: center;
+  line-height: 1
+}
+
+.markdown-alert .markdown-alert-title .octicon {
+  margin-right: 0.5rem;
+  display: inline-block;
+  overflow: visible !important;
+  vertical-align: text-bottom;
+  fill: currentColor;
+}
+
+.markdown-alert.markdown-alert-note {
+  border-left-color: var(--color-note);
+}
+
+.markdown-alert.markdown-alert-note .markdown-alert-title {
+  color: var(--color-note);
+}
+
+.markdown-alert.markdown-alert-important {
+  border-left-color: var(--color-important);
+}
+
+.markdown-alert.markdown-alert-important .markdown-alert-title {
+  color: var(--color-important);
+}
+
+.markdown-alert.markdown-alert-warning {
+  border-left-color: var(--color-warning);
+}
+
+.markdown-alert.markdown-alert-warning .markdown-alert-title {
+  color: var(--color-warning);
+}
+
+.markdown-alert.markdown-alert-tip {
+  border-left-color: var(--color-tip);
+}
+
+.markdown-alert.markdown-alert-tip .markdown-alert-title {
+  color: var(--color-tip);
+}
+
+.markdown-alert.markdown-alert-caution {
+  border-left-color: var(--color-caution);
+}
+
+.markdown-alert.markdown-alert-caution .markdown-alert-title {
+  color: var(--color-caution);
+}
+
+</style>
+        
+        </head>
+        <body class="vscode-body vscode-light">
+            <h1 id="封库功能模块与接口已整理">封库功能模块与接口（已整理）</h1>
+<blockquote>
+<p>说明：以下模块对应头文件存在于 <code>User/h01_module</code> / <code>User/h02_app</code>，实现文件 (<code>.c</code>) 不在源码树中，属于封装库（闭源版本）。</p>
+</blockquote>
+<h2 id="user01_module">User\01_module</h2>
+<h3 id="deadtimecompensation--userh01_moduledeadtimecompensationh">deadTimeCompensation  (<code>User/h01_module/deadTimeCompensation.h</code>)</h3>
+<ul>
+<li>类型定义
+<ul>
+<li><code>stc_DtComp_cfg_t</code></li>
+<li><code>stc_DtComp_t</code></li>
+</ul>
+</li>
+<li>公开接口
+<ol>
+<li><code>extern void Deadtime_Init(stc_DtComp_cfg_t cfg, stc_DtComp_t *obj);</code></li>
+<li><code>extern __RAM_FUNC void Deadtime_Compensation(stc_svm_gen_t *pstcSvpwm, int32_t i32Q8_Iq, stc_uvw_t stcIuvw, stc_DtComp_t *pstcDT);</code></li>
+<li><code>extern void Deadtime_CurrentFilterSet(int32_t i32Q8_TargetSpeedHz, stc_DtComp_t *pstcDT);</code></li>
+<li><code>extern __RAM_FUNC void Deadtime_Compensation2(stc_svm_gen_t *pstcSvpwm, stc_dq_t pstcDQcurrent, stc_DtComp_t *pstcDT);</code></li>
+</ol>
+</li>
+</ul>
+<h3 id="svpwm--userh01_modulesvpwmh">svpwm  (<code>User/h01_module/svpwm.h</code>)</h3>
+<ul>
+<li>类型定义
+<ul>
+<li><code>stc_svm_cfg_t</code></li>
+<li><code>stc_svm_calc_t</code></li>
+<li><code>stc_svm_gen_t</code></li>
+</ul>
+</li>
+<li>公开接口
+<ol>
+<li><code>extern int8_t Svm_InitCalc(stc_svm_cfg_t *cfg, stc_svm_calc_t *obj);</code></li>
+<li><code>extern __RAM_FUNC void Svm_Calc(stc_svm_calc_t *obj);</code></li>
+<li><code>extern int8_t Svm_InitCalc_hwDiv(stc_svm_cfg_t *cfg, stc_svm_calc_t *obj);</code></li>
+<li><code>extern __RAM_FUNC void Svm_Calc_hwDiv(stc_svm_calc_t *obj);</code></li>
+</ol>
+</li>
+</ul>
+<h3 id="single_shunt--userh01_modulesingle_shunth">single_shunt  (<code>User/h01_module/single_shunt.h</code>)</h3>
+<ul>
+<li>公开接口
+<ol>
+<li><code>extern __RAM_FUNC void SingleShunt(stc_svm_gen_t *stc_p);</code></li>
+</ol>
+</li>
+</ul>
+<h2 id="user02_app">User\02_app</h2>
+<h3 id="angle_sensor--userh02_appangle_sensorh">angle_sensor  (<code>User/h02_app/angle_sensor.h</code>)</h3>
+<ul>
+<li>类型定义
+<ul>
+<li><code>stc_AngleSensor_t</code></li>
+<li><code>stc_AngleSensor_Linear_t</code></li>
+<li><code>stc_AngleSensor_Cfig_t</code></li>
+</ul>
+</li>
+<li>公开接口
+<ol>
+<li><code>extern void AngleSensor_SpeedCalculate(stc_AngleSensor_t* pstc);</code></li>
+<li><code>extern void AngleSensor_ElecAngleLinear(stc_AngleSensor_Linear_t* pstc, stc_AngleSensor_t* pstcAngle);</code></li>
+<li><code>extern uint8_t AngleSensor_Position(stc_AngleSensor_t* pstc, stc_AngleSensor_Linear_t* pstcFactor);</code></li>
+<li><code>extern void AngleSensor_Init(stc_AngleSensor_Linear_t* pstc, stc_AngleSensor_t* pstcAngle, stc_AngleSensor_Cfig_t cfg);</code></li>
+</ol>
+</li>
+</ul>
+<h3 id="motor_startup-userh02_appmotor_startuph">motor_startup (<code>User/h02_app/motor_startup.h</code>)</h3>
+<ul>
+<li>类型定义
+<ul>
+<li><code>stc_BSC_Charging_t</code></li>
+<li><code>stc_Motor_Start_t</code></li>
+</ul>
+</li>
+<li>公开变量
+<ul>
+<li><code>extern stc_Motor_Start_t  Motor0_stcStartup;</code></li>
+</ul>
+</li>
+<li>公开接口
+<ol>
+<li><code>extern void Motor0_StartupInit(stc_Motor_Start_t* pstcStart, int32_t SampleCurrentFreq);</code></li>
+<li><code>extern __RAM_FUNC uint8_t Motor0_Startup(stc_Motor_Start_t* pstcStart);</code></li>
+</ol>
+</li>
+</ul>
+<h2 id="user03_user">User\03_user</h2>
+<ul>
+<li>暂无封库接口（本项目使用自定义源码）</li>
+</ul>
+
+            
+            
+        </body>
+        </html>

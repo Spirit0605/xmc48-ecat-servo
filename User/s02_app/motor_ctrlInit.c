@@ -102,6 +102,21 @@ stc_AngleSensor_Linear_t Motor0_stcAngleFactor;
 /*****************************************************************************/
 
 /**
+ * 该文件主要实现电机控制初始化与启停流程：
+ * 1. Motor0_ProtectInit    : 各类保护参数（直流母线、过流、过温、锁转、欠相）初始化
+ * 2. Motor0_PidInit        : 三环 PI 控制参数（Id/Iq/速度/位置）初始化
+ * 3. Motor0_PowerSpdLimitInit : 功率/转速限制模式参数初始化
+ * 4. Motor0_SVMInit        : SVPWM、PWM触发、采样窗口初始化
+ * 5. Motor0_DeadTimeCompensateInit : 死区补偿参数初始化
+ * 6. Motor0_SpdLpfParInit  : 速度滤波器初始化
+ * 7. Motor0_PowerCalInit   : 实时功率计算参数初始化
+ * 8. Motor0_FocBasicParInit: FOC运行变量初始化
+ * 9. Motor0_AngleSensorInit: 角度传感器参数初始化
+ * 10.Motor0_InitPar        : 统一入口调用以上初始化函数
+ * 11.Motor0_Start/Stop     : 启动/停止状态机控制
+ */
+
+/**
 ********************************************************************************
 ** \brief motor protect parameter inital, executed in function Motor0_InitPar()
 ** \param [in] none
@@ -109,11 +124,12 @@ stc_AngleSensor_Linear_t Motor0_stcAngleFactor;
 *******************************************************************************/
 void Motor0_ProtectInit(int32_t sample_freq)
 {
+	// 该函数可重复调用，但电源上电保护参数仅一次初始化
 	static uint8_t cInitPowerOn = 0;
 	if (cInitPowerOn == 0) 
 	{
 		cInitPowerOn = 1;
-		/* dc voltage protect */
+		/* 直流母线电压保护参数 */
 		Motor0_stcProtectDc.u8DcEnFlg = ui_M0_u8VbusProtectEn;
 		Motor0_stcProtectDc.u16PowerOnDelayMs = 2000;  // 2 seconds
 		Motor0_stcProtectDc.cDCOver = 0; 
@@ -214,6 +230,9 @@ void Motor0_ProtectInit(int32_t sample_freq)
 
 void Motor0_PidInit(void)
 {
+    /* ID、IQ、电机速度、位置环 PI 控制器初始化
+     * Q12/Q15 表示定点缩放格式以适应定点算术运算。
+     */
     Motor0_stcPidQ12_IdReg.i32QN_Kp = Q12(ui_M0_f32dKp);
     Motor0_stcPidQ12_IdReg.i32QN_Ki = Q12(ui_M0_f32dKi);
     Motor0_stcPidQ12_IdReg.i32_Pout = 0;
@@ -286,6 +305,10 @@ void Motor0_PidInit(void)
 *******************************************************************************/
 void Motor0_PowerSpdLimitInit(void)
 {
+    /* 功率 / 转速限制参数初始化
+     * POWER_LIMIT_BY_CURRENT_DOWN：按电流降速模式
+     * POWER_LIMIT_BY_SPEED_DOWN ：按速度降速模式
+     */
     Motor0_stcPowerSpdLimit.u8PowerSpdLimitEn = ui_M0_u8PowerLimitEn;
 	Motor0_stcPowerSpdLimit.u8PowerSpdLimitMode = ui_M0_u8PowerLimitMode;
 	Motor0_stcPowerSpdLimit.i32PowerRefMaxW  = ui_M0_u16PowerMaxW;
@@ -348,6 +371,7 @@ void Motor0_PowerSpdLimitInit(void)
 *******************************************************************************/
 void Motor0_SVMInit(void)
 {
+    /* SVPWM 参数初始化，包含 PWM 周期、死区、采样时刻及 5 段 PWM 选项 */
     Motor0_stcSvmGen.i8ShuntNum = SHUNT_M0_NUM;
 	Motor0_stcSvmGen.i16Cycle = PWM_M0_ReadPwmTimerCycle();
 	Motor0_stcSvmGen.i16PWMTriggerCycle = PWM_M0_ReadAlgoTimerCycle();
@@ -396,6 +420,10 @@ void Motor0_SVMInit(void)
 *******************************************************************************/
 void Motor0_DeadTimeCompensateInit(int32_t sample_freq)
 {
+	/* 死区补偿初始化：
+	 * - u16PwmDeadTime 为硬件设置死区 + 器件开关延迟
+	 * - 通过当前采样频率计算补偿时间常数
+	 */
 	stc_DtComp_cfg_t stc_DtCfg;
 	
 	stc_DtCfg.u8ShuntNumber = 2;//SHUNT_M0_NUM;
@@ -431,7 +459,11 @@ void Motor0_DeadTimeCompensateInit(int32_t sample_freq)
 ** \retval	none
 *******************************************************************************/
 void Motor0_SpdLpfParInit(int32_t sample_freq)
-{
+{	/* 速度 LPF 参数初始化：
+	 * - SpdHzLpfPar 作为速度环主滤波
+	 * - SpdRpmLpfPar 作为额外 Rpm 滤波
+	 * - 限制最小/最大值，避免滤波系数跑飞
+	 */	
 	Motor0_stcSpdLpfPar.i32Q15_SpdLpfKts = Q15((2.0f*PI*ui_M0_f32SpdHzFiterCutoffFreqRatio/sample_freq)/ \
 									(1.0f+2.0f*PI*ui_M0_f32SpdHzFiterCutoffFreqRatio/sample_freq));
 	Motor0_stcSpdLpfPar.i32Q12_SpdLpfMin = (Motor0_stcSpdLpfPar.i32Q15_SpdLpfKts*Q8(ui_M0_f32SpdHzFiterCutoffFreqMin))>>11;
@@ -454,6 +486,10 @@ void Motor0_SpdLpfParInit(int32_t sample_freq)
 *******************************************************************************/
 void Motor0_PowerCalInit(void)
 {
+	/* 实时功率计算初始化：
+	 * 1. PowerK = 3/2 (d/q轴功率关系转换)
+	 * 2. 功率低通滤波器初始值置零
+	 */
 	Motor0_stcPowerPar.i32Q8_PowerK = Q8(3.0f/2);
 	Motor0_stcPowerPar.i32PowerLpf = 0;
 	Motor0_stcPowerPar.i32PowerRt = 0;
@@ -469,6 +505,10 @@ void Motor0_PowerCalInit(void)
 *******************************************************************************/
 void Motor0_FocBasicParInit(void)
 {
+	/* FOC 基础运行参数初始化：
+	 * - 电流与电压变量清零
+	 * - 运行参数和限幅值根据配置初始化
+	 */
 	Motor0_stcIuvw.i32Q8_Xu = 0;
 	Motor0_stcIuvw.i32Q8_Xv = 0;
 	Motor0_stcIuvw.i32Q8_Xw = 0;
@@ -529,6 +569,9 @@ uint16_t debugShiftValue = 1;
 int32_t i32AngleAddValue = 1;
 void Motor0_AngleSensorInit(void)
 {
+	/* 角度传感器初始化：
+	 * 主要配置：采样速率、角度偏差、位置控制限速、位置控制方向等。
+	 */
 	stc_AngleSensor_Cfig_t Angle_stcCfg;
 	Angle_stcCfg.i16Q8_AngleTestVqRef = Q8(1);
 	Angle_stcCfg.i32Q22_AngleTestDeltaThetaTs = Motor0_stcRunPar.i32Q22_DeltaThetaKTs>>6;
@@ -559,6 +602,9 @@ void Motor0_AngleSensorInit(void)
 *******************************************************************************/
 void Motor0_InitPar(void)
 {
+	/* 电机控制初始化入口：
+	 * 启动时调用该函数完成整机各部分参数初始化并进入运行状态
+	 */
 	/* foc basic process variable init */
 	Motor0_FocBasicParInit();
 	/* angle sensor*/

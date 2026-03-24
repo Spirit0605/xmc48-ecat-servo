@@ -92,6 +92,8 @@ void Motor0_SetCtrlMode()
 
       break;
     case FOC_POS:
+    
+
 
       break;
     default:
@@ -123,6 +125,7 @@ void Motor0_SetRunMode()
       if(Motor0_stcRunPar.u8Status == MOTOR_RUNNING)
       {
           Motor0_stcRunPar.u8StopFlag = 1;
+          Set_CtrlMode = 0;
       }
       else if(Motor0_stcRunPar.u8Status == MOTOR_STOP)
       {
@@ -145,7 +148,7 @@ void EleAngle_Zero_Align(void)
   static int32_t zero_offset[5] = {0};//每个位置记录的电角度偏差
   static uint8_t offset_num = 0;//记录偏差的次数，0~4
 
-  if(alig_time_count++ >= 2000)//每200ms记录一次数据，200*5ms=1000ms
+  if(alig_time_count++ >= 400)//每200ms记录一次数据，200*5ms=1000ms
   {
     zero_offset[offset_num] = Motor0_stcAngleSensor.i32Q22_ElecAngleCal - Q22(Set_Pos);
     zero_offset[offset_num] += (zero_offset[offset_num] < 0) ? Q22(1):0;
