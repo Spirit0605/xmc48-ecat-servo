@@ -37,6 +37,7 @@
 #include "h03_user\hardware_config.h"
 #include "h03_user\customer_interface.h"
 //#include "h03_user\tse_calibration.h"
+#include "h02_app\position_set.h"
 
 
 //#include "ecat_def.h"
@@ -237,12 +238,9 @@ int main(void) // XMC4800-2048
   /* Placeholder for user application code. The while loop below can be replaced with user application code. */
   //MU150_WriteCommd_Act
   
-    AngleSensorMU200_Init();
-    AngleSensorMU128_Init();
-//  while(SPI_MASTER_1.runtime->tx_busy || SPI_MASTER_1.runtime->rx_busy) 
-//  {
-//      SPI_MASTER_Transfer(&SPI_MASTER_1, MU150_tx_init, MU150_rx_init, 2);
-//  }
+  AngleSensorMU200_Init();
+  AngleSensorMU128_Init();
+  
   
 #if(uCPROBE_GUI_OSCILLOSCOPE == TRUE)
   ProbeScope_Init(ui_M0_i32CurrentCarryFreq);
@@ -318,7 +316,9 @@ int main(void) // XMC4800-2048
 	Timer0_Event();
 	
 	/* user set speed command variable: Motor0_stcRunPar.i32CmdSpdRpm */
-    Motor0_SpdSetCmd(); // ---> Motor0_stcRunPar.u8Status
+  
+    Motor0_PosSetCmd();
+    Motor0_SpdSetCmd(); // 
 
 	/* motor start and stop state machine */
     if(Motor0_stcRunPar.u8Status == MOTOR_INIT) 

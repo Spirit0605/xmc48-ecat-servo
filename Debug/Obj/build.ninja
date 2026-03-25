@@ -113,6 +113,7 @@ build limitation.pbi : index limitation.xcl
 build motor_ctrl.pbi : index motor_ctrl.xcl
 build motor_ctrlInit.pbi : index motor_ctrlInit.xcl
 build motor_SetRunMode.pbi : index motor_SetRunMode.xcl
+build position_set.pbi : index position_set.xcl
 build power_speed_limitation.pbi : index power_speed_limitation.xcl
 build speed_set.pbi : index speed_set.xcl
 build timer_event.pbi : index timer_event.xcl
@@ -129,8 +130,9 @@ build XMC4800ServoMotor_part5.pbi : link xmc_dsd.pbi xmc_ebu.pbi xmc_ecat.pbi xm
 build XMC4800ServoMotor_part6.pbi : link xmc_hrpwm.pbi xmc_i2c.pbi xmc_i2s.pbi xmc_ledts.pbi xmc_posif.pbi xmc_rtc.pbi xmc_sdmmc.pbi xmc_spi.pbi xmc_uart.pbi xmc_usbd.pbi
 build XMC4800ServoMotor_part7.pbi : link xmc_usbh.pbi xmc_usic.pbi xmc_vadc.pbi xmc_wdt.pbi probe_scope.pbi Vofa.pbi coeappl.pbi ecatappl.pbi ecatcoe.pbi ecatslv.pbi
 build XMC4800ServoMotor_part8.pbi : link mailbox.pbi objdef.pbi sdoserv.pbi XMC_ESC.pbi coordinate_transform.pbi filter.pbi math.pbi pid.pbi adc_sample.pbi limitation.pbi
-build XMC4800ServoMotor_part9.pbi : link motor_ctrl.pbi motor_ctrlInit.pbi motor_SetRunMode.pbi power_speed_limitation.pbi speed_set.pbi timer_event.pbi chip_init.pbi customer_interface.pbi isr.pbi main.pbi
-build XMC4800ServoMotor.pbd : link XMC4800ServoMotor_part0.pbi XMC4800ServoMotor_part1.pbi XMC4800ServoMotor_part2.pbi XMC4800ServoMotor_part3.pbi XMC4800ServoMotor_part4.pbi XMC4800ServoMotor_part5.pbi XMC4800ServoMotor_part6.pbi XMC4800ServoMotor_part7.pbi XMC4800ServoMotor_part8.pbi XMC4800ServoMotor_part9.pbi
+build XMC4800ServoMotor_part9.pbi : link motor_ctrl.pbi motor_ctrlInit.pbi motor_SetRunMode.pbi position_set.pbi power_speed_limitation.pbi speed_set.pbi timer_event.pbi chip_init.pbi customer_interface.pbi isr.pbi
+build XMC4800ServoMotor_part10.pbi : link main.pbi
+build XMC4800ServoMotor.pbd : link XMC4800ServoMotor_part0.pbi XMC4800ServoMotor_part1.pbi XMC4800ServoMotor_part2.pbi XMC4800ServoMotor_part3.pbi XMC4800ServoMotor_part4.pbi XMC4800ServoMotor_part5.pbi XMC4800ServoMotor_part6.pbi XMC4800ServoMotor_part7.pbi XMC4800ServoMotor_part8.pbi XMC4800ServoMotor_part9.pbi XMC4800ServoMotor_part10.pbi
 build XMC4800ServoMotor.pbw : browsedata XMC4800ServoMotor.pbd
 
 

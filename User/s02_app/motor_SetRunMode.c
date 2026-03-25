@@ -12,6 +12,7 @@
 #include "h02_app\limitation.h"
 #include "h02_app\Motor_startup.h"
 #include "h02_app\speed_set.h"
+#include "h02_app\position_set.h"
 #include "h02_app\protect.h"
 #include "h02_app\Timer_Event.h"
 #include "h03_user\isr.h"
@@ -26,7 +27,7 @@ int32_t Set_Id = 0,Set_Iq = 0;
 
 int32_t Set_Spd = 1;//RPM
 
-int32_t Set_MechPos = 0;//
+float Set_MechPos = 0;//
 
 /******************************************************************************/
 /* Global variable definitions (declared in header file with ('extern')       */
@@ -51,10 +52,10 @@ void Motor0_SetCtrlMode()
 //      Motor0_stcRunPar.u8StopFlag = (Motor0_stcRunPar.u8StopFlag && Motor0_stcRunPar.u32ErrorType == 0)?0:1;
       break;
     case VF:
-      Motor0_stcRunPar.i32CmdSpdRpm = Set_Spd;
       Motor0_stcStartup.u8IpdDoingFlag = 1; //关电流环
       Motor0_stcRunPar.u8CloseLoopFlag = 0; //电角度不取自传感器
       Motor0_stcRunPar.u8SpeedPiEn = 0;     //关速度环
+      Motor0_stcAngleSensor.i32PosCtrlEn = 0;//位置环禁止
 
       Motor0_stcRunPar.i32Q22_DeltaThetaTs = Set_F * Motor0_stcRunPar.i32Q22_DeltaThetaKTs;//电角度增量=频率*Ts即20Khz*(Set_F/Q22(1) ) = r/s in elefrequency
       Motor0_stcVdqRef.i32Q8_Xq = Set_Uq;//电压值=设定值*电压基准/2^8
@@ -62,10 +63,10 @@ void Motor0_SetCtrlMode()
 
       break;
     case VPos:
-      Motor0_stcRunPar.i32CmdSpdRpm = 1;
       Motor0_stcStartup.u8IpdDoingFlag = 1; //关电流环
       Motor0_stcRunPar.u8CloseLoopFlag = 0; //电角度不取自传感器
       Motor0_stcRunPar.u8SpeedPiEn = 0;     //关速度环
+      Motor0_stcAngleSensor.i32PosCtrlEn = 0;//位置环禁止
       
       Motor0_stcRunPar.i32Q22_DeltaThetaTs = 0;
       Motor0_stcVdqRef.i32Q8_Xq = Set_Uq;//电压值=设定值*电压基准/2^8
@@ -74,41 +75,41 @@ void Motor0_SetCtrlMode()
 
       break;
     case Vcl:
-      Motor0_stcRunPar.i32CmdSpdRpm = 1;
       Motor0_stcStartup.u8IpdDoingFlag = 1; //关电流环
       Motor0_stcRunPar.u8CloseLoopFlag = 1; //电角度取自传感器
       Motor0_stcRunPar.u8SpeedPiEn = 0;     //关速度环
+      Motor0_stcAngleSensor.i32PosCtrlEn = 0;//位置环禁止
       
       Motor0_stcVdqRef.i32Q8_Xq = Set_Uq;//电压值=设定值*电压基准/2^8
       Motor0_stcVdqRef.i32Q8_Xd = Set_Ud;//电压值=设定值*电压基准/2^8
 
       break;
     case FOC_TORQUE:
-      Motor0_stcRunPar.i32CmdSpdRpm = 1;
       Motor0_stcStartup.u8IpdDoingFlag = 0; //开电流环
       Motor0_stcRunPar.u8CloseLoopFlag = 1; //电角度取自传感器
       Motor0_stcRunPar.u8SpeedPiEn = 0;     //关速度环
+      Motor0_stcAngleSensor.i32PosCtrlEn = 0;//位置环禁止
       
       Motor0_stcIdqRef.i32Q8_Xd = Set_Id;
       Motor0_stcIdqRef.i32Q8_Xq = Set_Iq;
-      
 
       break;
     case FOC_SPEED:
-      Motor0_stcRunPar.i32CmdSpdRpm = Set_Spd;
       Motor0_stcStartup.u8IpdDoingFlag = 0; //开电流环
       Motor0_stcRunPar.u8CloseLoopFlag = 1; //电角度取自传感器
-      Motor0_stcRunPar.u8SpeedPiEn = 1;     //关速度环
+      Motor0_stcRunPar.u8SpeedPiEn = 1;     //开速度环
+      Motor0_stcAngleSensor.i32PosCtrlEn = 0;//位置环禁止
+
+      Motor0_stcRunPar.i32CmdSpdRpm = Set_Spd;
 
       break;
     case FOC_POS:
-        // Motor1_stcPidQ15_PosReg.i32_OutMax = Motor1_stcRunPar.i32CmdSpdRpmMax;
-        // Motor1_stcPidQ15_PosReg.i32_OutMin = -Motor1_stcRunPar.i32CmdSpdRpmMax;
+      Motor0_stcStartup.u8IpdDoingFlag = 0; //开电流环
+      Motor0_stcRunPar.u8CloseLoopFlag = 1; //电角度取自传感器
+      Motor0_stcRunPar.u8SpeedPiEn = 1;     //开速度环
+      Motor0_stcPosSet.i32PosCtrlEn = 1;//位置环开
 
-        // Pid_Pos( (Motor1_stcRunPar.i32CmdPosTarget - Motor1_stcAngleSensor.i32MechAngleValue), &Motor1_stcPidQ15_PosReg, 15); 
-        // Motor1_stcRunPar.i32CmdSpdRpm = Motor1_stcPidQ15_PosReg.i32_Out;
-        // pos_loop_count = 0;
-
+      Motor0_stcPosSet.i32PosAngleTargetValue = Q19(Set_MechPos);//机械位置目标值=设定值*机械位置基准即20Khz/2pi(约等于Q22(1) )*Set_MechPos
 
       break;
     default:
@@ -120,7 +121,7 @@ void Motor0_SetCtrlMode()
 
 void EleAngle_Zero_Align(void);
 
-uint8_t Set_RunMode = 0;
+uint8_t Set_RunMode = 1;//上电矫0
 //RUN IN 1ms TimerEvent
 void Motor0_SetRunMode()
 {

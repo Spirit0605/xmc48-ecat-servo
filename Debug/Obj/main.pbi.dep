@@ -1,4 +1,5 @@
 main.pbi: \
+  E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\User\h02_app\position_set.h \
   E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\User\h03_user\customer_interface.h \
   E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\User\h03_user\hardware_config.h \
   E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\User\h03_user\chip_init.h \

@@ -109,7 +109,7 @@ float ui_M0_f32spdKi         = 0.0004;//0.016;//0.00025f*8;  // spd PI ki
 float ui_M0_f32spdKp         = 2.304/2;//0.72;//0.06f*4;    // spd PI Kp
 float ui_M0_f32spdKi_start   = 0.0004*8;   // spd Ki when motor in startup process
 float ui_M0_f32spdKp_start   = 2.304*2;     // spd Kp when motor in startup process
-uint8_t ui_M0_u8SpdPiCycleMs = 1;        // (ms) spd PI regulate cycle
+uint8_t ui_M0_u8SpdPiCycleMs = 1;        // (1/20(CarryFreq khz) ms) spd PI regulate cycle
 
 /* set position PI*/
 int32_t ui_M0_i32PosPIStartPoint = 32768*4;//if current angle - set angle< the value, will start to control speed
@@ -124,6 +124,7 @@ float ui_M0_f32PosKp         = 0.000730365;//0.0007388884;//0.0007388884;//0.000
 
 float ui_M0_f32PosKi2         = 0.000031;//0.00025f*8;  // position loop PI ki
 float ui_M0_f32PosKp2         = 0.0005;//0.002;;//0.001 0.06f*4;    // position loop PI Kp
+uint8_t ui_M0_u8PosPiCycleMs = 20;        // (n * 50us) position PI regulate cycle
 /*******************************************************************************
  * motor startup parameters
  ******************************************************************************/

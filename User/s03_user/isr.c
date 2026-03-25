@@ -82,7 +82,7 @@ __RAM_FUNC void ISR_Motor0MainCtrlHandler(void)
         //ADC for Cur
 	ADC_M0_ReadCurrentAd(Motor0_stcSvmGen.i8DualShuntEn, Motor0_stcSvmGen.i8SectorPre);
 
-        Motor0_SetCtrlMode();
+        Motor0_SetCtrlMode();//---> Motor0_stcRunPar.u8Status
         
 	Motor0_CtrlProcess();
 

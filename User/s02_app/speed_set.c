@@ -104,98 +104,6 @@ void Motor0_SpdSetCmd(void)
 			return;
 		}
 	}
-
-	// 		 * 反向修正命令（当前运行方向与目标命令方向冲突）的处理：
-	// 		 * - 清零目标速度，停止转换。
-	// 		 * - 直到估算转速降到阈值（debug_reverseHz）后，才允许新的有效速度命令。
-	// 		 */
-	// 		if(Motor0_stcSpdSet.i32CmdSpd*Motor0_stcRunPar.i32CmdSpdRpm < 0)
-	// 		{
-	// 			//Motor0_stcSpdSet.i32CmdSpd = 0;
-	// 			Motor0_stcRunPar.u32CmdSpdRpm = 0;
-	// 			Motor0_stcRunPar.i32Q8_CmdSpdHz = 0;
-	// 			/*Motor0_stcSpdSet.cSpdStopBrakeFlag = ui_M0_u8StopInvDir;
-	// 			Motor0_stcSpdSet.cSpdStopInvDirFlag = 1;
-	// 			Motor0_stcRunPar.i32Q8_CmdSpdHz = 0;
-	// 			if(Motor0_stcRunPar.u8Status != MOTOR_STOP)
-	// 			{
-	// 				Motor0_stcRunPar.u8Status = MOTOR_STOPPING;
-	// 				return;
-	// 			}*/
-	// 			if(abs(Motor0_stcRunPar.i32Q8_EstimWmHzf) < debug_reverseHz)//reverse speed after speed down
-	// 			{
-	// 				Motor0_stcSpdSet.i32CmdSpd = 0; // 进入“停机-待反向”阶段
-	// 			}
-	// 		} /* receive normal speed: start motor */
-	// 		else
-	// 		{
-	// 			/* 正常速度更新流程（非反向制动状态） */
-	// 			if(Motor0_stcSpdSet.cSpdStopInvDirFlag == 0)
-	// 			{
-	// 				/* 速度限幅：大于最大限值则截断，小于最小限值则提升 */
-	// 				uint32_t u32Temp = ABS(Motor0_stcRunPar.i32CmdSpdRpm);
-	// 				if(u32Temp > ui_M0_i32SpdRpmMax) 
-	// 				{
-	// 					u32Temp = ui_M0_i32SpdRpmMax;
-	// 					if(Motor0_stcRunPar.i32CmdSpdRpm > 0)
-	// 					{
-	// 						Motor0_stcRunPar.i32CmdSpdRpm = ui_M0_i32SpdRpmMax;
-	// 					}
-	// 					else if(Motor0_stcRunPar.i32CmdSpdRpm < 0)
-	// 					{
-	// 						Motor0_stcRunPar.i32CmdSpdRpm = -ui_M0_i32SpdRpmMax;
-	// 					}
-	// 				}
-	// 				else if(u32Temp < ui_M0_i32SpdRpmMin) 
-	// 				{
-	// 					u32Temp = ui_M0_i32SpdRpmMin;
-	// 					if(Motor0_stcRunPar.i32CmdSpdRpm > 0)
-	// 					{
-	// 						Motor0_stcRunPar.i32CmdSpdRpm = u32Temp;
-	// 					}
-	// 					else if(Motor0_stcRunPar.i32CmdSpdRpm < 0)
-	// 					{
-	// 						Motor0_stcRunPar.i32CmdSpdRpm = -u32Temp;
-	// 					}
-	// 				}
-	// 				/* 方向设置：正负转区分 */
-	// 				// if(Motor0_stcRunPar.i32CmdSpdRpm > 0)
-	// 				// {
-	// 				// 	Motor0_stcRunPar.u8RunDir = ui_M0_u8RunDir;
-	// 				// }
-	// 				// else if(Motor0_stcRunPar.i32CmdSpdRpm < 0)
-	// 				// {
-	// 				// 	Motor0_stcRunPar.u8RunDir = !ui_M0_u8RunDir;
-	// 				// }
-	// 				/* 更新内部无符号目标转速 */
-	// 				Motor0_stcRunPar.u32CmdSpdRpm = ABS(Motor0_stcRunPar.i32CmdSpdRpm);
-	// 				//Motor0_stcSpdSet.i32CmdSpd = Motor0_stcRunPar.i32CmdSpdRpm;
-	// 				Motor0_stcSpdSet.i32CommandNotZeroSpdPre = Motor0_stcRunPar.i32CmdSpdRpm;
-	// 				Motor0_stcRunPar.i32Q8_CmdSpdHz = (u32Temp<<8)/60; // RPM->Hz(带Q8)
-	// 				if(Motor0_stcRunPar.i32CmdSpdRpm == 0)
-	// 				{
-	// 					/* 仍在低速回转/停机时，不立刻赋给执行速度，等待再降低 */
-	// 					if(Motor0_stcRunPar.i32Q8_EstimWmHzf < debug_reverseHz)
-	// 					{
-	// 						Motor0_stcSpdSet.i32CmdSpd = 0;//Motor0_stcRunPar.i32CmdSpdRpm;
-	// 					}
-	// 				}
-	// 				else
-	// 				{
-	// 					Motor0_stcSpdSet.i32CmdSpd = Motor0_stcRunPar.i32CmdSpdRpm;
-	// 					Motor0_stcAngleSensor.u8PosStopFlag = 0;// if speed !=0, clear the u8PosStopFlag
-	// 				}
-	// 				/* stop->init: 启动时进入初始化状态 */
-	// 				if(Motor0_stcRunPar.u8Status == MOTOR_STOP)
-	// 				{
-	// 					Motor0_stcRunPar.u8Status = MOTOR_INIT;
-	// 				} 
-	// 			}
-	// 		}
-	// 	}
-	// }
-
-
 	
 /* 正常速度更新流程（非反向制动状态） */
 	/* 速度限幅：大于最大限值则截断，小于最小限值则提升 */
@@ -242,10 +150,6 @@ void Motor0_SpdSetCmd(void)
 	// {
 	// 	Motor0_stcRunPar.u8Status = MOTOR_INIT;
 	// } 
-
-
-
-
 }
 
 // debug demo变量用于快速验证速度/位置控制流程

@@ -27,10 +27,16 @@
 /*****************************************************************************/
 /* Local pre-processor symbols/macros ('#define')                            */
 /*****************************************************************************/
-
+//round_threshold圈数溢出阈值，即单圈内位置跳变超过该值则认为发生了圈数累加或累减，单位与位置值相同，这里是Q19格式，
+//所以20000约等于3.6度，根据实际编码器分辨率和最大转速调整该值可以提高位置跟踪的稳定性和准确性
+//如假设最大转速4200rpm，可得每ms位置变化约为4200/60/1000= 0.7 rpms ,按照中断周期50us(20khz)
+//计算每次位置变化约为0.7*2^19 /20 = 367001.6 /20 = 18350，可得直驱电机最大转速下每次中断变化这么多(末端的再乘减速比就行)
+//设置20000的阈值可以有效避免高速运动时位置跳变引起的圈数误判，同时又能保证正常运动时位置跟踪的稳定性。
+#define ROUND_THRESHOLD 20000 
+#define Q_ROUND  524288//Qn_Qm(1,0,19)//Q19(1) // 524288,每圈的bit数，单位与位置值相同，这里是Q19格式
 /*****************************************************************************/
 /* Global variable definitions (declared in header file with 'extern')       */
-/*****************************************************************************/
+/*****************************************************************************/ 
 stc_posSet_t Motor0_stcPosSet;
 
 /*****************************************************************************/
@@ -48,19 +54,34 @@ stc_posSet_t Motor0_stcPosSet;
 /*****************************************************************************/
 /* Function implementation - global ('extern') and local ('static')          */
 /*****************************************************************************/
-int32_t debug_reverseHz = 128;
+
+
+//读取bit_num bit多圈角度，输出22bit机械角度
+int32_t Read_MultiRound_Angle(int32_t value,int32_t *pos_round)
+{   int32_t mult_round_angle ;
+    static int32_t last_value ;//上次调用该函数时读到的角度
+
+    if(value> Q_ROUND - ROUND_THRESHOLD && last_value<ROUND_THRESHOLD)         //两个周期间隔角度跳变判断累减一圈（下溢）
+    *pos_round-=1;
+    else if(value<ROUND_THRESHOLD && last_value>Q_ROUND - ROUND_THRESHOLD)   //跳变判断累加一圈，（上溢）
+    *pos_round+=1;
+
+    mult_round_angle = value + Q19(*pos_round); //多圈角度=单圈角度+圈数*每圈bit数
+
+    last_value = value ; //更新上次角度值
+
+    return mult_round_angle ;//* Qn_Qm(1,0,22 - 19); //将value转换为Q22格式，方便后续位置环计算
+}
+
+
 
 /**
- * Motor0_stcPosSet
+ * Motor0_PosSetCmd
  *
  * 功能：主位置命令处理入口
- * 1. 仅当继电器On时生效。
- * 2. 如果出现故障，强制清零位置相关寄存器，并设置停止状态。
- * 3. 兼容单方向电机（压缩机、电动工具、水泵）处理，禁止负转。
- * 4. 处理停止标志、速度命令变更、减速/反向逻辑、速度范围约束。
  */
-void Motor0_stcPosSet(void)
+void Motor0_PosSetCmd(void)
 {
-
+  ;
 }
 /* [] END OF FILE */

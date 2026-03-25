@@ -63,6 +63,8 @@ stc_soft_timers_t  Motor0_stcSoftTimer;
 stc_spdLoop_t      Motor0_SpdLoopCtrl;
 stc_SpdFedBack_t   Motor0_stcSpdFedBack;
 
+stc_spdLoop_t      Motor0_PosLoopCtrl;
+
 //speed hz/rpm filter 
 stc_SpdHzRpmLpfPar_t Motor0_stcSpdLpfPar;
 
@@ -277,8 +279,11 @@ void Motor0_PidInit(void)
     Motor0_stcPidQ15_SpdReg.i32_E0Max = Q8(200); //10hz
     Motor0_stcPidQ15_SpdReg.i32_E0Min = Q8(-200); //-10hz
 
-	Motor0_SpdLoopCtrl.SpdLoopCnt = 0;
-	Motor0_SpdLoopCtrl.SpdLoopCyl = ui_M0_u8SpdPiCycleMs;
+	Motor0_SpdLoopCtrl.LoopCnt = 0;
+	Motor0_SpdLoopCtrl.LoopCyl = ui_M0_u8SpdPiCycleMs;
+	
+	Motor0_PosLoopCtrl.LoopCnt = 0;
+	Motor0_PosLoopCtrl.LoopCyl = ui_M0_u8PosPiCycleMs;
 
 	Motor0_stcPidQ15_PosReg.i32QN_Kp = Q15(ui_M0_f32PosKp);
     Motor0_stcPidQ15_PosReg.i32QN_Ki = Q15(ui_M0_f32PosKi);
@@ -288,12 +293,12 @@ void Motor0_PidInit(void)
     Motor0_stcPidQ15_PosReg.i32_OutPre = Motor0_stcRunPar.i32CmdSpdRpm;//0;
     Motor0_stcPidQ15_PosReg.i32QN_Iout = 0;
     Motor0_stcPidQ15_PosReg.i32_OutMax = ui_M0_i32SpdRpmMax;
-    Motor0_stcPidQ15_PosReg.i32_OutMin = 30;//ui_M0_i32SpdRpmMin;
-    Motor0_stcPidQ15_PosReg.i32_IOutMax = 10;
-    Motor0_stcPidQ15_PosReg.i32_IOutMin = -10;//ui_M0_i32SpdRpmMin;
+    Motor0_stcPidQ15_PosReg.i32_OutMin = -ui_M0_i32SpdRpmMax;
+    Motor0_stcPidQ15_PosReg.i32_IOutMax = ui_M0_i32SpdRpmMax;
+    Motor0_stcPidQ15_PosReg.i32_IOutMin = -ui_M0_i32SpdRpmMax;
     Motor0_stcPidQ15_PosReg.i32_E0 = 0;
     Motor0_stcPidQ15_PosReg.i32_E1 = 0;
-    Motor0_stcPidQ15_PosReg.i32_E0Max = 16384;////Q8(20); //2A
+    Motor0_stcPidQ15_PosReg.i32_E0Max = 16384;////Q8(20); //输入限幅
     Motor0_stcPidQ15_PosReg.i32_E0Min = -16384;//0;//Q8(-20);//-2A
 }
 

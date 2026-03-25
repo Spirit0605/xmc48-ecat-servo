@@ -85,6 +85,8 @@ typedef struct
 	int32_t i32CycleSum;//the angle value execept complete circle
 	int32_t i32CycleSumAdd;
 	int32_t i32CycleRef;//the reference run cycle in absolute mode
+
+	int32_t i32PosRound;//the round times when motor running, used for multi round position control
 } stc_AngleSensor_t;
 
 

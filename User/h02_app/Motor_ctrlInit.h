@@ -83,7 +83,6 @@ typedef struct
 	uint8_t  u8RunMode;
 	uint8_t  u8PosCompleteFlag;
 	int32_t  i32Q8CmdIqRefMax;
-	int32_t  i32CmdPosTarget;
 } stc_motor_Run_t;
 
 typedef struct
@@ -93,8 +92,8 @@ typedef struct
 } stc_soft_timers_t;
 
 typedef struct {
-	uint8_t SpdLoopCnt;
-	uint8_t SpdLoopCyl;
+	uint8_t LoopCnt;
+	uint8_t LoopCyl;
 } stc_spdLoop_t;
 
 typedef struct
@@ -174,6 +173,9 @@ extern stc_soft_timers_t  Motor0_stcSoftTimer;
 //speed loop PI cycle
 extern stc_spdLoop_t      Motor0_SpdLoopCtrl;
 extern stc_SpdFedBack_t   Motor0_stcSpdFedBack;
+
+//position loop PI cycle
+extern stc_spdLoop_t      Motor0_PosLoopCtrl;
 
 //speed hz filter
 extern stc_SpdHzRpmLpfPar_t  Motor0_stcSpdLpfPar;

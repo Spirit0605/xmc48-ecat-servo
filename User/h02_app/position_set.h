@@ -26,16 +26,16 @@
 /*****************************************************************************/
 /* Global type definitions ('typedef')                                       */
 /*****************************************************************************/
-// 位置命令状态结构体：
-//  i32CmdPosTarget         目标位置命令 (脉冲，带符号)，由 Motor0_PosSetCmd 更新
-//  i32CommandNotZeroPosPre 上一次非零位置命令，用于反向检测（反风/随风）
-//  cPosStopBrakeFlag       停止时的制动模式：ui_M0_u8StopNormalMode / ui_M0_u8StopInvDir
-//  cPosStopInvDirFlag      是否已进入“反向制动”流程 (1: 是)，此时禁止普通运行命令直接开启
+// 位置命令状态结构体：我没定义，直接拿工程里已经有的来搞了（tmd控制相关的两个不太行，他这个库里面有调用）
+//	Motor0_stcAngleSensor.i32PosCtrlEn		位置控制使能标志，1使能位置控制，0关闭位置控制（保持当前转速）
+//  Motor0_stcAngleSensor.i32PosAngleTargetValue	目标位置命令 (带符号)，由 Motor0_PosSetSet 更新
+//上面两个换Motor0_stcPosSet.i32PosCtrlEn和Motor0_stcPosSet.i32PosAngleTargetValue，避免和位置传感器
+//  Motor0_stcAngleSensor.i32PosAngleValue	单圈实际位置 
+//  Motor0_stcAngleSensor.i32MechAngleValue	多圈实际位置 = 单圈实际位置 + 累积的圈数 * 每圈bit数 
+//  Motor0_stcAngleSensor.i32PosRound      	多圈位置的圈数，正负表示旋转方向'
 typedef struct  {
-	int32_t	 i32CmdPosTarget;
-	int32_t  i32CommandNotZeroPosPre;
-	uint8_t   cPosStopBrakeFlag;
-	uint8_t   cPosStopInvDirFlag;
+	int32_t	 i32PosCtrlEn;
+	int32_t  i32PosAngleTargetValue;
 } stc_posSet_t;
 /*****************************************************************************/
 /* Global variable declarations ('extern', definition in C source)           */
@@ -44,6 +44,8 @@ extern stc_posSet_t Motor0_stcPosSet;
 /*****************************************************************************/
 /* Global function prototypes ('extern', definition in C source)             */
 /*****************************************************************************/
+extern int32_t Read_MultiRound_Angle(int32_t value,int32_t *pos_round);
+
 extern void Motor0_PosSetCmd(void);
 
 #endif 

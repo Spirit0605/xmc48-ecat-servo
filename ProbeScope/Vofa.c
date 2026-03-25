@@ -344,6 +344,9 @@ void Vofa_Sendgraph()
 		DataSend[3].DataFloat = Motor0_stcPidQ15_PosReg.i32_Iout;
 		DataSend[4].DataFloat = Motor0_stcRunPar.i32CmdSpdRpm;
 //		DataSend[5].DataFloat = Motor0_stcRunPar.i32CmdPosTarget;
+
+		Motor0_stcAngleSensor.i32PosAngleValue = MU128 ;
+		Motor0_stcAngleSensor.i32MechAngleValue = MU200 ;
         break;
 	  case 7:   //转速环调试
 //            DataSend[0].DataFloat = Motor0_stcProtectIpmTemp.i16Temperature;

@@ -28,6 +28,8 @@
 #include "h03_user\isr.h"
 #include "h02_app\angle_sensor.h"
 
+#include "h02_app\position_set.h"
+
 #if(MOTOR0_MATH_EN == TRUE)
 #include "h01_module\xmc_math_app.h"
 #endif
@@ -262,7 +264,6 @@ void Motor0_SpdReg1ms(void)
 			   i32Q8_TargetSpeedWmHz: 当前目标速度（Q8Hz，闭环参考）
 			   i32Q22_TargetWmIncTs / DecTs: 斜坡步进（Q22对应Q8）
 			*/
-			//YQY.030035 风险点：负转速下i32Q8_CmdSpdHz与i32Q8_TargetSpeedWmHz的符号不知道一不一致，导致限速模式切换时可能出现突变，需谨慎验证——260324
 			if((Motor0_stcRunPar.i32Q8_CmdSpdHz - Motor0_stcRunPar.i32Q8_TargetSpeedWmHz) > (Motor0_stcRunPar.i32Q22_TargetWmIncTs >> 14)) 
 			{
 				/*加速：目标速度小于命令速度，按增量步进增加*/
@@ -359,6 +360,7 @@ void Motor0_SpdReg1ms(void)
 	Deadtime_CurrentFilterSet(Motor0_stcRunPar.i32Q8_TargetSpeedWmHz, &Motor0_stcDeadTimeComp);	
 }
 
+//转速环
 __RAM_FUNC void Motor0_SpdReg(void) 
 {
 	/* 速度 PI 控制器函数
@@ -367,10 +369,10 @@ __RAM_FUNC void Motor0_SpdReg(void)
 	*/
 	if(Motor0_stcRunPar.u8SpeedPiEn == 1)
 	{ 
-		Motor0_SpdLoopCtrl.SpdLoopCnt++;
-		if(Motor0_SpdLoopCtrl.SpdLoopCnt >= Motor0_SpdLoopCtrl.SpdLoopCyl) 
+		Motor0_SpdLoopCtrl.LoopCnt++;
+		if(Motor0_SpdLoopCtrl.LoopCnt >= Motor0_SpdLoopCtrl.LoopCyl) 
 		{
-			Motor0_SpdLoopCtrl.SpdLoopCnt = 0;
+			Motor0_SpdLoopCtrl.LoopCnt = 0;
 
 			/* 启动完成后生效：根据限流/功率限速更新 PI 输出范围，防止超载 */
 			if(Motor0_stcRunPar.u8StartupCompleteFlag == 1)
@@ -407,118 +409,31 @@ __RAM_FUNC void Motor0_SpdReg(void)
 	}
 }
 
-#if (HARDWARE_BOARD_TEST == TRUE)
-/**
-********************************************************************************
-** \brief Hardware AD sample noise test
-** \param [in] HwTest_i16Q8_VqRef: voltage test input Q8(v). Keep voltage < Motor_Rs*Safety Current
-** \param [in] HwTest_i16Q8_IqRef: Current test input Q8(A). Keep Current < Safety Current
-** \param [in] HwTest_u8ReadStart: start record data in HwTest_ReadTable[] table
-** \param [in] Motor0_stcRunPar.i32CmdSpdRpm: set not zero speed command to make motor in running status
-
-** \retval	HwTest_ReadTable[]: review the this table record data in different test mode
-*******************************************************************************/
-uint8_t HwTest_u8TestMode = HW_TEST_VOLTAGE;  // enable or disable voltage open test.
-
-/* test input parameter */
-int32_t HwTest_i32Angle = Q22(270.0f/360);//0.0f  // (Q22 degree) test rotor orient angle: 30 degree
-int16_t HwTest_i16Q8_VqRef = Q8(0.5);//1       // (v) voltage open test input reference, Q8 Q format
-int16_t HwTest_i16Q8_IqRef = Q8(0.5);      // (A) Current close loop input refernce, Q8 Q format
-
-uint8_t HwTest_u8ReadStart = 0;     // flag to begin record current
-uint16_t HwTest_u8ReadCnt = 0;       // current store table counter
-
-/* test output data */
-int16_t HwTest_ReadTable[200];    // current store table for user watch AD sample noise
-
-uint8_t setAngle;
-uint8_t testServoFlag = 1;
-uint8_t testServoFlag1;
-
-void HW_Test(void)
+//位置环
+__RAM_FUNC void Motor0_PosReg(void) 
 {
-	if(HwTest_u8TestMode == HW_TEST_VOLTAGE)
-	{
-		Motor0_stcVdqRef.i32Q8_Xd = 0;
-		Motor0_stcVdqRef.i32Q8_Xq = HwTest_i16Q8_VqRef;
-		//Motor0_stcRunPar.i32Q22_ElecAngle = HwTest_i32Angle;
-		if(testServoFlag == 0)
+	/* 位置 PI 控制器函数
+	   - 由 1ms 任务以 PosLoopCyl 周期调用（PosLoopCyl 设定位置采样周期倍数）
+	   - 仅当 u8PosPiEn 开启时执行 PI 计算，提高系统灵活性
+	*/
+	if(Motor0_stcPosSet.i32PosCtrlEn == 1)
+	{ 
+		Motor0_PosLoopCtrl.LoopCnt++;
+		if(Motor0_PosLoopCtrl.LoopCnt >= Motor0_PosLoopCtrl.LoopCyl) 
 		{
-			AngleSensor_ElecAngleLinear(&Motor0_stcAngleFactor,&Motor0_stcAngleSensor);
-			Motor0_stcRunPar.i32Q22_ElecAngle = Motor0_stcAngleSensor.i32Q22_ElecAngleCal;
-			if(Motor0_stcRunPar.i32Q22_ElecAngle < 0 )
-			{
-				Motor0_stcRunPar.i32Q22_ElecAngle += 4194304;
-			}
-			Motor0_stcRunPar.i32Q22_ElecAngle &= 0x3FFFFF;
-		}
-		else
-		{
-			if(testServoFlag1 == 0)
-			{
-				Motor0_stcRunPar.i32Q22_ElecAngle = HwTest_i32Angle; // reference angle
-				Motor0_stcRunPar.i32Q22_DeltaThetaTs = 0; // open loop speed at zero
-			}
-			else
-			{
-				Motor0_stcRunPar.i32Q22_DeltaThetaTs = (Motor0_stcRunPar.i32Q22_DeltaThetaKTs>>4);
-			}
-		}
+			Motor0_PosLoopCtrl.LoopCnt = 0;
 
-		
-		if(HwTest_u8ReadStart == 1)
-		{
-			if(HwTest_u8ReadCnt < 200)
-			{
-				HwTest_ReadTable[HwTest_u8ReadCnt] = Motor0_stcIdq.i32Q8_Xq;
-				HwTest_u8ReadCnt++;
-			}
-		}
-	}
-	else if(HwTest_u8TestMode == HW_TEST_CURRENT)
-	{
-		Motor0_stcIdqRef.i32Q8_Xd = 0;
-		Motor0_stcIdqRef.i32Q8_Xq = HwTest_i16Q8_IqRef;
-		if(setAngle == 0)
-		{
-			Motor0_stcRunPar.i32Q22_ElecAngle = HwTest_i32Angle;
-		}
-		else
-		{
-			Motor0_stcRunPar.i32Q22_DeltaThetaTs = Motor0_stcRunPar.i32Q22_DeltaThetaKTs;//0
-		}
+			int32_t TempPosError = 
+			(Motor0_stcPosSet.i32PosAngleTargetValue - Motor0_stcAngleSensor.i32MechAngleValue);///Qn_Qm(1,0 ,11);//Q19→Q8 = /Q(1,0,11) = >>3
 
-		/* limit d/q axis voltage to avoid over current */
-		if(Motor0_stcVdqRef.i32Q8_Xd > Q8(3.0)) Motor0_stcVdqRef.i32Q8_Xd = Q8(3.0); // 20V
-		else if(Motor0_stcVdqRef.i32Q8_Xd < Q8(-3.0)) Motor0_stcVdqRef.i32Q8_Xd = Q8(-3.0); // 20V
-		if(Motor0_stcVdqRef.i32Q8_Xq > Q8(3.0)) Motor0_stcVdqRef.i32Q8_Xq = Q8(3.0); // 20V
-		else if(Motor0_stcVdqRef.i32Q8_Xq < Q8(-3.0)) Motor0_stcVdqRef.i32Q8_Xq = Q8(-3.0); // 20V
-		
-		if(HwTest_u8ReadStart == 1)
-		{
-			if(HwTest_u8ReadCnt < 200)
-			{
-				HwTest_ReadTable[HwTest_u8ReadCnt] = Motor0_stcIdq.i32Q8_Xq;
-				HwTest_u8ReadCnt++;
-			}
-		}
-	}
-	else if(HwTest_u8TestMode == HW_TEST_ZERO_VECTOR_NOISE)
-	{
-		Motor0_stcVdqRef.i32Q8_Xd = 0;
-		Motor0_stcVdqRef.i32Q8_Xq = 0;
-		Motor0_stcRunPar.i32Q22_ElecAngle = HwTest_i32Angle;
-		if(HwTest_u8ReadStart == 1)
-		{
-			if(HwTest_u8ReadCnt < 200)
-			{
-				HwTest_ReadTable[HwTest_u8ReadCnt] = Motor0_stcIuvw.i32Q8_Xu;
-				HwTest_u8ReadCnt++;
-			}
+			Pid_Inc(TempPosError, &Motor0_stcPidQ15_PosReg, 15);
+
+			Motor0_stcRunPar.i32Q8_CmdSpdHz = -Motor0_stcPidQ15_PosReg.i32_Out;//电机侧编码器方向与末端编码器方向相反环路极性要反一下
+			Motor0_stcRunPar.i32CmdSpdRpm = Motor0_stcRunPar.i32Q8_CmdSpdHz * 60 / 256;//HZ(Q8)换算rpm(Q0)
 		}
 	}
 }
-#endif
+
 
 /**
 ********************************************************************************
@@ -532,22 +447,18 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 	Adc_M0_CurrentCalculate(Motor0_stcSvmGen.i8SectorPre);
 	Clark(&Motor0_stcIuvw, &Motor0_stcIab);
         
-//get angle from MU200
-          if(Motor0_stcRunPar.i32Q0_Vbus > 20){
-            
+//get angle from MU200&MU128
+          if(Motor0_stcRunPar.i32Q0_Vbus > 20){            
             MU200 = AngleSensorMU200_Read();
-            MU128 = AngleSensorMU128_Read();
-          
+            MU128 = AngleSensorMU128_Read();          
           }
-//	Motor0_stcAngleSensor.i32AngleSensorValue = (MT_rx_buffer[1]<<10)|((MT_rx_buffer[2]&0XFC)<<2)|(MT_rx_buffer[3]>>4);
-//	Motor0_stcAngleSensor.fAngleSensorValue = Motor0_stcAngleSensor.i32AngleSensorValue*360.0/262144;
-//	Motor0_stcAngleSensor.i32AngleSensorValue1 = MT6816Value<<10;//MT6816_rx_buffer1[1]<<10;
 
-//        MU150 = (MU150_rx_buffer[1]&0xFF<<11)|((MU150_rx_buffer[2])<<2)|(MU150_rx_buffer[3]>>5);
+        Motor0_stcAngleSensor.i32AngleSensorValue = MU200>>4; //原19BIT转15BIT
 
-        Motor0_stcAngleSensor.i32AngleSensorValue = MU200>>4; //原15BIT
-//        Motor0_stcAngleSensor.i32AngleSensorValue1 = MU128 ;
-//        Motor0_stcAngleSensor.fAngleSensorValue = Motor0_stcAngleSensor.i32AngleSensorValue;
+		Motor0_stcAngleSensor.i32PosAngleValue = MU128 ;
+		Motor0_stcAngleSensor.i32MechAngleValue = 
+		Read_MultiRound_Angle(Motor0_stcAngleSensor.i32PosAngleValue, &Motor0_stcAngleSensor.i32PosRound);
+
           
 	AngleSensor_SpeedCalculate(&Motor0_stcAngleSensor);
 	
@@ -557,20 +468,13 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 	if(Motor0_stcRunPar.u8ControlDoingFlag == TRUE) 
 	{
 		Park(&Motor0_stcIab, &Motor0_stcIdq);
-		// #if (HARDWARE_BOARD_TEST == FALSE)
-		// if((Motor0_stcStartup.u8DisablePwmFlag == 0) && (Motor0_stcStartup.u8IpdDoingFlag == 0))
-		// {
-		// 	AngleSensor_ElecAngleLinear(&Motor0_stcAngleFactor,&Motor0_stcAngleSensor);
-		// 	Motor0_stcRunPar.u8PosCompleteFlag = AngleSensor_Position(&Motor0_stcAngleSensor,&Motor0_stcAngleFactor);
-			
-		// }
-		// #endif
 
-		
 		Motor0_ThetaGen();
 		Motor0_SpeedHzLpf();
 
+		Motor0_PosReg();
 		Motor0_SpdReg();//move the function from 1ms ISR to main loop
+		
 		#if(MOTOR0_TYPE == MOTOR_COMPRESSOR) // suggest drive compressor on XMC14
 			AverSpd_Calc(&Motor0_stcAverSpd, Motor0_stcPll.i32Q22_Theta);
 		#endif

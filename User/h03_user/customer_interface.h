@@ -83,6 +83,7 @@ extern uint8_t ui_M0_u8SpdPiCycleMs;
 extern int32_t ui_M0_i32PosPIStartPoint;
 extern int32_t ui_M0_i32PosPISwitchPoint;
 extern int32_t ui_M0_i32PosPISwitchPoint2;
+extern uint8_t ui_M0_u8PosPiCycleMs;
 
 extern float ui_M0_f32PosKi;
 extern float ui_M0_f32PosKp;

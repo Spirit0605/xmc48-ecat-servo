@@ -766,15 +766,12 @@ int8_t AngleSensorMU200_Init()
 	int32_t readValue_init_SPI1;
         while(MU200_rx_init[0] != MU200_tx_init[0])
         {
-//                  DIGITAL_IO_SetOutputLow(&SPI1_CS);
             while (SPI_MASTER_1.runtime->tx_busy || SPI_MASTER_1.runtime->rx_busy) 
             {
                     ;
             }
             if (!SPI_MASTER_1.runtime->tx_busy && !SPI_MASTER_1.runtime->rx_busy) {
-
                   readValue_init_SPI1 = SPI_MASTER_Transfer(&SPI_MASTER_1, MU200_tx_init, MU200_rx_init, 2);
-//                  DIGITAL_IO_SetOutputHigh(&SPI1_CS);
             }
         }
 	return readValue_init_SPI1;
@@ -802,7 +799,6 @@ int8_t AngleSensorMU128_Init()
         int32_t readValue_init_SPI0;
         while(MU128_rx_init[0] != MU128_tx_init[0])
         {
-//            DIGITAL_IO_SetOutputLow(&SPI0_CS);
             while (SPI_MASTER_0.runtime->tx_busy || SPI_MASTER_0.runtime->rx_busy) 
             {
                     ;
@@ -810,7 +806,6 @@ int8_t AngleSensorMU128_Init()
             if (!SPI_MASTER_0.runtime->tx_busy && !SPI_MASTER_0.runtime->rx_busy) {
 
                   readValue_init_SPI0 = SPI_MASTER_Transfer(&SPI_MASTER_0, MU128_tx_init, MU128_rx_init, 2);
-//                  DIGITAL_IO_SetOutputHigh(&SPI0_CS);
             }
         }
 	return readValue_init_SPI0;
