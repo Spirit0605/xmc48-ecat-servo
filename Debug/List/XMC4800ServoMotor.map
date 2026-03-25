@@ -1,6 +1,6 @@
 ###############################################################################
 #
-# IAR ELF Linker V8.40.1.212/W32 for ARM                  25/Mar/2026  13:50:42
+# IAR ELF Linker V8.40.1.212/W32 for ARM                  25/Mar/2026  14:08:26
 # Copyright 2007-2019 IAR Systems AB.
 #
 #    Output file  =
@@ -8,7 +8,7 @@
 #    Map file     =
 #        E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\List\XMC4800ServoMotor.map
 #    Command line =
-#        -f C:\Users\ZZK-03~1\AppData\Local\Temp\EW575B.tmp
+#        -f C:\Users\ZZK-03~1\AppData\Local\Temp\EW9526.tmp
 #        ("E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\adc_sample.o"
 #        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\chip_init.o"
 #        "E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj\clock_xmc4.o"
@@ -167,7 +167,7 @@ No sections matched the following patterns:
   .intvec            ro code   0x800'0000   0x200  startup_XMC4800.o [1]
                              - 0x800'0200   0x200
 
-"P1":                                      0xbfaa
+"P1":                                      0xbfa9
   Veneer             ro code   0x800'0200     0x8  - Linker created -
   Veneer             ro code   0x800'0208     0x8  - Linker created -
   Veneer             ro code   0x800'0210     0x8  - Linker created -
@@ -412,8 +412,8 @@ No sections matched the following patterns:
   .text              ro code   0x800'a6f8     0x4  startup_XMC4800.o [1]
   .rodata            const     0x800'a6fc     0x0  zero_init3.o [5]
   .rodata            const     0x800'a6fc     0x0  lz77_init.o [5]
-  Initializer bytes  const     0x800'a6fc  0x1aae  <for P3 s0>
-                             - 0x800'c1aa  0xbfaa
+  Initializer bytes  const     0x800'a6fc  0x1aad  <for P3 s0>
+                             - 0x800'c1a9  0xbfa9
 
 "P3", part 1 of 3:                         0x36c1
   P3 s0                       0x1ffe'8000  0x36c1  <Init block>
@@ -488,7 +488,7 @@ Unused ranges:
          From           To       Size
          ----           --       ----
           0x0          0x0        0x1
-   0x800'c1aa   0x81f'ffff  0x1f'3e56
+   0x800'c1a9   0x81f'ffff  0x1f'3e57
   0x1ffe'b6c1  0x1ffe'b6c3        0x3
   0x1ffe'd018  0x1fff'ffff   0x1'2fe8
   0x2000'0000  0x2001'ffff   0x2'0000
@@ -506,8 +506,8 @@ Zero (__iar_zero_init3)
           0x1ffe'b6c4  0x113c
 
 Copy/lz77 (__iar_lz77_init3)
-    1 source range, total size 0x1aae (48% of destination):
-           0x800'a6fc  0x1aae
+    1 source range, total size 0x1aad (48% of destination):
+           0x800'a6fc  0x1aad
     1 destination range, total size 0x36c1:
           0x1ffe'8000  0x36c1
 
@@ -524,15 +524,15 @@ command line/config:
     Total:
 
 E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Debug\Obj: [1]
-    adc_sample.o        31'456    4'764   10'098   10'757
+    adc_sample.o        31'456    4'764   10'097   10'757
     startup_XMC4800.o      940
     -----------------------------------------------------
-    Total:              32'396    4'764   10'098   10'757
+    Total:              32'396    4'764   10'097   10'757
 
 XMC4800ServoMotor.a: [2]
-    angle_sensor.o       2'472    2'620    1'348      252
+    angle_sensor.o       2'472    2'620    1'349      252
     -----------------------------------------------------
-    Total:               2'472    2'620    1'348      252
+    Total:               2'472    2'620    1'349      252
 
 dl7M_tln.a: [3]
     abort.o                  6
@@ -579,9 +579,9 @@ shb_l.a: [6]
     Total:                  20
 
     Gaps                    24                 4
-    Linker created          64       56       72    2'048
+    Linker created          64       56       71    2'048
 ---------------------------------------------------------
-    Grand Total:        38'056    7'440   11'522   13'057
+    Grand Total:        38'056    7'440   11'521   13'057
 
 
 *******************************************************************************
@@ -1339,7 +1339,7 @@ ui_M0_u8VbusProtectEn   0x1ffe'b2fc     0x1  Data  Gb  adc_sample.o [1]
 
   38'056 bytes of readonly  code memory
    7'440 bytes of readwrite code memory
-  11'522 bytes of readonly  data memory
+  11'521 bytes of readonly  data memory
   13'057 bytes of readwrite data memory
 
 Errors: none
