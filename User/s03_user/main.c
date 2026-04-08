@@ -21,8 +21,14 @@
 /******************************************************************************/
 /* Include files                                                              */
 /******************************************************************************/
+#define CIA402
 
-#include "SSC/Src/XMC_ESCObjects.h"
+#ifdef CIA402
+#include "SSC/Src/cia402appl.h"
+#else
+#include "SSC/Src/UNTECObjects.h"
+#endif
+
 
 #include "define.h"
 #include "DAVE.h"
@@ -103,7 +109,10 @@ void Init_ECAT_Adapt_LED ()
   XMC_GPIO_SetOutputHigh(P_B_LED);
 }
 
+
+#ifndef CIA402
 volatile uint8_t bit8=0;
+int32_t i32Test=0;int16_t i16Test=0;int8_t i8Test=0;
 void process_app(TOBJ7000 *OUT_GENERIC, TOBJ6000 *IN_GENERIC)
 {
   // static uint16_t out_state_old;
@@ -140,9 +149,29 @@ void process_app(TOBJ7000 *OUT_GENERIC, TOBJ6000 *IN_GENERIC)
 //    	IN_GENERIC->IN_GEN_INT1 = 0xFF;
   //	XMC_DEBUG("OUT_GENERIC->OUT_GEN_INT1 = %x\n",OUT_GENERIC->OUT_GEN_INT1);
 //	user_command_code = OUT_GENERIC->OUT_GEN_Bit1;
-//	 Motor0_BLDC_SCALAR_SpeedControl.user_speed_set = OUT_GENERIC->OUT_GEN_INT1;
+//	 Motor0_BLDC_SCALAR_SpeedControl.user_speed_set = OUT_GENERIC->OUT_GEN_INT1;  
+  IN_GENERIC->IN_GEN_INT1 = OUT_GENERIC->OUT_GEN_INT1;
+   IN_GENERIC->IN_GEN_INT2 =OUT_GENERIC->OUT_GEN_INT2;
+   IN_GENERIC->IN_GEN_INT3 =OUT_GENERIC->OUT_GEN_INT3;
+   IN_GENERIC->IN_GEN_INT4 =OUT_GENERIC->OUT_GEN_INT4;
+   
+  IN_GENERIC->IN_GEN_Bit1 =OUT_GENERIC->OUT_GEN_Bit1;
+  IN_GENERIC->IN_GEN_Bit2 =OUT_GENERIC->OUT_GEN_Bit2;
+  IN_GENERIC->IN_GEN_Bit3 =OUT_GENERIC->OUT_GEN_Bit4;
+  IN_GENERIC->IN_GEN_Bit4 =OUT_GENERIC->OUT_GEN_Bit3;
 
 }
+
+void process_app_1(TOBJ7001 *RX_GENERIC, TOBJ6001 *TX_GENERIC)
+{
+//  TX_GENERIC->Byte0 =RX_GENERIC->Byte0;
+//  TX_GENERIC->Byte1 =RX_GENERIC->Byte1;
+//  TX_GENERIC->Byte2 =RX_GENERIC->Byte2;
+//  TX_GENERIC->Byte3 =RX_GENERIC->Byte3;
+//  TX_GENERIC->Byte4 =RX_GENERIC->Byte4;
+//  TX_GENERIC->Byte5 =RX_GENERIC->Byte5;
+}
+#endif
 
 /******************************************************************************/
 /* Function implementation - global ('extern') and local ('static')           */
@@ -190,6 +219,11 @@ int main(void) // XMC4800-2048
   DAVE_STATUS_t status;
 
   status = DAVE_Init();           /* Initialization of DAVE APPs  */
+  
+#ifdef CIA402
+  CiA402_Init();
+#endif
+//  APPL_GenerateMapping(&nPdInputSize, &nPdOutputSize);
 
   if (status != DAVE_STATUS_SUCCESS)
   {
@@ -245,12 +279,13 @@ int main(void) // XMC4800-2048
 #if(uCPROBE_GUI_OSCILLOSCOPE == TRUE)
   ProbeScope_Init(ui_M0_i32CurrentCarryFreq);
 #else 
-  Uart_Init();
+//  Uart_Init();
 #endif
 
 
   while(1U)
   {
+    MainLoop();
 	/* watch dog feed */
     /*fixed 100ms prewarning interval to feed*/
 #if 0
@@ -330,7 +365,7 @@ int main(void) // XMC4800-2048
        Motor0_Stop();
     }
     
-    Solve_Cmd();
+    // Solve_Cmd();
 	#if defined (__ICCARM__)
     #if (IEC60730_EN == TRUE) /*flash test*/  
 		if(ClassB_ErrorFlag == FALSE)

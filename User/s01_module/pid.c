@@ -52,41 +52,55 @@
  ******************************************************************************/
 __RAM_FUNC void Pid_Pos(int32_t Error, stc_pid_t *pstcPid, uint8_t Qn)
 {
+ int32_t i32_Temp;
 
-	int32_t i32_Temp;
-	
-	pstcPid->i32_E0 = Error;
-	pstcPid->i32_Pout = (pstcPid->i32_E0 * pstcPid->i32QN_Kp)/32768;//>> Qn; 
-	if(pstcPid->i32_E0 > pstcPid->i32_E0Max)
-	{
-		pstcPid->i32_E0 = pstcPid->i32_E0Max;
-	}
-	else if(pstcPid->i32_E0 < pstcPid->i32_E0Min)
-	{
-		pstcPid->i32_E0 = pstcPid->i32_E0Min;
-	}
-	pstcPid->i32QN_Iout += (pstcPid->i32QN_Ki * pstcPid->i32_E0);
-	i32_Temp = pstcPid->i32QN_Iout/32768; //>> Qn;
-	pstcPid->i32QN_Iout -= (i32_Temp*32768);// << Qn);
-	pstcPid->i32_Iout += i32_Temp;
-	if(pstcPid->i32_Iout > pstcPid->i32_IOutMax)
-	{
-		pstcPid->i32_Iout = pstcPid->i32_IOutMax;
-	}
-	if(pstcPid->i32_Iout < pstcPid->i32_IOutMin)
-	{
-		pstcPid->i32_Iout = pstcPid->i32_IOutMin;
-	}
-	pstcPid->i32_Out = pstcPid->i32_Pout + pstcPid->i32_Iout;
-	if(pstcPid->i32_Out > pstcPid->i32_OutMax)
-	{
-		pstcPid->i32_Out = pstcPid->i32_OutMax;
-	}
-	if(pstcPid->i32_Out < pstcPid->i32_OutMin)
-	{
-		pstcPid->i32_Out = pstcPid->i32_OutMin;
-	}
-	pstcPid->i32_E1 = pstcPid->i32_E0;
+    // 1. 保存当前误差
+    pstcPid->i32_E0 = Error;
+
+    // 2. 误差限幅（防止积分过大）
+    if (pstcPid->i32_E0 > pstcPid->i32_E0Max)
+    {
+        pstcPid->i32_E0 = pstcPid->i32_E0Max;
+    }
+    else if (pstcPid->i32_E0 < pstcPid->i32_E0Min)
+    {
+        pstcPid->i32_E0 = pstcPid->i32_E0Min;
+    }
+
+    // 3. 比例项计算 P = Kp * Error / 32768 (Q15)
+    pstcPid->i32_Pout = (pstcPid->i32_E0 * pstcPid->i32QN_Kp) / 32768;
+
+    // 4. 积分项计算（高精度累加 + 整数提取）
+    pstcPid->i32QN_Iout += (pstcPid->i32QN_Ki * pstcPid->i32_E0);
+    i32_Temp = pstcPid->i32QN_Iout / 32768;
+    pstcPid->i32QN_Iout -= (i32_Temp * 32768);
+    pstcPid->i32_Iout += i32_Temp;
+
+    // 5. 积分限幅（抗积分饱和）
+    if (pstcPid->i32_Iout > pstcPid->i32_IOutMax)
+    {
+        pstcPid->i32_Iout = pstcPid->i32_IOutMax;
+    }
+    else if (pstcPid->i32_Iout < pstcPid->i32_IOutMin)
+    {
+        pstcPid->i32_Iout = pstcPid->i32_IOutMin;
+    }
+
+    // 6. 输出累加 = P + I
+    pstcPid->i32_Out = pstcPid->i32_Pout + pstcPid->i32_Iout;
+
+    // 7. 总输出限幅（保护电机/驱动器）
+    if (pstcPid->i32_Out > pstcPid->i32_OutMax)
+    {
+        pstcPid->i32_Out = pstcPid->i32_OutMax;
+    }
+    else if (pstcPid->i32_Out < pstcPid->i32_OutMin)
+    {
+        pstcPid->i32_Out = pstcPid->i32_OutMin;
+    }
+
+    // 8. 保存上一时刻误差（为D项预留）
+    pstcPid->i32_E1 = pstcPid->i32_E0;
 }
 
 /**

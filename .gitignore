@@ -1,3 +1,5 @@
+Debug/
+settings/
 Debug/Obj/
 Debug/Obj/.ninja_log
 Debug/Obj/.ninja_log.recompact

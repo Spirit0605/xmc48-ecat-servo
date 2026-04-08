@@ -98,7 +98,7 @@
 	#define ADC_M0_GRP_W			VADC2_GROUP_PTR
 	#define ADC_M0_GRP_W_NUM		VADC2_GROUP_NUM
 
-    #define ADC_M0_SHUNT_RS      (0.001f) /** current sample resistance      */
+    #define ADC_M0_SHUNT_RS      (0.002f) /** current sample resistance      */
     #define ADC_M0_SHUNT_GAIN    (20.0f) /** current sample gain            */
     #define ADC_M0_OffsetAD	    (2048)
     #define ADC_M0_OffsetBias    (150) 

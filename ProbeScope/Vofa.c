@@ -17,8 +17,8 @@
 uint8_t Rec_Data; 
 void Uart_Init()
 {
-    UART_EnableEvent(&UART_0,XMC_UART_CH_EVENT_STANDARD_RECEIVE);
-    UART_Receive(&UART_0,&Rec_Data,1);
+//    UART_EnableEvent(&UART_0,XMC_UART_CH_EVENT_STANDARD_RECEIVE);
+//    UART_Receive(&UART_0,&Rec_Data,1);
 }
 
 
@@ -225,17 +225,17 @@ void Solve_Cmd(void)
 uint8_t _ReceiveData = 0;
 void uart_rx_callback(void)
 {
-    UART_STATUS_t ret;
-
-    ret = UART_Receive(&UART_0,&Rec_Data,1);
-    
-    if(ret == UART_STATUS_SUCCESS)
-    {
-		Usart_isr_data_get(Rec_Data);
-		                
-//		UART_StartTransmitDMA(&UART_0,&Rec_Data,1);
-
-    }
+//    UART_STATUS_t ret;
+//
+//    ret = UART_Receive(&UART_0,&Rec_Data,1);
+//    
+//    if(ret == UART_STATUS_SUCCESS)
+//    {
+//		Usart_isr_data_get(Rec_Data);
+//		                
+////		UART_StartTransmitDMA(&UART_0,&Rec_Data,1);
+//
+//    }
 }
 
 
@@ -269,7 +269,7 @@ void Vofa_SendFloat(BSP_FLOAT_UNION* data,uint8_t len)
 	    Uart_SendDbCommBuf[buf_cnt++] =(0x7f);
 
         // UART_Transmit(&UART_0,Uart_SendDbCommBuf,buf_cnt);
-		 UART_StartTransmitDMA(&UART_0,Uart_SendDbCommBuf,buf_cnt);
+//		 UART_StartTransmitDMA(&UART_0,Uart_SendDbCommBuf,buf_cnt);
 
 }
 

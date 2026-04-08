@@ -112,7 +112,7 @@ const INTERRUPT_t INTERRUPT_M0_Ctrl =
  .irqctrl = (XMC_SCU_IRQCTRL_t)0U,
 #endif
   .node = (IRQn_Type)19,
-  .priority = 62,  
+  .priority = 21,  
 #if(UC_FAMILY == XMC4)  
   .subpriority = 0,
 #endif  

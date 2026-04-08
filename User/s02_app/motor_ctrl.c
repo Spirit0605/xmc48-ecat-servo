@@ -424,12 +424,12 @@ __RAM_FUNC void Motor0_PosReg(void)
 			Motor0_PosLoopCtrl.LoopCnt = 0;
 
 			int32_t TempPosError = 
-			(Motor0_stcPosSet.i32PosAngleTargetValue - Motor0_stcAngleSensor.i32MechAngleValue);///Qn_Qm(1,0 ,11);//Q19→Q8 = /Q(1,0,11) = >>3
+			(Motor0_stcPosSet.i32PosAngleTargetValue - Motor0_stcAngleSensor.i32MechAngleValue)/Q4(1);///Qn_Qm(1,0 ,11);//Q19→Q8 = /Q(1,0,11) = >>3
 
-			Pid_Inc(TempPosError, &Motor0_stcPidQ15_PosReg, 15);
+			Pid_Pos(TempPosError, &Motor0_stcPidQ15_PosReg, 15);
 
-			Motor0_stcRunPar.i32Q8_CmdSpdHz = -Motor0_stcPidQ15_PosReg.i32_Out;//电机侧编码器方向与末端编码器方向相反环路极性要反一下
-			Motor0_stcRunPar.i32CmdSpdRpm = Motor0_stcRunPar.i32Q8_CmdSpdHz * 60 / 256;//HZ(Q8)换算rpm(Q0)
+			// Motor0_stcRunPar.i32Q8_CmdSpdHz = -Motor0_stcPidQ15_PosReg.i32_Out;//电机侧编码器方向与末端编码器方向相反环路极性要反一下
+			Motor0_stcRunPar.i32CmdSpdRpm = -Motor0_stcPidQ15_PosReg.i32_Out;//HZ(Q8)换算rpm(Q0)
 		}
 	}
 }

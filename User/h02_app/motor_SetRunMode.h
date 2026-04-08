@@ -31,10 +31,36 @@ typedef enum {
     FOC_POS,     	// 位置模式：控制机械位置（闭环）
     Reverse
 }CONTROL_MOTOR_TYPE_ENUM;
+
+typedef enum {
+    RUN_MODE,          // 运行及待机状态
+    ZERO_ALIGN_MODE,   // 零位校准状态
+    STOP_MODE           // 使能停机状态
+}RUN_MOTOR_TYPE_ENUM;
+// typedef struct
+// {
+// //模式
+//     CONTROL_MOTOR_TYPE_ENUM Set_CtrlMode;
+// //开环 
+//     int32_t Set_Ud ;
+//     int32_t Set_Uq ;
+//     float Set_F ;//freq of ele (HZ)
+//     float Set_Pos;//强拖的角度
+// //电流
+//     int32_t Set_Id;
+//     int32_t Set_Iq ;//Q8格式1A为256
+// //转速
+//     int32_t Set_Spd ;//RPM
+// //位置
+//     float Set_MechPos;//Q19格式一圈为2^19 = 524288
+
+// } stc_motor_ctrl_t;
+
 /*****************************************************************************/
 /* Global variable declarations ('extern', definition in C source)           */
 /*****************************************************************************/
-
+extern CONTROL_MOTOR_TYPE_ENUM Set_CtrlMode;
+extern RUN_MOTOR_TYPE_ENUM Set_RunMode;
 /*****************************************************************************/
 /* Global function prototypes ('extern', definition in C source)             */
 /*****************************************************************************/

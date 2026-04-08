@@ -11,38 +11,22 @@
         <LimitSize>0</LimitSize>
         <ByteLimit>50</ByteLimit>
     </Stack>
-    <Interrupts>
-        <Enabled>1</Enabled>
-    </Interrupts>
-    <MemConfig>
-        <Base>1</Base>
-        <Manual>0</Manual>
-        <Ddf>1</Ddf>
-        <TypeViol>0</TypeViol>
-        <Stop>1</Stop>
-    </MemConfig>
-    <Trace1>
-        <Enabled>0</Enabled>
-        <ShowSource>1</ShowSource>
-    </Trace1>
-    <Simulator>
-        <Freq>10000000</Freq>
-        <FreqHi>0</FreqHi>
-        <MultiCoreRunAll>1</MultiCoreRunAll>
-    </Simulator>
     <JLinkDriver>
         <CStepIntDis>_ 0</CStepIntDis>
         <LeaveTargetRunning>_ 0</LeaveTargetRunning>
     </JLinkDriver>
     <DebugChecksum>
-        <Checksum>2312152014</Checksum>
+        <Checksum>2731532017</Checksum>
     </DebugChecksum>
     <Exceptions>
         <StopOnUncaught>_ 0</StopOnUncaught>
         <StopOnThrow>_ 0</StopOnThrow>
     </Exceptions>
+    <Trace1>
+        <Enabled>0</Enabled>
+        <ShowSource>1</ShowSource>
+    </Trace1>
     <Disassembly>
-        <MixedMode>1</MixedMode>
         <InstrCount>0</InstrCount>
     </Disassembly>
     <CodeCoverage>
@@ -71,14 +55,6 @@
         <ITMportsLogFile>0</ITMportsLogFile>
         <ITMlogFile>$PROJ_DIR$\ITM.log</ITMlogFile>
     </SWOTraceHWSettings>
-    <struct_types>
-        <Fmt0>stc_motor_Run_t-u32ErrorType	4	0</Fmt0>
-        <Fmt1>stc_motor_Run_t-u32ErrorTypeBack	4	0</Fmt1>
-    </struct_types>
-    <watch_formats>
-        <Fmt0>{W}42:flag_cmd	3	0</Fmt0>
-        <Fmt1>{W}42:spd_dir	3	0</Fmt1>
-    </watch_formats>
     <Trace2>
         <Enabled>0</Enabled>
         <ShowSource>0</ShowSource>
@@ -137,20 +113,20 @@
         <mode>0</mode>
     </DisassembleMode>
     <Breakpoints2>
-        <Bp0>_ 0 "EMUL_CODE" "{$PROJ_DIR$\User\s02_app\speed_set.c}.0.1" 0 0 1 "" 0 "" 0</Bp0>
-        <Count>1</Count>
+        <Count>0</Count>
     </Breakpoints2>
+    <TermIOLog>
+        <LoggingEnabled>_ 0</LoggingEnabled>
+        <LogFile>_ ""</LogFile>
+    </TermIOLog>
     <LogFile>
         <LoggingEnabled>_ 0</LoggingEnabled>
         <LogFile>_ ""</LogFile>
         <Category>_ 0</Category>
     </LogFile>
     <Aliases>
-        <A0>_ "C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\forSend\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2Lib\User\s01_module\deadTimeCompensation.c" ""</A0>
-        <A1>_ "C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\forSend\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2Lib\User\s01_module\svpwm.c" ""</A1>
-        <A2>_ "C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\forSend\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2Lib\User\s02_app\angle_sensor.c" ""</A2>
-        <A3>_ "C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\forSend\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2Lib\User\s02_app\motor_startup.c" ""</A3>
-        <Count>4</Count>
+        <A0>_ "C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\forSend\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2Lib\User\s02_app\angle_sensor.c" ""</A0>
+        <Count>1</Count>
         <SuppressDialog>0</SuppressDialog>
     </Aliases>
     <DriverProfiling>
@@ -170,8 +146,4 @@
         <Probe0>I0</Probe0>
         <ProbeSetup0>2 1 1 2 0 0</ProbeSetup0>
     </PowerProbe>
-    <TermIOLog>
-        <LoggingEnabled>_ 0</LoggingEnabled>
-        <LogFile>_ ""</LogFile>
-    </TermIOLog>
 </settings>

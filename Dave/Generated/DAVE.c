@@ -175,11 +175,6 @@ DAVE_STATUS_t DAVE_Init(void)
   {
 	 /**  Initialization of INTERRUPT APP instance INTERRUPT_M0_Trap */
 	 init_status = (DAVE_STATUS_t)INTERRUPT_Init(&INTERRUPT_M0_Trap); 
-   } 
-  if (init_status == DAVE_STATUS_SUCCESS)
-  {
-	 /**  Initialization of UART APP instance UART_0 */
-	 init_status = (DAVE_STATUS_t)UART_Init(&UART_0); 
    }  
   return init_status;
 } /**  End of function DAVE_Init */

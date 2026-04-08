@@ -132,7 +132,7 @@ void Timer0_Event(void)
 		
 		
 		Motor0_SetRunMode();
-		Vofa_Sendgraph();
+//		Vofa_Sendgraph();
 	} 
 	else if(TRUE == Timer_stcTrigger.cT5ms) 
 	{

@@ -7,7 +7,7 @@
   <children xsi:type="pi:ContainerShape" visible="true" active="true">
     <properties key="uri" value="http://resources/4.0.18/app/CPU_CTRL_XMC4/0"/>
     <properties key="APP_NAME_ID" value="CPU_CTRL_XMC4/0"/>
-    <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="161" height="71" x="95" y="1567">
+    <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="161" height="71" x="95" y="1617">
       <graphicsAlgorithmChildren xsi:type="al:RoundedRectangle" lineWidth="2" transparency="0.0" width="121" height="71" x="20" style="//@styles.0/@styles.3" cornerHeight="5" cornerWidth="5"/>
     </graphicsAlgorithm>
     <anchors xsi:type="pi:BoxRelativeAnchor" visible="true" active="true" referencedGraphicsAlgorithm="//@children.0/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
@@ -642,7 +642,7 @@
   <children xsi:type="pi:ContainerShape" visible="true" active="true">
     <properties key="uri" value="http://resources/4.0.24/app/CLOCK_XMC4/0"/>
     <properties key="APP_NAME_ID" value="CLOCK_XMC4/0"/>
-    <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="161" height="221" x="130" y="1175">
+    <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="161" height="221" x="130" y="1225">
       <graphicsAlgorithmChildren xsi:type="al:RoundedRectangle" lineWidth="2" transparency="0.0" width="121" height="221" x="20" style="//@styles.0/@styles.3" cornerHeight="5" cornerWidth="5"/>
     </graphicsAlgorithm>
     <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.9/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
@@ -781,7 +781,7 @@
   <children xsi:type="pi:ContainerShape" visible="true" active="true">
     <properties key="uri" value="http://resources/4.0.10/app/INTERRUPT/2"/>
     <properties key="APP_NAME_ID" value="INTERRUPT/2"/>
-    <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="171" height="71" x="1100" y="1772">
+    <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="171" height="71" x="1100" y="1752">
       <graphicsAlgorithmChildren xsi:type="al:RoundedRectangle" lineWidth="2" transparency="0.0" width="131" height="71" x="20" style="//@styles.0/@styles.3" cornerHeight="5" cornerWidth="5"/>
     </graphicsAlgorithm>
     <anchors xsi:type="pi:BoxRelativeAnchor" visible="true" active="true" incomingConnections="//@connections.2" referencedGraphicsAlgorithm="//@children.10/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
@@ -822,7 +822,7 @@
   <children xsi:type="pi:ContainerShape" visible="true" active="true">
     <properties key="uri" value="http://resources/4.0.30/app/ECAT_SSC/0"/>
     <properties key="APP_NAME_ID" value="ECAT_SSC/0"/>
-    <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="271" height="171" x="20" y="1939">
+    <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="271" height="171" x="20" y="2309">
       <graphicsAlgorithmChildren xsi:type="al:RoundedRectangle" lineWidth="2" transparency="0.0" width="231" height="171" x="20" style="//@styles.0/@styles.3" cornerHeight="5" cornerWidth="5"/>
     </graphicsAlgorithm>
     <anchors xsi:type="pi:BoxRelativeAnchor" visible="true" active="true" referencedGraphicsAlgorithm="//@children.11/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
@@ -905,7 +905,7 @@
   <children xsi:type="pi:ContainerShape" visible="true" active="true">
     <properties key="uri" value="http://resources/4.3.30/app/SPI_MASTER/0"/>
     <properties key="APP_NAME_ID" value="SPI_MASTER/0"/>
-    <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="171" height="541" x="90" y="2150">
+    <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="171" height="541" x="90" y="1728">
       <graphicsAlgorithmChildren xsi:type="al:RoundedRectangle" lineWidth="2" transparency="0.0" width="131" height="541" x="20" style="//@styles.0/@styles.3" cornerHeight="5" cornerWidth="5"/>
     </graphicsAlgorithm>
     <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.12/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
@@ -1714,7 +1714,7 @@
   <children xsi:type="pi:ContainerShape" visible="true" active="true">
     <properties key="uri" value="http://resources/4.1.32/app/PWM_CCU8/1"/>
     <properties key="APP_NAME_ID" value="PWM_CCU8/1"/>
-    <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="271" height="401" x="750" y="920">
+    <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="271" height="401" x="750" y="1802">
       <graphicsAlgorithmChildren xsi:type="al:RoundedRectangle" lineWidth="2" transparency="0.0" width="231" height="401" x="20" style="//@styles.0/@styles.3" cornerHeight="5" cornerWidth="5"/>
     </graphicsAlgorithm>
     <anchors xsi:type="pi:BoxRelativeAnchor" visible="true" active="true" incomingConnections="//@connections.5" referencedGraphicsAlgorithm="//@children.15/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
@@ -2105,7 +2105,7 @@
   <children xsi:type="pi:ContainerShape" visible="true" active="true">
     <properties key="uri" value="http://resources/4.1.32/app/PWM_CCU8/2"/>
     <properties key="APP_NAME_ID" value="PWM_CCU8/2"/>
-    <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="271" height="401" x="750" y="1802">
+    <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="271" height="401" x="750" y="920">
       <graphicsAlgorithmChildren xsi:type="al:RoundedRectangle" lineWidth="2" transparency="0.0" width="231" height="401" x="20" style="//@styles.0/@styles.3" cornerHeight="5" cornerWidth="5"/>
     </graphicsAlgorithm>
     <anchors xsi:type="pi:BoxRelativeAnchor" visible="true" active="true" incomingConnections="//@connections.6" referencedGraphicsAlgorithm="//@children.16/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
@@ -2887,7 +2887,7 @@
   <children xsi:type="pi:ContainerShape" visible="true" active="true">
     <properties key="uri" value="http://resources/4.0.10/app/VADC_GLOBAL_CONFIG/0"/>
     <properties key="APP_NAME_ID" value="VADC_GLOBAL_CONFIG/0"/>
-    <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="291" height="461" x="1100" y="1120">
+    <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="291" height="461" x="1100" y="1100">
       <graphicsAlgorithmChildren xsi:type="al:RoundedRectangle" lineWidth="2" transparency="0.0" width="251" height="461" x="20" style="//@styles.0/@styles.3" cornerHeight="5" cornerWidth="5"/>
     </graphicsAlgorithm>
     <anchors xsi:type="pi:BoxRelativeAnchor" visible="true" active="true" referencedGraphicsAlgorithm="//@children.18/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
@@ -3236,7 +3236,7 @@
   <children xsi:type="pi:ContainerShape" visible="true" active="true">
     <properties key="uri" value="http://resources/4.0.12/app/VADC_GROUP_CONFIG/0"/>
     <properties key="APP_NAME_ID" value="VADC_GROUP_CONFIG/0"/>
-    <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="291" height="741" x="1470" y="20">
+    <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="291" height="741" x="1470" y="801">
       <graphicsAlgorithmChildren xsi:type="al:RoundedRectangle" lineWidth="2" transparency="0.0" width="251" height="741" x="20" style="//@styles.0/@styles.3" cornerHeight="5" cornerWidth="5"/>
     </graphicsAlgorithm>
     <anchors xsi:type="pi:BoxRelativeAnchor" visible="true" active="true" referencedGraphicsAlgorithm="//@children.19/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
@@ -4675,7 +4675,7 @@
   <children xsi:type="pi:ContainerShape" visible="true" active="true">
     <properties key="uri" value="http://resources/4.0.18/app/DIGITAL_IO/5"/>
     <properties key="APP_NAME_ID" value="DIGITAL_IO/5"/>
-    <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="161" height="91" x="95" y="1436">
+    <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="161" height="91" x="95" y="1486">
       <graphicsAlgorithmChildren xsi:type="al:RoundedRectangle" lineWidth="2" transparency="0.0" width="121" height="91" x="20" style="//@styles.0/@styles.3" cornerHeight="5" cornerWidth="5"/>
     </graphicsAlgorithm>
     <anchors xsi:type="pi:BoxRelativeAnchor" visible="true" active="true" referencedGraphicsAlgorithm="//@children.22/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
@@ -4730,7 +4730,7 @@
   <children xsi:type="pi:ContainerShape" visible="true" active="true">
     <properties key="uri" value="http://resources/4.0.12/app/VADC_GROUP_CONFIG/2"/>
     <properties key="APP_NAME_ID" value="VADC_GROUP_CONFIG/2"/>
-    <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="291" height="741" x="1470" y="801">
+    <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="291" height="741" x="1470" y="20">
       <graphicsAlgorithmChildren xsi:type="al:RoundedRectangle" lineWidth="2" transparency="0.0" width="251" height="741" x="20" style="//@styles.0/@styles.3" cornerHeight="5" cornerWidth="5"/>
     </graphicsAlgorithm>
     <anchors xsi:type="pi:BoxRelativeAnchor" visible="true" active="true" referencedGraphicsAlgorithm="//@children.23/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
@@ -5429,7 +5429,7 @@
   <children xsi:type="pi:ContainerShape" visible="true" active="true">
     <properties key="uri" value="http://resources/4.3.30/app/SPI_MASTER/1"/>
     <properties key="APP_NAME_ID" value="SPI_MASTER/1"/>
-    <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="171" height="541" x="90" y="594">
+    <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="171" height="541" x="90" y="644">
       <graphicsAlgorithmChildren xsi:type="al:RoundedRectangle" lineWidth="2" transparency="0.0" width="131" height="541" x="20" style="//@styles.0/@styles.3" cornerHeight="5" cornerWidth="5"/>
     </graphicsAlgorithm>
     <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.24/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
@@ -6532,7 +6532,7 @@
   <children xsi:type="pi:ContainerShape" visible="true" active="true">
     <properties key="uri" value="http://resources/4.0.10/app/INTERRUPT/5"/>
     <properties key="APP_NAME_ID" value="INTERRUPT/5"/>
-    <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="171" height="71" x="1100" y="1641">
+    <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="171" height="71" x="1100" y="1621">
       <graphicsAlgorithmChildren xsi:type="al:RoundedRectangle" lineWidth="2" transparency="0.0" width="131" height="71" x="20" style="//@styles.0/@styles.3" cornerHeight="5" cornerWidth="5"/>
     </graphicsAlgorithm>
     <anchors xsi:type="pi:BoxRelativeAnchor" visible="true" active="true" incomingConnections="//@connections.36" referencedGraphicsAlgorithm="//@children.27/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
@@ -6568,200 +6568,6 @@
     <children visible="true">
       <properties key="uri" value="http://resources/4.0.10/app/INTERRUPT/5/vs_nvic_signal_in"/>
       <graphicsAlgorithm xsi:type="al:Text" foreground="//@colors.2" lineStyle="UNSPECIFIED" width="96" height="20" x="25" y="45" style="//@styles.0/@styles.2" value="sr_irq"/>
-    </children>
-  </children>
-  <children xsi:type="pi:ContainerShape" visible="true" active="true">
-    <properties key="uri" value="http://resources/4.1.14/app/UART/0"/>
-    <properties key="APP_NAME_ID" value="UART/0"/>
-    <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="171" height="221" x="90" y="1678">
-      <graphicsAlgorithmChildren xsi:type="al:RoundedRectangle" lineWidth="2" transparency="0.0" width="131" height="221" x="20" style="//@styles.0/@styles.3" cornerHeight="5" cornerWidth="5"/>
-    </graphicsAlgorithm>
-    <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.28/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
-      <properties key="SignalName" value="event_transmit_buffer"/>
-      <properties key="uri" value="http://resources/4.1.14/app/UART/0/vs_uart_std_tx_int"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.4" lineStyle="UNSPECIFIED" width="20" height="10" x="130" y="50"/>
-    </anchors>
-    <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.28/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
-      <properties key="SignalName" value="event_std_receive"/>
-      <properties key="uri" value="http://resources/4.1.14/app/UART/0/vs_uart_std_rx_int"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.2" lineStyle="UNSPECIFIED" width="20" height="10" x="130" y="90"/>
-    </anchors>
-    <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.28/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
-      <properties key="SignalName" value="event_alt_receive"/>
-      <properties key="uri" value="http://resources/4.1.14/app/UART/0/vs_uart_alt_rx_int"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.2" lineStyle="UNSPECIFIED" width="20" height="10" x="130" y="130"/>
-    </anchors>
-    <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.28/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
-      <properties key="SignalName" value="event_fifo_transmit"/>
-      <properties key="uri" value="http://resources/4.1.14/app/UART/0/vs_uart_fifo_tx_int"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.4" lineStyle="UNSPECIFIED" width="20" height="10" x="130" y="70"/>
-    </anchors>
-    <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.28/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
-      <properties key="SignalName" value="event_fifo_std_receive"/>
-      <properties key="uri" value="http://resources/4.1.14/app/UART/0/vs_uart_fifo_rx_int"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.4" lineStyle="UNSPECIFIED" width="20" height="10" x="130" y="110"/>
-    </anchors>
-    <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.28/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
-      <properties key="SignalName" value="event_fifo_alt_receive"/>
-      <properties key="uri" value="http://resources/4.1.14/app/UART/0/vs_uart_fifo_alt_rx_int"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.4" lineStyle="UNSPECIFIED" width="20" height="10" x="130" y="150"/>
-    </anchors>
-    <anchors xsi:type="pi:BoxRelativeAnchor" visible="true" active="true" referencedGraphicsAlgorithm="//@children.28/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
-      <properties key="SignalName" value="event_protocol"/>
-      <properties key="uri" value="http://resources/4.1.14/app/UART/0/vs_uart_proto_specfic_int"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.2" lineStyle="UNSPECIFIED" width="20" height="10" x="130" y="170"/>
-    </anchors>
-    <anchors xsi:type="pi:BoxRelativeAnchor" visible="true" active="true" referencedGraphicsAlgorithm="//@children.28/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
-      <properties key="SignalName" value="rxd_pin"/>
-      <properties key="uri" value="http://resources/4.1.14/app/UART/0/vs_uart_rxpad"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.2" lineStyle="UNSPECIFIED" width="20" height="10" x="130" y="205"/>
-    </anchors>
-    <anchors xsi:type="pi:BoxRelativeAnchor" visible="true" active="true" referencedGraphicsAlgorithm="//@children.28/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
-      <properties key="SignalName" value="txd_pin"/>
-      <properties key="uri" value="http://resources/4.1.14/app/UART/0/vs_uart_txpad"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.2" lineStyle="UNSPECIFIED" width="20" height="10" x="130" y="190"/>
-    </anchors>
-    <children visible="true">
-      <graphicsAlgorithm xsi:type="al:Polyline" lineStyle="UNSPECIFIED" style="//@styles.0">
-        <points x="20" y="40"/>
-        <points x="151" y="40"/>
-      </graphicsAlgorithm>
-    </children>
-    <children xsi:type="pi:ContainerShape" visible="true">
-      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="131" height="20" x="20"/>
-      <children visible="true">
-        <graphicsAlgorithm xsi:type="al:Text" lineStyle="UNSPECIFIED" width="129" height="20" x="2" style="//@styles.0/@styles.0" horizontalAlignment="ALIGNMENT_CENTER" value="UART"/>
-      </children>
-    </children>
-    <children xsi:type="pi:ContainerShape" visible="true">
-      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="131" height="20" x="20" y="20"/>
-      <children visible="true">
-        <graphicsAlgorithm xsi:type="al:Text" lineStyle="UNSPECIFIED" width="129" height="20" x="2" style="//@styles.0/@styles.1" horizontalAlignment="ALIGNMENT_CENTER" value="UART_0">
-          <properties key="AppInstanceLabel" value="UART_0"/>
-        </graphicsAlgorithm>
-      </children>
-    </children>
-    <children active="true">
-      <properties key="SignalName" value="event_transmit_buffer"/>
-      <properties key="uri" value="http://resources/4.1.14/app/UART/0/vs_uart_std_tx_int"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="20" height="10" x="-20" y="30"/>
-    </children>
-    <children>
-      <properties key="uri" value="http://resources/4.1.14/app/UART/0/vs_uart_std_tx_int"/>
-      <graphicsAlgorithm xsi:type="al:Text" foreground="//@colors.3" lineStyle="UNSPECIFIED" width="115" height="20" x="30" y="45" style="//@styles.0/@styles.2" horizontalAlignment="ALIGNMENT_RIGHT" value="event_transmit_buffer"/>
-    </children>
-    <children visible="true" active="true">
-      <properties key="SignalName" value="event_std_receive"/>
-      <properties key="uri" value="http://resources/4.1.14/app/UART/0/vs_uart_std_rx_int"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="20" height="10" x="-20" y="70"/>
-    </children>
-    <children>
-      <properties key="uri" value="http://resources/4.1.14/app/UART/0/vs_uart_std_rx_int"/>
-      <graphicsAlgorithm xsi:type="al:Text" lineStyle="UNSPECIFIED" width="115" height="20" x="30" y="85" horizontalAlignment="ALIGNMENT_RIGHT" value="event_std_receive"/>
-    </children>
-    <children visible="true" active="true">
-      <properties key="SignalName" value="event_alt_receive"/>
-      <properties key="uri" value="http://resources/4.1.14/app/UART/0/vs_uart_alt_rx_int"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="20" height="10" x="-20" y="110"/>
-    </children>
-    <children>
-      <properties key="uri" value="http://resources/4.1.14/app/UART/0/vs_uart_alt_rx_int"/>
-      <graphicsAlgorithm xsi:type="al:Text" lineStyle="UNSPECIFIED" width="115" height="20" x="30" y="125" horizontalAlignment="ALIGNMENT_RIGHT" value="event_alt_receive"/>
-    </children>
-    <children active="true">
-      <properties key="SignalName" value="event_fifo_transmit"/>
-      <properties key="uri" value="http://resources/4.1.14/app/UART/0/vs_uart_fifo_tx_int"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="20" height="10" x="-20" y="50"/>
-    </children>
-    <children>
-      <properties key="uri" value="http://resources/4.1.14/app/UART/0/vs_uart_fifo_tx_int"/>
-      <graphicsAlgorithm xsi:type="al:Text" foreground="//@colors.3" lineStyle="UNSPECIFIED" width="115" height="20" x="30" y="65" style="//@styles.0/@styles.2" horizontalAlignment="ALIGNMENT_RIGHT" value="event_fifo_transmit"/>
-    </children>
-    <children active="true">
-      <properties key="SignalName" value="event_fifo_std_receive"/>
-      <properties key="uri" value="http://resources/4.1.14/app/UART/0/vs_uart_fifo_rx_int"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="20" height="10" x="-20" y="90"/>
-    </children>
-    <children>
-      <properties key="uri" value="http://resources/4.1.14/app/UART/0/vs_uart_fifo_rx_int"/>
-      <graphicsAlgorithm xsi:type="al:Text" foreground="//@colors.3" lineStyle="UNSPECIFIED" width="115" height="20" x="30" y="105" style="//@styles.0/@styles.2" horizontalAlignment="ALIGNMENT_RIGHT" value="event_fifo_std_receive"/>
-    </children>
-    <children active="true">
-      <properties key="SignalName" value="event_fifo_alt_receive"/>
-      <properties key="uri" value="http://resources/4.1.14/app/UART/0/vs_uart_fifo_alt_rx_int"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="20" height="10" x="-20" y="130"/>
-    </children>
-    <children>
-      <properties key="uri" value="http://resources/4.1.14/app/UART/0/vs_uart_fifo_alt_rx_int"/>
-      <graphicsAlgorithm xsi:type="al:Text" foreground="//@colors.3" lineStyle="UNSPECIFIED" width="115" height="20" x="30" y="145" style="//@styles.0/@styles.2" horizontalAlignment="ALIGNMENT_RIGHT" value="event_fifo_alt_receive"/>
-    </children>
-    <children visible="true" active="true">
-      <properties key="SignalName" value="event_protocol"/>
-      <properties key="uri" value="http://resources/4.1.14/app/UART/0/vs_uart_proto_specfic_int"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="20" height="10" x="-20" y="150"/>
-    </children>
-    <children visible="true">
-      <properties key="uri" value="http://resources/4.1.14/app/UART/0/vs_uart_proto_specfic_int"/>
-      <graphicsAlgorithm xsi:type="al:Text" foreground="//@colors.2" lineStyle="UNSPECIFIED" width="115" height="20" x="30" y="165" style="//@styles.0/@styles.2" horizontalAlignment="ALIGNMENT_RIGHT" value="event_protocol"/>
-    </children>
-    <children visible="true" active="true">
-      <properties key="SignalName" value="rxd_pin"/>
-      <properties key="uri" value="http://resources/4.1.14/app/UART/0/vs_uart_rxpad"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="20" height="10" x="-20" y="185"/>
-    </children>
-    <children visible="true">
-      <properties key="uri" value="http://resources/4.1.14/app/UART/0/vs_uart_rxpad"/>
-      <graphicsAlgorithm xsi:type="al:Text" foreground="//@colors.2" lineStyle="UNSPECIFIED" width="85" height="20" x="60" y="200" style="//@styles.0/@styles.2" horizontalAlignment="ALIGNMENT_RIGHT" value="rxd_pin"/>
-    </children>
-    <children visible="true" active="true">
-      <properties key="SignalName" value="txd_pin"/>
-      <properties key="uri" value="http://resources/4.1.14/app/UART/0/vs_uart_txpad"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="20" height="10" x="-20" y="170"/>
-    </children>
-    <children visible="true">
-      <properties key="uri" value="http://resources/4.1.14/app/UART/0/vs_uart_txpad"/>
-      <graphicsAlgorithm xsi:type="al:Text" foreground="//@colors.2" lineStyle="UNSPECIFIED" width="95" height="20" x="50" y="185" style="//@styles.0/@styles.2" horizontalAlignment="ALIGNMENT_RIGHT" value="txd_pin"/>
-    </children>
-  </children>
-  <children xsi:type="pi:ContainerShape" visible="true" active="true">
-    <properties key="uri" value="http://resources/4.0.10/app/GLOBAL_DMA/0"/>
-    <properties key="APP_NAME_ID" value="GLOBAL_DMA/0"/>
-    <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="171" height="121" x="90" y="433">
-      <graphicsAlgorithmChildren xsi:type="al:RoundedRectangle" lineWidth="2" transparency="0.0" width="131" height="121" x="20" style="//@styles.0/@styles.3" cornerHeight="5" cornerWidth="5"/>
-    </graphicsAlgorithm>
-    <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.29/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
-      <properties key="SignalName" value="Interrupt signal"/>
-      <properties key="uri" value="http://resources/4.0.10/app/GLOBAL_DMA/0/interrupt_dma"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.4" lineStyle="UNSPECIFIED" width="20" height="10" x="-20" y="50"/>
-    </anchors>
-    <children visible="true">
-      <graphicsAlgorithm xsi:type="al:Polyline" lineStyle="UNSPECIFIED" style="//@styles.0">
-        <points x="20" y="40"/>
-        <points x="151" y="40"/>
-      </graphicsAlgorithm>
-    </children>
-    <children xsi:type="pi:ContainerShape" visible="true">
-      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="131" height="20" x="20"/>
-      <children visible="true">
-        <graphicsAlgorithm xsi:type="al:Text" lineStyle="UNSPECIFIED" width="129" height="20" x="2" style="//@styles.0/@styles.0" horizontalAlignment="ALIGNMENT_CENTER" value="GLOBAL_DMA"/>
-      </children>
-    </children>
-    <children xsi:type="pi:ContainerShape" visible="true">
-      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="131" height="20" x="20" y="20"/>
-      <children visible="true">
-        <graphicsAlgorithm xsi:type="al:Text" lineStyle="UNSPECIFIED" width="129" height="20" x="2" style="//@styles.0/@styles.1" horizontalAlignment="ALIGNMENT_CENTER" value="GLOBAL_DMA_0">
-          <properties key="AppInstanceLabel" value="GLOBAL_DMA_0"/>
-        </graphicsAlgorithm>
-      </children>
-    </children>
-    <children active="true">
-      <properties key="SignalName" value="Interrupt signal"/>
-      <properties key="uri" value="http://resources/4.0.10/app/GLOBAL_DMA/0/interrupt_dma"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="20" height="10" x="-20" y="30"/>
-    </children>
-    <children>
-      <properties key="uri" value="http://resources/4.0.10/app/GLOBAL_DMA/0/interrupt_dma"/>
-      <graphicsAlgorithm xsi:type="al:Text" foreground="//@colors.3" lineStyle="UNSPECIFIED" width="86" height="20" x="25" y="45" style="//@styles.0/@styles.2" value="Interrupt signal"/>
     </children>
   </children>
   <children xsi:type="pi:ContainerShape" visible="true" active="true">
@@ -6820,7 +6626,37 @@
   </children>
   <children xsi:type="pi:ContainerShape" visible="true" active="true">
     <properties key="junctionPoint"/>
-    <graphicsAlgorithm xsi:type="al:Ellipse" lineStyle="UNSPECIFIED" width="6" height="6" x="1057" y="1232">
+    <graphicsAlgorithm xsi:type="al:Ellipse" lineStyle="UNSPECIFIED" width="6" height="6" x="1057" y="1212">
+      <graphicsAlgorithmChildren xsi:type="al:Ellipse" background="//@colors.5" foreground="//@colors.5" lineWidth="1" transparency="0.0" width="5" height="5"/>
+    </graphicsAlgorithm>
+  </children>
+  <children xsi:type="pi:ContainerShape" visible="true" active="true">
+    <properties key="junctionPoint"/>
+    <graphicsAlgorithm xsi:type="al:Ellipse" lineStyle="UNSPECIFIED" width="6" height="6" x="1407" y="853">
+      <graphicsAlgorithmChildren xsi:type="al:Ellipse" background="//@colors.5" foreground="//@colors.5" lineWidth="1" transparency="0.0" width="5" height="5"/>
+    </graphicsAlgorithm>
+  </children>
+  <children xsi:type="pi:ContainerShape" visible="true" active="true">
+    <properties key="junctionPoint"/>
+    <graphicsAlgorithm xsi:type="al:Ellipse" lineStyle="UNSPECIFIED" width="6" height="6" x="1407" y="873">
+      <graphicsAlgorithmChildren xsi:type="al:Ellipse" background="//@colors.5" foreground="//@colors.5" lineWidth="1" transparency="0.0" width="5" height="5"/>
+    </graphicsAlgorithm>
+  </children>
+  <children xsi:type="pi:ContainerShape" visible="true" active="true">
+    <properties key="junctionPoint"/>
+    <graphicsAlgorithm xsi:type="al:Ellipse" lineStyle="UNSPECIFIED" width="6" height="6" x="1407" y="893">
+      <graphicsAlgorithmChildren xsi:type="al:Ellipse" background="//@colors.5" foreground="//@colors.5" lineWidth="1" transparency="0.0" width="5" height="5"/>
+    </graphicsAlgorithm>
+  </children>
+  <children xsi:type="pi:ContainerShape" visible="true" active="true">
+    <properties key="junctionPoint"/>
+    <graphicsAlgorithm xsi:type="al:Ellipse" lineStyle="UNSPECIFIED" width="6" height="6" x="1057" y="1598">
+      <graphicsAlgorithmChildren xsi:type="al:Ellipse" background="//@colors.5" foreground="//@colors.5" lineWidth="1" transparency="0.0" width="5" height="5"/>
+    </graphicsAlgorithm>
+  </children>
+  <children xsi:type="pi:ContainerShape" visible="true" active="true">
+    <properties key="junctionPoint"/>
+    <graphicsAlgorithm xsi:type="al:Ellipse" lineStyle="UNSPECIFIED" width="6" height="6" x="1057" y="1729">
       <graphicsAlgorithmChildren xsi:type="al:Ellipse" background="//@colors.5" foreground="//@colors.5" lineWidth="1" transparency="0.0" width="5" height="5"/>
     </graphicsAlgorithm>
   </children>
@@ -6838,49 +6674,19 @@
   </children>
   <children xsi:type="pi:ContainerShape" visible="true" active="true">
     <properties key="junctionPoint"/>
-    <graphicsAlgorithm xsi:type="al:Ellipse" lineStyle="UNSPECIFIED" width="6" height="6" x="1057" y="1618">
+    <graphicsAlgorithm xsi:type="al:Ellipse" lineStyle="UNSPECIFIED" width="6" height="6" x="1447" y="1634">
       <graphicsAlgorithmChildren xsi:type="al:Ellipse" background="//@colors.5" foreground="//@colors.5" lineWidth="1" transparency="0.0" width="5" height="5"/>
     </graphicsAlgorithm>
   </children>
   <children xsi:type="pi:ContainerShape" visible="true" active="true">
     <properties key="junctionPoint"/>
-    <graphicsAlgorithm xsi:type="al:Ellipse" lineStyle="UNSPECIFIED" width="6" height="6" x="1427" y="2415">
+    <graphicsAlgorithm xsi:type="al:Ellipse" lineStyle="UNSPECIFIED" width="6" height="6" x="1447" y="1654">
       <graphicsAlgorithmChildren xsi:type="al:Ellipse" background="//@colors.5" foreground="//@colors.5" lineWidth="1" transparency="0.0" width="5" height="5"/>
     </graphicsAlgorithm>
   </children>
   <children xsi:type="pi:ContainerShape" visible="true" active="true">
     <properties key="junctionPoint"/>
-    <graphicsAlgorithm xsi:type="al:Ellipse" lineStyle="UNSPECIFIED" width="6" height="6" x="1057" y="1097">
-      <graphicsAlgorithmChildren xsi:type="al:Ellipse" background="//@colors.5" foreground="//@colors.5" lineWidth="1" transparency="0.0" width="5" height="5"/>
-    </graphicsAlgorithm>
-  </children>
-  <children xsi:type="pi:ContainerShape" visible="true" active="true">
-    <properties key="junctionPoint"/>
-    <graphicsAlgorithm xsi:type="al:Ellipse" lineStyle="UNSPECIFIED" width="6" height="6" x="1447" y="873">
-      <graphicsAlgorithmChildren xsi:type="al:Ellipse" background="//@colors.5" foreground="//@colors.5" lineWidth="1" transparency="0.0" width="5" height="5"/>
-    </graphicsAlgorithm>
-  </children>
-  <children xsi:type="pi:ContainerShape" visible="true" active="true">
-    <properties key="junctionPoint"/>
-    <graphicsAlgorithm xsi:type="al:Ellipse" lineStyle="UNSPECIFIED" width="6" height="6" x="1447" y="893">
-      <graphicsAlgorithmChildren xsi:type="al:Ellipse" background="//@colors.5" foreground="//@colors.5" lineWidth="1" transparency="0.0" width="5" height="5"/>
-    </graphicsAlgorithm>
-  </children>
-  <children xsi:type="pi:ContainerShape" visible="true" active="true">
-    <properties key="junctionPoint"/>
-    <graphicsAlgorithm xsi:type="al:Ellipse" lineStyle="UNSPECIFIED" width="6" height="6" x="1427" y="1634">
-      <graphicsAlgorithmChildren xsi:type="al:Ellipse" background="//@colors.5" foreground="//@colors.5" lineWidth="1" transparency="0.0" width="5" height="5"/>
-    </graphicsAlgorithm>
-  </children>
-  <children xsi:type="pi:ContainerShape" visible="true" active="true">
-    <properties key="junctionPoint"/>
-    <graphicsAlgorithm xsi:type="al:Ellipse" lineStyle="UNSPECIFIED" width="6" height="6" x="1427" y="1654">
-      <graphicsAlgorithmChildren xsi:type="al:Ellipse" background="//@colors.5" foreground="//@colors.5" lineWidth="1" transparency="0.0" width="5" height="5"/>
-    </graphicsAlgorithm>
-  </children>
-  <children xsi:type="pi:ContainerShape" visible="true" active="true">
-    <properties key="junctionPoint"/>
-    <graphicsAlgorithm xsi:type="al:Ellipse" lineStyle="UNSPECIFIED" width="6" height="6" x="1427" y="1674">
+    <graphicsAlgorithm xsi:type="al:Ellipse" lineStyle="UNSPECIFIED" width="6" height="6" x="1447" y="1674">
       <graphicsAlgorithmChildren xsi:type="al:Ellipse" background="//@colors.5" foreground="//@colors.5" lineWidth="1" transparency="0.0" width="5" height="5"/>
     </graphicsAlgorithm>
   </children>
@@ -7100,7 +6906,7 @@
         <points x="-10" y="-5"/>
       </graphicsAlgorithm>
     </connectionDecorators>
-    <bendpoints x="310" y="1250"/>
+    <bendpoints x="310" y="1300"/>
     <bendpoints x="310" y="1587"/>
   </connections>
   <connections xsi:type="pi:FreeFormConnection" visible="true" active="true" start="//@children.7/@anchors.0" end="//@children.10/@anchors.0">
@@ -7114,7 +6920,7 @@
       </graphicsAlgorithm>
     </connectionDecorators>
     <bendpoints x="1040" y="2298"/>
-    <bendpoints x="1040" y="1827"/>
+    <bendpoints x="1040" y="1807"/>
   </connections>
   <connections xsi:type="pi:FreeFormConnection" visible="true" active="true" start="//@children.9/@anchors.1" end="//@children.13/@anchors.2">
     <properties key="uri" value="http://resources/4.1.14/app/GLOBAL_CCU8/0/http://resources/4.1.14/app/GLOBAL_CCU8/0/vs_clock_fccu/http://resources/4.1.14/app/GLOBAL_CCU8/0/vs_global_ccu8_clk"/>
@@ -7126,7 +6932,7 @@
         <points x="-10" y="-5"/>
       </graphicsAlgorithm>
     </connectionDecorators>
-    <bendpoints x="310" y="1250"/>
+    <bendpoints x="310" y="1300"/>
     <bendpoints x="310" y="1319"/>
   </connections>
   <connections xsi:type="pi:FreeFormConnection" visible="true" active="true" start="//@children.13/@anchors.0" end="//@children.14/@anchors.0">
@@ -7153,7 +6959,7 @@
       </graphicsAlgorithm>
     </connectionDecorators>
     <bendpoints x="730" y="1310"/>
-    <bendpoints x="730" y="975"/>
+    <bendpoints x="730" y="1857"/>
   </connections>
   <connections xsi:type="pi:FreeFormConnection" visible="true" active="true" start="//@children.13/@anchors.0" end="//@children.16/@anchors.0">
     <properties key="uri" value="http://resources/4.1.32/app/PWM_CCU8/2/http://resources/4.1.32/app/PWM_CCU8/2/vs_ccu8_cc8_global/http://resources/4.1.32/app/PWM_CCU8/2/vs_ccu8_cc8_config_global"/>
@@ -7166,7 +6972,7 @@
       </graphicsAlgorithm>
     </connectionDecorators>
     <bendpoints x="730" y="1310"/>
-    <bendpoints x="730" y="1857"/>
+    <bendpoints x="730" y="975"/>
   </connections>
   <connections xsi:type="pi:FreeFormConnection" visible="true" active="true" start="//@children.13/@anchors.0" end="//@children.17/@anchors.0">
     <properties key="uri" value="http://resources/4.1.32/app/PWM_CCU8/3/http://resources/4.1.32/app/PWM_CCU8/3/vs_ccu8_cc8_global/http://resources/4.1.32/app/PWM_CCU8/3/vs_ccu8_cc8_config_global"/>
@@ -7191,10 +6997,10 @@
         <points x="-10" y="-5"/>
       </graphicsAlgorithm>
     </connectionDecorators>
-    <bendpoints x="1060" y="1235"/>
+    <bendpoints x="1060" y="1215"/>
     <bendpoints x="1060" y="1059"/>
     <bendpoints x="1410" y="1059"/>
-    <bendpoints x="1410" y="75"/>
+    <bendpoints x="1410" y="856"/>
   </connections>
   <connections xsi:type="pi:FreeFormConnection" visible="true" active="true" start="//@children.18/@anchors.2" end="//@children.19/@anchors.7">
     <properties key="uri" value="http://resources/4.0.12/app/VADC_GROUP_CONFIG/0/http://resources/4.0.12/app/VADC_GROUP_CONFIG/0/vs_vadc_group_config_global/http://resources/4.0.12/app/VADC_GROUP_CONFIG/0/vs_vadc_group_config_scan_global_signal"/>
@@ -7206,10 +7012,10 @@
         <points x="-10" y="-5"/>
       </graphicsAlgorithm>
     </connectionDecorators>
-    <bendpoints x="1060" y="1235"/>
+    <bendpoints x="1060" y="1215"/>
     <bendpoints x="1060" y="1059"/>
     <bendpoints x="1410" y="1059"/>
-    <bendpoints x="1410" y="95"/>
+    <bendpoints x="1410" y="876"/>
   </connections>
   <connections xsi:type="pi:FreeFormConnection" visible="true" active="true" start="//@children.18/@anchors.2" end="//@children.19/@anchors.8">
     <properties key="uri" value="http://resources/4.0.12/app/VADC_GROUP_CONFIG/0/http://resources/4.0.12/app/VADC_GROUP_CONFIG/0/vs_vadc_group_config_global/http://resources/4.0.12/app/VADC_GROUP_CONFIG/0/vs_vadc_group_config_sync_global_signal"/>
@@ -7221,10 +7027,10 @@
         <points x="-10" y="-5"/>
       </graphicsAlgorithm>
     </connectionDecorators>
-    <bendpoints x="1060" y="1235"/>
+    <bendpoints x="1060" y="1215"/>
     <bendpoints x="1060" y="1059"/>
     <bendpoints x="1410" y="1059"/>
-    <bendpoints x="1410" y="115"/>
+    <bendpoints x="1410" y="896"/>
   </connections>
   <connections xsi:type="pi:FreeFormConnection" visible="true" active="true" start="//@children.18/@anchors.2" end="//@children.20/@anchors.6">
     <properties key="uri" value="http://resources/4.0.12/app/VADC_GROUP_CONFIG/1/http://resources/4.0.12/app/VADC_GROUP_CONFIG/1/vs_vadc_group_config_global/http://resources/4.0.12/app/VADC_GROUP_CONFIG/1/vs_vadc_group_config_queue_global_signal"/>
@@ -7236,10 +7042,10 @@
         <points x="-10" y="-5"/>
       </graphicsAlgorithm>
     </connectionDecorators>
-    <bendpoints x="1060" y="1235"/>
-    <bendpoints x="1060" y="1621"/>
-    <bendpoints x="1430" y="1621"/>
-    <bendpoints x="1430" y="2418"/>
+    <bendpoints x="1060" y="1215"/>
+    <bendpoints x="1060" y="1601"/>
+    <bendpoints x="1450" y="1601"/>
+    <bendpoints x="1450" y="2418"/>
   </connections>
   <connections xsi:type="pi:FreeFormConnection" visible="true" active="true" start="//@children.18/@anchors.2" end="//@children.20/@anchors.7">
     <properties key="uri" value="http://resources/4.0.12/app/VADC_GROUP_CONFIG/1/http://resources/4.0.12/app/VADC_GROUP_CONFIG/1/vs_vadc_group_config_global/http://resources/4.0.12/app/VADC_GROUP_CONFIG/1/vs_vadc_group_config_scan_global_signal"/>
@@ -7251,9 +7057,9 @@
         <points x="-10" y="-5"/>
       </graphicsAlgorithm>
     </connectionDecorators>
-    <bendpoints x="1060" y="1235"/>
-    <bendpoints x="1060" y="1621"/>
-    <bendpoints x="1430" y="1621"/>
+    <bendpoints x="1060" y="1215"/>
+    <bendpoints x="1060" y="1732"/>
+    <bendpoints x="1430" y="1732"/>
     <bendpoints x="1430" y="2438"/>
   </connections>
   <connections xsi:type="pi:FreeFormConnection" visible="true" active="true" start="//@children.18/@anchors.2" end="//@children.20/@anchors.8">
@@ -7266,9 +7072,9 @@
         <points x="-10" y="-5"/>
       </graphicsAlgorithm>
     </connectionDecorators>
-    <bendpoints x="1060" y="1235"/>
-    <bendpoints x="1060" y="1752"/>
-    <bendpoints x="1410" y="1752"/>
+    <bendpoints x="1060" y="1215"/>
+    <bendpoints x="1060" y="1863"/>
+    <bendpoints x="1410" y="1863"/>
     <bendpoints x="1410" y="2458"/>
   </connections>
   <connections xsi:type="pi:FreeFormConnection" visible="true" active="true" start="//@children.13/@anchors.1" end="//@children.14/@anchors.18">
@@ -7295,7 +7101,7 @@
       </graphicsAlgorithm>
     </connectionDecorators>
     <bendpoints x="710" y="1328"/>
-    <bendpoints x="710" y="995"/>
+    <bendpoints x="710" y="1877"/>
   </connections>
   <connections xsi:type="pi:FreeFormConnection" visible="true" active="true" start="//@children.13/@anchors.1" end="//@children.16/@anchors.18">
     <properties key="uri" value="http://resources/4.1.32/app/PWM_CCU8/2/http://resources/4.1.32/app/PWM_CCU8/2/vs_ccu8_cc8_global_sync_start/http://resources/4.1.32/app/PWM_CCU8/2/vs_ccu8_cc8_gp0_unsync"/>
@@ -7308,7 +7114,7 @@
       </graphicsAlgorithm>
     </connectionDecorators>
     <bendpoints x="710" y="1328"/>
-    <bendpoints x="710" y="1877"/>
+    <bendpoints x="710" y="995"/>
   </connections>
   <connections xsi:type="pi:FreeFormConnection" visible="true" active="true" start="//@children.13/@anchors.1" end="//@children.17/@anchors.18">
     <properties key="uri" value="http://resources/4.1.32/app/PWM_CCU8/3/http://resources/4.1.32/app/PWM_CCU8/3/vs_ccu8_cc8_global_sync_start/http://resources/4.1.32/app/PWM_CCU8/3/vs_ccu8_cc8_gp0_unsync"/>
@@ -7385,7 +7191,7 @@
         <points x="-10" y="-5"/>
       </graphicsAlgorithm>
     </connectionDecorators>
-    <bendpoints x="310" y="2010"/>
+    <bendpoints x="310" y="2380"/>
     <bendpoints x="310" y="1722"/>
   </connections>
   <connections xsi:type="pi:FreeFormConnection" visible="true" active="true" start="//@children.11/@anchors.3" end="//@children.5/@anchors.0">
@@ -7398,7 +7204,7 @@
         <points x="-10" y="-5"/>
       </graphicsAlgorithm>
     </connectionDecorators>
-    <bendpoints x="330" y="2064"/>
+    <bendpoints x="330" y="2434"/>
     <bendpoints x="330" y="1835"/>
   </connections>
   <connections xsi:type="pi:FreeFormConnection" visible="true" active="true" start="//@children.14/@anchors.1" end="//@children.18/@anchors.1">
@@ -7412,7 +7218,7 @@
       </graphicsAlgorithm>
     </connectionDecorators>
     <bendpoints x="1040" y="1416"/>
-    <bendpoints x="1040" y="1205"/>
+    <bendpoints x="1040" y="1185"/>
   </connections>
   <connections xsi:type="pi:FreeFormConnection" visible="true" active="true" start="//@children.18/@anchors.2" end="//@children.23/@anchors.6">
     <properties key="uri" value="http://resources/4.0.12/app/VADC_GROUP_CONFIG/2/http://resources/4.0.12/app/VADC_GROUP_CONFIG/2/vs_vadc_group_config_global/http://resources/4.0.12/app/VADC_GROUP_CONFIG/2/vs_vadc_group_config_queue_global_signal"/>
@@ -7424,10 +7230,10 @@
         <points x="-10" y="-5"/>
       </graphicsAlgorithm>
     </connectionDecorators>
-    <bendpoints x="1060" y="1235"/>
-    <bendpoints x="1060" y="1100"/>
-    <bendpoints x="1450" y="1100"/>
-    <bendpoints x="1450" y="856"/>
+    <bendpoints x="1060" y="1215"/>
+    <bendpoints x="1060" y="1059"/>
+    <bendpoints x="1410" y="1059"/>
+    <bendpoints x="1410" y="75"/>
   </connections>
   <connections xsi:type="pi:FreeFormConnection" visible="true" active="true" start="//@children.18/@anchors.2" end="//@children.23/@anchors.7">
     <properties key="uri" value="http://resources/4.0.12/app/VADC_GROUP_CONFIG/2/http://resources/4.0.12/app/VADC_GROUP_CONFIG/2/vs_vadc_group_config_global/http://resources/4.0.12/app/VADC_GROUP_CONFIG/2/vs_vadc_group_config_scan_global_signal"/>
@@ -7439,10 +7245,10 @@
         <points x="-10" y="-5"/>
       </graphicsAlgorithm>
     </connectionDecorators>
-    <bendpoints x="1060" y="1235"/>
-    <bendpoints x="1060" y="1100"/>
-    <bendpoints x="1450" y="1100"/>
-    <bendpoints x="1450" y="876"/>
+    <bendpoints x="1060" y="1215"/>
+    <bendpoints x="1060" y="1059"/>
+    <bendpoints x="1410" y="1059"/>
+    <bendpoints x="1410" y="95"/>
   </connections>
   <connections xsi:type="pi:FreeFormConnection" visible="true" active="true" start="//@children.18/@anchors.2" end="//@children.23/@anchors.8">
     <properties key="uri" value="http://resources/4.0.12/app/VADC_GROUP_CONFIG/2/http://resources/4.0.12/app/VADC_GROUP_CONFIG/2/vs_vadc_group_config_global/http://resources/4.0.12/app/VADC_GROUP_CONFIG/2/vs_vadc_group_config_sync_global_signal"/>
@@ -7454,10 +7260,10 @@
         <points x="-10" y="-5"/>
       </graphicsAlgorithm>
     </connectionDecorators>
-    <bendpoints x="1060" y="1235"/>
-    <bendpoints x="1060" y="1100"/>
-    <bendpoints x="1450" y="1100"/>
-    <bendpoints x="1450" y="896"/>
+    <bendpoints x="1060" y="1215"/>
+    <bendpoints x="1060" y="1059"/>
+    <bendpoints x="1410" y="1059"/>
+    <bendpoints x="1410" y="115"/>
   </connections>
   <connections xsi:type="pi:FreeFormConnection" visible="true" active="true" start="//@children.17/@anchors.2" end="//@children.19/@anchors.3">
     <properties key="uri" value="http://resources/4.1.32/app/PWM_CCU8/3/http://resources/4.1.32/app/PWM_CCU8/3/vs_ccu8_cc8_ch1_compare_match_interrupt/http://resources/4.0.12/app/VADC_GROUP_CONFIG/0/vs_vadc_group_config_scan_greqtr1sel"/>
@@ -7472,7 +7278,7 @@
     <bendpoints x="1080" y="554"/>
     <bendpoints x="1080" y="1079"/>
     <bendpoints x="1430" y="1079"/>
-    <bendpoints x="1430" y="195"/>
+    <bendpoints x="1430" y="976"/>
   </connections>
   <connections xsi:type="pi:FreeFormConnection" visible="true" active="true" start="//@children.19/@anchors.10" end="//@children.21/@anchors.0">
     <properties key="uri" value="http://resources/4.0.12/app/VADC_GROUP_CONFIG/0/http://resources/4.0.12/app/VADC_GROUP_CONFIG/0/vs_vadc_group_config_scan_sev/http://resources/4.0.10/app/INTERRUPT/4/vs_nvic_signal_in"/>
@@ -7484,7 +7290,7 @@
         <points x="-10" y="-5"/>
       </graphicsAlgorithm>
     </connectionDecorators>
-    <bendpoints x="1780" y="95"/>
+    <bendpoints x="1780" y="876"/>
     <bendpoints x="1780" y="1582"/>
   </connections>
   <connections xsi:type="pi:FreeFormConnection" visible="true" active="true" start="//@children.18/@anchors.2" end="//@children.26/@anchors.6">
@@ -7497,10 +7303,10 @@
         <points x="-10" y="-5"/>
       </graphicsAlgorithm>
     </connectionDecorators>
-    <bendpoints x="1060" y="1235"/>
-    <bendpoints x="1060" y="1621"/>
-    <bendpoints x="1430" y="1621"/>
-    <bendpoints x="1430" y="1637"/>
+    <bendpoints x="1060" y="1215"/>
+    <bendpoints x="1060" y="1601"/>
+    <bendpoints x="1450" y="1601"/>
+    <bendpoints x="1450" y="1637"/>
   </connections>
   <connections xsi:type="pi:FreeFormConnection" visible="true" active="true" start="//@children.18/@anchors.2" end="//@children.26/@anchors.7">
     <properties key="uri" value="http://resources/4.0.12/app/VADC_GROUP_CONFIG/3/http://resources/4.0.12/app/VADC_GROUP_CONFIG/3/vs_vadc_group_config_global/http://resources/4.0.12/app/VADC_GROUP_CONFIG/3/vs_vadc_group_config_scan_global_signal"/>
@@ -7512,10 +7318,10 @@
         <points x="-10" y="-5"/>
       </graphicsAlgorithm>
     </connectionDecorators>
-    <bendpoints x="1060" y="1235"/>
-    <bendpoints x="1060" y="1621"/>
-    <bendpoints x="1430" y="1621"/>
-    <bendpoints x="1430" y="1657"/>
+    <bendpoints x="1060" y="1215"/>
+    <bendpoints x="1060" y="1601"/>
+    <bendpoints x="1450" y="1601"/>
+    <bendpoints x="1450" y="1657"/>
   </connections>
   <connections xsi:type="pi:FreeFormConnection" visible="true" active="true" start="//@children.18/@anchors.2" end="//@children.26/@anchors.8">
     <properties key="uri" value="http://resources/4.0.12/app/VADC_GROUP_CONFIG/3/http://resources/4.0.12/app/VADC_GROUP_CONFIG/3/vs_vadc_group_config_global/http://resources/4.0.12/app/VADC_GROUP_CONFIG/3/vs_vadc_group_config_sync_global_signal"/>
@@ -7527,10 +7333,10 @@
         <points x="-10" y="-5"/>
       </graphicsAlgorithm>
     </connectionDecorators>
-    <bendpoints x="1060" y="1235"/>
-    <bendpoints x="1060" y="1621"/>
-    <bendpoints x="1430" y="1621"/>
-    <bendpoints x="1430" y="1677"/>
+    <bendpoints x="1060" y="1215"/>
+    <bendpoints x="1060" y="1601"/>
+    <bendpoints x="1450" y="1601"/>
+    <bendpoints x="1450" y="1677"/>
   </connections>
   <connections xsi:type="pi:FreeFormConnection" visible="true" active="true" start="//@children.25/@anchors.0" end="//@children.14/@anchors.20">
     <properties key="uri" value="http://resources/4.0.18/app/DIGITAL_IO/6/http://resources/4.0.18/app/DIGITAL_IO/6/vs_digital_io_pad_pin/http://resources/4.1.32/app/PWM_CCU8/0/vs_ccu8_cc8_gp2_unsync"/>
@@ -7556,7 +7362,7 @@
       </graphicsAlgorithm>
     </connectionDecorators>
     <bendpoints x="690" y="1441"/>
-    <bendpoints x="690" y="1035"/>
+    <bendpoints x="690" y="1917"/>
   </connections>
   <connections xsi:type="pi:FreeFormConnection" visible="true" active="true" start="//@children.25/@anchors.0" end="//@children.16/@anchors.20">
     <properties key="uri" value="http://resources/4.0.18/app/DIGITAL_IO/6/http://resources/4.0.18/app/DIGITAL_IO/6/vs_digital_io_pad_pin/http://resources/4.1.32/app/PWM_CCU8/2/vs_ccu8_cc8_gp2_unsync"/>
@@ -7569,7 +7375,7 @@
       </graphicsAlgorithm>
     </connectionDecorators>
     <bendpoints x="690" y="1441"/>
-    <bendpoints x="690" y="1917"/>
+    <bendpoints x="690" y="1035"/>
   </connections>
   <connections xsi:type="pi:FreeFormConnection" visible="true" active="true" start="//@children.14/@anchors.6" end="//@children.27/@anchors.0">
     <properties key="uri" value="http://resources/4.1.32/app/PWM_CCU8/0/http://resources/4.1.32/app/PWM_CCU8/0/vs_event2_interrupt/http://resources/4.0.10/app/INTERRUPT/5/vs_nvic_signal_in"/>
@@ -7582,7 +7388,7 @@
       </graphicsAlgorithm>
     </connectionDecorators>
     <bendpoints x="1040" y="1516"/>
-    <bendpoints x="1040" y="1696"/>
+    <bendpoints x="1040" y="1676"/>
   </connections>
   <colors red="227" green="238" blue="249"/>
   <colors red="255" green="255" blue="255"/>

@@ -21,7 +21,6 @@
   </provided>
   <provided xsi:type="ResourceModel:BitField" name="RS5" URI="http://resources/48.0.0/peripheral/dlr/0/srsel0/rs5" value="0x00000000" toolTipHelpDescription="Request Source for Line 5" defaultValue="0x00000000" startPos="20" stopPos="23" accessPermission="rw" maxValue="15" minValue="0"/>
   <provided xsi:type="ResourceModel:ResourceGroup" name="2" URI="http://resources/48.0.0/peripheral/dlr/0/ch/2">
-    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/UART/v4_1_14/UART_0.app#//@hwResources.8"/>
     <resourcesList name="lnen_ln" requiredResourceUri="http://resources/48.0.0/peripheral/dlr/0/lnen/ln2"/>
     <resourcesList name="ovrclr_ln" requiredResourceUri="http://resources/48.0.0/peripheral/dlr/0/ovrclr/ln2"/>
     <resourcesList name="ovrstat_ln" requiredResourceUri="http://resources/48.0.0/peripheral/dlr/0/ovrstat/ln2"/>

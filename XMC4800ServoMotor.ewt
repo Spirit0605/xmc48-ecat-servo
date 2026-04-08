@@ -2470,15 +2470,6 @@
                 <name>$PROJ_DIR$\Dave\Generated\GLOBAL_CCU8\global_ccu8_extern.h</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\Dave\Generated\GLOBAL_DMA\global_dma.h</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\Dave\Generated\GLOBAL_DMA\global_dma_conf.h</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\Dave\Generated\GLOBAL_DMA\global_dma_extern.h</name>
-            </file>
-            <file>
                 <name>$PROJ_DIR$\Dave\Generated\INTERRUPT\interrupt.h</name>
             </file>
             <file>
@@ -2522,15 +2513,6 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\TIMER\timer_extern.h</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\Dave\Generated\UART\uart.h</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\Dave\Generated\UART\uart_conf.h</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\Dave\Generated\UART\uart_extern.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\VADC_GLOBAL_CONFIG\vadc_global_config.h</name>
@@ -2614,12 +2596,6 @@
                 <name>$PROJ_DIR$\Dave\Generated\GLOBAL_CCU8\global_ccu8_conf.c</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\Dave\Generated\GLOBAL_DMA\global_dma.c</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\Dave\Generated\GLOBAL_DMA\global_dma_conf.c</name>
-            </file>
-            <file>
                 <name>$PROJ_DIR$\Dave\Generated\INTERRUPT\interrupt.c</name>
             </file>
             <file>
@@ -2648,12 +2624,6 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\TIMER\timer_conf.c</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\Dave\Generated\UART\uart.c</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\Dave\Generated\UART\uart_conf.c</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\VADC_GLOBAL_CONFIG\vadc_global_config.c</name>
@@ -2986,12 +2956,6 @@
         <file>
             <name>$PROJ_DIR$\ProbeScope\probe_scope_cfg.h</name>
         </file>
-        <file>
-            <name>$PROJ_DIR$\ProbeScope\Vofa.c</name>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\ProbeScope\Vofa.h</name>
-        </file>
     </group>
     <group>
         <name>SSC</name>
@@ -3001,7 +2965,19 @@
                 <name>$PROJ_DIR$\SSC\Src\applInterface.h</name>
             </file>
             <file>
+                <name>$PROJ_DIR$\SSC\Src\cia402appl.c</name>
+                <configuration>
+                    <name>Debug</name>
+                </configuration>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\SSC\Src\cia402appl.h</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\SSC\Src\coeappl.c</name>
+                <configuration>
+                    <name>Debug</name>
+                </configuration>
             </file>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\coeappl.h</name>
@@ -3011,18 +2987,27 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\ecatappl.c</name>
+                <configuration>
+                    <name>Debug</name>
+                </configuration>
             </file>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\ecatappl.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\ecatcoe.c</name>
+                <configuration>
+                    <name>Debug</name>
+                </configuration>
             </file>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\ecatcoe.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\ecatslv.c</name>
+                <configuration>
+                    <name>Debug</name>
+                </configuration>
             </file>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\ecatslv.h</name>
@@ -3035,30 +3020,30 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\mailbox.c</name>
+                <configuration>
+                    <name>Debug</name>
+                </configuration>
             </file>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\mailbox.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\objdef.c</name>
+                <configuration>
+                    <name>Debug</name>
+                </configuration>
             </file>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\objdef.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\sdoserv.c</name>
+                <configuration>
+                    <name>Debug</name>
+                </configuration>
             </file>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\sdoserv.h</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\SSC\Src\XMC_ESC.c</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\SSC\Src\XMC_ESC.h</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\SSC\Src\XMC_ESCObjects.h</name>
             </file>
         </group>
     </group>
@@ -3100,16 +3085,22 @@
                 <name>$PROJ_DIR$\User\h02_app\limitation.h</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\User\h02_app\Motor_ctrl.h</name>
+                <name>$PROJ_DIR$\User\h02_app\motor_ctrl.h</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\User\h02_app\motor_ctrlInit.h</name>
+                <name>$PROJ_DIR$\User\h02_app\Motor_ctrlInit.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\User\h02_app\motor_Ecat2Ctrl.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\User\h02_app\motor_SetRunMode.h</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\User\h02_app\Motor_startup.h</name>
+                <name>$PROJ_DIR$\User\h02_app\motor_startup.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\User\h02_app\position_set.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\User\h02_app\position_set.h</name>
@@ -3124,7 +3115,7 @@
                 <name>$PROJ_DIR$\User\h02_app\speed_set.h</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\User\h02_app\Timer_Event.h</name>
+                <name>$PROJ_DIR$\User\h02_app\timer_event.h</name>
             </file>
         </group>
         <group>
@@ -3170,6 +3161,9 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\User\s02_app\motor_ctrlInit.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\User\s02_app\motor_Ecat2Ctrl.c</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\User\s02_app\motor_SetRunMode.c</name>

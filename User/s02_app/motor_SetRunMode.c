@@ -20,19 +20,27 @@
 
 CONTROL_MOTOR_TYPE_ENUM Set_CtrlMode = NONE_MODE;
 
+//stc_motor_ctrl_t Motor0_stcCtrlPar = {0};
+
 int32_t Set_Ud = 0,Set_Uq = 0;
 float Set_F = 0,Set_Pos = 0;//freq of ele (HZ)
 
-int32_t Set_Id = 0,Set_Iq = 0;
+int32_t Set_Id = 0,Set_Iq = 0;//Q8格式1A为256
 
-int32_t Set_Spd = 1;//RPM
+int32_t Set_Spd = 0;//RPM
 
-float Set_MechPos = 0;//
+float Set_MechPos = 0;//Q19格式一圈为2^19 = 524288
 
 /******************************************************************************/
 /* Global variable definitions (declared in header file with ('extern')       */
 /* definitions                                                                */
 /******************************************************************************/
+
+/////////////////////////////////////////////////////////////////////////////////////////
+/**YQY.030035——260403
+ \brief    Motor0_SetCtrlMode
+ \brief this functions provides an simple feedback functionality
+*////////////////////////////////////////////////////////////////////////////////////////
 void Motor0_SetCtrlMode()
 {
   if(Motor0_stcRunPar.u32ErrorType != 0)
@@ -121,7 +129,7 @@ void Motor0_SetCtrlMode()
 
 void EleAngle_Zero_Align(void);
 
-uint8_t Set_RunMode = 1;//上电矫0
+RUN_MOTOR_TYPE_ENUM Set_RunMode = 1;//设为1上电校0
 //RUN IN 1ms TimerEvent
 void Motor0_SetRunMode()
 {
@@ -137,7 +145,7 @@ void Motor0_SetRunMode()
 
       EleAngle_Zero_Align();
       break;
-    case 2://停机  
+    case 2://停机 ，触发式 
       if(Motor0_stcRunPar.u8Status == MOTOR_RUNNING)
       {
           Motor0_stcRunPar.u8StopFlag = 1;
@@ -146,7 +154,7 @@ void Motor0_SetRunMode()
       else if(Motor0_stcRunPar.u8Status == MOTOR_STOP)
       {
           Motor0_stcRunPar.u8StopFlag = 0;
-          Set_RunMode = 0;
+          Set_RunMode = 0;//调试方便，停机后回到初始模式，正常可以关掉，这个状态由CIA402状态机控制即可
       }
 
       break;
@@ -155,13 +163,13 @@ void Motor0_SetRunMode()
   }
 }
 
+  static int32_t zero_offset[5] = {0};//每个位置记录的电角度偏差
 void EleAngle_Zero_Align(void)
 {
 
   static uint8_t status_zero_align = 0;//每＋1表示强拖到下一个位置，0-4分别是0°，36°，-36°，0°，完成
   static uint16_t alig_time_count = 0;//对齐计时器，计时0.25s记录一次数据
 
-  static int32_t zero_offset[5] = {0};//每个位置记录的电角度偏差
   static uint8_t offset_num = 0;//记录偏差的次数，0~4
 
   if(alig_time_count++ >= 400)//每200ms记录一次数据，200*5ms=1000ms
@@ -237,7 +245,23 @@ void EleAngle_Zero_Align(void)
 }
 
 
+void Motor_SetCsvTarget(int32_t TargetVelocity)
+{
+  // Set_CtrlMode = FOC_SPEED;
+  Set_Spd = TargetVelocity;
+}
+void Motor_SetCspTarget(int32_t TargetPosition)
+{
+   Set_CtrlMode = FOC_POS;
+  Set_MechPos =  (float)(TargetPosition)/524288.0f;//10000:1，目前暂定为Q0f格式即0~1为0~2pi或0~360有符号形
+}
 
-
+void Motor_CommandStop()
+{
+  if(Motor0_stcRunPar.u8Status == MOTOR_RUNNING)
+  {
+      Set_RunMode = 2;//进入停机模式(自由停机)
+  }
+}
 
 
