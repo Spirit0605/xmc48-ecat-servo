@@ -593,7 +593,9 @@ typedef struct OBJ_STRUCT_PACKED_START
     INT16 objModesOfOperationDisplay; /**< \brief Mode of Operation Display (0x6061)*/
     INT32 objPositionActualValue; /**< \brief Position Actual Value (0x6064)*/
     INT32 objVelocityActualValue; /**< \brief Actual Velocity Value (0x606C)*/
+    INT16 objTargetTorqueValue; /**< \brief Target Torque Value (0x6071)*/
     INT16 objTorqueActualValue; /**< \brief Torque Actual Value (0x6077)*/
+    INT16 objCurrentActualValue; /**< \brief Current Actual Value (0x6078)*/
     INT32 objTargetPosition; /**< \brief Target Position (0x607A)*/
     TOBJ607D objSoftwarePositionLimit; /**< \brief Software Position limit (0x607D)*/
     UINT32 objQuickStopDeclaration; /**< \brief Quick Stop Declaration (0x6085)*/
@@ -868,11 +870,23 @@ OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x606C = {DEFTYPE_INTEGER32, 0x20
 /** \brief Object 0x606C (Velocity Actual Value) object name*/
 OBJCONST UCHAR OBJMEM aName0x606C[] = "Velocity Actual Value";
 
+/** \brief Object x6071 (Target Torque Value) entry description*/
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6071 = {DEFTYPE_INTEGER16, 0x10, (ACCESS_READWRITE | OBJACCESS_RXPDOMAPPING)};
+
+/** \brief Objectx6071 (Target Torque Value) object name*/
+OBJCONST UCHAR OBJMEM aName0x6071[] = "Target Torque Value";
+
 /** \brief Object 0x6077 (Torque Actual Value) entry description*/
 OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6077 = {DEFTYPE_INTEGER16, 0x10, (ACCESS_READ | OBJACCESS_TXPDOMAPPING) };
 
 /** \brief Object 0x6077 (Torque Actual Value) object name*/
 OBJCONST UCHAR OBJMEM aName0x6077[] = "Torque Actual Value";
+
+/** \brief Object x6078 (Current Actual Value) entry description*/
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6078 = {DEFTYPE_INTEGER16, 0x10, (ACCESS_READ | OBJACCESS_TXPDOMAPPING)};
+
+/** \brief Objectxx6078 (Current Actual Value) object name*/
+OBJCONST UCHAR OBJMEM aName0x6078[] = "Current Actual Value";
 
 /** \brief Object 0x607A (Target Position) entry description*/
 OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x607A = {DEFTYPE_INTEGER32, 0x20, (ACCESS_READWRITE | OBJACCESS_RXPDOMAPPING)};
@@ -1143,7 +1157,9 @@ QUICKSTOP_RAMP,/*(INT16) FaultReactionCode 0x605E*/
 0x0,/*(INT16) Mode Of Operation Display 0x6061*/
 0x0,/*(INT32) Position Actual Value 0x6064*/
 0x0,/*(INT32) Velocity Actual Value 0x606C*/
+0x0,/*(INT16) Target Torque Value 0x6071*/
 0x0,/*(INT16) Torque Actual Value 0x6077*/
+0x0,/*(INT16) Current Actual Value 0x6078*/
 0x0,/*(INT32) Target Position 0x607A*/
 {2,0x88CA6C00,0x77359400},/*TOBJ607D Software Position Limit (minLimit: -2000000000 / maxLimit: 2000000000)*/
 0x0,/*(UINT32) QuickStopDeclaration 0x6085*/
@@ -1219,8 +1235,12 @@ PROTO TOBJECT    OBJMEM DefCiA402AxisObjDic[]
    {NULL,NULL, 0x6064, {DEFTYPE_INTEGER32 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6064, aName0x6064, NULL, NULL, NULL, 0x0000 },
    /* Object 0x606C */
    {NULL,NULL, 0x606C, {DEFTYPE_INTEGER32 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x606C, aName0x606C, NULL, NULL, NULL, 0x0000 },
+    /* Object 0x6071 */
+   {NULL,NULL, 0x6071, {DEFTYPE_INTEGER16 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6071, aName0x6071, NULL, NULL, NULL, 0x0000 },
    /* Object 0x6077 */
    {NULL,NULL, 0x6077, {DEFTYPE_INTEGER16 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6077, aName0x6077, NULL, NULL, NULL, 0x0000 },
+      /* Object 0x6078 */
+   {NULL,NULL, 0x6078, {DEFTYPE_INTEGER16 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6078, aName0x6078, NULL, NULL, NULL, 0x0000 },
    /* Object 0x607D */
    {NULL,NULL, 0x607D, {DEFTYPE_INTEGER32 , 2 | (OBJCODE_ARR << 8)}, asEntryDesc0x607D, aName0x607D, NULL, NULL, NULL, 0x0000 },
    /* Object 0x607A */

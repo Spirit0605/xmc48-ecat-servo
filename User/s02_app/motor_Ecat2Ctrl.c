@@ -41,6 +41,7 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
     axis->Objects.objPositionActualValue = Motor_GetPosition();
     axis->Objects.objVelocityActualValue = Motor_GetVelocity();
     axis->Objects.objTorqueActualValue   = Motor_GetTorque();
+//    axis->Objects.objCurrentActualValue  = axis->Objects.objTargetTorqueValue;//测试用
 
     if (Motor_IsTargetReached())
         axis->Objects.objStatusWord |= STATUSWORD_TARGET_REACHED;

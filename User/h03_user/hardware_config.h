@@ -175,7 +175,7 @@
 /*******************************************************************************
 ** GPIO define
 *******************************************************************************/
-#define LED_ON     0  /** warning led on status: 0 or 1                       */
+//#define LED_ON     0  /** warning led on status: 0 or 1                       */
 #define RELAY_ON   1  /** board relay on status: 0 or 1                       */
 #define RELAY_TRUN_ON_VBUS	0//140  /* only VDC > this settig value, relay can turn on*/
 

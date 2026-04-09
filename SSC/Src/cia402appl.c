@@ -229,8 +229,14 @@ UINT16 CiA402_Init(void)
             case 0x606C:
                 pDiCEntry->pVarPtr = &LocalAxes[AxisCnt].Objects.objVelocityActualValue;
                 break;
+            case 0x6071:
+                pDiCEntry->pVarPtr = &LocalAxes[AxisCnt].Objects.objTargetTorqueValue;
+                break;
             case 0x6077:
                 pDiCEntry->pVarPtr = &LocalAxes[AxisCnt].Objects.objTorqueActualValue;
+                break;
+            case 0x6078:
+                pDiCEntry->pVarPtr = &LocalAxes[AxisCnt].Objects.objCurrentActualValue;
                 break;
             case 0x607A:
                 pDiCEntry->pVarPtr = &LocalAxes[AxisCnt].Objects.objTargetPosition;
