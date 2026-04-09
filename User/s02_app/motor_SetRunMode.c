@@ -201,6 +201,7 @@ void EleAngle_Zero_Align(void)
           Set_Pos = 0;//强拖到0°电角度
           break;
       case 4:
+      {
           /* code */
           //取平均值
           int32_t sum_offst = 0;
@@ -235,8 +236,8 @@ void EleAngle_Zero_Align(void)
 
           Motor0_stcRunPar.u8StopFlag = 1;
           //初始化各个标志位
-          
           break;
+      }
       default://完成四段强拖，计算平均偏差，修正编码器零位，重新初始化相关变量,并退出当前模式
           
           break;
@@ -247,7 +248,7 @@ void EleAngle_Zero_Align(void)
 
 void Motor_SetCsvTarget(int32_t TargetVelocity)
 {
-  // Set_CtrlMode = FOC_SPEED;
+   Set_CtrlMode = FOC_SPEED;
   Set_Spd = TargetVelocity;
 }
 void Motor_SetCspTarget(int32_t TargetPosition)

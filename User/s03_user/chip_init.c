@@ -619,7 +619,7 @@ void LED_Status_ON(void)
 	#if(LED_ON == 0)
 		//XMC_GPIO_SetOutputLevel(LED.gpio_port, LED.gpio_pin, XMC_GPIO_OUTPUT_LEVEL_LOW);
 	#else
-		XMC_GPIO_SetOutputLevel(LED.gpio_port, LED.gpio_pin, XMC_GPIO_OUTPUT_LEVEL_HIGH);
+		//XMC_GPIO_SetOutputLevel(LED.gpio_port, LED.gpio_pin, XMC_GPIO_OUTPUT_LEVEL_HIGH);
 	#endif
 }
 
@@ -635,7 +635,7 @@ void LED_Status_OFF(void)
 	#if(LED_ON == 0)
 		//XMC_GPIO_SetOutputLevel(LED.gpio_port, LED.gpio_pin, XMC_GPIO_OUTPUT_LEVEL_HIGH);
 	#else
-		XMC_GPIO_SetOutputLevel(LED.gpio_port, LED.gpio_pin, XMC_GPIO_OUTPUT_LEVEL_LOW);
+		//XMC_GPIO_SetOutputLevel(LED.gpio_port, LED.gpio_pin, XMC_GPIO_OUTPUT_LEVEL_LOW);
 	#endif
 }
 

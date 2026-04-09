@@ -360,6 +360,7 @@ void Motor0_SpdReg1ms(void)
 	Deadtime_CurrentFilterSet(Motor0_stcRunPar.i32Q8_TargetSpeedWmHz, &Motor0_stcDeadTimeComp);	
 }
 
+int32_t target_Spd,spd_err;
 //转速环
 __RAM_FUNC void Motor0_SpdReg(void) 
 {
@@ -402,13 +403,14 @@ __RAM_FUNC void Motor0_SpdReg(void)
 			}
 
 			int32_t TempSpeedError = Motor0_stcRunPar.i32Q8_TargetSpeedWmHz - Motor0_stcRunPar.i32Q8_EstimWmHzf;
-
+			spd_err = TempSpeedError;
 			Pid_Inc(TempSpeedError, &Motor0_stcPidQ15_SpdReg, 15);
 			Motor0_stcIdqRef.i32Q8_Xq = Motor0_stcPidQ15_SpdReg.i32_Out;
 		}
 	}
 }
 
+int32_t target_angle,pos_err;
 //位置环
 __RAM_FUNC void Motor0_PosReg(void) 
 {
@@ -426,10 +428,14 @@ __RAM_FUNC void Motor0_PosReg(void)
 			int32_t TempPosError = 
 			(Motor0_stcPosSet.i32PosAngleTargetValue - Motor0_stcAngleSensor.i32MechAngleValue)/Q4(1);///Qn_Qm(1,0 ,11);//Q19→Q8 = /Q(1,0,11) = >>3
 
+			target_angle = Motor0_stcPosSet.i32PosAngleTargetValue;
+			pos_err = TempPosError;
+
 			Pid_Pos(TempPosError, &Motor0_stcPidQ15_PosReg, 15);
 
 			// Motor0_stcRunPar.i32Q8_CmdSpdHz = -Motor0_stcPidQ15_PosReg.i32_Out;//电机侧编码器方向与末端编码器方向相反环路极性要反一下
 			Motor0_stcRunPar.i32CmdSpdRpm = -Motor0_stcPidQ15_PosReg.i32_Out;//HZ(Q8)换算rpm(Q0)
+			target_Spd = Motor0_stcRunPar.i32CmdSpdRpm;
 		}
 	}
 }

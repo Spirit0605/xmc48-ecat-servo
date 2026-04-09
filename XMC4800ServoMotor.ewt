@@ -2956,6 +2956,12 @@
         <file>
             <name>$PROJ_DIR$\ProbeScope\probe_scope_cfg.h</name>
         </file>
+        <file>
+            <name>$PROJ_DIR$\ProbeScope\Vofa.c</name>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\ProbeScope\Vofa.h</name>
+        </file>
     </group>
     <group>
         <name>SSC</name>
@@ -2966,18 +2972,12 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\cia402appl.c</name>
-                <configuration>
-                    <name>Debug</name>
-                </configuration>
             </file>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\cia402appl.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\coeappl.c</name>
-                <configuration>
-                    <name>Debug</name>
-                </configuration>
             </file>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\coeappl.h</name>
@@ -2987,27 +2987,18 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\ecatappl.c</name>
-                <configuration>
-                    <name>Debug</name>
-                </configuration>
             </file>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\ecatappl.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\ecatcoe.c</name>
-                <configuration>
-                    <name>Debug</name>
-                </configuration>
             </file>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\ecatcoe.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\ecatslv.c</name>
-                <configuration>
-                    <name>Debug</name>
-                </configuration>
             </file>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\ecatslv.h</name>
@@ -3020,27 +3011,18 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\mailbox.c</name>
-                <configuration>
-                    <name>Debug</name>
-                </configuration>
             </file>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\mailbox.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\objdef.c</name>
-                <configuration>
-                    <name>Debug</name>
-                </configuration>
             </file>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\objdef.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\sdoserv.c</name>
-                <configuration>
-                    <name>Debug</name>
-                </configuration>
             </file>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\sdoserv.h</name>
@@ -3091,16 +3073,10 @@
                 <name>$PROJ_DIR$\User\h02_app\Motor_ctrlInit.h</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\User\h02_app\motor_Ecat2Ctrl.h</name>
-            </file>
-            <file>
                 <name>$PROJ_DIR$\User\h02_app\motor_SetRunMode.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\User\h02_app\motor_startup.h</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\User\h02_app\position_set.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\User\h02_app\position_set.h</name>
@@ -3161,9 +3137,6 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\User\s02_app\motor_ctrlInit.c</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\User\s02_app\motor_Ecat2Ctrl.c</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\User\s02_app\motor_SetRunMode.c</name>

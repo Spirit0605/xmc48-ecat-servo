@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<Project MotherSystem_Version="" Name="ETHCAT_SSC_AUT_BASE_XMC48_ServoV0.3.3" Path="C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3.3">
+<Project MotherSystem_Version="" Name="ETHCAT_SSC_AUT_BASE_XMC48_ServoV0.3.3" Path="C:\Users\yyyqqqyyy\Documents\XMC\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.6\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.6">
     <COMPILER>
         <Name>ARM_GCC_HOME</Name>
         <Version/>
