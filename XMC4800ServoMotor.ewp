@@ -786,7 +786,7 @@
                 </option>
                 <option>
                     <name>IlinkIcfOverride</name>
-                    <state>0</state>
+                    <state>1</state>
                 </option>
                 <option>
                     <name>IlinkIcfFile</name>
@@ -5162,9 +5162,6 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\User\h02_app\motor_startup.h</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\User\h02_app\position_set.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\User\h02_app\position_set.h</name>
