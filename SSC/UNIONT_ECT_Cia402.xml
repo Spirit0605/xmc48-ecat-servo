@@ -15,7 +15,7 @@
 		</Groups>
 		<Devices>
 			<Device Physics="YY">
-				<Type ProductCode="#x00000000" RevisionNo="#x26041000">UNIONT_Cia402</Type>
+				<Type ProductCode="#x00000000" RevisionNo="#x26041001">UNIONT_Cia402</Type>
 				<Name>UNIONT_Cia402</Name>
 				<Info>
 					<StateMachine>
@@ -748,7 +748,7 @@
 									<SubItem>
 										<Name>Revision Number</Name>
 										<Info>
-											<DefaultData>26041000</DefaultData>
+											<DefaultData>26041001</DefaultData>
 										</Info>
 									</SubItem>
 									<SubItem>
@@ -1134,6 +1134,38 @@
 						<DataType>DINT</DataType>
 					</Entry>
 					<Entry>
+						<Index DependOnSlot="true">#x6081</Index>
+						<SubIndex>0</SubIndex>
+						<BitLen>32</BitLen>
+						<Name>ProfileVelocity</Name>
+						<Comment>object 0x6081:0</Comment>
+						<DataType>UDINT</DataType>
+					</Entry>
+					<Entry>
+						<Index DependOnSlot="true">#x6071</Index>
+						<SubIndex>0</SubIndex>
+						<BitLen>16</BitLen>
+						<Name>TargetTorqueValue</Name>
+						<Comment>object 0x6071:0</Comment>
+						<DataType>INT</DataType>
+					</Entry>
+					<Entry>
+						<Index DependOnSlot="true">#x60B2</Index>
+						<SubIndex>0</SubIndex>
+						<BitLen>16</BitLen>
+						<Name>TorqueOffset</Name>
+						<Comment>object 0x60B2:0</Comment>
+						<DataType>INT</DataType>
+					</Entry>
+					<Entry>
+						<Index DependOnSlot="true">#x6072</Index>
+						<SubIndex>0</SubIndex>
+						<BitLen>16</BitLen>
+						<Name>MaxTorque</Name>
+						<Comment>object 0x6072:0</Comment>
+						<DataType>UINT</DataType>
+					</Entry>
+					<Entry>
 						<Index DependOnSlot="true">#x6060</Index>
 						<SubIndex>0</SubIndex>
 						<BitLen>8</BitLen>
@@ -1146,10 +1178,32 @@
 						<SubIndex>0</SubIndex>
 						<BitLen>8</BitLen>
 					</Entry>
+					<Entry>
+						<Index DependOnSlot="true">#x6098</Index>
+						<SubIndex>0</SubIndex>
+						<BitLen>8</BitLen>
+						<Name>HomingMethod</Name>
+						<Comment>object 0x6098:0</Comment>
+						<DataType>SINT</DataType>
+					</Entry>
+					<Entry>
+						<Index>#x0</Index>
+						<SubIndex>0</SubIndex>
+						<BitLen>8</BitLen>
+						<Comment>8bit placeholder</Comment>
+					</Entry>
 				</RxPdo>
 				<TxPdo Fixed="true" Sm="3">
 					<Index DependOnSlot="true">#x1a00</Index>
 					<Name>Inputs</Name>
+					<Entry>
+						<Index DependOnSlot="true">#x603F</Index>
+						<SubIndex>0</SubIndex>
+						<BitLen>16</BitLen>
+						<Name>ErrorCode</Name>
+						<Comment>object 0x603F:0</Comment>
+						<DataType>UINT</DataType>
+					</Entry>
 					<Entry>
 						<Index DependOnSlot="true">#x6041</Index>
 						<SubIndex>0</SubIndex>
@@ -1175,6 +1229,22 @@
 						<DataType>DINT</DataType>
 					</Entry>
 					<Entry>
+						<Index DependOnSlot="true">#x6077</Index>
+						<SubIndex>0</SubIndex>
+						<BitLen>16</BitLen>
+						<Name>TorqueActualValue</Name>
+						<Comment>object 0x6077:0</Comment>
+						<DataType>INT</DataType>
+					</Entry>
+					<Entry>
+						<Index DependOnSlot="true">#x6078</Index>
+						<SubIndex>0</SubIndex>
+						<BitLen>16</BitLen>
+						<Name>CurrentActualValue</Name>
+						<Comment>object 0x6078:0</Comment>
+						<DataType>INT</DataType>
+					</Entry>
+					<Entry>
 						<Index DependOnSlot="true">#x6061</Index>
 						<SubIndex>0</SubIndex>
 						<BitLen>8</BitLen>
@@ -1186,6 +1256,18 @@
 						<Index>0</Index>
 						<SubIndex>0</SubIndex>
 						<BitLen>8</BitLen>
+					</Entry>
+					<Entry>
+						<Index>#x0</Index>
+						<SubIndex>0</SubIndex>
+						<BitLen>8</BitLen>
+						<Comment>8bit placeholder</Comment>
+					</Entry>
+					<Entry>
+						<Index>#x0</Index>
+						<SubIndex>0</SubIndex>
+						<BitLen>8</BitLen>
+						<Comment>Padding8</Comment>
 					</Entry>
 				</TxPdo>
 				<Profile>

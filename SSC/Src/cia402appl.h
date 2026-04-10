@@ -350,7 +350,7 @@ V5.01 : Start file change log
 /** \brief 0x1600 (csp/csv RxPDO) data structure*/
 typedef struct OBJ_STRUCT_PACKED_START {
    UINT16   u16SubIndex0; /**< \brief SubIndex 0*/
-   UINT32   aEntries[5]; /**< \brief Entry buffer*/
+   UINT32   aEntries[5+5]; /**< \brief Entry buffer*/
 } OBJ_STRUCT_PACKED_END
 TOBJ1600;
 
@@ -374,7 +374,7 @@ TOBJ1602;
 /** \brief 0x1A00 (csp/csv TxPDO) data structure*/
 typedef struct OBJ_STRUCT_PACKED_START {
    UINT16   u16SubIndex0; /**< \brief SubIndex 0*/
-   UINT32   aEntries[5]; /**< \brief Entry buffer*/
+   UINT32   aEntries[5+4]; /**< \brief Entry buffer*/
 } OBJ_STRUCT_PACKED_END
 TOBJ1A00;
 
@@ -506,10 +506,15 @@ TOBJF050;
 /** \brief Data structure to handle the process data transmitted via 0x1A00 (csp/csv TxPDO)*/
 typedef struct STRUCT_PACKED_START
 {
+    UINT16 ObjErrorCode;                /* 0x603F */
     UINT16 ObjStatusWord; /**< \brief Status word (0x6041)*/
     INT32 ObjPositionActualValue; /**< \brief Actual position (0x6064)*/
     INT32 ObjVelocityActualValue; /**< \brief Actual velocity (0x606C)*/
+    INT16  ObjTorqueActualValue;        /* 0x6077 */
+    INT16  ObjCurrentActualValue;       /* 0x6078 */
     INT16 ObjModesOfOperationDisplay; /**< \brief Current mode of operation (0x6061)*/
+    UINT8  TpdoPlaceholder8;            /* 占位 */
+    UINT8  Padding8;                    /* 补齐 */
 }STRUCT_PACKED_END
 TCiA402PDO1A00;
 
@@ -540,7 +545,13 @@ typedef struct STRUCT_PACKED_START
     UINT16 ObjControlWord; /**< \brief Control word (0x6040)*/
     INT32 ObjTargetPosition; /**< \brief Target position (0x607A)*/
     INT32 ObjTargetVelocity; /**< \brief Target velocity (0x60FF)*/
+    UINT32 ObjProfileVelocity;      /* 0x6081 */
+    INT16  ObjTargetTorqueValue;    /* 0x6071 */
+    INT16  ObjTorqueOffset;         /* 0x60B2 */
+    UINT16 ObjMaxTorque;            /* 0x6072 */
     INT16 ObjModesOfOperation; /**< \brief Mode of operation (0x6060)*/
+    INT8   ObjHomingMethod;         /* 0x6098 */
+    UINT8  RpdoPlaceholder8;        /* 占位 */
 }STRUCT_PACKED_END
 TCiA402PDO1600;
 
@@ -694,8 +705,13 @@ OBJCONST TSDOINFOENTRYDESC	OBJMEM asEntryDesc0x1600[] = {
    {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ}, /* SubIndex 002*/
    {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ}, /* SubIndex 003*/
    {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ}, /* SubIndex 004*/
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ}}; /* SubIndex 005*/
-
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ}, /* SubIndex 005*/
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ},   /* 6 */
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ},   /* 7 */
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ},   /* 8 */
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ},   /* 9 */
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ}    /* 10 */
+};
 
 /**
  * \brief Object 0x1600 (csp/csv RxPDO) object and entry names
@@ -751,8 +767,12 @@ OBJCONST TSDOINFOENTRYDESC	OBJMEM asEntryDesc0x1A00[] = {
    {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ}, /* SubIndex 002*/
    {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ}, /* SubIndex 003*/
    {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ}, /* SubIndex 004*/
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ}}; /* SubIndex 005 */
-
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ}, /* SubIndex 005 */
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ},   /* 6 */
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ},   /* 7 */
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ},   /* 8 */
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ},   /* 9 */
+};
    
 /**
  * \brief Object 0x1A00 (csp/csv TxPDO) object and entry names
@@ -1170,10 +1190,29 @@ PROTO TOBJF050 sDetectedModuleIdentList
 PROTO CiA402Objects DefCiA402ObjectValues
 #ifdef _CiA402_
 = {
-{5, {0x60400010,0x607A0020,0x60FF0020,0x60600008,0x00000008}},    /* TOBJ1600*/
+{10, {
+    0x60400010,   /* Control Word              */
+    0x607A0020,   /* Target Position           */
+    0x60FF0020,   /* Target Velocity           */
+    0x60810020,   /* Profile Velocity          */
+    0x60710010,   /* Target Torque Value       */
+    0x60B20010,   /* Torque Offset             */
+    0x60720010,   /* Max Torque                */
+    0x60600010,   /* Modes of Operation (INT16承载) */
+    0x60980008,   /* Homing Method             */
+    0x00000008    /* RPDO placeholder 8bit     */}},    /* TOBJ1600*/
 {3, {0x60400010,0x607A0020,0x00000010 }}, /*TOBJ1601*/
 {3, {0x60400010,0x60FF0020,0x00000010 }}, /*TOBJ1602*/
-{5, {0x60410010,0x60640020,0x606C0020,0x60610008,0x00000008}}, /*TOBJ1A00*/
+{9, {
+    0x603F0010,   /* Error Code                */
+    0x60410010,   /* Status Word               */
+    0x60640020,   /* Position Actual Value     */
+    0x606C0020,   /* Velocity Actual Value     */
+    0x60770010,   /* Torque Actual Value       */
+    0x60780010,   /* Current Actual Value      */
+    0x60610010,   /* Modes of Operation Display (INT16承载) */
+    0x00000008,   /* TPDO placeholder 8bit     */
+    0x00000008    /* padding 8bit              */}}, /*TOBJ1A00*/
 {3, {0x60410010,0x60640020,0x00000010 }}, /*TOBJ1A01*/
 {3, {0x60410010,0x60640020,0x00000010 }},/*TOBJ1A02*/
 0x0,/*(UINT16) ErrorCode 0x1001*/
@@ -1236,13 +1275,13 @@ PROTO TOBJECT    OBJMEM DefCiA402AxisObjDic[]
 #ifdef _CiA402_
 = {
     /* Object 0x1600 */
-    {NULL,NULL, 0x1600, {DEFTYPE_PDOMAPPING, 5 | (OBJCODE_REC << 8)}, asEntryDesc0x1600, aName0x1600, NULL, NULL, NULL, 0x0000 },
+    {NULL,NULL, 0x1600, {DEFTYPE_PDOMAPPING, 10 | (OBJCODE_REC << 8)}, asEntryDesc0x1600, aName0x1600, NULL, NULL, NULL, 0x0000 },
     /* Object 0x1601 */
    {NULL,NULL, 0x1601, {DEFTYPE_PDOMAPPING, 3 | (OBJCODE_REC << 8)}, asEntryDesc0x1601, aName0x1601,NULL, NULL, NULL, 0x0000 },
     /* Object 0x1602 */
    {NULL,NULL, 0x1602, {DEFTYPE_PDOMAPPING, 3 | (OBJCODE_REC << 8)}, asEntryDesc0x1602, aName0x1602, NULL, NULL, NULL, 0x0000 },
    /* Object 0x1A00 */
-   {NULL,NULL, 0x1A00, {DEFTYPE_PDOMAPPING, 5 | (OBJCODE_REC << 8)}, asEntryDesc0x1A00, aName0x1A00, NULL, NULL, NULL, 0x0000 },	
+   {NULL,NULL, 0x1A00, {DEFTYPE_PDOMAPPING, 9 | (OBJCODE_REC << 8)}, asEntryDesc0x1A00, aName0x1A00, NULL, NULL, NULL, 0x0000 }, 
    /* Object 0x1A01 */
    {NULL,NULL, 0x1A01, {DEFTYPE_PDOMAPPING, 3 | (OBJCODE_REC << 8)}, asEntryDesc0x1A01, aName0x1A01, NULL, NULL, NULL, 0x0000 },	
    /* Object 0x1A02 */
