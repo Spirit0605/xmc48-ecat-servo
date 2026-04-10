@@ -1,21 +1,21 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <EtherCATInfo xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="EtherCATInfo.xsd" Version="1.6">
 	<Vendor>
-		<Id>#x2</Id>
+		<Id>#x221aa</Id>
 		<Name>UNIONAI</Name>
-		<ImageData16x14>424DE6000000000000007600000028000000100000000E000000010004000000000070000000120B0000120B0000100000001000000000000000000080000080000000808000800000008000800080800000C0C0C000808080000000FF0000FF000000FFFF00FF000000FF00FF00FFFF0000FFFFFF009D9DD99DD9DDD9DD9D9D9DD9D9DDD9DD999D9DD9D999D9999D9D9DD9D9DDD9DD9D9DD99DD999D999DDDDDDDDDDDDDDDD88888888888888888888888888888888DDDDDDDDDDDDDDDD999D999DD99DD9D99D9D9DDD9DD9D9D999DD999D9DDDD99D9D9D9DDD9DD9D99D999D999DD99DD9D9</ImageData16x14>
+		<ImageData16x14>424dd6020000000000003600000028000000100000000e0000000100180000000000a0020000c40e0000c40e00000000000000000000fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff4e0b9ecb03deabd69fdfbf7fffffffffffff6e6c7e8af42e6b251fbf4e6fffffffffffffaf2e3e5b14fe8af43f9edd8da981bea9900eb9a00dc9d25f0d39ee9c278db8f01e79700f5a000e8bf71ffffffffffffe8bf71f5a100f19e00e3b050dfa537e59600df9200e6b760f6e5c6f2dbafde9d24e29400ea9900eccb8cffffffffffffedca8aeb9a00ea9900e8bd6ef9eed8e69909e8be6ffffffffffffffffffffbf4e7e09a17e0a940fefdfafffffffffffffdfcf7dfa435df9c1dfdf9f1ffffffeac683fcf5e9ffffffffffffffffffffffffefd29cf6e7c9fffffffffffffffffffffffff4e1bcf0d6a6ffffffffffffe9c684fbf5e9ffffffffffffffffffffffffefd29df6e6c7fffffffffffffffffffffffff4e2bfefd5a3fffffff9eed9e59a0be7bd6efffffffffffffffffffbf5e8df9b1ae2aa41ffffffffffffffffffffffffe2a83cdd9918fcf8efdfa538e69700e39400f4e0baffffffffffffe5b65ceb9a00e29400e2ab43f3dfb7f3deb7e1a940e29400ea9900e7bd6cdb9a1fec9a00ef9c00f1d8a9ffffffffffffe1ac45f39f00ea9900dc9818eed098efd198db9716ea9900f19e00e4b254f5e3c2ebb040e8bf72fefcf8fffffffffffff8ebd3e9b249e8b75afbf5e9fffffffffffffbf4e7e8b758e9b149faf0deffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff</ImageData16x14>
 	</Vendor>
 	<Descriptions>
 		<Groups>
 			<Group>
 				<Type>UNION_DRIVE</Type>
 				<Name>UNION_DRIVE</Name>
-				<ImageData16x14>424DD6020000000000003600000028000000100000000E0000000100180000000000A0020000C40E0000C40E00000000000000000000FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF4E0B9ECB03DEABD69FDFBF7FFFFFFFFFFFFF6E6C7E8AF42E6B251FBF4E6FFFFFFFFFFFFFAF2E3E5B14FE8AF43F9EDD8DA981BEA9900EB9A00DC9D25F0D39EE9C278DB8F01E79700F5A000E8BF71FFFFFFFFFFFFE8BF71F5A100F19E00E3B050DFA537E59600DF9200E6B760F6E5C6F2DBAFDE9D24E29400EA9900ECCB8CFFFFFFFFFFFFEDCA8AEB9A00EA9900E8BD6EF9EED8E69909E8BE6FFFFFFFFFFFFFFFFFFFFBF4E7E09A17E0A940FEFDFAFFFFFFFFFFFFFDFCF7DFA435DF9C1DFDF9F1FFFFFFEAC683FCF5E9FFFFFFFFFFFFFFFFFFFFFFFFEFD29CF6E7C9FFFFFFFFFFFFFFFFFFFFFFFFF4E1BCF0D6A6FFFFFFFFFFFFE9C684FBF5E9FFFFFFFFFFFFFFFFFFFFFFFFEFD29DF6E6C7FFFFFFFFFFFFFFFFFFFFFFFFF4E2BFEFD5A3FFFFFFF9EED9E59A0BE7BD6EFFFFFFFFFFFFFFFFFFFBF5E8DF9B1AE2AA41FFFFFFFFFFFFFFFFFFFFFFFFE2A83CDD9918FCF8EFDFA538E69700E39400F4E0BAFFFFFFFFFFFFE5B65CEB9A00E29400E2AB43F3DFB7F3DEB7E1A940E29400EA9900E7BD6CDB9A1FEC9A00EF9C00F1D8A9FFFFFFFFFFFFE1AC45F39F00EA9900DC9818EED098EFD198DB9716EA9900F19E00E4B254F5E3C2EBB040E8BF72FEFCF8FFFFFFFFFFFFF8EBD3E9B249E8B75AFBF5E9FFFFFFFFFFFFFBF4E7E8B758E9B149FAF0DEFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF</ImageData16x14>
+				<ImageData16x14>424dd6020000000000003600000028000000100000000e0000000100180000000000a0020000c40e0000c40e00000000000000000000fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff4e0b9ecb03deabd69fdfbf7fffffffffffff6e6c7e8af42e6b251fbf4e6fffffffffffffaf2e3e5b14fe8af43f9edd8da981bea9900eb9a00dc9d25f0d39ee9c278db8f01e79700f5a000e8bf71ffffffffffffe8bf71f5a100f19e00e3b050dfa537e59600df9200e6b760f6e5c6f2dbafde9d24e29400ea9900eccb8cffffffffffffedca8aeb9a00ea9900e8bd6ef9eed8e69909e8be6ffffffffffffffffffffbf4e7e09a17e0a940fefdfafffffffffffffdfcf7dfa435df9c1dfdf9f1ffffffeac683fcf5e9ffffffffffffffffffffffffefd29cf6e7c9fffffffffffffffffffffffff4e1bcf0d6a6ffffffffffffe9c684fbf5e9ffffffffffffffffffffffffefd29df6e6c7fffffffffffffffffffffffff4e2bfefd5a3fffffff9eed9e59a0be7bd6efffffffffffffffffffbf5e8df9b1ae2aa41ffffffffffffffffffffffffe2a83cdd9918fcf8efdfa538e69700e39400f4e0baffffffffffffe5b65ceb9a00e29400e2ab43f3dfb7f3deb7e1a940e29400ea9900e7bd6cdb9a1fec9a00ef9c00f1d8a9ffffffffffffe1ac45f39f00ea9900dc9818eed098efd198db9716ea9900f19e00e4b254f5e3c2ebb040e8bf72fefcf8fffffffffffff8ebd3e9b249e8b75afbf5e9fffffffffffffbf4e7e8b758e9b149faf0deffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff</ImageData16x14>
 			</Group>
 		</Groups>
 		<Devices>
 			<Device Physics="YY">
-				<Type ProductCode="#x00000000" RevisionNo="#x0">UNIONT_Cia402</Type>
+				<Type ProductCode="#x00000000" RevisionNo="#x26041000">UNIONT_Cia402</Type>
 				<Name>UNIONT_Cia402</Name>
 				<Info>
 					<StateMachine>
@@ -748,7 +748,7 @@
 									<SubItem>
 										<Name>Revision Number</Name>
 										<Info>
-											<DefaultData>26040901</DefaultData>
+											<DefaultData>26041000</DefaultData>
 										</Info>
 									</SubItem>
 									<SubItem>
@@ -1099,7 +1099,7 @@
 					<ByteSize>2048</ByteSize>
 					<ConfigData>003C0000FF0100000000</ConfigData>
 				</Eeprom>
-				<ImageData16x14>424DD6020000000000003600000028000000100000000E0000000100180000000000A0020000C40E0000C40E00000000000000000000FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF4E0B9ECB03DEABD69FDFBF7FFFFFFFFFFFFF6E6C7E8AF42E6B251FBF4E6FFFFFFFFFFFFFAF2E3E5B14FE8AF43F9EDD8DA981BEA9900EB9A00DC9D25F0D39EE9C278DB8F01E79700F5A000E8BF71FFFFFFFFFFFFE8BF71F5A100F19E00E3B050DFA537E59600DF9200E6B760F6E5C6F2DBAFDE9D24E29400EA9900ECCB8CFFFFFFFFFFFFEDCA8AEB9A00EA9900E8BD6EF9EED8E69909E8BE6FFFFFFFFFFFFFFFFFFFFBF4E7E09A17E0A940FEFDFAFFFFFFFFFFFFFDFCF7DFA435DF9C1DFDF9F1FFFFFFEAC683FCF5E9FFFFFFFFFFFFFFFFFFFFFFFFEFD29CF6E7C9FFFFFFFFFFFFFFFFFFFFFFFFF4E1BCF0D6A6FFFFFFFFFFFFE9C684FBF5E9FFFFFFFFFFFFFFFFFFFFFFFFEFD29DF6E6C7FFFFFFFFFFFFFFFFFFFFFFFFF4E2BFEFD5A3FFFFFFF9EED9E59A0BE7BD6EFFFFFFFFFFFFFFFFFFFBF5E8DF9B1AE2AA41FFFFFFFFFFFFFFFFFFFFFFFFE2A83CDD9918FCF8EFDFA538E69700E39400F4E0BAFFFFFFFFFFFFE5B65CEB9A00E29400E2AB43F3DFB7F3DEB7E1A940E29400EA9900E7BD6CDB9A1FEC9A00EF9C00F1D8A9FFFFFFFFFFFFE1AC45F39F00EA9900DC9818EED098EFD198DB9716EA9900F19E00E4B254F5E3C2EBB040E8BF72FEFCF8FFFFFFFFFFFFF8EBD3E9B249E8B75AFBF5E9FFFFFFFFFFFFFBF4E7E8B758E9B149FAF0DEFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF</ImageData16x14>
+				<ImageData16x14>424dd6020000000000003600000028000000100000000e0000000100180000000000a0020000c40e0000c40e00000000000000000000fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff4e0b9ecb03deabd69fdfbf7fffffffffffff6e6c7e8af42e6b251fbf4e6fffffffffffffaf2e3e5b14fe8af43f9edd8da981bea9900eb9a00dc9d25f0d39ee9c278db8f01e79700f5a000e8bf71ffffffffffffe8bf71f5a100f19e00e3b050dfa537e59600df9200e6b760f6e5c6f2dbafde9d24e29400ea9900eccb8cffffffffffffedca8aeb9a00ea9900e8bd6ef9eed8e69909e8be6ffffffffffffffffffffbf4e7e09a17e0a940fefdfafffffffffffffdfcf7dfa435df9c1dfdf9f1ffffffeac683fcf5e9ffffffffffffffffffffffffefd29cf6e7c9fffffffffffffffffffffffff4e1bcf0d6a6ffffffffffffe9c684fbf5e9ffffffffffffffffffffffffefd29df6e6c7fffffffffffffffffffffffff4e2bfefd5a3fffffff9eed9e59a0be7bd6efffffffffffffffffffbf5e8df9b1ae2aa41ffffffffffffffffffffffffe2a83cdd9918fcf8efdfa538e69700e39400f4e0baffffffffffffe5b65ceb9a00e29400e2ab43f3dfb7f3deb7e1a940e29400ea9900e7bd6cdb9a1fec9a00ef9c00f1d8a9ffffffffffffe1ac45f39f00ea9900dc9818eed098efd198db9716ea9900f19e00e4b254f5e3c2ebb040e8bf72fefcf8fffffffffffff8ebd3e9b249e8b75afbf5e9fffffffffffffbf4e7e8b758e9b149faf0deffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff</ImageData16x14>
 			</Device>
 		</Devices>
 		<Modules>
@@ -1395,6 +1395,26 @@
 								</Flags>
 							</Object>
 							<Object>
+								<Index DependOnSlot="true">#x6071</Index>
+								<Name>Target Torque Value</Name>
+								<Type>INT</Type>
+								<BitSize>16</BitSize>
+								<Flags>
+									<Access>rw</Access>
+									<PdoMapping>R</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
+								<Index DependOnSlot="true">#x6072</Index>
+								<Name>Max Torque</Name>
+								<Type>UINT</Type>
+								<BitSize>16</BitSize>
+								<Flags>
+									<Access>rw</Access>
+									<PdoMapping>R</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
 								<Index DependOnSlot="true">#x6077</Index>
 								<Name>Torque actual value</Name>
 								<Type>INT</Type>
@@ -1402,6 +1422,16 @@
 								<Flags>
 									<Access>ro</Access>
 									<PdoMapping>t</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
+								<Index DependOnSlot="true">#x6078</Index>
+								<Name>Current Actual Value</Name>
+								<Type>INT</Type>
+								<BitSize>16</BitSize>
+								<Flags>
+									<Access>ro</Access>
+									<PdoMapping>T</PdoMapping>
 								</Flags>
 							</Object>
 							<Object>
@@ -1421,6 +1451,16 @@
 								</Flags>
 							</Object>
 							<Object>
+								<Index DependOnSlot="true">#x6081</Index>
+								<Name>Profile Velocity</Name>
+								<Type>UDINT</Type>
+								<BitSize>32</BitSize>
+								<Flags>
+									<Access>rw</Access>
+									<PdoMapping>R</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
 								<Index DependOnSlot="true">#x6085</Index>
 								<Name>Quick stop deceleration</Name>
 								<Type>UDINT</Type>
@@ -1428,6 +1468,26 @@
 								<Flags>
 									<Access>rw</Access>
 									<PdoMapping>r</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
+								<Index DependOnSlot="true">#x6098</Index>
+								<Name>Homing Method</Name>
+								<Type>SINT</Type>
+								<BitSize>8</BitSize>
+								<Flags>
+									<Access>rw</Access>
+									<PdoMapping>R</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
+								<Index DependOnSlot="true">#x60B2</Index>
+								<Name>Torque Offset</Name>
+								<Type>INT</Type>
+								<BitSize>16</BitSize>
+								<Flags>
+									<Access>rw</Access>
+									<PdoMapping>R</PdoMapping>
 								</Flags>
 							</Object>
 							<Object>
@@ -1732,6 +1792,26 @@
 								</Flags>
 							</Object>
 							<Object>
+								<Index DependOnSlot="true">#x6071</Index>
+								<Name>Target Torque Value</Name>
+								<Type>INT</Type>
+								<BitSize>16</BitSize>
+								<Flags>
+									<Access>rw</Access>
+									<PdoMapping>R</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
+								<Index DependOnSlot="true">#x6072</Index>
+								<Name>Max Torque</Name>
+								<Type>UINT</Type>
+								<BitSize>16</BitSize>
+								<Flags>
+									<Access>rw</Access>
+									<PdoMapping>R</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
 								<Index DependOnSlot="true">#x6077</Index>
 								<Name>Torque actual value</Name>
 								<Type>INT</Type>
@@ -1739,6 +1819,16 @@
 								<Flags>
 									<Access>ro</Access>
 									<PdoMapping>t</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
+								<Index DependOnSlot="true">#x6078</Index>
+								<Name>Current Actual Value</Name>
+								<Type>INT</Type>
+								<BitSize>16</BitSize>
+								<Flags>
+									<Access>ro</Access>
+									<PdoMapping>T</PdoMapping>
 								</Flags>
 							</Object>
 							<Object>
@@ -1758,6 +1848,16 @@
 								</Flags>
 							</Object>
 							<Object>
+								<Index DependOnSlot="true">#x6081</Index>
+								<Name>Profile Velocity</Name>
+								<Type>UDINT</Type>
+								<BitSize>32</BitSize>
+								<Flags>
+									<Access>rw</Access>
+									<PdoMapping>R</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
 								<Index DependOnSlot="true">#x6085</Index>
 								<Name>Quick stop deceleration</Name>
 								<Type>UDINT</Type>
@@ -1765,6 +1865,26 @@
 								<Flags>
 									<Access>rw</Access>
 									<PdoMapping>r</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
+								<Index DependOnSlot="true">#x6098</Index>
+								<Name>Homing Method</Name>
+								<Type>SINT</Type>
+								<BitSize>8</BitSize>
+								<Flags>
+									<Access>rw</Access>
+									<PdoMapping>R</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
+								<Index DependOnSlot="true">#x60B2</Index>
+								<Name>Torque Offset</Name>
+								<Type>INT</Type>
+								<BitSize>16</BitSize>
+								<Flags>
+									<Access>rw</Access>
+									<PdoMapping>R</PdoMapping>
 								</Flags>
 							</Object>
 							<Object>
@@ -2069,6 +2189,26 @@
 								</Flags>
 							</Object>
 							<Object>
+								<Index DependOnSlot="true">#x6071</Index>
+								<Name>Target Torque Value</Name>
+								<Type>INT</Type>
+								<BitSize>16</BitSize>
+								<Flags>
+									<Access>rw</Access>
+									<PdoMapping>R</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
+								<Index DependOnSlot="true">#x6072</Index>
+								<Name>Max Torque</Name>
+								<Type>UINT</Type>
+								<BitSize>16</BitSize>
+								<Flags>
+									<Access>rw</Access>
+									<PdoMapping>R</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
 								<Index DependOnSlot="true">#x6077</Index>
 								<Name>Torque actual value</Name>
 								<Type>INT</Type>
@@ -2076,6 +2216,16 @@
 								<Flags>
 									<Access>ro</Access>
 									<PdoMapping>t</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
+								<Index DependOnSlot="true">#x6078</Index>
+								<Name>Current Actual Value</Name>
+								<Type>INT</Type>
+								<BitSize>16</BitSize>
+								<Flags>
+									<Access>ro</Access>
+									<PdoMapping>T</PdoMapping>
 								</Flags>
 							</Object>
 							<Object>
@@ -2095,6 +2245,16 @@
 								</Flags>
 							</Object>
 							<Object>
+								<Index DependOnSlot="true">#x6081</Index>
+								<Name>Profile Velocity</Name>
+								<Type>UDINT</Type>
+								<BitSize>32</BitSize>
+								<Flags>
+									<Access>rw</Access>
+									<PdoMapping>R</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
 								<Index DependOnSlot="true">#x6085</Index>
 								<Name>Quick stop deceleration</Name>
 								<Type>UDINT</Type>
@@ -2102,6 +2262,26 @@
 								<Flags>
 									<Access>rw</Access>
 									<PdoMapping>r</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
+								<Index DependOnSlot="true">#x6098</Index>
+								<Name>Homing Method</Name>
+								<Type>SINT</Type>
+								<BitSize>8</BitSize>
+								<Flags>
+									<Access>rw</Access>
+									<PdoMapping>R</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
+								<Index DependOnSlot="true">#x60B2</Index>
+								<Name>Torque Offset</Name>
+								<Type>INT</Type>
+								<BitSize>16</BitSize>
+								<Flags>
+									<Access>rw</Access>
+									<PdoMapping>R</PdoMapping>
 								</Flags>
 							</Object>
 							<Object>

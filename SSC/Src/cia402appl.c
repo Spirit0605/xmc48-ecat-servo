@@ -232,6 +232,9 @@ UINT16 CiA402_Init(void)
             case 0x6071:
                 pDiCEntry->pVarPtr = &LocalAxes[AxisCnt].Objects.objTargetTorqueValue;
                 break;
+            case 0x6072:
+                pDiCEntry->pVarPtr = &LocalAxes[AxisCnt].Objects.objMaxTorque;
+                break;
             case 0x6077:
                 pDiCEntry->pVarPtr = &LocalAxes[AxisCnt].Objects.objTorqueActualValue;
                 break;
@@ -244,8 +247,17 @@ UINT16 CiA402_Init(void)
             case 0x607D:
                 pDiCEntry->pVarPtr = &LocalAxes[AxisCnt].Objects.objSoftwarePositionLimit;
                 break;
+            case 0x6081:
+                pDiCEntry->pVarPtr = &LocalAxes[AxisCnt].Objects.objProfileVelocity;
+                break;
             case 0x6085:
                 pDiCEntry->pVarPtr = &LocalAxes[AxisCnt].Objects.objQuickStopDeclaration;
+                break;
+            case 0x6098:
+                pDiCEntry->pVarPtr = &LocalAxes[AxisCnt].Objects.objHomingMethod;
+                break;
+            case 0x60B2:
+                pDiCEntry->pVarPtr = &LocalAxes[AxisCnt].Objects.objTorqueOffset;
                 break;
             case 0x60C2:
                 pDiCEntry->pVarPtr = &LocalAxes[AxisCnt].Objects.objInterpolationTimePeriod;

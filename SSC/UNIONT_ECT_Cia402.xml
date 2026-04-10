@@ -15,7 +15,7 @@
 		</Groups>
 		<Devices>
 			<Device Physics="YY">
-				<Type ProductCode="#x00000000" RevisionNo="#x0">UNIONT_Cia402</Type>
+				<Type ProductCode="#x00000000" RevisionNo="#x26041000">UNIONT_Cia402</Type>
 				<Name>UNIONT_Cia402</Name>
 				<Info>
 					<StateMachine>
@@ -748,7 +748,7 @@
 									<SubItem>
 										<Name>Revision Number</Name>
 										<Info>
-											<DefaultData>26040901</DefaultData>
+											<DefaultData>26041000</DefaultData>
 										</Info>
 									</SubItem>
 									<SubItem>
@@ -1405,6 +1405,16 @@
 								</Flags>
 							</Object>
 							<Object>
+								<Index DependOnSlot="true">#x6072</Index>
+								<Name>Max Torque</Name>
+								<Type>UINT</Type>
+								<BitSize>16</BitSize>
+								<Flags>
+									<Access>rw</Access>
+									<PdoMapping>R</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
 								<Index DependOnSlot="true">#x6077</Index>
 								<Name>Torque actual value</Name>
 								<Type>INT</Type>
@@ -1441,6 +1451,16 @@
 								</Flags>
 							</Object>
 							<Object>
+								<Index DependOnSlot="true">#x6081</Index>
+								<Name>Profile Velocity</Name>
+								<Type>UDINT</Type>
+								<BitSize>32</BitSize>
+								<Flags>
+									<Access>rw</Access>
+									<PdoMapping>R</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
 								<Index DependOnSlot="true">#x6085</Index>
 								<Name>Quick stop deceleration</Name>
 								<Type>UDINT</Type>
@@ -1448,6 +1468,26 @@
 								<Flags>
 									<Access>rw</Access>
 									<PdoMapping>r</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
+								<Index DependOnSlot="true">#x6098</Index>
+								<Name>Homing Method</Name>
+								<Type>SINT</Type>
+								<BitSize>8</BitSize>
+								<Flags>
+									<Access>rw</Access>
+									<PdoMapping>R</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
+								<Index DependOnSlot="true">#x60B2</Index>
+								<Name>Torque Offset</Name>
+								<Type>INT</Type>
+								<BitSize>16</BitSize>
+								<Flags>
+									<Access>rw</Access>
+									<PdoMapping>R</PdoMapping>
 								</Flags>
 							</Object>
 							<Object>
@@ -1762,6 +1802,16 @@
 								</Flags>
 							</Object>
 							<Object>
+								<Index DependOnSlot="true">#x6072</Index>
+								<Name>Max Torque</Name>
+								<Type>UINT</Type>
+								<BitSize>16</BitSize>
+								<Flags>
+									<Access>rw</Access>
+									<PdoMapping>R</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
 								<Index DependOnSlot="true">#x6077</Index>
 								<Name>Torque actual value</Name>
 								<Type>INT</Type>
@@ -1798,6 +1848,16 @@
 								</Flags>
 							</Object>
 							<Object>
+								<Index DependOnSlot="true">#x6081</Index>
+								<Name>Profile Velocity</Name>
+								<Type>UDINT</Type>
+								<BitSize>32</BitSize>
+								<Flags>
+									<Access>rw</Access>
+									<PdoMapping>R</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
 								<Index DependOnSlot="true">#x6085</Index>
 								<Name>Quick stop deceleration</Name>
 								<Type>UDINT</Type>
@@ -1805,6 +1865,26 @@
 								<Flags>
 									<Access>rw</Access>
 									<PdoMapping>r</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
+								<Index DependOnSlot="true">#x6098</Index>
+								<Name>Homing Method</Name>
+								<Type>SINT</Type>
+								<BitSize>8</BitSize>
+								<Flags>
+									<Access>rw</Access>
+									<PdoMapping>R</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
+								<Index DependOnSlot="true">#x60B2</Index>
+								<Name>Torque Offset</Name>
+								<Type>INT</Type>
+								<BitSize>16</BitSize>
+								<Flags>
+									<Access>rw</Access>
+									<PdoMapping>R</PdoMapping>
 								</Flags>
 							</Object>
 							<Object>
@@ -2119,6 +2199,16 @@
 								</Flags>
 							</Object>
 							<Object>
+								<Index DependOnSlot="true">#x6072</Index>
+								<Name>Max Torque</Name>
+								<Type>UINT</Type>
+								<BitSize>16</BitSize>
+								<Flags>
+									<Access>rw</Access>
+									<PdoMapping>R</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
 								<Index DependOnSlot="true">#x6077</Index>
 								<Name>Torque actual value</Name>
 								<Type>INT</Type>
@@ -2155,6 +2245,16 @@
 								</Flags>
 							</Object>
 							<Object>
+								<Index DependOnSlot="true">#x6081</Index>
+								<Name>Profile Velocity</Name>
+								<Type>UDINT</Type>
+								<BitSize>32</BitSize>
+								<Flags>
+									<Access>rw</Access>
+									<PdoMapping>R</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
 								<Index DependOnSlot="true">#x6085</Index>
 								<Name>Quick stop deceleration</Name>
 								<Type>UDINT</Type>
@@ -2162,6 +2262,26 @@
 								<Flags>
 									<Access>rw</Access>
 									<PdoMapping>r</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
+								<Index DependOnSlot="true">#x6098</Index>
+								<Name>Homing Method</Name>
+								<Type>SINT</Type>
+								<BitSize>8</BitSize>
+								<Flags>
+									<Access>rw</Access>
+									<PdoMapping>R</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
+								<Index DependOnSlot="true">#x60B2</Index>
+								<Name>Torque Offset</Name>
+								<Type>INT</Type>
+								<BitSize>16</BitSize>
+								<Flags>
+									<Access>rw</Access>
+									<PdoMapping>R</PdoMapping>
 								</Flags>
 							</Object>
 							<Object>
