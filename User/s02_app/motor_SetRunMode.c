@@ -139,7 +139,7 @@ void Motor0_SetRunMode()
 
 
       break;
-    case  1://对齐电角度
+    case  1://对齐电角度，触发式
       Set_CtrlMode = VPos;
       Set_Ud = 322;
 
@@ -245,23 +245,45 @@ void EleAngle_Zero_Align(void)
 }
 
 
-void Motor_SetCsvTarget(int32_t TargetVelocity)
+
+void Motor_SetPpTarget(int32_t TargetPosition)
+{
+  Set_CtrlMode = FOC_POS;
+  Set_MechPos =  (float)(TargetPosition)/524288.0f;//Q19转float，即0~1为0~2pi或0~360的物理位置
+}
+void Motor_SetPvTarget(int32_t TargetVelocity)
 {
   // Set_CtrlMode = FOC_SPEED;
   Set_Spd = TargetVelocity;
 }
+void Motor_SetPtTarget(int32_t TargetTorque)
+{
+  // Set_CtrlMode = FOC_TORQUE;
+  Set_Iq = TargetTorque;
+}
 void Motor_SetCspTarget(int32_t TargetPosition)
 {
-   Set_CtrlMode = FOC_POS;
-  Set_MechPos =  (float)(TargetPosition)/524288.0f;//10000:1，目前暂定为Q0f格式即0~1为0~2pi或0~360有符号形
+  Set_CtrlMode = FOC_POS;
+  Set_MechPos =  (float)(TargetPosition)/524288.0f;//Q19转float，即0~1为0~2pi或0~360的物理位置
+}
+void Motor_SetCsvTarget(int32_t TargetVelocity)
+{
+   Set_CtrlMode = FOC_SPEED;
+  Set_Spd = TargetVelocity;
+}
+void Motor_SetCstTarget(int32_t TargetTorque)
+{
+  // Set_CtrlMode = FOC_TORQUE;
+  Set_Iq = TargetTorque;
 }
 
-void Motor_CommandStop()
+uint8_t Motor_CommandStop()
 {
   if(Motor0_stcRunPar.u8Status == MOTOR_RUNNING)
   {
       Set_RunMode = 2;//进入停机模式(自由停机)
   }
+  return Motor0_stcRunPar.u8Status == MOTOR_STOP;
 }
 
 

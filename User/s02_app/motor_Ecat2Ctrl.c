@@ -1,5 +1,5 @@
 #include "h02_app\motor_Ecat2Ctrl.h"
-
+#include "SSC\Src\cia402appl.h"
 
 /////////////////////////////////////////////////////////////////////////////////////////
 /**YQY.030035——260403
@@ -8,8 +8,10 @@
 *////////////////////////////////////////////////////////////////////////////////////////
 void CiA402_RealMotionControl(TCiA402Axis *axis)
 {
+    //需改成切换模式时先停机复位初始化后再传回当前模式，目前直接传回设置的模式
     axis->Objects.objModesOfOperationDisplay = axis->Objects.objModesOfOperation;
 
+    //还没有抱闸，先放着
     // Motor_SetBrake(axis->bBrakeApplied);
     // Motor_SetPowerStage(axis->bHighLevelPowerApplied);
 
@@ -19,7 +21,27 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
         !axis->bBrakeApplied)
     {        
         switch(axis->Objects.objModesOfOperationDisplay)
-        {
+        {        
+        case NO_MODE:
+          Motor_CommandStop();
+            break;
+
+        // case PROFILE_POSITION_MODE:
+        //     Motor_SetPtpTarget(axis->Objects.objTargetPosition);
+        //     break;
+
+        // case VELOCITY_MODE:
+        //     Motor_SetVlTarget(axis->Objects.objTargetVelocity);
+        //     break;    
+
+        // case PROFILE_VELOCITY_MODE:
+        //     Motor_SetPvTarget(axis->Objects.objTargetVelocity);
+        //     break;
+
+        // case PROFILE_TORQUE_MODE:
+        //     Motor_SetTqTarget(axis->Objects.objTargetTorqueValue);
+        //     break;        
+            
         case CYCLIC_SYNC_POSITION_MODE:
             Motor_SetCspTarget(axis->Objects.objTargetPosition);
             break;
@@ -28,6 +50,10 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
             Motor_SetCsvTarget(axis->Objects.objTargetVelocity);
             break;
 
+//        case CYCLIC_SYNC_TORQUE_MODE:
+//            Motor_SetCstTarget(axis->Objects.objTargetTorqueValue);
+//            break;
+            
         default:
             Motor_CommandStop();
             break;
@@ -41,7 +67,7 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
     axis->Objects.objPositionActualValue = Motor_GetPosition();
     axis->Objects.objVelocityActualValue = Motor_GetVelocity();
     axis->Objects.objTorqueActualValue   = Motor_GetTorque();
-//    axis->Objects.objCurrentActualValue  = axis->Objects.objTargetTorqueValue;//测试用
+    axis->Objects.objCurrentActualValue  = Motor_GetCurrent();
 
     if (Motor_IsTargetReached())
         axis->Objects.objStatusWord |= STATUSWORD_TARGET_REACHED;
@@ -104,7 +130,7 @@ void Motor0_ECAT_Send_PARA()
   
 }
 
-
+//不需要了，cia402自带状态机已有仅需判断0x6040是否为0x0F即可
 //表1-CiA402 状态切换			控制字6040h	状态字6041h
 // 序号	条件	动作		bit0~bit9
 // 0	上电后或复位后自动执行	驱动器自检和初始化	自然过度，无需控制指令	0x0040

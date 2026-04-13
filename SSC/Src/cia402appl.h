@@ -117,7 +117,7 @@ V5.01 : Start file change log
 #define NO_MODE                     0 /**< \brief No mode*/
 #define PROFILE_POSITION_MODE       1 /**< \brief Position Profile mode*/
 #define VELOCITY_MODE               2 /**< \brief Velocity mode*/
-#define PROFILE_VELOCITY_MOCE       3 /**< \brief Velocity Profile mode*/
+#define PROFILE_VELOCITY_MODE       3 /**< \brief Velocity Profile mode*/
 #define PROFILE_TORQUE_MODE         4 /**< \brief Torque Profile mode*/
 //5 reserved                          
 #define HOMING_MODE                 6 /**< \brief Homing mode*/

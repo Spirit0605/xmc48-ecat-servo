@@ -27,9 +27,11 @@
 /*****************************************************************************/
 #define Motor_GetPosition() (Motor0_stcAngleSensor.i32MechAngleValue)   //获取机械位置
 #define Motor_GetVelocity() (Motor0_stcRunPar.i32SpdRpmLpf) //rpm直发
-#define Motor_GetTorque() (Motor0_stcIdq.i32Q8_Xq ) //Iq还需要根据电机转矩常数等参数进行物理量的换算
+#define Motor_GetTorque() (Motor0_stcIdq.i32Q8_Xq * 1) //Iq还需要根据电机转矩常数等参数进行物理量的换算
+#define Motor_GetCurrent() (CV0_stcLimit.i32Q8_IsUse ) //电流有效值Q8格式
 #define Motor_IsTargetReached() (1)   //需要根据实际的误差值百分比，情况进行判断
 #define Motor_HasFault() (Motor0_stcRunPar.u32ErrorType != 0)   
+
 #define Motor_MapFaultToCia402() (Motor0_stcRunPar.u32ErrorType) //需要根据实际错误类型进行映射
 /*****************************************************************************/
 /* Global type definitions ('typedef')                                       */
