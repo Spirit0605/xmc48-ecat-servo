@@ -118,7 +118,6 @@ __RAM_FUNC void Pid_Inc(int32_t Error, stc_pid_t *pstcPid, uint8_t Qn)
 	int32_t i32_Temp;
 
 	pstcPid->i32_E0 = Error;
-	pstcPid->i32_Pout = (pstcPid->i32_E0 - pstcPid->i32_E1) * pstcPid->i32QN_Kp;
 	if(pstcPid->i32_E0 > pstcPid->i32_E0Max)
 	{
 		pstcPid->i32_E0 = pstcPid->i32_E0Max;
@@ -127,6 +126,7 @@ __RAM_FUNC void Pid_Inc(int32_t Error, stc_pid_t *pstcPid, uint8_t Qn)
 	{
 		pstcPid->i32_E0 = pstcPid->i32_E0Min;
 	}
+	pstcPid->i32_Pout = (pstcPid->i32_E0 - pstcPid->i32_E1) * pstcPid->i32QN_Kp;
 	pstcPid->i32_Iout = pstcPid->i32_E0 *pstcPid->i32QN_Ki;
 	pstcPid->i32QN_Iout +=(pstcPid->i32_Pout + pstcPid->i32_Iout);
 	i32_Temp = pstcPid->i32QN_Iout >> Qn;

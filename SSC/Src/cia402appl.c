@@ -701,6 +701,7 @@ BOOL CiA402_TransitionAction(INT16 Characteristic,TCiA402Axis *pCiA402Axis)
  \brief check if a state transition is pending and pass desired ramp-code to CiA402TransitionAction()
  \brief if this functions returns true the state transition is finished.
 *////////////////////////////////////////////////////////////////////////////////////////
+uint16_t CIA402_Debug_Close = 1;//临时使用的YQY.030035_260414
 void CiA402_Application(TCiA402Axis *pCiA402Axis)
 {
     /*clear "Drive follows the command value" flag if the target values from the master overwritten by the local application*/
@@ -804,10 +805,16 @@ void CiA402_Application(TCiA402Axis *pCiA402Axis)
         && ((pCiA402Axis->Objects.objSupportedDriveModes >> (pCiA402Axis->Objects.objModesOfOperation - 1)) & 0x1)) //Mode of Operation (0x6060) - 1 specifies the Bit within Supported Drive Modes (0x6502)
     {
         // CiA402_DummyMotionControl(pCiA402Axis);
+        if(CIA402_Debug_Close)
         CiA402_RealMotionControl(pCiA402Axis);
     }
 
-
+    //防止切换模式后模式没有正确归零
+    if(pCiA402Axis->i16State != STATE_OPERATION_ENABLED && CIA402_Debug_Close)
+    {
+        /*clear target values if the drive is not in operation enabled state*/
+        Motor_CommandStop();
+    }
 
 }
 
@@ -1245,9 +1252,10 @@ UINT16 APPL_GenerateMapping(UINT16* pInputSize,UINT16* pOutputSize)
         switch ((sRxPDOassign.aEntries[PDOAssignEntryCnt] & 0x000F))    //mask Axis type (supported modes)
         {
             case 0:
-                /*drive mode supported    csv(cyclic sync velocity) : bit 8
+                /*drive mode supported  cst(cyclic sync torque) : bit 9
+                                        csv(cyclic sync velocity) : bit 8
                                         csp (cyclic sync position) : bit 7*/
-                LocalAxes[PDOAssignEntryCnt].Objects.objSupportedDriveModes = 0x180;
+                LocalAxes[PDOAssignEntryCnt].Objects.objSupportedDriveModes = 0x380;
                 for(u16cnt =0 ; u16cnt < LocalAxes[PDOAssignEntryCnt].Objects.sRxPDOMap0.u16SubIndex0;u16cnt++)
                 {
                     OutputSize +=(UINT16)(LocalAxes[PDOAssignEntryCnt].Objects.sRxPDOMap0.aEntries[u16cnt] & 0xFF);

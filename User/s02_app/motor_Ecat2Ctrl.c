@@ -11,6 +11,7 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
     //需改成切换模式时先停机复位初始化后再传回当前模式，目前直接传回设置的模式
     axis->Objects.objModesOfOperationDisplay = axis->Objects.objModesOfOperation;
 
+    int32_t Iq_offset;
     //还没有抱闸，先放着
     // Motor_SetBrake(axis->bBrakeApplied);
     // Motor_SetPowerStage(axis->bHighLevelPowerApplied);
@@ -50,9 +51,25 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
             Motor_SetCsvTarget(axis->Objects.objTargetVelocity);
             break;
 
-//        case CYCLIC_SYNC_TORQUE_MODE:
-//            Motor_SetCstTarget(axis->Objects.objTargetTorqueValue);
-//            break;
+        case CYCLIC_SYNC_TORQUE_MODE:
+            int32_t Iq_target = (axis->Objects.objTargetTorqueValue/ Iq2Torque_Factor) ;
+            //判断补偿极性
+            Iq_offset = (Iq_target > 0)? axis->Objects.objTorqueOffset : -axis->Objects.objTorqueOffset;
+            Iq_offset /= Iq2Torque_Factor;
+            Iq_offset = (abs(Iq_target) > abs(Iq_offset))? Iq_offset : 0; //当目标转矩小于补偿值时，不进行补偿，防止过度补偿反向
+            //判断补偿死区
+            Iq_target += Iq_offset;
+
+            // ui_M0_f32CloseLoopIpeakMaxA = Qn_Qm(axis->Objects.objMaxTorque / Iq2Torque_Factor,8,0);
+            ui_M0_f32CloseLoopIpeakMaxA = (float)(axis->Objects.objMaxTorque / Iq2Torque_Factor)/256.0f;//Q8转float
+            Motor0_stcPidQ12_IqReg.i32_E0Max = Q8(ui_M0_f32CloseLoopIpeakMaxA);
+            Motor0_stcPidQ12_IqReg.i32_E0Min = Q8(-ui_M0_f32CloseLoopIpeakMaxA);
+            
+            Iq_target = (Iq_target > Motor0_stcPidQ12_IqReg.i32_E0Max)? Motor0_stcPidQ12_IqReg.i32_E0Max: Iq_target;
+            Iq_target = (Iq_target < Motor0_stcPidQ12_IqReg.i32_E0Min)? Motor0_stcPidQ12_IqReg.i32_E0Min: Iq_target;
+            
+            Motor_SetCstTarget(Iq_target);
+            break;
             
         default:
             Motor_CommandStop();

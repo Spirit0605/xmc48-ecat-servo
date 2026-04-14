@@ -61,6 +61,7 @@ extern float   ui_M0_f32AdcSingleShuntTrigOffsetUs;
 /*******************************************************************************
  * current limitation
  ******************************************************************************/
+extern float ui_M0_f32CloseLoopIpeakMaxA;
 extern float ui_M0_f32CloseLoopIsMaxA;
 extern float ui_M0_f32StartupIsMaxA;
 

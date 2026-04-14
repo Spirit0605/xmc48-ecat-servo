@@ -18,6 +18,9 @@
 #include "h03_user\isr.h"
 #include "h02_app\angle_sensor.h"
 
+#include "h02_app\motor_Ecat2Ctrl.h"
+#include "SSC\Src\cia402appl.h"
+
 CONTROL_MOTOR_TYPE_ENUM Set_CtrlMode = NONE_MODE;
 
 //stc_motor_ctrl_t Motor0_stcCtrlPar = {0};
@@ -43,7 +46,40 @@ float Set_MechPos = 0;//Q19格式一圈为2^19 = 524288
 *////////////////////////////////////////////////////////////////////////////////////////
 void Motor0_SetCtrlMode()
 {
-  if(Motor0_stcRunPar.u32ErrorType != 0)
+  // static uint8_t Last_CtrlMode = 0,CtrlModeChangedFlag = 0;
+  // //当模式切换时，先停机复位初始化后再传回当前模式，目前直接传回设置的模式
+  // //①判断模式切换，NONE_MODE与其他模式互相切换不判定为模式切换，其他模式之间切换才判定为模式切换
+  // if( Set_CtrlMode != NONE_MODE && Set_CtrlMode != Last_CtrlMode )
+  // {
+  //   Last_CtrlMode = Set_CtrlMode;
+  //   CtrlModeChangedFlag = 1;
+  // }
+  // else
+  // {
+  //   CtrlModeChangedFlag = 0;
+  // }
+  // //②若模式切换了，先停机复位初始化
+  // if(CtrlModeChangedFlag)
+  // {
+  //   Motor_CommandStop();
+  // }
+  // else 
+  // {
+  //   //模式没有切换，j记录上次模式
+  //   Last_CtrlMode = Set_CtrlMode;
+  
+  // }
+  // //③判断停机完成后再传回当前模式
+  // if(Motor0_stcRunPar.u8Status == MOTOR_STOP)
+  // {
+  //   //停机完成，传回当前模式
+  //   Set_CtrlMode = Last_CtrlMode;
+  // }
+
+
+  //故障停机处理
+  if(Motor0_stcRunPar.u32ErrorType != 0 )
+//     ||(LocalAxes[0].i16State != STATE_OPERATION_ENABLED))
     Set_CtrlMode = NONE_MODE;
   
   if(Set_CtrlMode != NONE_MODE )
@@ -253,12 +289,12 @@ void Motor_SetPpTarget(int32_t TargetPosition)
 }
 void Motor_SetPvTarget(int32_t TargetVelocity)
 {
-  // Set_CtrlMode = FOC_SPEED;
+  Set_CtrlMode = FOC_SPEED;
   Set_Spd = TargetVelocity;
 }
 void Motor_SetPtTarget(int32_t TargetTorque)
 {
-  // Set_CtrlMode = FOC_TORQUE;
+  Set_CtrlMode = FOC_TORQUE;
   Set_Iq = TargetTorque;
 }
 void Motor_SetCspTarget(int32_t TargetPosition)
@@ -273,7 +309,7 @@ void Motor_SetCsvTarget(int32_t TargetVelocity)
 }
 void Motor_SetCstTarget(int32_t TargetTorque)
 {
-  // Set_CtrlMode = FOC_TORQUE;
+  Set_CtrlMode = FOC_TORQUE;
   Set_Iq = TargetTorque;
 }
 
