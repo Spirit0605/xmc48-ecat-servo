@@ -449,8 +449,8 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
         
 //get angle from MU200&MU128
           if(Motor0_stcRunPar.i32Q0_Vbus > 20){            
-            MU200 = AngleSensorMU200_Read();
-            MU128 = AngleSensorMU128_Read();          
+            MU200 = 524287- AngleSensorMU200_Read();
+            MU128 = 524287- AngleSensorMU128_Read();          
           }
 
         Motor0_stcAngleSensor.i32AngleSensorValue = MU200>>4; //原19BIT转15BIT
@@ -540,6 +540,7 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 			  Svm_Calc_hwDiv(&Motor0_stcSvmCalc);
 			#else
 			  Svm_Calc(&Motor0_stcSvmCalc);
+//			   SVPWM(&Motor0_stcSvmCalc);
 			#endif
 			Motor0_stcSvmGen.i16Aon = Motor0_stcSvmCalc.u16Uon;
 			Motor0_stcSvmGen.i16Bon = Motor0_stcSvmCalc.u16Von;

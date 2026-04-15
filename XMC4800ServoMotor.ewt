@@ -3103,9 +3103,6 @@
                 <name>$PROJ_DIR$\User\h02_app\position_set.h</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\User\h02_app\position_set.h</name>
-            </file>
-            <file>
                 <name>$PROJ_DIR$\User\h02_app\power_speed_limitation.h</name>
             </file>
             <file>
@@ -3146,6 +3143,9 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\User\s01_module\pid.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\User\s01_module\svpwm.c</name>
             </file>
         </group>
         <group>

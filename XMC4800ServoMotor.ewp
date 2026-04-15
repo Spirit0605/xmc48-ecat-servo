@@ -5208,6 +5208,9 @@
             <file>
                 <name>$PROJ_DIR$\User\s01_module\pid.c</name>
             </file>
+            <file>
+                <name>$PROJ_DIR$\User\s01_module\svpwm.c</name>
+            </file>
         </group>
         <group>
             <name>s02_app</name>

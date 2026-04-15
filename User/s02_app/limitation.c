@@ -53,6 +53,17 @@ stc_limit_t CV0_stcLimit;
  * - 控制ID、IQ PI输出幅值，防止过压/过流导致饱和或失速
  * - 采用一阶低通滤波(滤波器函数依赖于H01模块)
  */
+ /**
+********************************************************************************
+** \brief: calculate motor phase RMS current: CV1_stcLimit.i32Q8_IsUse
+*******************************************************************************/
+static inline void IsUse_calc(void)
+{
+    int32_t Id_SQ = (CV0_stcLimit.i32Q8_Idf>>2)*(CV0_stcLimit.i32Q8_Idf>>2); //Q12
+    int32_t Iq_SQ = (CV0_stcLimit.i32Q8_Iqf>>2)*(CV0_stcLimit.i32Q8_Iqf>>2); //Q12
+    int32_t Is_SQ = Id_SQ+Iq_SQ;
+    CV0_stcLimit.i32Q8_IsUse = (((Math_Sqrt(Is_SQ))<<2)*Q8(0.707))>>8;
+}
 /**
 ********************************************************************************
 ** \brief FOC dq volage and current limitation. execute in 1ms timer
@@ -117,7 +128,10 @@ void CV0_LimitCtrl(void)
 	i32Temp2 = (CV0_stcLimit.i32Q8_Idf >> 4) * CV0_stcLimit.i32Q8_Idf; // Q12
 	i32Temp0 = i32Temp1 - i32Temp2;
 	CV0_stcLimit.i32Q8_IqMax = Math_Sqrt(i32Temp0)<<2; // Q8
+
+	IsUse_calc(); // 计算实际使用的电流幅值，供监控或其他功能使用
 }
+
 
 /**
 ********************************************************************************

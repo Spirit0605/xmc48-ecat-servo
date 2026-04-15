@@ -110,4 +110,6 @@ extern __RAM_FUNC void Svm_Calc(stc_svm_calc_t *obj);
 extern int8_t Svm_InitCalc_hwDiv(stc_svm_cfg_t *cfg, stc_svm_calc_t *obj);
 extern __RAM_FUNC void Svm_Calc_hwDiv(stc_svm_calc_t *obj);
 
+extern __RAM_FUNC void SVPWM(stc_svm_calc_t *SvmCalc);
+
 #endif
