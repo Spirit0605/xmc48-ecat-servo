@@ -62,14 +62,14 @@
 #define ADC_GRP_VDC_NUM     VADC1_GROUP_NUM
 #define ADC_VDC_GAIN		31.3f//for Vbus
 
-#define ADC_CH_VSP    		7 	// P2.5, G1.CH7  
-#define ADC_GRP_VSP   		VADC1_GROUP_PTR
-#define ADC_GRP_VSP_NUM     VADC1_GROUP_NUM
+// #define ADC_CH_VSP    		7 	// P2.5, G1.CH7  
+// #define ADC_GRP_VSP   		VADC1_GROUP_PTR
+// #define ADC_GRP_VSP_NUM     VADC1_GROUP_NUM
 
-/*#define ADC_CH_BOARD_TEMP    		4 	// P15.4, G2.CH4  
+#define ADC_CH_BOARD_TEMP    		4 	// P15.4, G2.CH4  
 #define ADC_GRP_BOARD_TEMP   	   VADC2_GROUP_PTR
 #define ADC_GRP_BOARD_TEMP_NUM     VADC2_GROUP_NUM
-
+/*
 #define ADC_CH_MOTOR_TEMP    		7 	// P15.15, G3.CH7  
 #define ADC_GRP_MOTOR_TEMP   	   VADC3_GROUP_PTR
 #define ADC_GRP_MOTOR_TEMP_NUM     VADC3_GROUP_NUM*/

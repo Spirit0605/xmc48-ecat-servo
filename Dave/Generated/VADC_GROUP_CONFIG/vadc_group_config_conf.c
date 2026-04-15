@@ -774,7 +774,7 @@ static const XMC_VADC_GROUP_CLASS_t VADC2_iclass_1 =
 #define VADC2_ICLASS_1 (1U)
 
 #define VADC2_SCAN_CHANNELS (1U)
-
+#define VADC2_BACKGROUD_SCAN_CHANNELS (16U)
 
 /* Applicable only for sync operation.*/
 #define VADC2_MASTER_GROUP_PTR ((XMC_VADC_GROUP_t*)(void*) VADC_G0)
@@ -795,6 +795,8 @@ VADC_GROUP_CONFIG_STATUS_t VADC2_Init(void)
   XMC_VADC_GROUP_ScanSetGatingMode(VADC2_GROUP_PTR, (XMC_VADC_GATEMODE_t) XMC_VADC_GATEMODE_IGNORE);
   XMC_VADC_GROUP_ScanSetReqSrcEventInterruptNode(VADC2_GROUP_PTR, (XMC_VADC_SR_t) XMC_VADC_SR_GROUP_SR0);
    
+  
+
   
   XMC_VADC_GROUP_InputClassInit(VADC2_GROUP_PTR, 
                                 VADC2_iclass_0, 
@@ -864,7 +866,10 @@ VADC_GROUP_CONFIG_STATUS_t VADC2_Init(void)
   
   
 
-  
+  /* Insert channels in to the background request sources*/
+  XMC_VADC_GLOBAL_BackgndAddMultipleChannels(VADC2_MODULE_PTR,
+                                             VADC2_GROUP_NUM,
+                                             VADC2_BACKGROUD_SCAN_CHANNELS);
   /* Insert channels in to the scan request sources*/
   XMC_VADC_GROUP_ScanAddMultipleChannels(VADC2_GROUP_PTR, VADC2_SCAN_CHANNELS); 
   

@@ -165,8 +165,8 @@ void Timer0_Event(void)
 			}
         }
 		
-		Protect_IpmTemperature(0, &Motor0_stcProtectIpmTemp);
-		//Uart_Protect();
+		Protect_IpmTemperature1(Adc_i16RsltOfAdc[ADC_GRP_BOARD_TEMP_NUM][ADC_CH_BOARD_TEMP], &Motor0_stcProtectIpmTemp);
+
 		DemoRun();
 
 	}

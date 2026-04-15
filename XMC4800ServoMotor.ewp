@@ -5239,6 +5239,9 @@
                 <name>$PROJ_DIR$\User\s02_app\power_speed_limitation.c</name>
             </file>
             <file>
+                <name>$PROJ_DIR$\User\s02_app\protect.c</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\User\s02_app\speed_set.c</name>
             </file>
             <file>

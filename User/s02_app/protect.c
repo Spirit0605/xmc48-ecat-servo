@@ -46,7 +46,7 @@
 /*****************************************************************************/
 /* Local variable definitions ('static')                                     */
 /*****************************************************************************/
-const uint16_t NTC_table[35]=	 // IPM NTC table
+const uint16_t Board_NTC_table[35]=	 // IPM NTC table
 {
     638,  774,  923,  1085,  1358, // 0~20
     1568, 1788, 2000,  2208,  2396, // 25~45
@@ -76,7 +76,7 @@ const uint16_t NTC_table[35]=	 // IPM NTC table
 ** \param [in] pstc: dc protect structure
 ** \retval	 Motor0_stcRunPar.u32ErrorType
 *******************************************************************************/
-__RAM_FUNC void Protect_DcVoltage(uint16_t u16DCVoltageV, stc_ProtectDcVoltage_t* pstc)
+__RAM_FUNC void Protect_DcVoltage0(uint16_t u16DCVoltageV, stc_ProtectDcVoltage_t* pstc)
 {
 	/* power on delay a time */
 	if(pstc->u16PowerOnDelayMs != 0)
@@ -183,7 +183,7 @@ __RAM_FUNC void Protect_DcVoltage(uint16_t u16DCVoltageV, stc_ProtectDcVoltage_t
 ** \param [in] pstc: software over current structure
 ** \retval	 Motor0_stcRunPar.u32ErrorType
 *******************************************************************************/
-__RAM_FUNC void Protect_SwOverCurrent(stc_uvw_t stcIuvw, stc_ProtectOC_t* pstc)
+__RAM_FUNC void Protect_SwOverCurrent0(stc_uvw_t stcIuvw, stc_ProtectOC_t* pstc)
 {
 	if ((stcIuvw.i32Q8_Xu > pstc->i32Q8_CurrentMaxA)  \
 		|| (stcIuvw.i32Q8_Xv > pstc->i32Q8_CurrentMaxA) \
@@ -221,7 +221,7 @@ __RAM_FUNC void Protect_SwOverCurrent(stc_uvw_t stcIuvw, stc_ProtectOC_t* pstc)
 ** \param [in] pstc: software over current structure
 ** \retval	 Motor0_stcRunPar.u32ErrorType
 *******************************************************************************/
-__RAM_FUNC void Protect_SwOverAverCurrent(stc_dq_t stc_Idq, stc_ProtectOC_t* pstc)
+__RAM_FUNC void Protect_SwOverAverCurrent0(stc_dq_t stc_Idq, stc_ProtectOC_t* pstc)
 {
 	if(pstc->u16AverCurrentCnt1 < pstc->u16AverCurrentCntRef1)//cnt 50ms sum Iq current
 	{
@@ -269,7 +269,7 @@ __RAM_FUNC void Protect_SwOverAverCurrent(stc_dq_t stc_Idq, stc_ProtectOC_t* pst
 ** \param [in] pstc: software over current structure
 ** \retval	 Motor0_stcRunPar.u32ErrorType
 *******************************************************************************/
-void Protect_OverCurrentErrorClear(stc_ProtectOC_t* pstc)
+void Protect_OverCurrentErrorClear0(stc_ProtectOC_t* pstc)
 {
 	if(ui_M0_u8FaultClearEn == FALSE) return; //don't clear error
 
@@ -337,7 +337,7 @@ void Protect_OverCurrentErrorClear(stc_ProtectOC_t* pstc)
 ** \param [in] pstc: lock rotor control structure
 ** \retval	 Motor0_stcRunPar.u32ErrorType
 *******************************************************************************/
-__RAM_FUNC void Protect_LockRotor(int32_t i32SpdInput, int32_t i32Edf, int32_t i32Eqf, stc_ProtectLock_t* pstc)
+__RAM_FUNC void Protect_LockRotor0(int32_t i32SpdInput, int32_t i32Edf, int32_t i32Eqf, stc_ProtectLock_t* pstc)
 {
 #if 1
     uint32_t chip_id=0;  
@@ -451,7 +451,7 @@ __RAM_FUNC void Protect_LockRotor(int32_t i32SpdInput, int32_t i32Edf, int32_t i
 ** \param [in] pstc: lock rotor control structure
 ** \retval	 Motor0_stcRunPar.u32ErrorType
 *******************************************************************************/
-void Protect_LockRotorErrorClear(stc_ProtectLock_t * pstc)
+void Protect_LockRotorErrorClear0(stc_ProtectLock_t * pstc)
 {
 	if(ui_M0_u8FaultClearEn == FALSE) return; //don't clear error
 
@@ -512,8 +512,7 @@ void Protect_LockRotorErrorClear(stc_ProtectLock_t * pstc)
 ** \param [in] pstc: lose phase control structure
 ** \retval	 Motor0_stcRunPar.u32ErrorType
 *******************************************************************************/
-int32_t temp_UV, temp_UW;
-__RAM_FUNC void Protect_LosePhase(stc_uvw_t stcIuvw, int32_t i32Q8_IqRef, stc_ProtectLosePhase_t* pstc)
+__RAM_FUNC void Protect_LosePhase0(stc_uvw_t stcIuvw, int32_t i32Q8_IqRef, stc_ProtectLosePhase_t* pstc)
 {  
 	int32_t temp0;
 	int32_t temp1;
@@ -598,7 +597,7 @@ __RAM_FUNC void Protect_LosePhase(stc_uvw_t stcIuvw, int32_t i32Q8_IqRef, stc_Pr
 ** \param [in] pstc: lose phase protect structure
 ** \retval	 Motor0_stcRunPar.u32ErrorType
 *******************************************************************************/
-void Protect_LosePhaseErrorClear(stc_ProtectLosePhase_t* pstc) //5ms timer
+void Protect_LosePhaseErrorClear0(stc_ProtectLosePhase_t* pstc) //5ms timer
 {
 	if(ui_M0_u8FaultClearEn == FALSE) return; //don't clear error
 
@@ -647,8 +646,8 @@ void Protect_LosePhaseErrorClear(stc_ProtectLosePhase_t* pstc) //5ms timer
 ********************************************************************************
 ** \brief IPM temperature protect: function execute in 50ms timer
 **        1. filter IPM NTC AD
-**        2. find the dedicate temperature from NTC_table[]
-**        3. user should first define the NTC_table[] based on IPM user manual
+**        2. find the dedicate temperature from Board_NTC_table[]
+**        3. user should first define the Board_NTC_table[] based on IPM user manual
 **        4. temperature is calculated by piecewise linner function 
 **        5. protect temperature threshold is defined in customer_interface.c file
 **
@@ -656,9 +655,9 @@ void Protect_LosePhaseErrorClear(stc_ProtectLosePhase_t* pstc) //5ms timer
 ** \param [in] pstc: IPM temperature protect structure
 ** \retval	 Motor0_stcRunPar.u32ErrorType, IPM temperature: i16Temperature
 *******************************************************************************/
-void Protect_IpmTemperature(int16_t i32IpmTempAd, stc_ProtectIpm_t* pstc)
+void Protect_IpmTemperature1(int16_t i32IpmTempAd, stc_ProtectIpm_t* pstc)
 {
-	if(pstc->u8En == 0) return;
+    if(i32IpmTempAd == 0) return;
 	
 	if(pstc->i32TempAdLpf == 0)
 	{
@@ -670,7 +669,7 @@ void Protect_IpmTemperature(int16_t i32IpmTempAd, stc_ProtectIpm_t* pstc)
 	uint8_t i;
 	for(i=0; i<= 25;)
 	{
-		if(pstc->i32TempAdLpf < NTC_table[i]) i++;
+		if(pstc->i32TempAdLpf > Board_NTC_table[i]) i++;
 		else break;
 	}
 	if(i == 0 || i == 25)
@@ -679,9 +678,11 @@ void Protect_IpmTemperature(int16_t i32IpmTempAd, stc_ProtectIpm_t* pstc)
 	}
 	else
 	{
-		pstc->i16Temperature = (i*5)-(((pstc->i32TempAdLpf-NTC_table[i])*5)/(NTC_table[i-1]-NTC_table[i]));
+		pstc->i16Temperature = (i*5)-(((pstc->i32TempAdLpf-Board_NTC_table[i])*5)/(Board_NTC_table[i-1]-Board_NTC_table[i]));
 		//pstc->i16Temperature = pstc->i16Temperature;
 	}
+	
+	if(pstc->u8En == 0) return;
 	if(pstc->i16Temperature > pstc->i16MaxTemperature) 
 	{
 		pstc->cTempOver = 1;
@@ -712,7 +713,7 @@ void Protect_IpmTemperature(int16_t i32IpmTempAd, stc_ProtectIpm_t* pstc)
 ** \param [in] pstc: error type
 ** \retval	 Motor0_stcRunPar.u32ErrorType, led flick
 *******************************************************************************/
-void LedAlarmFlickControl(stc_ledstate_t* pstc)
+void LedAlarmFlickControl0(stc_ledstate_t* pstc)
 {
 	if(Motor0_stcRunPar.u32ErrorType == 0) 
 	{

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project>
     <fileVersion>4</fileVersion>
-    <fileChecksum>669749259</fileChecksum>
+    <fileChecksum>1834506678</fileChecksum>
     <configuration>
         <name>Debug</name>
         <outputs>
@@ -247,6 +247,8 @@
             <file>$PROJ_DIR$\Debug\Obj\xmc_fce.o</file>
             <file>$PROJ_DIR$\Debug\Obj\limitation.xcl</file>
             <file>$PROJ_DIR$\User\s01_module\svpwm.c</file>
+            <file>$TOOLKIT_DIR$\inc\c\time32.h</file>
+            <file>$TOOLKIT_DIR$\inc\c\time.h</file>
             <file>$PROJ_DIR$\Debug\Obj\e_eeprom_xmc4_conf.o</file>
             <file>$PROJ_DIR$\Debug\Obj\motor_SetRunMode.o</file>
             <file>$PROJ_DIR$\Debug\Obj\xmc_dac.xcl</file>
@@ -480,6 +482,9 @@
             <file>$TOOLKIT_DIR$\inc\c\DLib_float_setup.h</file>
             <file>$PROJ_DIR$\Debug\Obj\svpwm.o</file>
             <file>$PROJ_DIR$\Debug\Obj\svpwm.xcl</file>
+            <file>$PROJ_DIR$\User\s02_app\protect.c</file>
+            <file>$PROJ_DIR$\Debug\Obj\protect.xcl</file>
+            <file>$PROJ_DIR$\Debug\Obj\protect.o</file>
         </outputs>
         <file>
             <name>$PROJ_DIR$\Libraries\XMCLib\src\xmc_posif.c</name>
@@ -493,6 +498,12 @@
                     <file> 149</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 346 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 361 340 350</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\SSC\Src\sdoserv.c</name>
@@ -509,7 +520,7 @@
             <inputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 26 127 162 130 129 284 140 245 273 174 121 329 215 150 123 267 341 334 467 455 466 445 118 458 460 15 7 436 312 316 390 321 330 317 401 400 392 19 45 4 22</file>
+                    <file> 26 127 162 130 129 286 140 247 275 174 121 331 215 150 123 269 343 336 469 457 468 447 118 460 462 15 7 438 314 318 392 323 332 319 403 402 394 19 45 4 22</file>
                 </tool>
             </inputs>
         </file>
@@ -525,13 +536,19 @@
                     <file> 156</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 351 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 361 340</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\SSC\Src\objdef.c</name>
             <outputs>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 287</file>
+                    <file> 289</file>
                 </tool>
                 <tool>
                     <name>ICCARM</name>
@@ -541,7 +558,7 @@
             <inputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 26 127 162 130 129 284 140 245 273 174 121 329 215 150 123 267 341 334 467 455 466 445 118 458 460 15 7 436 312 316 390 321 330 317 401 400 392 14 19 45 4 22 12 29</file>
+                    <file> 26 127 162 130 129 286 140 247 275 174 121 331 215 150 123 269 343 336 469 457 468 447 118 460 462 15 7 438 314 318 392 323 332 319 403 402 394 14 19 45 4 22 12 29</file>
                 </tool>
             </inputs>
         </file>
@@ -557,6 +574,12 @@
                     <file> 188</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 345 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 127 275 354 361 340</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\ProbeScope\probe_scope.c</name>
@@ -570,19 +593,31 @@
                     <file> 143</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 1 6 150 162 130 129 286 140</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Libraries\XMCLib\src\xmc_wdt.c</name>
             <outputs>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 306</file>
+                    <file> 308</file>
                 </tool>
                 <tool>
                     <name>ICCARM</name>
                     <file> 201</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 348 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 361 340</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\SSC\Src\coeappl.c</name>
@@ -599,7 +634,7 @@
             <inputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 26 127 162 130 129 284 140 245 273 174 121 329 215 150 123 267 341 334 467 455 466 445 118 458 460 15 7 436 312 316 390 321 330 317 401 400 392 14 19 45 4 22 12 28</file>
+                    <file> 26 127 162 130 129 286 140 247 275 174 121 331 215 150 123 269 343 336 469 457 468 447 118 460 462 15 7 438 314 318 392 323 332 319 403 402 394 14 19 45 4 22 12 28</file>
                 </tool>
             </inputs>
         </file>
@@ -618,7 +653,7 @@
             <inputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 26 127 162 130 129 284 140 245 273 174 121 329 215 150 123 267 341 334 467 455 466 445 118 458 460 45 4 22</file>
+                    <file> 26 127 162 130 129 286 140 247 275 174 121 331 215 150 123 269 343 336 469 457 468 447 118 460 462 45 4 22</file>
                 </tool>
             </inputs>
         </file>
@@ -627,7 +662,7 @@
             <outputs>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 292</file>
+                    <file> 294</file>
                 </tool>
                 <tool>
                     <name>ICCARM</name>
@@ -637,7 +672,7 @@
             <inputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 15 26 127 162 130 129 284 140 245 273 174 121 329 215 150 123 267 341 334 467 455 466 445 118 458 460 7 436 312 316 390 321 330 317 401 400 392 12 14 19 45 4 22 29 28 30</file>
+                    <file> 15 26 127 162 130 129 286 140 247 275 174 121 331 215 150 123 269 343 336 469 457 468 447 118 460 462 7 438 314 318 392 323 332 319 403 402 394 12 14 19 45 4 22 29 28 30</file>
                 </tool>
             </inputs>
         </file>
@@ -653,6 +688,12 @@
                     <file> 170</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 361 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 340 344 372 341</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\SSC\Src\mailbox.c</name>
@@ -669,7 +710,7 @@
             <inputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 26 127 162 130 129 284 140 245 273 174 121 329 215 150 123 267 341 334 467 455 466 445 118 458 460 15 7 436 312 316 390 321 330 317 401 400 392 22 4 45</file>
+                    <file> 26 127 162 130 129 286 140 247 275 174 121 331 215 150 123 269 343 336 469 457 468 447 118 460 462 15 7 438 314 318 392 323 332 319 403 402 394 22 4 45</file>
                 </tool>
             </inputs>
         </file>
@@ -678,13 +719,19 @@
             <outputs>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 303</file>
+                    <file> 305</file>
                 </tool>
                 <tool>
                     <name>ICCARM</name>
                     <file> 210</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 361 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 340 371 372 341</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\SSC\Src\ecatslv.c</name>
@@ -701,7 +748,7 @@
             <inputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 15 26 127 162 130 129 284 140 245 273 174 121 329 215 150 123 267 341 334 467 455 466 445 118 458 460 7 436 312 316 390 321 330 317 401 400 392 12 22 4 19 45 28</file>
+                    <file> 15 26 127 162 130 129 286 140 247 275 174 121 331 215 150 123 269 343 336 469 457 468 447 118 460 462 7 438 314 318 392 323 332 319 403 402 394 12 22 4 19 45 28</file>
                 </tool>
             </inputs>
         </file>
@@ -710,20 +757,26 @@
             <outputs>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 293</file>
+                    <file> 295</file>
                 </tool>
                 <tool>
                     <name>ICCARM</name>
                     <file> 132</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 361 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 340 375 243 242 322</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\SSC\Src\cia402appl.c</name>
             <outputs>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 297</file>
+                    <file> 299</file>
                 </tool>
                 <tool>
                     <name>ICCARM</name>
@@ -733,7 +786,7 @@
             <inputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 26 127 162 130 129 284 140 245 273 174 121 329 215 150 123 267 341 334 467 455 466 445 118 458 460 29 7 15 436 312 316 390 321 330 317 401 400 392 19 45 4 22 12 14 28 58 270 288 278 70 52 48 59 389 383 381 388 407 376 377 391 314 335 393 394 403 395 359 338 386 380 322 323 327 379 378 387 318 326 396 404 425 434 412 382 398 385 417 342 370 339 427 435 397 336 337 405 406 411 429 433 409 350 360 428 413 424 432 431 430 416 426 399 402 384 44 62 57 63 64 60 49 47 74 50 54 53 73 43 61 56 55 71 46</file>
+                    <file> 26 127 162 130 129 286 140 247 275 174 121 331 215 150 123 269 343 336 469 457 468 447 118 460 462 29 7 15 438 314 318 392 323 332 319 403 402 394 19 45 4 22 12 14 28 58 272 290 280 70 52 48 59 391 385 383 390 409 378 379 393 316 337 395 396 405 397 361 340 388 382 324 325 329 381 380 389 320 328 398 406 427 436 414 384 400 387 419 344 372 341 429 437 399 338 339 407 408 413 431 435 411 352 362 430 415 426 434 433 432 418 428 401 404 386 44 62 57 63 64 60 49 47 74 50 54 53 73 43 61 56 55 71 46</file>
                 </tool>
             </inputs>
         </file>
@@ -749,6 +802,12 @@
                     <file> 167</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 372 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 341 361 340 127 275</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Libraries\XMCLib\src\xmc_usbh.c</name>
@@ -762,26 +821,38 @@
                     <file> 218</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 347 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 361 340 324 325 329</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Libraries\XMCLib\src\xmc_vadc.c</name>
             <outputs>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 246</file>
+                    <file> 248</file>
                 </tool>
                 <tool>
                     <name>ICCARM</name>
                     <file> 184</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 352 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 361 340 362</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Libraries\XMCLib\src\xmc_eth_phy_dp83848.c</name>
             <outputs>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 301</file>
+                    <file> 303</file>
                 </tool>
                 <tool>
                     <name>ICCARM</name>
@@ -794,13 +865,19 @@
             <outputs>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 280</file>
+                    <file> 282</file>
                 </tool>
                 <tool>
                     <name>ICCARM</name>
                     <file> 125</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 327 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 321 127 275 361 340</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Libraries\XMCLib\src\xmc_eth_phy_ksz8081rnb.c</name>
@@ -840,6 +917,12 @@
                     <file> 161</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 326 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Libraries\XMCLib\src\xmc_i2c.c</name>
@@ -853,19 +936,31 @@
                     <file> 189</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 357 372 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 341</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Libraries\XMCLib\src\xmc_fce.c</name>
             <outputs>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 299</file>
+                    <file> 301</file>
                 </tool>
                 <tool>
                     <name>ICCARM</name>
                     <file> 239</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 319 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 361 340</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Libraries\XMCLib\src\xmc_gpio.c</name>
@@ -876,48 +971,72 @@
                 </tool>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 289</file>
+                    <file> 291</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 324 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 325 329</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Libraries\XMCLib\src\xmc_i2s.c</name>
             <outputs>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 256</file>
+                    <file> 258</file>
                 </tool>
                 <tool>
                     <name>ICCARM</name>
                     <file> 168</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 361 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 340 373 372 341</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Libraries\XMCLib\src\xmc_ledts.c</name>
             <outputs>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 296</file>
+                    <file> 298</file>
                 </tool>
                 <tool>
                     <name>ICCARM</name>
                     <file> 209</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 374 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 361 340</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\User\s03_user\isr.c</name>
             <outputs>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 259</file>
+                    <file> 261</file>
                 </tool>
                 <tool>
                     <name>ICCARM</name>
                     <file> 109</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 272 150 162 130 129 286 140 290 247 174 121 215 127 275 280 62 50 53 73 43 63 44 74 61 56 55 64 60 71 47 46 48 52 54 59 391 331 123 269 343 336 469 457 468 447 118 460 462 385 403 383 390 409 378 379 393 316 337 395 396 405 397 361 340 388 382 324 325 329 381 380 389 320 328 398 406 427 436 414 392 323 332 319 402 394 384 400 29 26 7 15 438 314 318 19 45 4 22 12 387 419 344 372 341 429 437 399 338 339 407 408 413 431 435 411 352 362 430 415 426 434 433 432 418 428 401 404 386 70</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\User\s02_app\adc_sample.c</name>
@@ -931,52 +1050,76 @@
                     <file> 133</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 62 272 150 162 130 129 286 140 290 247 174 121 215 127 275 280 74 53 73 43 63 44 61 56 55 64 60 71 47 50 46 59 391 331 123 269 343 336 469 457 468 447 118 460 462 385 403 383 390 409 378 379 393 316 337 395 396 405 397 361 340 388 382 324 325 329 381 380 389 320 328 398 406 427 436 414 392 323 332 319 402 394 384 400 29 26 7 15 438 314 318 19 45 4 22 12 387 419 344 372 341 429 437 399 338 339 407 408 413 431 435 411 352 362 430 415 426 434 433 432 418 428 401 404 386 48 52</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\User\s01_module\coordinate_transform.c</name>
             <outputs>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 277</file>
+                    <file> 279</file>
                 </tool>
                 <tool>
                     <name>ICCARM</name>
                     <file> 137</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 74 150 162 130 129 286 140 272 290 247 174 121 215 127 275 280</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\User\s01_module\filter.c</name>
             <outputs>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 302</file>
+                    <file> 304</file>
                 </tool>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 283</file>
+                    <file> 285</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 63 150 162 130 129 286 140 272 290 247 174 121 215 127 275 280 43</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\User\s01_module\math.c</name>
             <outputs>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 247</file>
+                    <file> 249</file>
                 </tool>
                 <tool>
                     <name>ICCARM</name>
                     <file> 131</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 272 150 162 130 129 286 140 290 247 174 121 215 127 275 280</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\User\s01_module\pid.c</name>
             <outputs>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 265</file>
+                    <file> 267</file>
                 </tool>
                 <tool>
                     <name>ICCARM</name>
@@ -986,7 +1129,7 @@
             <inputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 61 150 162 130 129 284 140 270 288 245 174 121 215 127 273 278</file>
+                    <file> 61 150 162 130 129 286 140 272 290 247 174 121 215 127 275 280</file>
                 </tool>
             </inputs>
         </file>
@@ -1005,7 +1148,7 @@
             <inputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 127 162 130 129 284 140 245 273 43 270 150 288 174 121 215 278 61 57 63 53 73 44 74 56 55 64 60 71 47 50 46 48</file>
+                    <file> 127 162 130 129 286 140 247 275 43 272 150 290 174 121 215 280 61 57 63 53 73 44 74 56 55 64 60 71 47 50 46 48</file>
                 </tool>
             </inputs>
         </file>
@@ -1014,7 +1157,7 @@
             <outputs>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 279</file>
+                    <file> 281</file>
                 </tool>
                 <tool>
                     <name>ICCARM</name>
@@ -1024,7 +1167,7 @@
             <inputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 52 270 150 162 130 129 284 140 288 245 174 121 215 127 273 278 48 59 389 329 123 267 341 334 467 455 466 445 118 458 460 383 401 381 388 407 376 377 391 314 335 393 394 403 395 359 338 386 380 322 323 327 379 378 387 318 326 396 404 425 434 412 390 321 330 317 400 392 382 398 29 26 7 15 436 312 316 19 45 4 22 12 385 417 342 370 339 427 435 397 336 337 405 406 411 429 433 409 350 360 428 413 424 432 431 430 416 426 399 402 384 44 62 53 73 43 63 74 61 56 55 64 60 71 47 50 46 57 54 49</file>
+                    <file> 52 272 150 162 130 129 286 140 290 247 174 121 215 127 275 280 48 59 391 331 123 269 343 336 469 457 468 447 118 460 462 385 403 383 390 409 378 379 393 316 337 395 396 405 397 361 340 388 382 324 325 329 381 380 389 320 328 398 406 427 436 414 392 323 332 319 402 394 384 400 29 26 7 15 438 314 318 19 45 4 22 12 387 419 344 372 341 429 437 399 338 339 407 408 413 431 435 411 352 362 430 415 426 434 433 432 418 428 401 404 386 44 62 53 73 43 63 74 61 56 55 64 60 71 47 50 46 57 54 49</file>
                 </tool>
             </inputs>
         </file>
@@ -1043,7 +1186,7 @@
             <inputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 59 270 150 162 130 129 284 140 288 245 174 121 215 127 273 278 389 329 123 267 341 334 467 455 466 445 118 458 460 383 401 381 388 407 376 377 391 314 335 393 394 403 395 359 338 386 380 322 323 327 379 378 387 318 326 396 404 425 434 412 390 321 330 317 400 392 382 398 29 26 7 15 436 312 316 19 45 4 22 12 385 417 342 370 339 427 435 397 336 337 405 406 411 429 433 409 350 360 428 413 424 432 431 430 416 426 399 402 384 44 48 52 73 43 63 74 61 56 55 64 60 71 47 50 46 62 57</file>
+                    <file> 59 272 150 162 130 129 286 140 290 247 174 121 215 127 275 280 391 331 123 269 343 336 469 457 468 447 118 460 462 385 403 383 390 409 378 379 393 316 337 395 396 405 397 361 340 388 382 324 325 329 381 380 389 320 328 398 406 427 436 414 392 323 332 319 402 394 384 400 29 26 7 15 438 314 318 19 45 4 22 12 387 419 344 372 341 429 437 399 338 339 407 408 413 431 435 411 352 362 430 415 426 434 433 432 418 428 401 404 386 44 48 52 73 43 63 74 61 56 55 64 60 71 47 50 46 62 57</file>
                 </tool>
             </inputs>
         </file>
@@ -1052,7 +1195,7 @@
             <outputs>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 250</file>
+                    <file> 252</file>
                 </tool>
                 <tool>
                     <name>ICCARM</name>
@@ -1062,7 +1205,7 @@
             <inputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 58 270 150 162 130 129 284 140 288 245 174 121 215 127 273 278 70 28 19 45 4 22 26 329 123 267 341 334 467 455 466 445 118 458 460 52 48 59 389 383 401 381 388 407 376 377 391 314 335 393 394 403 395 359 338 386 380 322 323 327 379 378 387 318 326 396 404 425 434 412 390 321 330 317 400 392 382 398 29 7 15 436 312 316 12 385 417 342 370 339 427 435 397 336 337 405 406 411 429 433 409 350 360 428 413 424 432 431 430 416 426 399 402 384 44 62 57 63 64 60 49 47 74 50 54 53 73 43 61 56 55 71 46</file>
+                    <file> 58 272 150 162 130 129 286 140 290 247 174 121 215 127 275 280 70 28 19 45 4 22 26 331 123 269 343 336 469 457 468 447 118 460 462 52 48 59 391 385 403 383 390 409 378 379 393 316 337 395 396 405 397 361 340 388 382 324 325 329 381 380 389 320 328 398 406 427 436 414 392 323 332 319 402 394 384 400 29 7 15 438 314 318 12 387 419 344 372 341 429 437 399 338 339 407 408 413 431 435 411 352 362 430 415 426 434 433 432 418 428 401 404 386 44 62 57 63 64 60 49 47 74 50 54 53 73 43 61 56 55 71 46</file>
                 </tool>
             </inputs>
         </file>
@@ -1075,13 +1218,13 @@
                 </tool>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 243</file>
+                    <file> 245</file>
                 </tool>
             </outputs>
             <inputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 52 270 150 162 130 129 284 140 288 245 174 121 215 127 273 278 48 59 389 329 123 267 341 334 467 455 466 445 118 458 460 383 401 381 388 407 376 377 391 314 335 393 394 403 395 359 338 386 380 322 323 327 379 378 387 318 326 396 404 425 434 412 390 321 330 317 400 392 382 398 29 26 7 15 436 312 316 19 45 4 22 12 385 417 342 370 339 427 435 397 336 337 405 406 411 429 433 409 350 360 428 413 424 432 431 430 416 426 399 402 384 44 62 70 57 63 64 60 49 47 74 50 54 53 73 43 61 56 55 71 46 58 28</file>
+                    <file> 52 272 150 162 130 129 286 140 290 247 174 121 215 127 275 280 48 59 391 331 123 269 343 336 469 457 468 447 118 460 462 385 403 383 390 409 378 379 393 316 337 395 396 405 397 361 340 388 382 324 325 329 381 380 389 320 328 398 406 427 436 414 392 323 332 319 402 394 384 400 29 26 7 15 438 314 318 19 45 4 22 12 387 419 344 372 341 429 437 399 338 339 407 408 413 431 435 411 352 362 430 415 426 434 433 432 418 428 401 404 386 44 62 70 57 63 64 60 49 47 74 50 54 53 73 43 61 56 55 71 46 58 28</file>
                 </tool>
             </inputs>
         </file>
@@ -1097,36 +1240,48 @@
                     <file> 183</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 48 272 150 162 130 129 286 140 290 247 174 121 215 127 275 280 52 49 73 43 63 44 74 61 56 55 64 60 71 47 50 46</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\User\s02_app\power_speed_limitation.c</name>
             <outputs>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 269</file>
+                    <file> 271</file>
                 </tool>
                 <tool>
                     <name>ICCARM</name>
                     <file> 104</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 48 272 150 162 130 129 286 140 290 247 174 121 215 127 275 280 52 71 63 61 73 43 44 74 56 55 64 60 47 50 46</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\User\s02_app\timer_event.c</name>
             <outputs>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 254</file>
+                    <file> 256</file>
                 </tool>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 263</file>
+                    <file> 265</file>
                 </tool>
             </outputs>
             <inputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 48 270 150 162 130 129 284 140 288 245 174 121 215 127 273 278 59 389 329 123 267 341 334 467 455 466 445 118 458 460 383 401 381 388 407 376 377 391 314 335 393 394 403 395 359 338 386 380 322 323 327 379 378 387 318 326 396 404 425 434 412 390 321 330 317 400 392 382 398 29 26 7 15 436 312 316 19 45 4 22 12 385 417 342 370 339 427 435 397 336 337 405 406 411 429 433 409 350 360 428 413 424 432 431 430 416 426 399 402 384 44 52 50 57 63 73 43 74 61 56 55 64 60 71 47 46 53 62 54 70 112</file>
+                    <file> 48 272 150 162 130 129 286 140 290 247 174 121 215 127 275 280 59 391 331 123 269 343 336 469 457 468 447 118 460 462 385 403 383 390 409 378 379 393 316 337 395 396 405 397 361 340 388 382 324 325 329 381 380 389 320 328 398 406 427 436 414 392 323 332 319 402 394 384 400 29 26 7 15 438 314 318 19 45 4 22 12 387 419 344 372 341 429 437 399 338 339 407 408 413 431 435 411 352 362 430 415 426 434 433 432 418 428 401 404 386 44 52 50 57 63 73 43 74 61 56 55 64 60 71 47 46 53 62 54 70 112</file>
                 </tool>
             </inputs>
         </file>
@@ -1139,13 +1294,13 @@
                 </tool>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 285</file>
+                    <file> 287</file>
                 </tool>
             </outputs>
             <inputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 389 329 215 162 130 129 284 140 245 150 123 267 174 121 341 334 467 455 466 445 118 458 460 383 401 381 388 407 376 377 391 314 335 393 394 403 395 359 338 386 380 322 323 327 379 378 387 318 326 396 404 425 434 412 390 321 330 317 400 392 382 398 29 26 127 273 7 15 436 312 316 19 45 4 22 12 385 417 342 370 339 427 435 397 336 337 405 406 411 429 433 409 350 360 428 413 424 432 431 430 416 426 399 402 384 270 288 278 48 52 59 44</file>
+                    <file> 391 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 385 403 383 390 409 378 379 393 316 337 395 396 405 397 361 340 388 382 324 325 329 381 380 389 320 328 398 406 427 436 414 392 323 332 319 402 394 384 400 29 26 127 275 7 15 438 314 318 19 45 4 22 12 387 419 344 372 341 429 437 399 338 339 407 408 413 431 435 411 352 362 430 415 426 434 433 432 418 428 401 404 386 272 290 280 48 52 59 44</file>
                 </tool>
             </inputs>
         </file>
@@ -1154,7 +1309,7 @@
             <outputs>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 253</file>
+                    <file> 255</file>
                 </tool>
                 <tool>
                     <name>ICCARM</name>
@@ -1164,7 +1319,7 @@
             <inputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 270 150 162 130 129 284 140 288 245 174 121 215 127 273 278</file>
+                    <file> 272 150 162 130 129 286 140 290 247 174 121 215 127 275 280</file>
                 </tool>
             </inputs>
         </file>
@@ -1180,23 +1335,29 @@
                     <file> 142</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 48 272 150 162 130 129 286 140 290 247 174 121 215 127 275 280 52 60 73 43 63 44 74 61 56 55 64 71 47 50 46</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\User\s01_module\svpwm.c</name>
             <outputs>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 474</file>
+                    <file> 476</file>
                 </tool>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 473</file>
+                    <file> 475</file>
                 </tool>
             </outputs>
             <inputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 44 150 162 130 129 284 140 270 288 245 174 121 215 127 273 278 471 472</file>
+                    <file> 44 150 162 130 129 286 140 272 290 247 174 121 215 127 275 280 473 474</file>
                 </tool>
             </inputs>
         </file>
@@ -1205,7 +1366,7 @@
             <outputs>
                 <tool>
                     <name>ILINK</name>
-                    <file> 282 106</file>
+                    <file> 284 106</file>
                 </tool>
             </outputs>
         </file>
@@ -1218,13 +1379,13 @@
                 </tool>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 266</file>
+                    <file> 268</file>
                 </tool>
             </outputs>
             <inputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 28 19 45 4 22 26 127 162 130 129 284 140 245 273 174 121 329 215 150 123 267 341 334 467 455 466 445 118 458 460 270 288 278 389 383 401 381 388 407 376 377 391 314 335 393 394 403 395 359 338 386 380 322 323 327 379 378 387 318 326 396 404 425 434 412 390 321 330 317 400 392 382 398 29 7 15 436 312 316 12 385 417 342 370 339 427 435 397 336 337 405 406 411 429 433 409 350 360 428 413 424 432 431 430 416 426 399 402 384 62 50 53 73 43 63 44 74 61 56 55 64 60 71 47 46 54 59 52 48 49 112</file>
+                    <file> 28 19 45 4 22 26 127 162 130 129 286 140 247 275 174 121 331 215 150 123 269 343 336 469 457 468 447 118 460 462 272 290 280 391 385 403 383 390 409 378 379 393 316 337 395 396 405 397 361 340 388 382 324 325 329 381 380 389 320 328 398 406 427 436 414 392 323 332 319 402 394 384 400 29 7 15 438 314 318 12 387 419 344 372 341 429 437 399 338 339 407 408 413 431 435 411 352 362 430 415 426 434 433 432 418 428 401 404 386 62 50 53 73 43 63 44 74 61 56 55 64 60 71 47 46 54 59 52 48 49 112</file>
                 </tool>
             </inputs>
         </file>
@@ -1239,7 +1400,7 @@
             <inputs>
                 <tool>
                     <name>ILINK</name>
-                    <file> 257 133 285 208 307 255 176 137 234 224 199 252 99 286 281 242 86 227 238 187 195 216 275 110 103 283 260 92 261 181 205 136 109 135 175 266 131 134 141 151 243 101 116 183 104 143 160 122 214 142 165 237 173 473 114 171 251 219 179 263 248 172 153 155 145 154 204 169 177 194 207 300 217 229 225 128 268 186 126 105 125 182 166 196 239 289 161 189 168 209 149 132 156 170 210 188 218 167 184 201 222 308 272 262 290</file>
+                    <file> 259 133 287 208 309 257 176 137 234 224 199 254 99 288 283 244 86 227 238 187 195 216 277 110 103 285 262 92 263 181 205 136 109 135 175 268 131 134 141 151 245 101 116 183 104 143 479 160 122 214 142 165 237 173 475 114 171 253 219 179 265 250 172 153 155 145 154 204 169 177 194 207 302 217 229 225 128 270 186 126 105 125 182 166 196 239 291 161 189 168 209 149 132 156 170 210 188 218 167 184 201 222 310 274 264 292</file>
                 </tool>
             </inputs>
         </file>
@@ -1255,19 +1416,31 @@
                     <file> 145</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 316 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 337 361 340</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Libraries\XMCLib\src\xmc4_scu.c</name>
             <outputs>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 294</file>
+                    <file> 296</file>
                 </tool>
                 <tool>
                     <name>ICCARM</name>
                     <file> 177</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 361 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 340</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Libraries\XMCLib\src\xmc_can.c</name>
@@ -1281,19 +1454,31 @@
                     <file> 194</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 330 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 361 340 315</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Libraries\XMCLib\src\xmc4_flash.c</name>
             <outputs>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 249</file>
+                    <file> 251</file>
                 </tool>
                 <tool>
                     <name>ICCARM</name>
                     <file> 154</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 323 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 332</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Libraries\XMCLib\src\xmc_ccu4.c</name>
@@ -1307,6 +1492,12 @@
                     <file> 207</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 320 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 328 361 340</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Libraries\XMCLib\src\xmc_ccu8.c</name>
@@ -1317,9 +1508,15 @@
                 </tool>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 300</file>
+                    <file> 302</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 338 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 339 361 340</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Libraries\XMCLib\src\xmc_common.c</name>
@@ -1333,6 +1530,12 @@
                     <file> 217</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Libraries\XMCLib\src\xmc4_gpio.c</name>
@@ -1346,19 +1549,31 @@
                     <file> 204</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 324 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 325 329</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Libraries\XMCLib\src\xmc_dac.c</name>
             <outputs>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 244</file>
+                    <file> 246</file>
                 </tool>
                 <tool>
                     <name>ICCARM</name>
                     <file> 229</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 342 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 361 340</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Libraries\XMCLib\src\xmc_dma.c</name>
@@ -1372,6 +1587,12 @@
                     <file> 225</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 334 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 313 361 340</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Libraries\XMCLib\src\xmc_eru.c</name>
@@ -1385,6 +1606,12 @@
                     <file> 126</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 316 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 337</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Libraries\XMCLib\src\xmc4_rtc.c</name>
@@ -1398,32 +1625,50 @@
                     <file> 169</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 375 243 162 130 129 286 140 247 242 331 215 150 123 269 174 121 343 336 469 457 468 447 118 460 462 322 361 340</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Libraries\XMCLib\src\xmc_dsd.c</name>
             <outputs>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 298</file>
+                    <file> 300</file>
                 </tool>
                 <tool>
                     <name>ICCARM</name>
                     <file> 128</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 335 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 361 340</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Libraries\XMCLib\src\xmc_ebu.c</name>
             <outputs>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 276</file>
+                    <file> 278</file>
                 </tool>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 268</file>
+                    <file> 270</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 312 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 361 340</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Libraries\XMCLib\src\xmc_ecat.c</name>
@@ -1437,6 +1682,12 @@
                     <file> 186</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 314 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 318 361 340</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\IAR Startup\startup_XMC4800.s</name>
@@ -1462,7 +1713,7 @@
             <inputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 174 162 130 129 284 140 245 121 334 467 150 455 466 445 118 458 460</file>
+                    <file> 174 162 130 129 286 140 247 121 336 469 150 457 468 447 118 460 462</file>
                 </tool>
             </inputs>
         </file>
@@ -1471,13 +1722,19 @@
             <outputs>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 264</file>
+                    <file> 266</file>
                 </tool>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 281</file>
+                    <file> 283</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 392 323 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 332 319 403 402 394</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Dave\Generated\DIGITAL_IO\digital_io_conf.c</name>
@@ -1488,9 +1745,15 @@
                 </tool>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 286</file>
+                    <file> 288</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 401 324 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 325 329 403 404 386</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Dave\Generated\CLOCK_XMC4\clock_xmc4_conf.c</name>
@@ -1501,9 +1764,15 @@
                 </tool>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 255</file>
+                    <file> 257</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 382 361 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 340 324 325 329 403 381 380</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Dave\Generated\E_EEPROM_XMC4\e_eeprom_xmc4_conf.c</name>
@@ -1514,9 +1783,15 @@
                 </tool>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 242</file>
+                    <file> 244</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 392 323 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 332 319 403 402 394</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Dave\Generated\DAVE.c</name>
@@ -1527,13 +1802,13 @@
                 </tool>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 252</file>
+                    <file> 254</file>
                 </tool>
             </outputs>
             <inputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 389 329 215 162 130 129 284 140 245 150 123 267 174 121 341 334 467 455 466 445 118 458 460 383 401 381 388 407 376 377 391 314 335 393 394 403 395 359 338 386 380 322 323 327 379 378 387 318 326 396 404 425 434 412 390 321 330 317 400 392 382 398 29 26 127 273 7 15 436 312 316 19 45 4 22 12 385 417 342 370 339 427 435 397 336 337 405 406 411 429 433 409 350 360 428 413 424 432 431 430 416 426 399 402 384</file>
+                    <file> 391 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 385 403 383 390 409 378 379 393 316 337 395 396 405 397 361 340 388 382 324 325 329 381 380 389 320 328 398 406 427 436 414 392 323 332 319 402 394 384 400 29 26 127 275 7 15 438 314 318 19 45 4 22 12 387 419 344 372 341 429 437 399 338 339 407 408 413 431 435 411 352 362 430 415 426 434 433 432 418 428 401 404 386</file>
                 </tool>
             </inputs>
         </file>
@@ -1549,32 +1824,50 @@
                     <file> 86</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 384 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 403 400 29 26 127 275 7 15 438 314 318 392 323 332 319 402 394 19 45 4 22 12 427 436 389 320 328 361 340 398 406 414 409 378 379 387</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Dave\Generated\ECAT_SSC\ecat_ssc_conf.c</name>
             <outputs>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 304</file>
+                    <file> 306</file>
                 </tool>
                 <tool>
                     <name>ICCARM</name>
                     <file> 227</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 384 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 403 400 29 26 127 275 7 15 438 314 318 392 323 332 319 402 394 19 45 4 22 12 427 436 389 320 328 361 340 398 406 414 409 378 379 387</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Dave\Generated\EVENT_DETECTOR\event_detector.c</name>
             <outputs>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 291</file>
+                    <file> 293</file>
                 </tool>
                 <tool>
                     <name>ICCARM</name>
                     <file> 216</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 393 316 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 337 395 403 396</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Dave\Generated\EVENT_DETECTOR\event_detector_conf.c</name>
@@ -1585,22 +1878,34 @@
                 </tool>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 275</file>
+                    <file> 277</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 393 316 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 337 395 403 396</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Dave\Generated\CPU_CTRL_XMC4\cpu_ctrl_xmc4.c</name>
             <outputs>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 309</file>
+                    <file> 311</file>
                 </tool>
                 <tool>
                     <name>ICCARM</name>
                     <file> 234</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 385 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 403 383 390</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Dave\Generated\CLOCK_XMC4\clock_xmc4.c</name>
@@ -1611,9 +1916,15 @@
                 </tool>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 307</file>
+                    <file> 309</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 382 361 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 340 324 325 329 403 381 380</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Dave\Generated\CPU_CTRL_XMC4\cpu_ctrl_xmc4_conf.c</name>
@@ -1627,6 +1938,12 @@
                     <file> 224</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 361 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 340 324 325 329 385 403 383 390</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Dave\Generated\DIGITAL_IO\digital_io.c</name>
@@ -1640,6 +1957,12 @@
                     <file> 99</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 401 324 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 325 329 403 404 386</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Dave\Generated\TIMER\timer.c</name>
@@ -1653,6 +1976,12 @@
                     <file> 219</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 427 436 389 320 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 328 361 340 403 398 406 414</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Dave\Generated\GLOBAL_CCU8\global_ccu8_conf.c</name>
@@ -1666,6 +1995,12 @@
                     <file> 181</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 399 338 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 339 361 340 403 407 408</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Dave\Generated\TIMER\timer_conf.c</name>
@@ -1679,6 +2014,12 @@
                     <file> 179</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 427 436 389 320 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 328 361 340 403 398 406 414</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Dave\Generated\PWM_CCU8\pwm_ccu8_conf.c</name>
@@ -1692,6 +2033,12 @@
                     <file> 122</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 413 324 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 325 329 431 399 338 339 361 340 403 407 408 435</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Dave\Generated\EVENT_GENERATOR\event_generator_conf.c</name>
@@ -1705,6 +2052,12 @@
                     <file> 103</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 405 316 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 337 397 361 340 403 388</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Dave\Generated\VADC_GLOBAL_CONFIG\vadc_global_config_conf.c</name>
@@ -1718,6 +2071,12 @@
                     <file> 172</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 411 352 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 361 340 362 403 430 415</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Dave\Generated\INTERRUPT\interrupt.c</name>
@@ -1731,6 +2090,12 @@
                     <file> 205</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 409 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 403 378 379</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Dave\Generated\EVENT_GENERATOR\event_generator.c</name>
@@ -1744,6 +2109,12 @@
                     <file> 110</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 405 316 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 337 397 361 340 403 388</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Dave\Generated\VADC_GROUP_CONFIG\vadc_group_config.c</name>
@@ -1757,6 +2128,12 @@
                     <file> 153</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 426 411 352 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 361 340 362 403 430 415 434 433</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Dave\Generated\GLOBAL_CCU4\global_ccu4_conf.c</name>
@@ -1770,6 +2147,12 @@
                     <file> 92</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 389 320 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 328 361 340 403 398 406</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Dave\Generated\SYSTIMER\systimer.c</name>
@@ -1783,19 +2166,31 @@
                     <file> 171</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 432 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 403 418 428</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Dave\Generated\SYSTIMER\systimer_conf.c</name>
             <outputs>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 295</file>
+                    <file> 297</file>
                 </tool>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 251</file>
+                    <file> 253</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 432 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 403 418 428</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Dave\Generated\ECAT_SSC\xmc_eschw.c</name>
@@ -1809,6 +2204,12 @@
                     <file> 105</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 324 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 325 329 314 318 438 7 26 127 275 392 323 332 319 403 402 394 12 15 409 378 379</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Dave\Generated\INTERRUPT\interrupt_conf.c</name>
@@ -1825,7 +2226,7 @@
             <inputs>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 407 329 215 162 130 129 284 140 245 150 123 267 174 121 341 334 467 455 466 445 118 458 460 401 376 377</file>
+                    <file> 409 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 403 378 379</file>
                 </tool>
             </inputs>
         </file>
@@ -1838,9 +2239,15 @@
                 </tool>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 260</file>
+                    <file> 262</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 389 320 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 328 361 340 403 398 406</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Dave\Generated\VADC_GLOBAL_CONFIG\vadc_global_config.c</name>
@@ -1851,22 +2258,34 @@
                 </tool>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 248</file>
+                    <file> 250</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 411 352 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 361 340 362 403 430 415</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Dave\Generated\GLOBAL_CCU8\global_ccu8.c</name>
             <outputs>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 305</file>
+                    <file> 307</file>
                 </tool>
                 <tool>
                     <name>ICCARM</name>
-                    <file> 261</file>
+                    <file> 263</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 399 338 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 339 361 340 403 407 408</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Dave\Generated\VADC_GROUP_CONFIG\vadc_group_config_conf.c</name>
@@ -1880,6 +2299,12 @@
                     <file> 155</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 426 411 352 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 361 340 362 403 430 415 434 433</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Dave\Generated\SPI_MASTER\spi_master.c</name>
@@ -1893,6 +2318,12 @@
                     <file> 165</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 419 324 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 325 329 361 340 344 372 341 403 429 437</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Dave\Generated\PWM_CCU8\pwm_ccu8.c</name>
@@ -1906,19 +2337,50 @@
                     <file> 160</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 413 324 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 325 329 431 399 338 339 361 340 403 407 408 435</file>
+                </tool>
+            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\Dave\Generated\SPI_MASTER\spi_master_conf.c</name>
             <outputs>
                 <tool>
                     <name>BICOMP</name>
-                    <file> 258</file>
+                    <file> 260</file>
                 </tool>
                 <tool>
                     <name>ICCARM</name>
                     <file> 237</file>
                 </tool>
             </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 419 324 331 215 162 130 129 286 140 247 150 123 269 174 121 343 336 469 457 468 447 118 460 462 325 329 361 340 344 372 341 403 429 437</file>
+                </tool>
+            </inputs>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\User\s02_app\protect.c</name>
+            <outputs>
+                <tool>
+                    <name>BICOMP</name>
+                    <file> 478</file>
+                </tool>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 479</file>
+                </tool>
+            </outputs>
+            <inputs>
+                <tool>
+                    <name>ICCARM</name>
+                    <file> 48 272 150 162 130 129 286 140 290 247 174 121 215 127 275 280 52 59 391 331 123 269 343 336 469 457 468 447 118 460 462 385 403 383 390 409 378 379 393 316 337 395 396 405 397 361 340 388 382 324 325 329 381 380 389 320 328 398 406 427 436 414 392 323 332 319 402 394 384 400 29 26 7 15 438 314 318 19 45 4 22 12 387 419 344 372 341 429 437 399 338 339 407 408 413 431 435 411 352 362 430 415 426 434 433 432 418 428 401 404 386 44 47 63 74 73 43 61 56 55 64 60 71 50 46</file>
+                </tool>
+            </inputs>
         </file>
     </configuration>
     <configuration>
