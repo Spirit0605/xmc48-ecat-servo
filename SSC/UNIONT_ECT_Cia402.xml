@@ -15,7 +15,7 @@
 		</Groups>
 		<Devices>
 			<Device Physics="YY">
-				<Type ProductCode="#x00000000" RevisionNo="#x26041001">UNIONT_Cia402</Type>
+				<Type ProductCode="#x00000000" RevisionNo="#x26041602">UNIONT_Cia402</Type>
 				<Name>UNIONT_Cia402</Name>
 				<Info>
 					<StateMachine>
@@ -1483,7 +1483,7 @@
 								<BitSize>16</BitSize>
 								<Flags>
 									<Access>rw</Access>
-									<PdoMapping>R</PdoMapping>
+									<PdoMapping>r</PdoMapping>
 								</Flags>
 							</Object>
 							<Object>
@@ -1493,7 +1493,7 @@
 								<BitSize>16</BitSize>
 								<Flags>
 									<Access>rw</Access>
-									<PdoMapping>R</PdoMapping>
+									<PdoMapping>r</PdoMapping>
 								</Flags>
 							</Object>
 							<Object>
@@ -1513,7 +1513,7 @@
 								<BitSize>16</BitSize>
 								<Flags>
 									<Access>ro</Access>
-									<PdoMapping>T</PdoMapping>
+									<PdoMapping>t</PdoMapping>
 								</Flags>
 							</Object>
 							<Object>
@@ -1539,7 +1539,27 @@
 								<BitSize>32</BitSize>
 								<Flags>
 									<Access>rw</Access>
-									<PdoMapping>R</PdoMapping>
+									<PdoMapping>r</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
+								<Index DependOnSlot="true">#x6083</Index>
+								<Name>Profile Acceleration</Name>
+								<Type>UDINT</Type>
+								<BitSize>32</BitSize>
+								<Flags>
+									<Access>rw</Access>
+									<PdoMapping>r</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
+								<Index DependOnSlot="true">#x6084</Index>
+								<Name>Profile Deceleration</Name>
+								<Type>UDINT</Type>
+								<BitSize>32</BitSize>
+								<Flags>
+									<Access>rw</Access>
+									<PdoMapping>r</PdoMapping>
 								</Flags>
 							</Object>
 							<Object>
@@ -1559,7 +1579,7 @@
 								<BitSize>8</BitSize>
 								<Flags>
 									<Access>rw</Access>
-									<PdoMapping>R</PdoMapping>
+									<PdoMapping>r</PdoMapping>
 								</Flags>
 							</Object>
 							<Object>
@@ -1569,7 +1589,7 @@
 								<BitSize>16</BitSize>
 								<Flags>
 									<Access>rw</Access>
-									<PdoMapping>R</PdoMapping>
+									<PdoMapping>r</PdoMapping>
 								</Flags>
 							</Object>
 							<Object>
@@ -1880,7 +1900,7 @@
 								<BitSize>16</BitSize>
 								<Flags>
 									<Access>rw</Access>
-									<PdoMapping>R</PdoMapping>
+									<PdoMapping>r</PdoMapping>
 								</Flags>
 							</Object>
 							<Object>
@@ -1890,7 +1910,7 @@
 								<BitSize>16</BitSize>
 								<Flags>
 									<Access>rw</Access>
-									<PdoMapping>R</PdoMapping>
+									<PdoMapping>r</PdoMapping>
 								</Flags>
 							</Object>
 							<Object>
@@ -1910,7 +1930,7 @@
 								<BitSize>16</BitSize>
 								<Flags>
 									<Access>ro</Access>
-									<PdoMapping>T</PdoMapping>
+									<PdoMapping>t</PdoMapping>
 								</Flags>
 							</Object>
 							<Object>
@@ -1936,7 +1956,27 @@
 								<BitSize>32</BitSize>
 								<Flags>
 									<Access>rw</Access>
-									<PdoMapping>R</PdoMapping>
+									<PdoMapping>r</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
+								<Index DependOnSlot="true">#x6083</Index>
+								<Name>Profile Acceleration</Name>
+								<Type>UDINT</Type>
+								<BitSize>32</BitSize>
+								<Flags>
+									<Access>rw</Access>
+									<PdoMapping>r</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
+								<Index DependOnSlot="true">#x6084</Index>
+								<Name>Profile Deceleration</Name>
+								<Type>UDINT</Type>
+								<BitSize>32</BitSize>
+								<Flags>
+									<Access>rw</Access>
+									<PdoMapping>r</PdoMapping>
 								</Flags>
 							</Object>
 							<Object>
@@ -1956,7 +1996,7 @@
 								<BitSize>8</BitSize>
 								<Flags>
 									<Access>rw</Access>
-									<PdoMapping>R</PdoMapping>
+									<PdoMapping>r</PdoMapping>
 								</Flags>
 							</Object>
 							<Object>
@@ -1966,7 +2006,7 @@
 								<BitSize>16</BitSize>
 								<Flags>
 									<Access>rw</Access>
-									<PdoMapping>R</PdoMapping>
+									<PdoMapping>r</PdoMapping>
 								</Flags>
 							</Object>
 							<Object>
@@ -2277,7 +2317,7 @@
 								<BitSize>16</BitSize>
 								<Flags>
 									<Access>rw</Access>
-									<PdoMapping>R</PdoMapping>
+									<PdoMapping>r</PdoMapping>
 								</Flags>
 							</Object>
 							<Object>
@@ -2287,7 +2327,7 @@
 								<BitSize>16</BitSize>
 								<Flags>
 									<Access>rw</Access>
-									<PdoMapping>R</PdoMapping>
+									<PdoMapping>r</PdoMapping>
 								</Flags>
 							</Object>
 							<Object>
@@ -2307,7 +2347,7 @@
 								<BitSize>16</BitSize>
 								<Flags>
 									<Access>ro</Access>
-									<PdoMapping>T</PdoMapping>
+									<PdoMapping>t</PdoMapping>
 								</Flags>
 							</Object>
 							<Object>
@@ -2333,7 +2373,27 @@
 								<BitSize>32</BitSize>
 								<Flags>
 									<Access>rw</Access>
-									<PdoMapping>R</PdoMapping>
+									<PdoMapping>r</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
+								<Index DependOnSlot="true">#x6083</Index>
+								<Name>Profile Acceleration</Name>
+								<Type>UDINT</Type>
+								<BitSize>32</BitSize>
+								<Flags>
+									<Access>rw</Access>
+									<PdoMapping>r</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
+								<Index DependOnSlot="true">#x6084</Index>
+								<Name>Profile Deceleration</Name>
+								<Type>UDINT</Type>
+								<BitSize>32</BitSize>
+								<Flags>
+									<Access>rw</Access>
+									<PdoMapping>r</PdoMapping>
 								</Flags>
 							</Object>
 							<Object>
@@ -2353,7 +2413,7 @@
 								<BitSize>8</BitSize>
 								<Flags>
 									<Access>rw</Access>
-									<PdoMapping>R</PdoMapping>
+									<PdoMapping>r</PdoMapping>
 								</Flags>
 							</Object>
 							<Object>
@@ -2363,7 +2423,7 @@
 								<BitSize>16</BitSize>
 								<Flags>
 									<Access>rw</Access>
-									<PdoMapping>R</PdoMapping>
+									<PdoMapping>r</PdoMapping>
 								</Flags>
 							</Object>
 							<Object>
