@@ -350,7 +350,7 @@ V5.01 : Start file change log
 /** \brief 0x1600 (csp/csv RxPDO) data structure*/
 typedef struct OBJ_STRUCT_PACKED_START {
    UINT16   u16SubIndex0; /**< \brief SubIndex 0*/
-   UINT32   aEntries[5+5]; /**< \brief Entry buffer*/
+   UINT32   aEntries[5+5+2]; /**< \brief Entry buffer*/
 } OBJ_STRUCT_PACKED_END
 TOBJ1600;
 
@@ -546,6 +546,8 @@ typedef struct STRUCT_PACKED_START
     INT32 ObjTargetPosition; /**< \brief Target position (0x607A)*/
     INT32 ObjTargetVelocity; /**< \brief Target velocity (0x60FF)*/
     UINT32 ObjProfileVelocity;      /* 0x6081 */
+    UINT32 ObjProfileAcceleration;      /**< \brief Profile Acceleration (0x6083)*/
+    UINT32 ObjProfileDeceleration;      /**< \brief Profile Deceleration (0x6084)*/
     INT16  ObjTargetTorqueValue;    /* 0x6071 */
     INT16  ObjTorqueOffset;         /* 0x60B2 */
     UINT16 ObjMaxTorque;            /* 0x6072 */
@@ -712,7 +714,9 @@ OBJCONST TSDOINFOENTRYDESC	OBJMEM asEntryDesc0x1600[] = {
    {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ},   /* 7 */
    {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ},   /* 8 */
    {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ},   /* 9 */
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ}    /* 10 */
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ},   /* 10 */
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ},   /* 11 */
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ}    /* 12 */
 };
 
 /**
@@ -1206,11 +1210,13 @@ PROTO TOBJF050 sDetectedModuleIdentList
 PROTO CiA402Objects DefCiA402ObjectValues
 #ifdef _CiA402_
 = {
-{10, {
+{(5+5+2), {
     0x60400010,   /* Control Word              */
     0x607A0020,   /* Target Position           */
     0x60FF0020,   /* Target Velocity           */
     0x60810020,   /* Profile Velocity          */
+    0x60830020,   /* Profile Acceleration      */
+    0x60840020,   /* Profile Deceleration      */
     0x60710010,   /* Target Torque Value       */
     0x60B20010,   /* Torque Offset             */
     0x60720010,   /* Max Torque                */
@@ -1293,7 +1299,7 @@ PROTO TOBJECT    OBJMEM DefCiA402AxisObjDic[]
 #ifdef _CiA402_
 = {
     /* Object 0x1600 */
-    {NULL,NULL, 0x1600, {DEFTYPE_PDOMAPPING, 10 | (OBJCODE_REC << 8)}, asEntryDesc0x1600, aName0x1600, NULL, NULL, NULL, 0x0000 },
+    {NULL,NULL, 0x1600, {DEFTYPE_PDOMAPPING, (5+5+2) | (OBJCODE_REC << 8)}, asEntryDesc0x1600, aName0x1600, NULL, NULL, NULL, 0x0000 },
     /* Object 0x1601 */
    {NULL,NULL, 0x1601, {DEFTYPE_PDOMAPPING, 3 | (OBJCODE_REC << 8)}, asEntryDesc0x1601, aName0x1601,NULL, NULL, NULL, 0x0000 },
     /* Object 0x1602 */

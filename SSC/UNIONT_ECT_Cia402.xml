@@ -15,7 +15,7 @@
 		</Groups>
 		<Devices>
 			<Device Physics="YY">
-				<Type ProductCode="#x00000000" RevisionNo="#x26041602">UNIONT_Cia402</Type>
+				<Type ProductCode="#x00000000" RevisionNo="#x26041603">UNIONT_Cia402</Type>
 				<Name>UNIONT_Cia402</Name>
 				<Info>
 					<StateMachine>
@@ -1139,6 +1139,22 @@
 						<BitLen>32</BitLen>
 						<Name>ProfileVelocity</Name>
 						<Comment>object 0x6081:0</Comment>
+						<DataType>UDINT</DataType>
+					</Entry>
+					<Entry>
+						<Index DependOnSlot="true">#x6083</Index>
+						<SubIndex>0</SubIndex>
+						<BitLen>32</BitLen>
+						<Name>ProfileAcceleration</Name>
+						<Comment>object 0x6083:0</Comment>
+						<DataType>UDINT</DataType>
+					</Entry>
+					<Entry>
+						<Index DependOnSlot="true">#x6084</Index>
+						<SubIndex>0</SubIndex>
+						<BitLen>32</BitLen>
+						<Name>ProfileDeceleration</Name>
+						<Comment>object 0x6084:0</Comment>
 						<DataType>UDINT</DataType>
 					</Entry>
 					<Entry>

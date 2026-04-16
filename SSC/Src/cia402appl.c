@@ -1354,8 +1354,8 @@ void APPL_InputMapping(UINT16* pData)
                 pInputs->ObjTorqueActualValue       = SWAPWORD(LocalAxes[AxisIndex].Objects.objTorqueActualValue);
                 pInputs->ObjCurrentActualValue      = SWAPWORD(LocalAxes[AxisIndex].Objects.objCurrentActualValue);
                 pInputs->ObjModesOfOperationDisplay = SWAPWORD((LocalAxes[AxisIndex].Objects.objModesOfOperationDisplay & 0x00FF));
-                pInputs->TpdoPlaceholder8           = 0;   /* 先占位 */
-                pInputs->Padding8                  = 0;
+                // pInputs->TpdoPlaceholder8           = 0;   /* 先占位 */
+                // pInputs->Padding8                  = 0;
 
                 /*shift pointer PDO mapping object following*/
                 if(j < (sTxPDOassign.u16SubIndex0 - 1))
@@ -1422,6 +1422,8 @@ void APPL_OutputMapping(UINT16* pData)
             LocalAxes[AxisIndex].Objects.objTargetPosition = SWAPDWORD(pOutputs->ObjTargetPosition);
             LocalAxes[AxisIndex].Objects.objTargetVelocity    = SWAPDWORD(pOutputs->ObjTargetVelocity);
             LocalAxes[AxisIndex].Objects.objProfileVelocity   = SWAPDWORD(pOutputs->ObjProfileVelocity);
+            LocalAxes[AxisIndex].Objects.objProfileAcceleration = SWAPDWORD(pOutputs->ObjProfileAcceleration);
+            LocalAxes[AxisIndex].Objects.objProfileDeceleration = SWAPDWORD(pOutputs->ObjProfileDeceleration);
             LocalAxes[AxisIndex].Objects.objTargetTorqueValue = SWAPWORD(pOutputs->ObjTargetTorqueValue);
             LocalAxes[AxisIndex].Objects.objTorqueOffset      = SWAPWORD(pOutputs->ObjTorqueOffset);
             LocalAxes[AxisIndex].Objects.objMaxTorque         = SWAPWORD(pOutputs->ObjMaxTorque);
