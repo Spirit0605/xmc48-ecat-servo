@@ -282,10 +282,28 @@ void EleAngle_Zero_Align(void)
 
 
 
-void Motor_SetPpTarget(int32_t TargetPosition)
+void Motor_SetPpTarget(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_t acc, uint32_t dec)
 {
   Set_CtrlMode = FOC_POS;
+  Motor0_stcRunPar.u8ChangeSpeedEn = 1;
   Set_MechPos =  (float)(TargetPosition)/524288.0f;//Q19转float，即0~1为0~2pi或0~360的物理位置
+
+  // 下面三项要按你底层 position_set / speed_set 的真实变量名替换
+  // 目标：让位置环输出速度时，受 6081/6083/6084 限制
+
+  // 2.1 位置模式最大轮廓速度（rpm）设置
+  ui_M0_i32SpdRpmMax = ProfileVelocity ;
+  Motor0_stcPidQ15_PosReg.i32_OutMax = ui_M0_i32SpdRpmMax;
+  Motor0_stcPidQ15_PosReg.i32_OutMin = -ui_M0_i32SpdRpmMax;
+
+  // 2.2 加速度（rpm/s -> r/s²）
+       // rpm/s -> Hz/s(rps/s)
+    ui_M0_f32SpdAccHz = (float)acc / 60.0f;
+    ui_M0_f32SpdDecHz = (float)dec / 60.0f;
+
+  Motor0_stcRunPar.i32Q22_TargetWmIncTs = Q22(ui_M0_f32SpdAccHz / 1000.0f);
+  Motor0_stcRunPar.i32Q22_TargetWmDecTs = Q22(ui_M0_f32SpdDecHz / 1000.0f);
+
 }
 
 //PV模式下输入目标速度，单位rpm，正反转由正负号控制,输入加速度和减速度，单位rpm/s

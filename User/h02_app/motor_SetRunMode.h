@@ -69,7 +69,7 @@ extern void Motor0_SetCtrlMode(void);
 extern void Motor0_SetRunMode(void);
 
 //ethercat_mode_of_operation(0x6060):pp/vl/pv/tq/./hm/./csp/csv/cst
-void Motor_SetPpTarget(int32_t TargetPosition) ;
+void Motor_SetPpTarget(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_t acc, uint32_t dec);
 void Motor_SetVlTarget(int32_t TargetVelocity) ;
 void Motor_SetPvTarget(int32_t TargetVelocity,int32_t acc,int32_t dec) ;
 void Motor_SetPtTarget(int32_t TargetTorque)   ;

@@ -811,11 +811,11 @@ void CiA402_Application(TCiA402Axis *pCiA402Axis)
         && ((pCiA402Axis->Objects.objSupportedDriveModes >> (pCiA402Axis->Objects.objModesOfOperation - 1)) & 0x1)) //Mode of Operation (0x6060) - 1 specifies the Bit within Supported Drive Modes (0x6502)
     {
         // CiA402_DummyMotionControl(pCiA402Axis);
-        if(CIA402_Debug_Close)
+        if(CIA402_Debug_Close)//替换掉例程中对应的 YQY.030035_260407
         CiA402_RealMotionControl(pCiA402Axis);
     }
 
-    //防止切换模式后模式没有正确归零
+    //防止切换模式后模式没有正确归零 YQYQ.030035_260414
     if(pCiA402Axis->i16State != STATE_OPERATION_ENABLED && CIA402_Debug_Close)
     {
         /*clear target values if the drive is not in operation enabled state*/
@@ -1263,7 +1263,7 @@ UINT16 APPL_GenerateMapping(UINT16* pInputSize,UINT16* pOutputSize)
                                         csp (cyclic sync position) : bit 7
                                         pv (profile velocity) : bit 2 +
                                         pp (profile position) : bit 0 */
-                LocalAxes[PDOAssignEntryCnt].Objects.objSupportedDriveModes = 0x380 | 0x4;
+                LocalAxes[PDOAssignEntryCnt].Objects.objSupportedDriveModes = 0x380 | 0x4 | 0x01;
                 for(u16cnt =0 ; u16cnt < LocalAxes[PDOAssignEntryCnt].Objects.sRxPDOMap0.u16SubIndex0;u16cnt++)
                 {
                     OutputSize +=(UINT16)(LocalAxes[PDOAssignEntryCnt].Objects.sRxPDOMap0.aEntries[u16cnt] & 0xFF);
