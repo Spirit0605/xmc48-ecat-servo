@@ -260,9 +260,9 @@ void Motor0_SpdReg1ms(void)
 		   (Motor0_stcPowerSpdLimit.u8PowerSpdLimitMode == POWER_LIMIT_BY_CURRENT_DOWN))
 		{
 			/* 2.1）命令速度+加减速限幅更新
-			   i32Q8_CmdSpdHz: 主机给定目标速度（Q8Hz）
-			   i32Q8_TargetSpeedWmHz: 当前目标速度（Q8Hz，闭环参考）
-			   i32Q22_TargetWmIncTs / DecTs: 斜坡步进（Q22对应Q8）
+			   i32Q8_CmdSpdHz: 主机给定目标速度HZ（Q8Hz）
+			   i32Q8_TargetSpeedWmHz: 当前目标速度HZ（Q8Hz，闭环参考）
+			   i32Q22_TargetWmIncTs / DecTs: 斜坡1ms步进值（Q22(1)对应加速度为1000hz/s对应1000*60=6000rpm/s）
 			*/
 			if((Motor0_stcRunPar.i32Q8_CmdSpdHz - Motor0_stcRunPar.i32Q8_TargetSpeedWmHz) > (Motor0_stcRunPar.i32Q22_TargetWmIncTs >> 14)) 
 			{

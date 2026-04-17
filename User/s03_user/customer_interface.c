@@ -46,8 +46,8 @@ float   ui_M0_f32StartupIsMaxA    = 68.0f; //20.0 (A) motor startup run max curr
 /*
  * motor accelerate and dec speed
  */
-float    ui_M0_f32SpdAccHz  = 1000.0f;      // (hz) max acceleration hz spd. eg. 1.67hz/s = 1.67*60 = 100rpm/s
-float    ui_M0_f32SpdDecHz  = 1000.0f;//800.0f;      // (hz) min deceleration hz spd. eg. 1.67hz/s = 1.67*60 = 100rpm/s
+float    ui_M0_f32SpdAccHz  = 1000.0f;      // (hz/s) max acceleration hz spd. eg. 1.67hz/s = 1.67*60 = 100rpm/s
+float    ui_M0_f32SpdDecHz  = 1000.0f;      // (hz/s) min deceleration hz spd. eg. 1.67hz/s = 1.67*60 = 100rpm/s
 /*
  * motor default run direction
  */

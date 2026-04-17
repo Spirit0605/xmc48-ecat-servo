@@ -35,9 +35,10 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
         //     Motor_SetVlTarget(axis->Objects.objTargetVelocity);
         //     break;    
 
-        // case PROFILE_VELOCITY_MODE:
-        //     Motor_SetPvTarget(axis->Objects.objTargetVelocity);
-        //     break;
+        case PROFILE_VELOCITY_MODE:
+            Motor_SetPvTarget(axis->Objects.objProfileVelocity,
+            axis->Objects.objProfileAcceleration,axis->Objects.objProfileDeceleration);
+            break;
 
         // case PROFILE_TORQUE_MODE:
         //     Motor_SetTqTarget(axis->Objects.objTargetTorqueValue);

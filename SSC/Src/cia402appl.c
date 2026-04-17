@@ -1260,8 +1260,10 @@ UINT16 APPL_GenerateMapping(UINT16* pInputSize,UINT16* pOutputSize)
             case 0:
                 /*drive mode supported  cst(cyclic sync torque) : bit 9
                                         csv(cyclic sync velocity) : bit 8
-                                        csp (cyclic sync position) : bit 7*/
-                LocalAxes[PDOAssignEntryCnt].Objects.objSupportedDriveModes = 0x380;
+                                        csp (cyclic sync position) : bit 7
+                                        pv (profile velocity) : bit 2 +
+                                        pp (profile position) : bit 0 */
+                LocalAxes[PDOAssignEntryCnt].Objects.objSupportedDriveModes = 0x380 | 0x4;
                 for(u16cnt =0 ; u16cnt < LocalAxes[PDOAssignEntryCnt].Objects.sRxPDOMap0.u16SubIndex0;u16cnt++)
                 {
                     OutputSize +=(UINT16)(LocalAxes[PDOAssignEntryCnt].Objects.sRxPDOMap0.aEntries[u16cnt] & 0xFF);

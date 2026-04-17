@@ -33,9 +33,9 @@
 // //减速比为49,iq可视为为峰值电流，pp转rms需除以sqrt(2)，故整个系数为0.14*49/sqrt(2)约等于5，当前为了简化直接乘以5
 #define Motor_GetTorque() (CV0_stcLimit.i32Q8_Iqf * Iq2Torque_Factor) //单位末端N·m
 #define Motor_GetCurrent() (CV0_stcLimit.i32Q8_IsUse ) //电流有效值Q8格式
-#define Motor_IsTargetReached() (1)   //需要根据实际的误差值百分比，情况进行判断
 #define Motor_HasFault() (Motor0_stcRunPar.u32ErrorType != 0)   
 
+#define Motor_IsTargetReached() (1)   //需要根据实际的误差值百分比，情况进行判断
 #define Motor_MapFaultToCia402() (Motor0_stcRunPar.u32ErrorType) //需要根据实际错误类型进行映射
 /*****************************************************************************/
 /* Global type definitions ('typedef')                                       */

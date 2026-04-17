@@ -287,9 +287,21 @@ void Motor_SetPpTarget(int32_t TargetPosition)
   Set_CtrlMode = FOC_POS;
   Set_MechPos =  (float)(TargetPosition)/524288.0f;//Q19转float，即0~1为0~2pi或0~360的物理位置
 }
-void Motor_SetPvTarget(int32_t TargetVelocity)
+
+//PV模式下输入目标速度，单位rpm，正反转由正负号控制,输入加速度和减速度，单位rpm/s
+void Motor_SetPvTarget(int32_t TargetVelocity,int32_t acc,int32_t dec)
 {
   Set_CtrlMode = FOC_SPEED;
+   Motor0_stcRunPar.u8ChangeSpeedEn = 1;
+
+       // rpm/s -> Hz/s(rps/s)
+    ui_M0_f32SpdAccHz = (float)acc / 60.0f;
+    ui_M0_f32SpdDecHz = (float)dec / 60.0f;
+
+    // 1ms周期速度斜坡步进，单位 Q22 Hz/tick(rps/ms)
+    Motor0_stcRunPar.i32Q22_TargetWmIncTs = Q22(ui_M0_f32SpdAccHz / 1000.0f);
+    Motor0_stcRunPar.i32Q22_TargetWmDecTs = Q22(ui_M0_f32SpdDecHz / 1000.0f);
+
   Set_Spd = TargetVelocity;
 }
 void Motor_SetPtTarget(int32_t TargetTorque)

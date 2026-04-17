@@ -546,8 +546,8 @@ void Motor0_FocBasicParInit(void)
 	Motor0_stcRunPar.i32Q22_DeltaThetaKTs = Q22(1.0f*ui_M0_i32PolePairs/ui_M0_i32CurrentCarryFreq);
 	Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Q8(ui_M0_f32CloseLoopTargetSpdHz);
 	Motor0_stcRunPar.i32Q22_TargetSpeedWmHz = Q22(ui_M0_f32CloseLoopTargetSpdHz);
-	Motor0_stcRunPar.i32Q22_TargetWmIncTs = Q22(ui_M0_f32SpdAccHz/1000/20); // 1ms/20 timer change
-	Motor0_stcRunPar.i32Q22_TargetWmDecTs = Q22(ui_M0_f32SpdDecHz/1000/20); // 1ms/20 timer change
+	Motor0_stcRunPar.i32Q22_TargetWmIncTs = Q22(ui_M0_f32SpdAccHz/1000); // 1ms timer change
+	Motor0_stcRunPar.i32Q22_TargetWmDecTs = Q22(ui_M0_f32SpdDecHz/1000); // 1ms timer change
 
 	Motor0_stcRunPar.i32Q22_ElecAngle = Q22(ui_M0_f32StartupAngle);
 	Motor0_stcRunPar.u8SpeedPiEn = 0;
