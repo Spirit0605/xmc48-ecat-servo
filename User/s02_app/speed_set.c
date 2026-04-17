@@ -137,10 +137,11 @@ void Motor0_SpdSetCmd(void)
 	Motor0_stcRunPar.u32CmdSpdRpm = ABS(Motor0_stcRunPar.i32CmdSpdRpm);
 	//Motor0_stcSpdSet.i32CmdSpd = Motor0_stcRunPar.i32CmdSpdRpm;
 	Motor0_stcSpdSet.i32CommandNotZeroSpdPre = Motor0_stcRunPar.i32CmdSpdRpm;
-	Motor0_stcRunPar.i32Q8_CmdSpdHz = (Motor0_stcRunPar.i32CmdSpdRpm*256)/60; // RPM(Q0)->Hz(带Q8)//环路目标值直接给
+
+	Motor0_stcRunPar.i32Q8_CmdSpdHz = (Motor0_stcRunPar.i32CmdSpdRpm*256)/60; //YQY RPM(Q0)->Hz(带Q8)//环路目标值直接给
 
 
-	Motor0_stcSpdSet.i32CmdSpd = Motor0_stcRunPar.i32CmdSpdRpm;
+	Motor0_stcSpdSet.i32CmdSpd = Motor0_stcRunPar.i32CmdSpdRpm;//这个是不是多余的
 	Motor0_stcAngleSensor.u8PosStopFlag = 0;// if speed !=0, clear the u8PosStopFlag//这啥用我不知道
 
 

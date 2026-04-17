@@ -340,6 +340,12 @@ void Motor0_SpdReg1ms(void)
 			Motor0_stcRunPar.i32TargetSpdRpm = Motor0_stcRunPar.i32Q8_TargetSpeedWmHz * 60 >> 8;
 		}
 	}
+	else // 未使能速度变化，直接跟随命令速度
+	{
+		Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Motor0_stcRunPar.i32Q8_CmdSpdHz;
+		Motor0_stcRunPar.i32Q22_TargetSpeedWmHz = Motor0_stcRunPar.i32Q8_CmdSpdHz << 14;
+		Motor0_stcRunPar.i32TargetSpdRpm = Motor0_stcRunPar.i32Q8_TargetSpeedWmHz * 60 >> 8;
+	}
 
 	if(Motor0_stcRunPar.u8StartupCompleteFlag == 1)
 	{
