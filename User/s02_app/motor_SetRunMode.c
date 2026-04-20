@@ -338,7 +338,7 @@ void Motor_SetCsvTarget(int32_t TargetVelocity)
   Set_Spd = TargetVelocity;
 }
 void Motor_SetCstTarget(int32_t TargetTorque)
-{
+{  
   Set_CtrlMode = FOC_TORQUE;
   Set_Iq = TargetTorque;
 }

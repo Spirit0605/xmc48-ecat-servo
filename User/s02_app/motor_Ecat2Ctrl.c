@@ -58,14 +58,14 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
 
         case CYCLIC_SYNC_TORQUE_MODE:
             int32_t Iq_target = (axis->Objects.objTargetTorqueValue/ Iq2Torque_Factor) ;
-            //判断补偿极性
+            //判断补偿极性（没搞好）
             Iq_offset = (Iq_target > 0)? axis->Objects.objTorqueOffset : -axis->Objects.objTorqueOffset;
             Iq_offset /= Iq2Torque_Factor;
             Iq_offset = (abs(Iq_target) > abs(Iq_offset))? Iq_offset : 0; //当目标转矩小于补偿值时，不进行补偿，防止过度补偿反向
-            //判断补偿死区
+            //判断补偿死区（没搞好）
             Iq_target += Iq_offset;
 
-            // ui_M0_f32CloseLoopIpeakMaxA = Qn_Qm(axis->Objects.objMaxTorque / Iq2Torque_Factor,8,0);
+            //限幅处理 ui_M0_f32CloseLoopIpeakMaxA = Qn_Qm(axis->Objects.objMaxTorque / Iq2Torque_Factor,8,0);
             ui_M0_f32CloseLoopIpeakMaxA = (float)(axis->Objects.objMaxTorque / Iq2Torque_Factor)/256.0f;//Q8转float
             Motor0_stcPidQ12_IqReg.i32_E0Max = Q8(ui_M0_f32CloseLoopIpeakMaxA);
             Motor0_stcPidQ12_IqReg.i32_E0Min = Q8(-ui_M0_f32CloseLoopIpeakMaxA);
@@ -140,13 +140,12 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
 
 
 //基于EtherCat CIA402协议的参数返回对应故障码，具体映射关系需要根据实际错误类型进行定义
-UINT32 errorType = ;
-
+UINT32 errorType  ;//放在外面方便观察
+UINT16 cia402ErrorCode = 0x0000; //默认无错误
 UINT16 Motor_MapFaultToCia402(){
   errorType = Motor0_stcRunPar.u32ErrorType;
   errorType = errorType & (~errorType + 1);   /* 提取最右侧第一个置位的bit */
     
-    UINT16 cia402ErrorCode = 0x0000; //默认无错误
 
     //根据实际错误类型进行映射，以下是示例映射关系
     switch (errorType)
