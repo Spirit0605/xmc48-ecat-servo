@@ -120,100 +120,110 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
 //     INT16 objModesOfOperationDisplay; /**< \brief Mode of Operation Display (0x6061)*/
 //     INT32 objPositionActualValue; /**< \brief Position Actual Value (0x6064)*/
 //     INT32 objVelocityActualValue; /**< \brief Actual Velocity Value (0x606C)*/
+//     INT16 objTargetTorqueValue; /**< \brief Target Torque Value (0x6071)*/
+//     UINT16 objMaxTorque;            /**< \brief Max Torque (0x6072)*/
 //     INT16 objTorqueActualValue; /**< \brief Torque Actual Value (0x6077)*/
+//     INT16 objCurrentActualValue; /**< \brief Current Actual Value (0x6078)*/
 //     INT32 objTargetPosition; /**< \brief Target Position (0x607A)*/
 //     TOBJ607D objSoftwarePositionLimit; /**< \brief Software Position limit (0x607D)*/
+//     UINT32 objProfileVelocity;      /**< \brief Profile Velocity (0x6081)*/
+//     UINT32 objProfileAcceleration;      /**< \brief Profile Acceleration (0x6083)*/
+//     UINT32 objProfileDeceleration;      /**< \brief Profile Deceleration (0x6084)*/
 //     UINT32 objQuickStopDeclaration; /**< \brief Quick Stop Declaration (0x6085)*/
+//     INT8   objHomingMethod;         /**< \brief Homing Method (0x6098)*/
+//     INT16  objTorqueOffset;         /**< \brief Torque Offset (0x60B2)*/
 //     TOBJ60C2 objInterpolationTimePeriod; /**< \brief Interpolation Time Period (0x60C2)*/
 //     INT32 objTargetVelocity; /**< \brief Target Velocity (0x60FF)*/
 //     UINT32 objSupportedDriveModes; /**< \brief Supported Drive Modes (0x6502)*/
 // }OBJ_STRUCT_PACKED_END
 // CiA402Objects;
 
-//基于EtherCat CIA402协议的参数返回函数
-// 索引对象	名称	名词解释	单位	位宽
-// 0x6041	状态字	针对于CiA402 状态切换	16进制	16
-// 0x6064	位置实际值	反馈当前位置	 pulse	32
-// 0x606C	速度实际值	反映电机端实际速度反馈值	pulse/s	32
-// 0x6077	转矩实际值	显示伺服内部转矩反馈。	千分之一额定转矩	16
-// 0x3107	电机温度	反馈电机温度	摄氏度	16
-// 0x3109	负载端编码器反馈值	负载端计算的位置值（减速机输出端位置）	 pulse	32
-// 0x310B	负载转矩反馈值	反馈负载转矩	十万分之一额定转矩	32
-// 0X603F	故障代码	反映电机或者驱动的故障和告警	16进制	16
-void Motor0_ECAT_Send_PARA()
-{
-  //故障码、实际位置、实际速度、实际转矩、电机温度、编码器反馈值等参数通过PDO发送给主站
-  // LocalAxes[0].Objects.objStatusWord = ;
-  // LocalAxes[0].Objects.objErrorCode = Motor0_stcRunPar.u32ErrorType; 
-  // LocalAxes[0].Objects.objPositionActualValue = Motor0_stcAngleSensor.i32MechAngleValue;
-  // LocalAxes[0].Objects.objVelocityActualValue = Motor0_stcRunPar.i32Q8_EstimWmHz;
-  // LocalAxes[0].Objects.objTorqueActualValue = Motor0_stcRunPar.i16Torque;
-  // LocalAxes[0].Objects.objEncoderFeedback = Motor0_stcAngleSensor.i32PosAngleValue;
-  
-}
 
-//不需要了，cia402自带状态机已有仅需判断0x6040是否为0x0F即可
-//表1-CiA402 状态切换			控制字6040h	状态字6041h
-// 序号	条件	动作		bit0~bit9
-// 0	上电后或复位后自动执行	驱动器自检和初始化	自然过度，无需控制指令	0x0040
-// 1	驱动器自检和初始化正确完成	激活通讯功能	自然过度，无需控制指令	0x0040
-// 2	接收到Shutdown指令	无	0x06	0x0231
-// 3	接收到Switch On指令且交流接触器已经闭合	待直流母线充电完成后，闭合预充电继电器开关	0x07	0x0233
-// 4	接收到Enable Operation指令且预充电继电器已经闭合	使能电机出力	0x0F	0x0233
-// 5	接收到Disable Operation指令且0x605C=0	禁止电机出力	0x07	0x0233
-// 5'	接收到Disable Operation指令且0x605C=1	选择受控停机方式并执行受控停机	0x07	0x0233
-// 5"	受控停机完成	禁止电机出力	自然过度，无需控制指令	0x0040
-// 6	接收到Shutdown 指令	断开预充电继电器开关	0x06	0x0231
-// 7	接收到Quick Stop或Disable voltage指令	无	0x00或0x02	0x0260
-// 8	接收到Shutdown指令且0x605B=0	禁止电机出力，断开预充电继电器开关	0x06	0x0231
-// 8'	接收到Shutdown指令且0x605B=1	选择受控停机方式并执行受控停机	0x06	0x0337
-// 8"	受控停机完成	禁止电机出力，断开预充电继电器开关	自然过度，无需控制指令	0x0021
-// 9	接收到Disable voltage指令	禁止电机出力，断开预充电继电器开关	0x00	0x0240
-// 10	接收到Quick Stop或Disable voltage指令	断开预充电继电器开关	0x00或0x02	0x0260
-// 11	接收到Quick Stop 指令且0x605A = 0	选择受控停机方式并执行受控停机	0x02	0x0317
-// 11'	接收到Quick Stop 指令且0x605A = 0	禁止电机出力，断开预充电继电器开关	0x02	0x0240
-// 12	受控停机完成且0x605A= 0, 或者接收到Disable Voltage指令	禁止电机出力，断开预充电继电器开关	0x00	0x0240
-// 13	发生故障	选择停机方式，并记录历史故障	自然过度，无需控制指令	0x0040
-// 14	停机完成	禁止电机出力	自然过度，无需控制指令	0x023F
-// 15	接收到Fault Reset 指令	断开预充电继电器开关，如果故障原因已消除，则清除故障标志	0x80	0x0238
-void Motor0_CIA402_Status_Judge()
-{
-  //判断控制模式为CSP/CSV/CST
-  //根据状态字6040h的值判断当前状态，执行相应的控制指令（如Shutdown、Switch On、Enable Operation等），并根据状态切换表更新状态字的值
-  //如状态字为0x0233，表示已使能电机出力
+//基于EtherCat CIA402协议的参数返回对应故障码，具体映射关系需要根据实际错误类型进行定义
+UINT32 errorType = ;
 
-  // switch(LocalAxes[0].Objects.objControlWord)
-  // {
-  //   case 0x0233:
-  //     Set_CtrlMode = CSP_MODE; //使能电机出力，进入闭环位置控制模式
-  //     break;
-  //   case 0x0231:
-  //     Set_CtrlMode = NONE_MODE; //禁止电机出力，进入无控制模式
-  //     break;
-  //   case 0x0260:
-  //     Set_CtrlMode = NONE_MODE; //禁止电机出力，进入无控制模式
-  //     break;
-  //   case 0x0337:
-  //     Set_CtrlMode = NONE_MODE; //受控停机完成，禁止电机出力，进入无控制模式
-  //     break;
-  //   default:
-  //     Set_CtrlMode = NONE_MODE; //其他状态下禁止电机出力，进入无控制模式
-  //     break;
-  // }
+UINT16 Motor_MapFaultToCia402(){
+  errorType = Motor0_stcRunPar.u32ErrorType;
+  errorType = errorType & (~errorType + 1);   /* 提取最右侧第一个置位的bit */
+    
+    UINT16 cia402ErrorCode = 0x0000; //默认无错误
 
-}
+    //根据实际错误类型进行映射，以下是示例映射关系
+    switch (errorType)
+    {
+      case ERROR_NONE:
+          cia402ErrorCode = ERROR_NONE;
+          break;
 
-//基于EtherCat CIA402协议的电机控制接口函数
-// 索引对象	名称	名词解释	单位	位宽
-// 0x6040 控制字	参考左边控制设置	16进制	16
-// 0x607A 位置目标值	设置单轴运动的目标位置	pulse	32
-// 0x6060 设置从站控制模式 	设置驱动工作模式	16进制	8
-// 0x310A	负载转矩目标值	设置电机负载转矩值	十万分之一	32
-// 0X60B2	转矩偏移值	显示伺服内部转矩反馈	千分之一额定转矩	16
-void Motor0_ECAT_Get_CMD()
-{
+      case ERROR_LOCK:
+          cia402ErrorCode = ERROR_MOTOR_BLOCKED;
+          break;
 
+      case ERROR_LOSE:
+          cia402ErrorCode = ERROR_PHASE_FAILURE;
+          break;
 
-  
+      case ERROR_SWOC:
+          cia402ErrorCode = ERROR_OVER_CURRENT_IN_RAMP_FUNCTION;
+          break;
+
+      case ERROR_HWOC:
+          cia402ErrorCode = ERROR_SHORT_CIRCUIT_DEVICE_INTERNAL;
+          break;
+
+      case ERROR_ADOFFSET:
+          cia402ErrorCode = ERROR_CONTROL_MEASUREMENT_CIRCUIT;
+          break;
+
+      case ERROR_DCOVER:
+          cia402ErrorCode = ERROR_DC_LINK_OVER_VOLTAGE;
+          break;
+
+      case ERROR_DCUNDER:
+          cia402ErrorCode = ERROR_DC_LINK_UNDER_VOLTAGE;
+          break;
+
+      case ERROR_IPM_TEMP_OVER:
+          cia402ErrorCode = ERROR_EXCESS_TEMPERATURE_DRIVE;
+          break;
+
+      case ERROR_COM_LOSE:
+          cia402ErrorCode = ERROR_COMMUNICATION;
+          break;
+
+      case ERROR_POWER_OVER:
+          cia402ErrorCode = ERROR_POWER_ERROR;
+          break;
+
+      case ERROR_MOTORTEMP_OVER:
+          cia402ErrorCode = ERROR_EXCESS_TEMPERATURE_DEVICE;
+          break;
+
+      case ERROR_VAC_UNDER:
+          cia402ErrorCode = ERROR_MAINS_UNDER_VOLTAGE;
+          break;
+
+      case ERROR_CLASSB_ERROR:
+          cia402ErrorCode = ERROR_COMPUTATION_CIRCUIT;
+          break;
+
+      case ERROR_AVER_SWOC:
+          cia402ErrorCode = ERROR_CONTINUOUS_OVER_CURRENT;
+          break;
+
+      case ERROR_OVER_SPEED:
+          cia402ErrorCode = ERROR_SPEED;
+          break;
+
+      case ERROR_ANGLE_SENSOR:
+          cia402ErrorCode = ERROR_SENSOR_ERROR;
+          break;
+
+      default:
+          cia402ErrorCode = ERROR_POWER_ERROR;
+          break;
+    }
+
+    return cia402ErrorCode;
 }
 
