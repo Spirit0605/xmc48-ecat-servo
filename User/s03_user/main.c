@@ -223,7 +223,7 @@ int main(void) // XMC4800-2048
 #ifdef CIA402
   CiA402_Init();
 #endif
-//  APPL_GenerateMapping(&nPdInputSize, &nPdOutputSize);
+  APPL_GenerateMapping(&nPdInputSize, &nPdOutputSize);
 
   if (status != DAVE_STATUS_SUCCESS)
   {
