@@ -15,7 +15,7 @@
 		</Groups>
 		<Devices>
 			<Device Physics="YY">
-				<Type ProductCode="#x00000000" RevisionNo="#x26042000">UNIONT_Cia402</Type>
+				<Type ProductCode="#x00000000" RevisionNo="#x26042702">UNIONT_Cia402</Type>
 				<Name>UNIONT_Cia402</Name>
 				<Info>
 					<StateMachine>
@@ -736,7 +736,7 @@
 									<SubItem>
 										<Name>Vendor ID</Name>
 										<Info>
-											<DefaultData>02000000</DefaultData>
+											<DefaultData>55150000</DefaultData>
 										</Info>
 									</SubItem>
 									<SubItem>
