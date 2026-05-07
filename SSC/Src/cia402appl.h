@@ -336,6 +336,8 @@ V5.01 : Start file change log
 #define CSP_MODULE_ID           0x00219800 /**< \brief Module Id for cyclic synchronous position mode*/
 #define CSV_MODULE_ID           0x00319800 /**< \brief Module Id for cyclic synchronous velocity mode*/
 
+#define MAX_PDO_ENTRIES    8 /**< \brief Maximum number of entries in a PDO mapping object*/
+
 
 /**
  * \addtogroup PdoMappingObjects PDO Mapping Objects
@@ -347,52 +349,19 @@ V5.01 : Start file change log
  * csv     mode TxPDO mapping : 0x1A02
  * @{
  */
-/** \brief 0x1600 (csp/csv RxPDO) data structure*/
+/** \brief Generic PDO mapping data structure (used for 0x1600~0x1602, 0x1A00~0x1A02)*/
 typedef struct OBJ_STRUCT_PACKED_START {
    UINT16   u16SubIndex0; /**< \brief SubIndex 0*/
-   UINT32   aEntries[5+5+2]; /**< \brief Entry buffer*/
+   UINT32   aEntries[MAX_PDO_ENTRIES]; /**< \brief Entry buffer*/
 } OBJ_STRUCT_PACKED_END
-TOBJ1600;
+TOBJ_PDOMAP;
 
-
-/** \brief 0x1601 (csp RxPDO) data structure*/
-typedef struct OBJ_STRUCT_PACKED_START {
-   UINT16   u16SubIndex0; /**< \brief SubIndex 0*/
-   UINT32   aEntries[3]; /**< \brief Entry buffer*/
-} OBJ_STRUCT_PACKED_END
-TOBJ1601;
-
-
-/** \brief 0x1602 (csv RxPDO) data structure*/
-typedef struct OBJ_STRUCT_PACKED_START {
-   UINT16   u16SubIndex0; /**< \brief SubIndex 0*/
-   UINT32   aEntries[10]; /**< \brief Entry buffer*/
-} OBJ_STRUCT_PACKED_END
-TOBJ1602;
-
-
-/** \brief 0x1A00 (csp/csv TxPDO) data structure*/
-typedef struct OBJ_STRUCT_PACKED_START {
-   UINT16   u16SubIndex0; /**< \brief SubIndex 0*/
-   UINT32   aEntries[5+4]; /**< \brief Entry buffer*/
-} OBJ_STRUCT_PACKED_END
-TOBJ1A00;
-
-
-/** \brief 0x1A01 (csp TxPDO) data structure*/
-typedef struct OBJ_STRUCT_PACKED_START {
-   UINT16   u16SubIndex0; /**< \brief SubIndex 0*/
-   UINT32   aEntries[3]; /**< \brief Entry buffer*/
-} OBJ_STRUCT_PACKED_END
-TOBJ1A01;
-
-
-/** \brief 0x1A02 (csv TxPDO) data structure*/
-typedef struct OBJ_STRUCT_PACKED_START {
-   UINT16   u16SubIndex0; /**< \brief SubIndex 0*/
-   UINT32   aEntries[10]; /**< \brief Entry buffer*/
-} OBJ_STRUCT_PACKED_END
-TOBJ1A02;
+typedef TOBJ_PDOMAP TOBJ1600;
+typedef TOBJ_PDOMAP TOBJ1601;
+typedef TOBJ_PDOMAP TOBJ1602;
+typedef TOBJ_PDOMAP TOBJ1A00;
+typedef TOBJ_PDOMAP TOBJ1A01;
+typedef TOBJ_PDOMAP TOBJ1A02;
 /** @}*/
 
 
@@ -430,6 +399,14 @@ typedef struct OBJ_STRUCT_PACKED_START {
    INT32    i32MaxLimit; /**< \brief Maximum limit*/
 } OBJ_STRUCT_PACKED_END
 TOBJ607D;
+
+/** \brief Object 0x6099 (Homing speeds) data structure*/
+typedef struct OBJ_STRUCT_PACKED_START {
+   UINT16   u16SubIndex0; /**< \brief SubIndex 0*/
+   UINT32    u32Speedduringsearchforswitch; /**< \brief Speed during search for switch*/
+   UINT32    u32Speedduringsearchforzero; /**< \brief Speed during search for zero*/
+} OBJ_STRUCT_PACKED_END
+TOBJ6099;
 
 
 /** \brief Object 0x60C2 (Interpolation Time Period) data structure*/
@@ -506,15 +483,15 @@ TOBJF050;
 /** \brief Data structure to handle the process data transmitted via 0x1A00 (csp/csv TxPDO)*/
 typedef struct STRUCT_PACKED_START
 {
-    UINT16 ObjErrorCode;                /* 0x603F */
+   //  UINT16 ObjErrorCode;                /* 0x603F */
     UINT16 ObjStatusWord; /**< \brief Status word (0x6041)*/
     INT32 ObjPositionActualValue; /**< \brief Actual position (0x6064)*/
     INT32 ObjVelocityActualValue; /**< \brief Actual velocity (0x606C)*/
-    INT16  ObjTorqueActualValue;        /* 0x6077 */
-    INT16  ObjCurrentActualValue;       /* 0x6078 */
+   //  INT16  ObjTorqueActualValue;        /* 0x6077 */
+   //  INT16  ObjCurrentActualValue;       /* 0x6078 */
     INT16 ObjModesOfOperationDisplay; /**< \brief Current mode of operation (0x6061)*/
-    UINT8  TpdoPlaceholder8;            /* 占位 */
-    UINT8  Padding8;                    /* 补齐 */
+   //  UINT8  TpdoPlaceholder8;            /* 占位 */
+   //  UINT8  Padding8;                    /* 补齐 */
 }STRUCT_PACKED_END
 TCiA402PDO1A00;
 
@@ -545,15 +522,15 @@ typedef struct STRUCT_PACKED_START
     UINT16 ObjControlWord; /**< \brief Control word (0x6040)*/
     INT32 ObjTargetPosition; /**< \brief Target position (0x607A)*/
     INT32 ObjTargetVelocity; /**< \brief Target velocity (0x60FF)*/
-    UINT32 ObjProfileVelocity;      /* 0x6081 */
-    UINT32 ObjProfileAcceleration;      /**< \brief Profile Acceleration (0x6083)*/
-    UINT32 ObjProfileDeceleration;      /**< \brief Profile Deceleration (0x6084)*/
-    INT16  ObjTargetTorqueValue;    /* 0x6071 */
-    INT16  ObjTorqueOffset;         /* 0x60B2 */
-    UINT16 ObjMaxTorque;            /* 0x6072 */
+   //  UINT32 ObjProfileVelocity;      /* 0x6081 */
+   //  UINT32 ObjProfileAcceleration;      /**< \brief Profile Acceleration (0x6083)*/
+   //  UINT32 ObjProfileDeceleration;      /**< \brief Profile Deceleration (0x6084)*/
+   //  INT16  ObjTargetTorqueValue;    /* 0x6071 */
+   //  INT16  ObjTorqueOffset;         /* 0x60B2 */
+   //  UINT16 ObjMaxTorque;            /* 0x6072 */
     INT16 ObjModesOfOperation; /**< \brief Mode of operation (0x6060)*/
-    INT8   ObjHomingMethod;         /* 0x6098 */
-    UINT8  RpdoPlaceholder8;        /* 占位 */
+   //  INT8   ObjHomingMethod;         /* 0x6098 */
+   //  UINT8  RpdoPlaceholder8;        /* 占位 */
 }STRUCT_PACKED_END
 TCiA402PDO1600;
 
@@ -601,24 +578,38 @@ typedef struct OBJ_STRUCT_PACKED_START
     INT16 objQuickStopOptionCode; /**< \brief Quick Stop Option Code (0x605A)*/
     INT16 objShutdownOptionCode; /**< \brief Shutdown Option Code (0x605B)*/
     INT16 objDisableOperationOptionCode; /**< \brief Disable Operation Option Code (0x605C)*/
+		INT16 objHaltOptionCode; /**< \brief Halt Option Code (0x605D)*/
     INT16 objFaultReactionCode; /**< \brief Fault Reaction Code (0x605E)*/
     INT16 objModesOfOperation; /**< \brief Modes of Operation (0x6060)*/
     INT16 objModesOfOperationDisplay; /**< \brief Mode of Operation Display (0x6061)*/
+	  INT32 objPositionDemandValue; /**< \brief Position Demand Value (0x6062)*/
+	  INT32 objPositionActualInternalValue; /**< \brief Position Actual Internal Value (0x6063)*/
     INT32 objPositionActualValue; /**< \brief Position Actual Value (0x6064)*/
+		UINT32 objFollowingErrorWindow; /**< \brief Following Error Window (0x6065)*/
+		UINT16 objFollowingErrorTimeOut; /**< \brief Following Error Time Out (0x6066)*/
+		UINT32 objPositionWindow; /**< \brief Position Window (0x6067)*/
+		UINT16 objPositionWindowTime; /**< \brief Position Window Time (0x6068)*/
     INT32 objVelocityActualValue; /**< \brief Actual Velocity Value (0x606C)*/
-    INT16 objTargetTorqueValue; /**< \brief Target Torque Value (0x6071)*/
-    UINT16 objMaxTorque;            /**< \brief Max Torque (0x6072)*/
+   //  INT16 objTargetTorqueValue; /**< \brief Target Torque Value (0x6071)*/
+   //  UINT16 objMaxTorque;            /**< \brief Max Torque (0x6072)*/
     INT16 objTorqueActualValue; /**< \brief Torque Actual Value (0x6077)*/
-    INT16 objCurrentActualValue; /**< \brief Current Actual Value (0x6078)*/
+   //  INT16 objCurrentActualValue; /**< \brief Current Actual Value (0x6078)*/
     INT32 objTargetPosition; /**< \brief Target Position (0x607A)*/
+		INT32 objHomeOffset; /**< \brief Home Offset (0x607C)*/
     TOBJ607D objSoftwarePositionLimit; /**< \brief Software Position limit (0x607D)*/
-    UINT32 objProfileVelocity;      /**< \brief Profile Velocity (0x6081)*/
-    UINT32 objProfileAcceleration;      /**< \brief Profile Acceleration (0x6083)*/
-    UINT32 objProfileDeceleration;      /**< \brief Profile Deceleration (0x6084)*/
+		UINT8  objInvertDir; /**< \brief Invert Dir (0x607E)*/
+		UINT32 objMaxProfileVelocity; /**< \brief Max Profile Velocity (0x607F)*/
+		UINT32 objMaxMotorSpeed; /**< \brief Max Motor Speed (0x6080)*/
+		UINT32 objProfileVelocity; /**< \brief Profile Velocity (0x6081)*/
+		UINT32 objProfileAcceleration; /**< \brief Profile Acceleration (0x6083)*/
+		UINT32 objProfileDeceleration; /**< \brief Profile Deceleration (0x6084)*/
     UINT32 objQuickStopDeclaration; /**< \brief Quick Stop Declaration (0x6085)*/
-    INT8   objHomingMethod;         /**< \brief Homing Method (0x6098)*/
-    INT16  objTorqueOffset;         /**< \brief Torque Offset (0x60B2)*/
+		INT8   objHomingMethod; /**< \brief Homing Method (0x6098)*/
+		TOBJ6099 objHomingSpeeds; /**< \brief Homing Speeds(0x6099)*/
+		UINT32   objHomingAcceleration; /**< \brief Homing Acceleration (0x609A)*/
+   //  INT16  objTorqueOffset;         /**< \brief Torque Offset (0x60B2)*/
     TOBJ60C2 objInterpolationTimePeriod; /**< \brief Interpolation Time Period (0x60C2)*/
+		INT32 objPosDemand; /**< \brief Pos Demand (0x60FC)*/
     INT32 objTargetVelocity; /**< \brief Target Velocity (0x60FF)*/
     UINT32 objSupportedDriveModes; /**< \brief Supported Drive Modes (0x6502)*/
 }OBJ_STRUCT_PACKED_END
@@ -701,143 +692,32 @@ OBJCONST UCHAR OBJMEM aName0x1C13[] = "TxPDO assign";
 * @{
 */
 /**
- * \brief Object 0x1600 (csp/csv RxPDO) entry descriptions
+ * \brief Unified PDO mapping entry descriptions for all PDO mapping objects (0x1600~0x1A02)
+ * All PDO mapping objects now share the same entry description with MAX_PDO_ENTRIES entries
  */
-OBJCONST TSDOINFOENTRYDESC	OBJMEM asEntryDesc0x1600[] = {
-   {DEFTYPE_UNSIGNED8, 0x8, ACCESS_READ }, /* Subindex 000 */
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ}, /* SubIndex 001*/
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ}, /* SubIndex 002*/
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ}, /* SubIndex 003*/
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ}, /* SubIndex 004*/
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ}, /* SubIndex 005*/
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ},   /* 6 */
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ},   /* 7 */
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ},   /* 8 */
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ},   /* 9 */
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ},   /* 10 */
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ},   /* 11 */
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ}    /* 12 */
-};
+OBJCONST TSDOINFOENTRYDESC	OBJMEM asEntryDescPDOMap[MAX_PDO_ENTRIES + 1] = {
+   {DEFTYPE_UNSIGNED8, 0x8, (ACCESS_READ|ACCESS_WRITE_PREOP) }, /* Subindex 000 */
+   {DEFTYPE_UNSIGNED32, 0x20, (ACCESS_READ|ACCESS_WRITE_PREOP)}, /* SubIndex 001*/
+   {DEFTYPE_UNSIGNED32, 0x20, (ACCESS_READ|ACCESS_WRITE_PREOP)}, /* SubIndex 002*/
+   {DEFTYPE_UNSIGNED32, 0x20, (ACCESS_READ|ACCESS_WRITE_PREOP)}, /* SubIndex 003*/
+   {DEFTYPE_UNSIGNED32, 0x20, (ACCESS_READ|ACCESS_WRITE_PREOP)}, /* SubIndex 004*/
+   {DEFTYPE_UNSIGNED32, 0x20, (ACCESS_READ|ACCESS_WRITE_PREOP)}, /* SubIndex 005*/
+   {DEFTYPE_UNSIGNED32, 0x20, (ACCESS_READ|ACCESS_WRITE_PREOP)}, /* SubIndex 006*/
+   {DEFTYPE_UNSIGNED32, 0x20, (ACCESS_READ|ACCESS_WRITE_PREOP)}, /* SubIndex 007*/
+   {DEFTYPE_UNSIGNED32, 0x20, (ACCESS_READ|ACCESS_WRITE_PREOP)}}; /* SubIndex 008*/
 
-/**
- * \brief Object 0x1600 (csp/csv RxPDO) object and entry names
- *
- * In this example no specific entry name is defined ("SubIndex xxx" is used)
- */   
-OBJCONST UCHAR OBJMEM aName0x1600[] = "csp/csv RxPDO\000\377";
+#define asEntryDesc0x1600 asEntryDescPDOMap
+#define asEntryDesc0x1601 asEntryDescPDOMap
+#define asEntryDesc0x1602 asEntryDescPDOMap
+#define asEntryDesc0x1A00 asEntryDescPDOMap
+#define asEntryDesc0x1A01 asEntryDescPDOMap
+#define asEntryDesc0x1A02 asEntryDescPDOMap
 
-
-/**
- * \brief Object 0x1601 (csp RxPDO) entry descriptions
- */
-OBJCONST TSDOINFOENTRYDESC	OBJMEM asEntryDesc0x1601[] = {
-   {DEFTYPE_UNSIGNED8, 0x8, ACCESS_READ }, /* Subindex 000 */
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ}, /* SubIndex 001*/
-   { DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ }, /* SubIndex 002*/
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ}}; /* SubIndex 003*/
-
-
-/**
- * \brief Object 0x1601 (csp RxPDO) object and entry names
- *
- * In this example no specific entry name is defined ("SubIndex xxx" is used)
- */   
+OBJCONST UCHAR OBJMEM aName0x1600[] = "csp/csv/pp RxPDO\000\377";
 OBJCONST UCHAR OBJMEM aName0x1601[] = "csp RxPDO\000\377";
-
-
-/**
- * \brief Object 0x1602 (csv RxPDO) entry descriptions
- */
-OBJCONST TSDOINFOENTRYDESC	OBJMEM asEntryDesc0x1602[] = {
-   {DEFTYPE_UNSIGNED8, 0x8, ACCESS_READWRITE }, /* Subindex 000 */
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 001*/
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 002*/
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 003*/
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 004*/
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 005*/
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 006*/
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 007*/
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 008*/
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 009*/
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 010*/
-   };
-
-
-/**
- * \brief Object 0x1602 (csv RxPDO) object and entry names
- *
- * In this example no specific entry name is defined ("SubIndex xxx" is used)
- */      
 OBJCONST UCHAR OBJMEM aName0x1602[] = "csv RxPDO\000\377";
-
-
-
-/**
- * \brief Object 0x1A00 (csp/csv TxPDO) entry descriptions
- */
-OBJCONST TSDOINFOENTRYDESC	OBJMEM asEntryDesc0x1A00[] = {
-   {DEFTYPE_UNSIGNED8, 0x8, ACCESS_READ }, /* Subindex 000 */
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ}, /* SubIndex 001*/
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ}, /* SubIndex 002*/
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ}, /* SubIndex 003*/
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ}, /* SubIndex 004*/
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ}, /* SubIndex 005 */
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ},   /* 6 */
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ},   /* 7 */
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ},   /* 8 */
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ},   /* 9 */
-};
-   
-/**
- * \brief Object 0x1A00 (csp/csv TxPDO) object and entry names
- *
- * In this example no specific entry name is defined ("SubIndex xxx" is used)
- */      
 OBJCONST UCHAR OBJMEM aName0x1A00[] = "csp/csv TxPDO\000\377";
-
-
-/**
- * \brief Object 0x1A01 (csp RxPDO) entry descriptions
- */
-OBJCONST TSDOINFOENTRYDESC	OBJMEM asEntryDesc0x1A01[] = {
-   {DEFTYPE_UNSIGNED8, 0x8, ACCESS_READ }, /* Subindex 000 */
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ}, /* SubIndex 001*/
-   { DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ }, /* SubIndex 002*/
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ}}; /* SubIndex 003 */
-
-
-/**
- * \brief Object 0x1A01 (csp TxPDO) object and entry names
- *
- * In this example no specific entry name is defined ("SubIndex xxx" is used)
- */      
 OBJCONST UCHAR OBJMEM aName0x1A01[] = "csp TxPDO\000\377";
-
-
-
-/**
- * \brief Object 0x1A02 (csv RxPDO) entry descriptions
- */
-OBJCONST TSDOINFOENTRYDESC	OBJMEM asEntryDesc0x1A02[] = {
-   {DEFTYPE_UNSIGNED8, 0x8, ACCESS_READWRITE }, /* Subindex 000 */
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 001*/
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 002*/
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 003*/
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 004*/
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 005*/
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 006*/
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 007*/
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 008*/
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 009*/
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 010*/
-   }; /* SubIndex 003*/
-
-   
-/**
- * \brief Object 0x1A02 (csv TxPDO) object and entry names
- *
- * In this example no specific entry name is defined ("SubIndex xxx" is used)
- */      
 OBJCONST UCHAR OBJMEM aName0x1A02[] = "csv TxPDO\000\377";
 /** @}*/
 
@@ -886,6 +766,12 @@ OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x605C = {DEFTYPE_INTEGER16, 0x10
 /** \brief Object 0x605C (Disable Operation Option Code) object name*/
 OBJCONST UCHAR OBJMEM aName0x605C[] = "Disable Operation Option Code";
 
+/** \brief Object 0x605D (Halt Option Code) entry description*/
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x605D = {DEFTYPE_INTEGER16, 0x10, ACCESS_READWRITE};
+
+/** \brief Object 0x605D (Halt Option Code) object name*/
+OBJCONST UCHAR OBJMEM aName0x605D[] = "Halt Option Code";
+
 /** \brief Object 0x605E (Fault Reaction Code) entry description*/
 OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x605E = {DEFTYPE_INTEGER16, 0x10, ACCESS_READWRITE};
 
@@ -904,11 +790,47 @@ OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6061 = {DEFTYPE_INTEGER8, 0x08,
 /** \brief Object 0x6061 (Modes of Operation Display) object name*/
 OBJCONST UCHAR OBJMEM aName0x6061[] = "Modes of Operation Display";
 
+/** \brief Object 0x6062 (Position Demand Value) entry description*/
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6062 = {DEFTYPE_INTEGER32, 0x20, ACCESS_READ};
+
+/** \brief Object 0x6062 (Position Demand Value) object name*/
+OBJCONST UCHAR OBJMEM aName0x6062[] = "Position Demand Value";
+
+/** \brief Object 0x6063 (Position Actual Internal Value) entry description*/
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6063 = {DEFTYPE_INTEGER32, 0x20, (ACCESS_READ|OBJACCESS_TXPDOMAPPING)};
+
+/** \brief Object 0x6063 (Position Actual Internal Value) object name*/
+OBJCONST UCHAR OBJMEM aName0x6063[] = "Position Actual Internal Value";
+
 /** \brief Object 0x6064 (Position Actual Value) entry description*/
-OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6064 = {DEFTYPE_INTEGER32, 0x20, (ACCESS_READ | OBJACCESS_TXPDOMAPPING)};
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6064 = {DEFTYPE_INTEGER32, 0x20, (ACCESS_READ|OBJACCESS_TXPDOMAPPING)};
 
 /** \brief Object 0x6064 (Position Actual Value) object name*/
 OBJCONST UCHAR OBJMEM aName0x6064[] = "Position Actual Value";
+
+/** \brief Object 0x6065 (Following Error Window) entry description*/
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6065 = {DEFTYPE_UNSIGNED32, 0x20, (ACCESS_READWRITE|OBJACCESS_RXPDOMAPPING)};
+
+/** \brief Object 0x6065 (Following Error Window) object name*/
+OBJCONST UCHAR OBJMEM aName0x6065[] = "Following Error Window";
+
+/** \brief Object 0x6066 (Following Error Time Out) entry description*/
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6066 = {DEFTYPE_UNSIGNED16, 0x10, ACCESS_READWRITE};
+
+/** \brief Object 0x6066 (Following Error Time Out) object name*/
+OBJCONST UCHAR OBJMEM aName0x6066[] = "Following Error Time Out";
+
+/** \brief Object 0x6067 (Position Window) entry description*/
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6067 = {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE};
+
+/** \brief Object 0x6067 (Position Window) object name*/
+OBJCONST UCHAR OBJMEM aName0x6067[] = "Position Window";
+
+/** \brief Object 0x6068 (Position Window Time) entry description*/
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6068 = {DEFTYPE_UNSIGNED16, 0x10, (ACCESS_READWRITE|OBJACCESS_RXPDOMAPPING)};
+
+/** \brief Object 0x6068 (Position Window Time) object name*/
+OBJCONST UCHAR OBJMEM aName0x6068[] = "Position Window Time";
 
 /** \brief Object 0x606C (Velocity Actual Value) entry description*/
 OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x606C = {DEFTYPE_INTEGER32, 0x20, (ACCESS_READ | OBJACCESS_TXPDOMAPPING)};
@@ -916,18 +838,18 @@ OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x606C = {DEFTYPE_INTEGER32, 0x20
 /** \brief Object 0x606C (Velocity Actual Value) object name*/
 OBJCONST UCHAR OBJMEM aName0x606C[] = "Velocity Actual Value";
 
-/** \brief Object x6071 (Target Torque Value) entry description*/
-OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6071 = {DEFTYPE_INTEGER16, 0x10, (ACCESS_READWRITE | OBJACCESS_RXPDOMAPPING)};
+// /** \brief Object x6071 (Target Torque Value) entry description*/
+// OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6071 = {DEFTYPE_INTEGER16, 0x10, (ACCESS_READWRITE | OBJACCESS_RXPDOMAPPING)};
 
-/** \brief Objectx6071 (Target Torque Value) object name*/
-OBJCONST UCHAR OBJMEM aName0x6071[] = "Target Torque Value";
+// /** \brief Objectx6071 (Target Torque Value) object name*/
+// OBJCONST UCHAR OBJMEM aName0x6071[] = "Target Torque Value";
 
-/** \brief Object 0x6072 (Max Torque) entry description*/
-OBJCONST TSDOINFOENTRYDESC OBJMEM sEntryDesc0x6072 =
-    {DEFTYPE_UNSIGNED16, 0x10, (ACCESS_READWRITE | OBJACCESS_RXPDOMAPPING)};
+// /** \brief Object 0x6072 (Max Torque) entry description*/
+// OBJCONST TSDOINFOENTRYDESC OBJMEM sEntryDesc0x6072 =
+//     {DEFTYPE_UNSIGNED16, 0x10, (ACCESS_READWRITE | OBJACCESS_RXPDOMAPPING)};
 
-/** \brief Object 0x6072 (Max Torque) object name*/
-OBJCONST UCHAR OBJMEM aName0x6072[] = "Max Torque";
+// /** \brief Object 0x6072 (Max Torque) object name*/
+// OBJCONST UCHAR OBJMEM aName0x6072[] = "Max Torque";
 
 /** \brief Object 0x6077 (Torque Actual Value) entry description*/
 OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6077 = {DEFTYPE_INTEGER16, 0x10, (ACCESS_READ | OBJACCESS_TXPDOMAPPING) };
@@ -935,17 +857,23 @@ OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6077 = {DEFTYPE_INTEGER16, 0x10
 /** \brief Object 0x6077 (Torque Actual Value) object name*/
 OBJCONST UCHAR OBJMEM aName0x6077[] = "Torque Actual Value";
 
-/** \brief Object x6078 (Current Actual Value) entry description*/
-OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6078 = {DEFTYPE_INTEGER16, 0x10, (ACCESS_READ | OBJACCESS_TXPDOMAPPING)};
+// /** \brief Object x6078 (Current Actual Value) entry description*/
+// OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6078 = {DEFTYPE_INTEGER16, 0x10, (ACCESS_READ | OBJACCESS_TXPDOMAPPING)};
 
-/** \brief Objectxx6078 (Current Actual Value) object name*/
-OBJCONST UCHAR OBJMEM aName0x6078[] = "Current Actual Value";
+// /** \brief Objectxx6078 (Current Actual Value) object name*/
+// OBJCONST UCHAR OBJMEM aName0x6078[] = "Current Actual Value";
 
 /** \brief Object 0x607A (Target Position) entry description*/
 OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x607A = {DEFTYPE_INTEGER32, 0x20, (ACCESS_READWRITE | OBJACCESS_RXPDOMAPPING)};
 
 /** \brief Object 0x607A (Target Position) object name*/
 OBJCONST UCHAR OBJMEM aName0x607A[] = "Target Position";
+
+/** \brief Object 0x607C (Home Offset) entry description*/
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x607C = {DEFTYPE_INTEGER32, 0x20, (ACCESS_READWRITE|OBJACCESS_RXPDOMAPPING)};
+
+/** \brief Object 0x607C (Home Offset) object name*/
+OBJCONST UCHAR OBJMEM aName0x607C[] = "Home Offset";
 
 /** 
  * \brief Object 0x607D (Software Position Limit) entry description
@@ -963,23 +891,38 @@ OBJCONST TSDOINFOENTRYDESC    OBJMEM asEntryDesc0x607D[] = {
 /** \brief Object 0x607D (Software Position Limit) object and entry names*/
 OBJCONST UCHAR OBJMEM aName0x607D[] = "Software Position Limit\000Min position limit\000Max position limit\000\377";
 
+/** \brief Object 0x607E (Invert Dir) entry description*/
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x607E = {DEFTYPE_UNSIGNED8, 0x8, ACCESS_READWRITE};
+
+/** \brief Object 0x607E (Invert Dir) object name*/
+OBJCONST UCHAR OBJMEM aName0x607E[] = "Invert Dir";
+
+/** \brief Object 0x607F (Max Profile Velocity) entry description*/
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x607F = {DEFTYPE_UNSIGNED32, 0x20, (ACCESS_READWRITE|OBJACCESS_RXPDOMAPPING)};
+
+/** \brief Object 0x607F (Max Profile Velocity) object name*/
+OBJCONST UCHAR OBJMEM aName0x607F[] = "Max Profile Velocity";
+
+/** \brief Object 0x6080 (Max Motor Speed) entry description*/
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6080 = {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE};
+
+/** \brief Object 0x6080 (Max Motor Speed) object name*/
+OBJCONST UCHAR OBJMEM aName0x6080[] = "Max Motor Speed";
+
 /** \brief Object 0x6081 (Profile Velocity) entry description*/
-OBJCONST TSDOINFOENTRYDESC OBJMEM sEntryDesc0x6081 =
-    {DEFTYPE_UNSIGNED32, 0x20, (ACCESS_READWRITE | OBJACCESS_RXPDOMAPPING)};
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6081 = {DEFTYPE_UNSIGNED32, 0x20, (ACCESS_READWRITE|OBJACCESS_RXPDOMAPPING)};
 
 /** \brief Object 0x6081 (Profile Velocity) object name*/
 OBJCONST UCHAR OBJMEM aName0x6081[] = "Profile Velocity";
 
 /** \brief Object 0x6083 (Profile Acceleration) entry description*/
-OBJCONST TSDOINFOENTRYDESC OBJMEM sEntryDesc0x6083 =
-    {DEFTYPE_UNSIGNED32, 0x20, (ACCESS_READWRITE | OBJACCESS_RXPDOMAPPING)};
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6083 = {DEFTYPE_UNSIGNED32, 0x20, (ACCESS_READWRITE|OBJACCESS_RXPDOMAPPING)};
 
 /** \brief Object 0x6083 (Profile Acceleration) object name*/
 OBJCONST UCHAR OBJMEM aName0x6083[] = "Profile Acceleration";
 
 /** \brief Object 0x6084 (Profile Deceleration) entry description*/
-OBJCONST TSDOINFOENTRYDESC OBJMEM sEntryDesc0x6084 =
-    {DEFTYPE_UNSIGNED32, 0x20, (ACCESS_READWRITE | OBJACCESS_RXPDOMAPPING)};
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6084 = {DEFTYPE_UNSIGNED32, 0x20, (ACCESS_READWRITE|OBJACCESS_RXPDOMAPPING)};
 
 /** \brief Object 0x6084 (Profile Deceleration) object name*/
 OBJCONST UCHAR OBJMEM aName0x6084[] = "Profile Deceleration";
@@ -991,18 +934,38 @@ OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6085 = {DEFTYPE_INTEGER32, 0x20
 OBJCONST UCHAR OBJMEM aName0x6085[] = "Quick stop deceleration";
 
 /** \brief Object 0x6098 (Homing Method) entry description*/
-OBJCONST TSDOINFOENTRYDESC OBJMEM sEntryDesc0x6098 =
-    {DEFTYPE_INTEGER8, 0x08, (ACCESS_READWRITE | OBJACCESS_RXPDOMAPPING)};
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6098 = {DEFTYPE_INTEGER8, 0x8, (ACCESS_READWRITE|OBJACCESS_RXPDOMAPPING)};
 
 /** \brief Object 0x6098 (Homing Method) object name*/
 OBJCONST UCHAR OBJMEM aName0x6098[] = "Homing Method";
 
-/** \brief Object 0x60B2 (Torque Offset) entry description*/
-OBJCONST TSDOINFOENTRYDESC OBJMEM sEntryDesc0x60B2 =
-    {DEFTYPE_INTEGER16, 0x10, (ACCESS_READWRITE | OBJACCESS_RXPDOMAPPING)};
+/** 
+ * \brief Object 0x6099 (Homing Speeds) entry description
+ *
+ * Subindex 0<br>
+ * Subindex 1 : Speed during search for switch<br>
+ * Subindex 2 : Speed during search for zero
+ */
+OBJCONST TSDOINFOENTRYDESC    OBJMEM asEntryDesc0x6099[] = {
+    {DEFTYPE_UNSIGNED8, 0x08, ACCESS_READ},
+    {DEFTYPE_INTEGER32, 0x20, ACCESS_READWRITE},
+    {DEFTYPE_INTEGER32, 0x20, ACCESS_READWRITE}};
 
-/** \brief Object 0x60B2 (Torque Offset) object name*/
-OBJCONST UCHAR OBJMEM aName0x60B2[] = "Torque Offset";
+/** \brief Object 0x6099 (Homing Speeds) object and entry names*/
+OBJCONST UCHAR OBJMEM aName0x6099[] = "Homing Speeds\000Speed during search for switch \000Speed during search for zero\000\377";
+
+// /** \brief Object 0x60B2 (Torque Offset) entry description*/
+// OBJCONST TSDOINFOENTRYDESC OBJMEM sEntryDesc0x60B2 =
+//     {DEFTYPE_INTEGER16, 0x10, (ACCESS_READWRITE | OBJACCESS_RXPDOMAPPING)};
+
+// /** \brief Object 0x60B2 (Torque Offset) object name*/
+// OBJCONST UCHAR OBJMEM aName0x60B2[] = "Torque Offset";
+
+/** \brief Object 0x609A (Homing Acceleration) entry description*/
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x609A = {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE};
+
+/** \brief Object 0x609A (Homing Acceleration) object name*/
+OBJCONST UCHAR OBJMEM aName0x609A[] = "Homing Acceleration";
 
 /** 
  * \brief Object 0x60C2 (Interpolation Time Period) entry description
@@ -1018,6 +981,12 @@ OBJCONST TSDOINFOENTRYDESC    OBJMEM asEntryDesc0x60C2[] = {
 
 /** \brief Object 0x60C2 (Interpolation Time Period) object and entry names*/
 OBJCONST UCHAR OBJMEM aName0x60C2[] = "Interpolation Time Period\000Interpolation time period value\000Interpolation time index\000\377";
+
+/** \brief Object 0x60FC (Pos Demand) entry description*/
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x60FC = {DEFTYPE_INTEGER32, 0x20, (ACCESS_READWRITE|OBJACCESS_TXPDOMAPPING)};
+
+/** \brief Object 0x60FC (Pos Demand) object name*/
+OBJCONST UCHAR OBJMEM aName0x60FC[] = "Pos Demand";
 
 
 /** \brief Object 0x60FF (Target Velocity) entry description*/
@@ -1193,7 +1162,7 @@ PROTO TOBJF010 sModuleProfileInfo
  */
 PROTO TOBJF030 sConfiguredModuleIdentList
 #ifdef _CiA402_
-= {1,{0x319800,0}}
+= {1,{0x119800,0}}
 #endif
 ;
 
@@ -1209,7 +1178,7 @@ PROTO UINT8 Write0xF030( UINT16 index, UINT8 subindex, UINT32 dataSize, UINT16 M
  */
 PROTO TOBJF050 sDetectedModuleIdentList
 #ifdef _CiA402_
-= {1,{0x319800,0}}
+= {1,{0x119800,0}}
 #endif
 ;
 /** @}*/
@@ -1226,57 +1195,50 @@ PROTO TOBJF050 sDetectedModuleIdentList
 PROTO CiA402Objects DefCiA402ObjectValues
 #ifdef _CiA402_
 = {
-{(5+5+2), {
-    0x60400010,   /* Control Word              */
-    0x607A0020,   /* Target Position           */
-    0x60FF0020,   /* Target Velocity           */
-    0x60810020,   /* Profile Velocity          */
-    0x60830020,   /* Profile Acceleration      */
-    0x60840020,   /* Profile Deceleration      */
-    0x60710010,   /* Target Torque Value       */
-    0x60B20010,   /* Torque Offset             */
-    0x60720010,   /* Max Torque                */
-    0x60600010,   /* Modes of Operation (INT16承载) */
-    0x60980008,   /* Homing Method             */
-    0x00000008    /* RPDO placeholder 8bit     */}},    /* TOBJ1600*/
-{3, {0x60400010,0x607A0020,0x00000010 }}, /*TOBJ1601*/
-{3, {0x60400010,0x60FF0020,0x00000010, 0, 0, 0, 0, 0, 0, 0}}, /*TOBJ1602*/ //未使用的entry赋初值0
-{9, {
-    0x603F0010,   /* Error Code                */
-    0x60410010,   /* Status Word               */
-    0x60640020,   /* Position Actual Value     */
-    0x606C0020,   /* Velocity Actual Value     */
-    0x60770010,   /* Torque Actual Value       */
-    0x60780010,   /* Current Actual Value      */
-    0x60610010,   /* Modes of Operation Display (INT16承载) */
-    0x00000008,   /* TPDO placeholder 8bit     */
-    0x00000008    /* padding 8bit              */}}, /*TOBJ1A00*/
-{3, {0x60410010,0x60640020,0x00000010 }}, /*TOBJ1A01*/
-{3, {0x60410010,0x60640020,0x00000010, 0, 0, 0, 0, 0, 0, 0}},/*TOBJ1A02*/ //未使用的entry赋初值0
+{5, {0x60400010,0x607A0020,0x60FF0020,0x60600008,0x00000008, 0,0,0}},    /* TOBJ1600 - csp/csv/pp RxPDO*/
+{2, {0x60400010,0x607A0020, 0,0,0,0,0,0}}, /*TOBJ1601 - csp RxPDO*/
+{2, {0x60400010,0x60FF0020, 0,0,0,0,0,0}}, /*TOBJ1602 - csv RxPDO*/
+{5, {0x60410010,0x60640020,0x606C0020,0x60610008,0x00000008, 0,0,0}}, /*TOBJ1A00 - csp/csv/pp TxPDO*/
+{2, {0x60410010,0x60640020, 0,0,0,0,0,0}}, /*TOBJ1A01 - csp TxPDO*/
+{2, {0x60410010,0x606C0020, 0,0,0,0,0,0}},/*TOBJ1A02 - csv TxPDO*/
 0x0,/*(UINT16) ErrorCode 0x1001*/
 0x0,/*(UINT16) ControlWord 0x6040*/
 0x0,/*(UINT16) StatusWord 0x6041*/
 0x2,/*(INT16) QuickStopOptionCode 0x605A*/
 DISABLE_DRIVE,/*(INT16)ShutdownOptionCode 0x605B*/
 SLOW_DOWN_RAMP, /*(INT16) DisableOperationCode 0x605C*/
+0x1,/*(INT16) HaltOptionCode 0x605D*/
 QUICKSTOP_RAMP,/*(INT16) FaultReactionCode 0x605E*/
 0x0,/*(INT16) ModeOfOperation 0x6060*/
 0x0,/*(INT16) Mode Of Operation Display 0x6061*/
+0x0,/*(INT32) Position Demand Value 0x6062*/
+0x0,/*(INT32) Position Actual Internal Value 0x6063*/
 0x0,/*(INT32) Position Actual Value 0x6064*/
+0x0,/*(UINT32) Following Error Window 0x6065*/
+0x0,/*(UINT16) Following Error Time Out 0x6066*/
+0x0,/*(UINT32) Position Window 0x6067*/
+0xA00,/*(UINT16) Position Window Time 0x6068*/
 0x0,/*(INT32) Velocity Actual Value 0x606C*/
-0x0,/*(INT16) Target Torque Value 0x6071*/
-0x0,/*(UINT16) Max Torque 0x6072*/
+// 0x0,/*(INT16) Target Torque Value 0x6071*/
+// 0x0,/*(UINT16) Max Torque 0x6072*/
 0x0,/*(INT16) Torque Actual Value 0x6077*/
-0x0,/*(INT16) Current Actual Value 0x6078*/
+// 0x0,/*(INT16) Current Actual Value 0x6078*/
 0x0,/*(INT32) Target Position 0x607A*/
+0x0,/*(INT32) Home Offset 0x607C*/
 {2,0x88CA6C00,0x77359400},/*TOBJ607D Software Position Limit (minLimit: -2000000000 / maxLimit: 2000000000)*/
+0x0,/*(UINT8) Invert Dir 0x607E*/
+0x0,/*(UINT32) Max Profile Velocity 0x607F*/
+0x0,/*(UINT32) Max Motor Speed 0x6080*/
 0x0,/*(UINT32) Profile Velocity 0x6081*/
 0x0,/*(UINT32) Profile Acceleration 0x6083*/
 0x0,/*(UINT32) Profile Deceleration 0x6084*/
 0x0,/*(UINT32) QuickStopDeclaration 0x6085*/
 0x0,/*(INT8) Homing Method 0x6098*/
-0x0,/*(INT16) Torque Offset 0x60B2*/
+{2,0,0},/*TOBJ6099 Homing Speeds*/
+0x0,/*(UINT32) QuickStopDeclaration 0x609A*/
+// 0x0,/*(INT16) Torque Offset 0x60B2*/
 {2,1,-3},/*TOBJ60C2 Interpolation Time Period*/
+0x0,/*(INT32) Target Velocity    0x60FC*/
 0x0,/*(INT32) Target Velocity    0x60FF*/
 0x0/*(UINT32) Supported Drive Modes 0x6502*/
 }
@@ -1315,17 +1277,17 @@ PROTO TOBJECT    OBJMEM DefCiA402AxisObjDic[]
 #ifdef _CiA402_
 = {
     /* Object 0x1600 */
-    {NULL,NULL, 0x1600, {DEFTYPE_PDOMAPPING, (5+5+2) | (OBJCODE_REC << 8)}, asEntryDesc0x1600, aName0x1600, NULL, NULL, NULL, 0x0000 },
+    {NULL,NULL, 0x1600, {DEFTYPE_PDOMAPPING, MAX_PDO_ENTRIES | (OBJCODE_REC << 8)}, asEntryDesc0x1600, aName0x1600, NULL, NULL, NULL, 0x0000 },
     /* Object 0x1601 */
-   {NULL,NULL, 0x1601, {DEFTYPE_PDOMAPPING, 3 | (OBJCODE_REC << 8)}, asEntryDesc0x1601, aName0x1601,NULL, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x1601, {DEFTYPE_PDOMAPPING, MAX_PDO_ENTRIES | (OBJCODE_REC << 8)}, asEntryDesc0x1601, aName0x1601,NULL, NULL, NULL, 0x0000 },
     /* Object 0x1602 */
-   {NULL,NULL, 0x1602, {DEFTYPE_PDOMAPPING, 10 | (OBJCODE_REC << 8)}, asEntryDesc0x1602, aName0x1602, NULL, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x1602, {DEFTYPE_PDOMAPPING, MAX_PDO_ENTRIES | (OBJCODE_REC << 8)}, asEntryDesc0x1602, aName0x1602, NULL, NULL, NULL, 0x0000 },
    /* Object 0x1A00 */
-   {NULL,NULL, 0x1A00, {DEFTYPE_PDOMAPPING, 9 | (OBJCODE_REC << 8)}, asEntryDesc0x1A00, aName0x1A00, NULL, NULL, NULL, 0x0000 }, 
+   {NULL,NULL, 0x1A00, {DEFTYPE_PDOMAPPING, MAX_PDO_ENTRIES | (OBJCODE_REC << 8)}, asEntryDesc0x1A00, aName0x1A00, NULL, NULL, NULL, 0x0000 },	
    /* Object 0x1A01 */
-   {NULL,NULL, 0x1A01, {DEFTYPE_PDOMAPPING, 3 | (OBJCODE_REC << 8)}, asEntryDesc0x1A01, aName0x1A01, NULL, NULL, NULL, 0x0000 },	
+   {NULL,NULL, 0x1A01, {DEFTYPE_PDOMAPPING, MAX_PDO_ENTRIES | (OBJCODE_REC << 8)}, asEntryDesc0x1A01, aName0x1A01, NULL, NULL, NULL, 0x0000 },	
    /* Object 0x1A02 */
-   {NULL,NULL, 0x1A02, {DEFTYPE_PDOMAPPING, 10 | (OBJCODE_REC << 8)}, asEntryDesc0x1A02, aName0x1A02, NULL, NULL, NULL, 0x0000 },	
+   {NULL,NULL, 0x1A02, {DEFTYPE_PDOMAPPING, MAX_PDO_ENTRIES | (OBJCODE_REC << 8)}, asEntryDesc0x1A02, aName0x1A02, NULL, NULL, NULL, 0x0000 },	
    /* Object 0x603F */
    {NULL,NULL, 0x603F, {DEFTYPE_UNSIGNED16 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x603F, aName0x603F, NULL, NULL, NULL, 0x0000 },
    /* Object 0x6040 */
@@ -1338,42 +1300,70 @@ PROTO TOBJECT    OBJMEM DefCiA402AxisObjDic[]
    {NULL,NULL, 0x605B, {DEFTYPE_INTEGER16 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x605B, aName0x605B, NULL, NULL, NULL, 0x0000 },
    /* Object 0x605C */
    {NULL,NULL, 0x605C, {DEFTYPE_INTEGER16 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x605C, aName0x605C, NULL, NULL, NULL, 0x0000 },
+	 /* Object 0x605D */
+   {NULL,NULL, 0x605D, {DEFTYPE_INTEGER16 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x605D, aName0x605D, NULL, NULL, NULL, 0x0000 },
    /* Object 0x605E */
    {NULL,NULL, 0x605E, {DEFTYPE_INTEGER16 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x605E, aName0x605E, NULL, NULL, NULL, 0x0000 },
    /* Object 0x6060 */
     {NULL,NULL, 0x6060, {DEFTYPE_INTEGER8 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6060, aName0x6060, NULL, NULL, NULL, 0x0000 },
    /* Object 0x6061 */
    {NULL,NULL, 0x6061, {DEFTYPE_INTEGER8 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6061, aName0x6061, NULL, NULL, NULL, 0x0000 },
+	    /* Object 0x6062 */
+   {NULL,NULL, 0x6062, {DEFTYPE_INTEGER32 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6062, aName0x6062, NULL, NULL, NULL, 0x0000 },
+	 	   /* Object 0x6063 */
+   {NULL,NULL, 0x6063, {DEFTYPE_INTEGER32 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6063, aName0x6063, NULL, NULL, NULL, 0x0000 },
    /* Object 0x6064 */
    {NULL,NULL, 0x6064, {DEFTYPE_INTEGER32 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6064, aName0x6064, NULL, NULL, NULL, 0x0000 },
+	    /* Object 0x6065 */
+   {NULL,NULL, 0x6065, {DEFTYPE_UNSIGNED32 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6065, aName0x6065, NULL, NULL, NULL, 0x0000 },
+	    /* Object 0x6066 */
+   {NULL,NULL, 0x6066, {DEFTYPE_UNSIGNED16 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6066, aName0x6066, NULL, NULL, NULL, 0x0000 },
+	    /* Object 0x6067 */
+   {NULL,NULL, 0x6067, {DEFTYPE_UNSIGNED32 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6067, aName0x6067, NULL, NULL, NULL, 0x0000 },
+	    /* Object 0x6068 */
+   {NULL,NULL, 0x6068, {DEFTYPE_UNSIGNED16 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6068, aName0x6068, NULL, NULL, NULL, 0x0000 },
    /* Object 0x606C */
    {NULL,NULL, 0x606C, {DEFTYPE_INTEGER32 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x606C, aName0x606C, NULL, NULL, NULL, 0x0000 },
     /* Object 0x6071 */
-   {NULL,NULL, 0x6071, {DEFTYPE_INTEGER16 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6071, aName0x6071, NULL, NULL, NULL, 0x0000 },
-   /* Object 0x6077 */
+   // {NULL,NULL, 0x6071, {DEFTYPE_INTEGER16 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6071, aName0x6071, NULL, NULL, NULL, 0x0000 },
    /* Object 0x6072 */
-   {NULL,NULL, 0x6072, {DEFTYPE_UNSIGNED16 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6072, aName0x6072, NULL, NULL, NULL, 0x0000 },
+   // {NULL,NULL, 0x6072, {DEFTYPE_UNSIGNED16 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6072, aName0x6072, NULL, NULL, NULL, 0x0000 },
+   /* Object 0x6077 */
    {NULL,NULL, 0x6077, {DEFTYPE_INTEGER16 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6077, aName0x6077, NULL, NULL, NULL, 0x0000 },
    /* Object 0x6078 */
-   {NULL,NULL, 0x6078, {DEFTYPE_INTEGER16 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6078, aName0x6078, NULL, NULL, NULL, 0x0000 },
+   // {NULL,NULL, 0x6078, {DEFTYPE_INTEGER16 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6078, aName0x6078, NULL, NULL, NULL, 0x0000 },
    /* Object 0x607D */
    {NULL,NULL, 0x607D, {DEFTYPE_INTEGER32 , 2 | (OBJCODE_ARR << 8)}, asEntryDesc0x607D, aName0x607D, NULL, NULL, NULL, 0x0000 },
    /* Object 0x607A */
    {NULL,NULL, 0x607A, {DEFTYPE_INTEGER32 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x607A, aName0x607A, NULL, NULL, NULL, 0x0000 },
-   /* Object 0x6081 */
+	    /* Object 0x607C */
+   {NULL,NULL, 0x607C, {DEFTYPE_INTEGER32 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x607C, aName0x607C, NULL, NULL, NULL, 0x0000 },
+	 	    /* Object 0x607E */
+   {NULL,NULL, 0x607E, {DEFTYPE_UNSIGNED8 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x607E, aName0x607E, NULL, NULL, NULL, 0x0000 },
+	 	    /* Object 0x607F */
+   {NULL,NULL, 0x607F, {DEFTYPE_UNSIGNED32 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x607F, aName0x607F, NULL, NULL, NULL, 0x0000 },
+	 	 	    /* Object 0x6080 */
+   {NULL,NULL, 0x6080, {DEFTYPE_UNSIGNED32 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6080, aName0x6080, NULL, NULL, NULL, 0x0000 },
+	 	 	    /* Object 0x6081 */
    {NULL,NULL, 0x6081, {DEFTYPE_UNSIGNED32 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6081, aName0x6081, NULL, NULL, NULL, 0x0000 },
-   /* Object 0x6083 */
+	 	 	    /* Object 0x6083 */
    {NULL,NULL, 0x6083, {DEFTYPE_UNSIGNED32 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6083, aName0x6083, NULL, NULL, NULL, 0x0000 },
-   /* Object 0x6084 */
+	 	 	    /* Object 0x6084 */
    {NULL,NULL, 0x6084, {DEFTYPE_UNSIGNED32 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6084, aName0x6084, NULL, NULL, NULL, 0x0000 },
    /* Object 0x6085 */
    {NULL,NULL, 0x6085, {DEFTYPE_UNSIGNED32 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6085, aName0x6085, NULL, NULL, NULL, 0x0000 },
-   /* Object 0x6098 */
+	    /* Object 0x6098 */
    {NULL,NULL, 0x6098, {DEFTYPE_INTEGER8 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6098, aName0x6098, NULL, NULL, NULL, 0x0000 },
+	    /* Object 0x6099 */
+   {NULL,NULL, 0x6099, {DEFTYPE_RECORD , 2 | (OBJCODE_REC << 8)}, asEntryDesc0x6099, aName0x6099, NULL, NULL, NULL, 0x0000 },
+	    /* Object 0x609A */
+   {NULL,NULL, 0x609A, {DEFTYPE_UNSIGNED32 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x609A, aName0x609A, NULL, NULL, NULL, 0x0000 },
    /* Object 0x60B2 */
-   {NULL,NULL, 0x60B2, {DEFTYPE_INTEGER16 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x60B2, aName0x60B2, NULL, NULL, NULL, 0x0000 },
+   // {NULL,NULL, 0x60B2, {DEFTYPE_INTEGER16 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x60B2, aName0x60B2, NULL, NULL, NULL, 0x0000 },
    /* Object 0x60C2 */
    {NULL,NULL, 0x60C2, {DEFTYPE_RECORD , 2 | (OBJCODE_REC << 8)}, asEntryDesc0x60C2, aName0x60C2, NULL, NULL, NULL, 0x0000 },
+	    /* Object 0x60FC */
+   {NULL,NULL, 0x60FC, {DEFTYPE_INTEGER32 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x60FC, aName0x60FC, NULL, NULL, NULL, 0x0000 },
    /* Object 0x60FF */
    {NULL,NULL, 0x60FF, {DEFTYPE_INTEGER32 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x60FF, aName0x60FF, NULL, NULL, NULL, 0x0000 },
    /* Object 0x6502 */
