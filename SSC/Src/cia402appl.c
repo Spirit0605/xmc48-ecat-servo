@@ -1380,15 +1380,61 @@ void APPL_InputMapping(UINT16* pData)
             break;
         case 2://copy csv TxPDO entries
             {
-                TCiA402PDO1A02 *pInputs = (TCiA402PDO1A02 *)pTmpData;
+                //TCiA402PDO1A02 *pInputs = (TCiA402PDO1A02 *)pTmpData;
 
-                pInputs->ObjStatusWord = SWAPWORD(LocalAxes[AxisIndex].Objects.objStatusWord);
-                pInputs->ObjPositionActualValue = SWAPDWORD(LocalAxes[AxisIndex].Objects.objPositionActualValue);
+                //pInputs->ObjStatusWord = SWAPWORD(LocalAxes[AxisIndex].Objects.objStatusWord);
+                //#if defined(CONFIG_CIA402_USING_ACTUAL_MOTOR) && CONFIG_CIA402_USING_ACTUAL_MOTOR
+                //pInputs->ObjPositionActualValue = SWAPDWORD(motor_get_actual_position());
+                //#else
+                //pInputs->ObjPositionActualValue = SWAPDWORD(LocalAxes[AxisIndex].Objects.objPositionActualValue);
+                //#endif
             
-                /*shift pointer PDO mapping object following*/
-                if (j < (sTxPDOassign.u16SubIndex0 - 1))
-                {
-                    pTmpData += SIZEOF(TCiA402PDO1A02);
+                ///*shift pointer PDO mapping object following*/
+                //if (j < (sTxPDOassign.u16SubIndex0 - 1))
+                //{
+                //    pTmpData += SIZEOF(TCiA402PDO1A02);
+                //}
+
+                for (uint16_t entry_index = 0; entry_index < LocalAxes[AxisIndex].Objects.sTxPDOMap2.u16SubIndex0; entry_index++) {
+                    switch( LocalAxes[AxisIndex].Objects.sTxPDOMap2.aEntries[entry_index]) {
+                    case 0x603F0010:
+                        memcpy(pTmpData,&LocalAxes[AxisIndex].Objects.objErrorCode,2);
+                        pTmpData +=2;
+                        break;
+                    case 0x60410010:
+                        memcpy(pTmpData,&LocalAxes[AxisIndex].Objects.objStatusWord,2);
+                        pTmpData +=2;
+                        break;
+                    case 0x60610008:
+                        memcpy(pTmpData,&LocalAxes[AxisIndex].Objects.objModesOfOperationDisplay,1);
+                        pTmpData += 1;
+                        break;
+                    case 0x60640020:
+                        memcpy(pTmpData,&LocalAxes[AxisIndex].Objects.objPositionActualValue,4);
+                        pTmpData +=4;
+                        break;
+                    case 0x606C0020:
+                        memcpy(pTmpData,&LocalAxes[AxisIndex].Objects.objVelocityActualValue,4);
+                        pTmpData += 4;
+                        break;
+                    case 0x60770010:
+                        memcpy(pTmpData,&LocalAxes[AxisIndex].Objects.objTorqueActualValue,2);
+                        pTmpData += 2;
+                        break;
+                    case 0x00000008:
+                        /* dummy data */
+                        pTmpData += 1;
+                        break;
+                    case 0x00000010:
+                        /* dummy data */
+                        pTmpData += 2;
+                        break;
+                    default:
+                        //&LocalAxes[AxisIndex].Objects.objErrorCode = ERROR_PDO_MAPPING;
+                        // printf("Error TxPDO Mapping, 0x%x\n", LocalAxes[AxisIndex].Objects.sTxPDOMap2.aEntries[entry_index]);
+                        pTmpData += (UINT16)(LocalAxes[AxisIndex].Objects.sTxPDOMap2.aEntries[entry_index] & 0xFF) >> 3; //shift value length from bit to byte
+                        break;
+                    }
                 }
             }
             break;
@@ -1455,16 +1501,76 @@ void APPL_OutputMapping(UINT16* pData)
             break;
         case 2:    //csv RxPDO    entries
             {
-            TCiA402PDO1602 *pOutputs = (TCiA402PDO1602 *)pTmpData;
+            //TCiA402PDO1602 *pOutputs = (TCiA402PDO1602 *)pTmpData;
 
-            LocalAxes[AxisIndex].Objects.objControlWord = SWAPWORD(pOutputs->ObjControlWord);
-            LocalAxes[AxisIndex].Objects.objTargetVelocity    = SWAPDWORD(pOutputs->ObjTargetVelocity);
+            //LocalAxes[AxisIndex].Objects.objControlWord = SWAPWORD(pOutputs->ObjControlWord);
+            //LocalAxes[AxisIndex].Objects.objTargetVelocity    = SWAPDWORD(pOutputs->ObjTargetVelocity);
 
-            /*shift pointer PDO mapping object following*/
-            if (j < (sRxPDOassign.u16SubIndex0 - 1))
-            {
-                pTmpData += SIZEOF(TCiA402PDO1602);
-            }
+            ///*shift pointer PDO mapping object following*/
+            //if (j < (sRxPDOassign.u16SubIndex0 - 1))
+            //{
+            //    pTmpData += SIZEOF(TCiA402PDO1602);
+            //}
+                for (uint16_t entry_index = 0; entry_index < LocalAxes[AxisIndex].Objects.sRxPDOMap2.u16SubIndex0; entry_index++) {
+                    switch( LocalAxes[AxisIndex].Objects.sRxPDOMap2.aEntries[entry_index]) {
+                    case 0x60400010:
+                        memcpy((uint8_t *)(&LocalAxes[AxisIndex].Objects.objControlWord), pTmpData, 2);
+                        pTmpData += 2;
+                        break;
+                    case 0x605A0010:
+                        memcpy((uint8_t *)(&LocalAxes[AxisIndex].Objects.objQuickStopOptionCode), pTmpData, 2);
+                        pTmpData += 2;
+                        break;
+                    case 0x605B0010:
+                        memcpy((uint8_t *)(&LocalAxes[AxisIndex].Objects.objShutdownOptionCode), pTmpData, 2);
+                        pTmpData += 2;
+                        break;
+                    case 0x605C0010:
+                        memcpy((uint8_t *)(&LocalAxes[AxisIndex].Objects.objDisableOperationOptionCode), pTmpData, 2);
+                        pTmpData += 2;
+                        break;
+                    case 0x605E0010:
+                        memcpy((uint8_t *)(&LocalAxes[AxisIndex].Objects.objFaultReactionCode), pTmpData, 2);
+                        pTmpData += 2;
+                        break;
+                    case 0x60600008:
+                        memcpy((uint8_t *)(&LocalAxes[AxisIndex].Objects.objModesOfOperation), pTmpData, 1);
+                        pTmpData += 1;
+                        break;
+                    case 0x607A0020:
+                        memcpy((uint8_t *)(&LocalAxes[AxisIndex].Objects.objTargetPosition), pTmpData, 4);
+                        pTmpData += 4;
+                        break;
+                    case 0x607D0120:
+                        memcpy((uint8_t *)(&LocalAxes[AxisIndex].Objects.objSoftwarePositionLimit.i32MinLimit), pTmpData, 4);
+                        pTmpData += 4;
+                        break;
+                    case 0x607D0220:
+                        memcpy((uint8_t *)(&LocalAxes[AxisIndex].Objects.objSoftwarePositionLimit.i32MaxLimit), pTmpData, 4);
+                        pTmpData += 4;
+                        break;
+                    case 0x60850020:
+                        memcpy((uint8_t *)(&LocalAxes[AxisIndex].Objects.objQuickStopDeclaration), pTmpData, 4);
+                        pTmpData += 4;
+                        break;
+                    case 0x60FF0020:
+                        memcpy((uint8_t *)(&LocalAxes[AxisIndex].Objects.objTargetVelocity), pTmpData, 4);
+                        pTmpData += 4;
+                        break;
+                    case 0x00000008:
+                        /* dummy data */
+                        pTmpData += 1;
+                        break;
+                    case 0x00000010:
+                        /* dummy data */
+                        pTmpData += 2;
+                        break;
+                    default:
+                        //&LocalAxes[AxisIndex].Objects.objErrorCode = ERROR_PDO_MAPPING;
+                        printf("Error RxPDO Mapping, 0x%X\n", LocalAxes[AxisIndex].Objects.sRxPDOMap2.aEntries[entry_index]);
+                        break;
+                    }
+                }
             }
             break;
         }

@@ -366,7 +366,7 @@ TOBJ1601;
 /** \brief 0x1602 (csv RxPDO) data structure*/
 typedef struct OBJ_STRUCT_PACKED_START {
    UINT16   u16SubIndex0; /**< \brief SubIndex 0*/
-   UINT32   aEntries[3]; /**< \brief Entry buffer*/
+   UINT32   aEntries[10]; /**< \brief Entry buffer*/
 } OBJ_STRUCT_PACKED_END
 TOBJ1602;
 
@@ -390,7 +390,7 @@ TOBJ1A01;
 /** \brief 0x1A02 (csv TxPDO) data structure*/
 typedef struct OBJ_STRUCT_PACKED_START {
    UINT16   u16SubIndex0; /**< \brief SubIndex 0*/
-   UINT32   aEntries[3]; /**< \brief Entry buffer*/
+   UINT32   aEntries[10]; /**< \brief Entry buffer*/
 } OBJ_STRUCT_PACKED_END
 TOBJ1A02;
 /** @}*/
@@ -749,10 +749,18 @@ OBJCONST UCHAR OBJMEM aName0x1601[] = "csp RxPDO\000\377";
  * \brief Object 0x1602 (csv RxPDO) entry descriptions
  */
 OBJCONST TSDOINFOENTRYDESC	OBJMEM asEntryDesc0x1602[] = {
-   {DEFTYPE_UNSIGNED8, 0x8, ACCESS_READ }, /* Subindex 000 */
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ}, /* SubIndex 001*/
-   { DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ }, /* SubIndex 002*/
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ}}; /* SubIndex 003*/
+   {DEFTYPE_UNSIGNED8, 0x8, ACCESS_READWRITE }, /* Subindex 000 */
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 001*/
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 002*/
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 003*/
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 004*/
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 005*/
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 006*/
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 007*/
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 008*/
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 009*/
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 010*/
+   };
 
 
 /**
@@ -811,10 +819,18 @@ OBJCONST UCHAR OBJMEM aName0x1A01[] = "csp TxPDO\000\377";
  * \brief Object 0x1A02 (csv RxPDO) entry descriptions
  */
 OBJCONST TSDOINFOENTRYDESC	OBJMEM asEntryDesc0x1A02[] = {
-   {DEFTYPE_UNSIGNED8, 0x8, ACCESS_READ }, /* Subindex 000 */
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ}, /* SubIndex 001*/
-   { DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ }, /* SubIndex 002*/
-   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ}}; /* SubIndex 003*/
+   {DEFTYPE_UNSIGNED8, 0x8, ACCESS_READWRITE }, /* Subindex 000 */
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 001*/
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 002*/
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 003*/
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 004*/
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 005*/
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 006*/
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 007*/
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 008*/
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 009*/
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}, /* SubIndex 010*/
+   }; /* SubIndex 003*/
 
    
 /**
@@ -1224,7 +1240,7 @@ PROTO CiA402Objects DefCiA402ObjectValues
     0x60980008,   /* Homing Method             */
     0x00000008    /* RPDO placeholder 8bit     */}},    /* TOBJ1600*/
 {3, {0x60400010,0x607A0020,0x00000010 }}, /*TOBJ1601*/
-{3, {0x60400010,0x60FF0020,0x00000010 }}, /*TOBJ1602*/
+{3, {0x60400010,0x60FF0020,0x00000010, 0, 0, 0, 0, 0, 0, 0}}, /*TOBJ1602*/ //未使用的entry赋初值0
 {9, {
     0x603F0010,   /* Error Code                */
     0x60410010,   /* Status Word               */
@@ -1236,7 +1252,7 @@ PROTO CiA402Objects DefCiA402ObjectValues
     0x00000008,   /* TPDO placeholder 8bit     */
     0x00000008    /* padding 8bit              */}}, /*TOBJ1A00*/
 {3, {0x60410010,0x60640020,0x00000010 }}, /*TOBJ1A01*/
-{3, {0x60410010,0x60640020,0x00000010 }},/*TOBJ1A02*/
+{3, {0x60410010,0x60640020,0x00000010, 0, 0, 0, 0, 0, 0, 0}},/*TOBJ1A02*/ //未使用的entry赋初值0
 0x0,/*(UINT16) ErrorCode 0x1001*/
 0x0,/*(UINT16) ControlWord 0x6040*/
 0x0,/*(UINT16) StatusWord 0x6041*/
@@ -1303,13 +1319,13 @@ PROTO TOBJECT    OBJMEM DefCiA402AxisObjDic[]
     /* Object 0x1601 */
    {NULL,NULL, 0x1601, {DEFTYPE_PDOMAPPING, 3 | (OBJCODE_REC << 8)}, asEntryDesc0x1601, aName0x1601,NULL, NULL, NULL, 0x0000 },
     /* Object 0x1602 */
-   {NULL,NULL, 0x1602, {DEFTYPE_PDOMAPPING, 3 | (OBJCODE_REC << 8)}, asEntryDesc0x1602, aName0x1602, NULL, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x1602, {DEFTYPE_PDOMAPPING, 10 | (OBJCODE_REC << 8)}, asEntryDesc0x1602, aName0x1602, NULL, NULL, NULL, 0x0000 },
    /* Object 0x1A00 */
    {NULL,NULL, 0x1A00, {DEFTYPE_PDOMAPPING, 9 | (OBJCODE_REC << 8)}, asEntryDesc0x1A00, aName0x1A00, NULL, NULL, NULL, 0x0000 }, 
    /* Object 0x1A01 */
    {NULL,NULL, 0x1A01, {DEFTYPE_PDOMAPPING, 3 | (OBJCODE_REC << 8)}, asEntryDesc0x1A01, aName0x1A01, NULL, NULL, NULL, 0x0000 },	
    /* Object 0x1A02 */
-   {NULL,NULL, 0x1A02, {DEFTYPE_PDOMAPPING, 3 | (OBJCODE_REC << 8)}, asEntryDesc0x1A02, aName0x1A02, NULL, NULL, NULL, 0x0000 },	
+   {NULL,NULL, 0x1A02, {DEFTYPE_PDOMAPPING, 10 | (OBJCODE_REC << 8)}, asEntryDesc0x1A02, aName0x1A02, NULL, NULL, NULL, 0x0000 },	
    /* Object 0x603F */
    {NULL,NULL, 0x603F, {DEFTYPE_UNSIGNED16 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x603F, aName0x603F, NULL, NULL, NULL, 0x0000 },
    /* Object 0x6040 */

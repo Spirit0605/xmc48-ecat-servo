@@ -823,13 +823,13 @@ OBJ_STRUCT_PACKED_END: Is defined after the typedef struct {} construct to pack 
 /** 
 OBJ_DWORD_ALIGN: Shall be set if the object structures are not Byte aligned and 32bit entries are implicitly padded to even 32bit memory addresses. */
 #ifndef OBJ_DWORD_ALIGN
-#define OBJ_DWORD_ALIGN                           1
+#define OBJ_DWORD_ALIGN                           0
 #endif
 
 /** 
 OBJ_WORD_ALIGN: Shall be set if the object structures are not Byte aligned and 16bit entries are implicitly padded to even 16bit memory addresses. */
 #ifndef OBJ_WORD_ALIGN
-#define OBJ_WORD_ALIGN                            1
+#define OBJ_WORD_ALIGN                            0
 #endif
 
 /** 
