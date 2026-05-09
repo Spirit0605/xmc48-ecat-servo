@@ -447,6 +447,9 @@ void CiA402_StateMachine(void)
             else if (((ControlWord6040 & CONTROLWORD_COMMAND_SWITCHON_MASK) == CONTROLWORD_COMMAND_SWITCHON) ||
                     ((ControlWord6040 & CONTROLWORD_COMMAND_SWITCHON_ENABLEOPERATION_MASK) == CONTROLWORD_COMMAND_SWITCHON_ENABLEOPERATION))
                 {
+                    // #if defined(CONFIG_CIA402_USING_ACTUAL_MOTOR) && CONFIG_CIA402_USING_ACTUAL_MOTOR
+                    // motor_enable();
+                    // #endif
                     pCiA402Axis->i16State = STATE_SWITCHED_ON;           // Transition 3
                 }
                 break;
@@ -455,17 +458,26 @@ void CiA402_StateMachine(void)
 
             if ((ControlWord6040 & CONTROLWORD_COMMAND_SHUTDOWN_MASK) == CONTROLWORD_COMMAND_SHUTDOWN)
             {
+                // #if defined(CONFIG_CIA402_USING_ACTUAL_MOTOR) && CONFIG_CIA402_USING_ACTUAL_MOTOR
+                // motor_disable();
+                // #endif
                 pCiA402Axis->i16State = STATE_READY_TO_SWITCH_ON; // Transition 6
 
             } 
             else if (((ControlWord6040 & CONTROLWORD_COMMAND_QUICKSTOP_MASK) == CONTROLWORD_COMMAND_QUICKSTOP
                     || (ControlWord6040 & CONTROLWORD_COMMAND_DISABLEVOLTAGE_MASK) == CONTROLWORD_COMMAND_DISABLEVOLTAGE))
                 {
+                    // #if defined(CONFIG_CIA402_USING_ACTUAL_MOTOR) && CONFIG_CIA402_USING_ACTUAL_MOTOR
+                    // motor_disable();
+                    // #endif
                     pCiA402Axis->i16State = STATE_SWITCH_ON_DISABLED; // Transition 10
 
                 } 
             else if ((ControlWord6040 & CONTROLWORD_COMMAND_ENABLEOPERATION_MASK) == CONTROLWORD_COMMAND_ENABLEOPERATION)
                     {
+                        // #if defined(CONFIG_CIA402_USING_ACTUAL_MOTOR) && CONFIG_CIA402_USING_ACTUAL_MOTOR
+                        // motor_enable();
+                        // #endif
                         pCiA402Axis->i16State = STATE_OPERATION_ENABLED;  // Transition 4
                         //The Axis function shall be enabled and all internal set-points cleared.
                     }
@@ -495,12 +507,17 @@ void CiA402_StateMachine(void)
                             pCiA402Axis->u16PendingOptionCode = 0x605B; //STATE_TRANSITION (STATE_OPERATION_ENABLED,STATE_READY_TO_SWITCH_ON);
                             return;
                         }
-
+                        // #if defined(CONFIG_CIA402_USING_ACTUAL_MOTOR) && CONFIG_CIA402_USING_ACTUAL_MOTOR
+                        // motor_disable();
+                        // #endif
                         pCiA402Axis->i16State = STATE_READY_TO_SWITCH_ON; // Transition 8
 
                     } else
                         if ((ControlWord6040 & CONTROLWORD_COMMAND_DISABLEVOLTAGE_MASK) == CONTROLWORD_COMMAND_DISABLEVOLTAGE)
                         {
+                            // #if defined(CONFIG_CIA402_USING_ACTUAL_MOTOR) && CONFIG_CIA402_USING_ACTUAL_MOTOR
+                            // motor_disable();
+                            // #endif
                             pCiA402Axis->i16State = STATE_SWITCH_ON_DISABLED; // Transition 9
                         }
                         break;
@@ -517,6 +534,9 @@ void CiA402_StateMachine(void)
 
             if ((ControlWord6040 & CONTROLWORD_COMMAND_DISABLEVOLTAGE_MASK) == CONTROLWORD_COMMAND_DISABLEVOLTAGE)
             {
+                // #if defined(CONFIG_CIA402_USING_ACTUAL_MOTOR) && CONFIG_CIA402_USING_ACTUAL_MOTOR
+                // motor_disable();
+                // #endif
                 pCiA402Axis->i16State = STATE_SWITCH_ON_DISABLED; // Transition 12
             }
 
@@ -539,6 +559,9 @@ void CiA402_StateMachine(void)
 
             if ((ControlWord6040 & CONTROLWORD_COMMAND_FAULTRESET_MASK) == CONTROLWORD_COMMAND_FAULTRESET)
             {
+                // #if defined(CONFIG_CIA402_USING_ACTUAL_MOTOR) && CONFIG_CIA402_USING_ACTUAL_MOTOR
+                // motor_disable();
+                // #endif
                 pCiA402Axis->i16State = STATE_SWITCH_ON_DISABLED;// Transition 15
             }
             break;

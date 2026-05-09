@@ -57,23 +57,23 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
             break;
 
         case CYCLIC_SYNC_TORQUE_MODE:
-//            int32_t Iq_target = (axis->Objects.objTargetTorqueValue/ Iq2Torque_Factor) ;
-//            //判断补偿极性（没搞好）
-//            Iq_offset = (Iq_target > 0)? axis->Objects.objTorqueOffset : -axis->Objects.objTorqueOffset;
-//            Iq_offset /= Iq2Torque_Factor;
-//            Iq_offset = (abs(Iq_target) > abs(Iq_offset))? Iq_offset : 0; //当目标转矩小于补偿值时，不进行补偿，防止过度补偿反向
-//            //判断补偿死区（没搞好）
-//            Iq_target += Iq_offset;
+           int32_t Iq_target = (axis->Objects.objTargetTorqueValue/ Iq2Torque_Factor) ;
+           //判断补偿极性（没搞好）
+           Iq_offset = (Iq_target > 0)? axis->Objects.objTorqueOffset : -axis->Objects.objTorqueOffset;
+           Iq_offset /= Iq2Torque_Factor;
+           Iq_offset = (abs(Iq_target) > abs(Iq_offset))? Iq_offset : 0; //当目标转矩小于补偿值时，不进行补偿，防止过度补偿反向
+           //判断补偿死区（没搞好）
+           Iq_target += Iq_offset;
 
-            //限幅处理 ui_M0_f32CloseLoopIpeakMaxA = Qn_Qm(axis->Objects.objMaxTorque / Iq2Torque_Factor,8,0);
-//            ui_M0_f32CloseLoopIpeakMaxA = (float)(axis->Objects.objMaxTorque / Iq2Torque_Factor)/256.0f;//Q8转float
-//            Motor0_stcPidQ12_IqReg.i32_E0Max = Q8(ui_M0_f32CloseLoopIpeakMaxA);
-//            Motor0_stcPidQ12_IqReg.i32_E0Min = Q8(-ui_M0_f32CloseLoopIpeakMaxA);
+           // 限幅处理 ui_M0_f32CloseLoopIpeakMaxA = Qn_Qm(axis->Objects.objMaxTorque / Iq2Torque_Factor,8,0);
+           ui_M0_f32CloseLoopIpeakMaxA = (float)(axis->Objects.objMaxTorque / Iq2Torque_Factor)/256.0f;//Q8转float
+           Motor0_stcPidQ12_IqReg.i32_E0Max = Q8(ui_M0_f32CloseLoopIpeakMaxA);
+           Motor0_stcPidQ12_IqReg.i32_E0Min = Q8(-ui_M0_f32CloseLoopIpeakMaxA);
             
-//            Iq_target = (Iq_target > Motor0_stcPidQ12_IqReg.i32_E0Max)? Motor0_stcPidQ12_IqReg.i32_E0Max: Iq_target;
-//            Iq_target = (Iq_target < Motor0_stcPidQ12_IqReg.i32_E0Min)? Motor0_stcPidQ12_IqReg.i32_E0Min: Iq_target;
+           Iq_target = (Iq_target > Motor0_stcPidQ12_IqReg.i32_E0Max)? Motor0_stcPidQ12_IqReg.i32_E0Max: Iq_target;
+           Iq_target = (Iq_target < Motor0_stcPidQ12_IqReg.i32_E0Min)? Motor0_stcPidQ12_IqReg.i32_E0Min: Iq_target;
             
-//            Motor_SetCstTarget(Iq_target);
+           Motor_SetCstTarget(Iq_target);
             break;
             
         default:
