@@ -591,23 +591,23 @@ typedef struct OBJ_STRUCT_PACKED_START
 		UINT16 objPositionWindowTime; /**< \brief Position Window Time (0x6068)*/
     INT32 objVelocityActualValue; /**< \brief Actual Velocity Value (0x606C)*/
     INT16 objTargetTorqueValue; /**< \brief Target Torque Value (0x6071)*/
-   //  UINT16 objMaxTorque;            /**< \brief Max Torque (0x6072)*/
+    UINT16 objMaxTorque;            /**< \brief Max Torque (0x6072)*/
     INT16 objTorqueActualValue; /**< \brief Torque Actual Value (0x6077)*/
-   //  INT16 objCurrentActualValue; /**< \brief Current Actual Value (0x6078)*/
+    INT16 objCurrentActualValue; /**< \brief Current Actual Value (0x6078)*/
     INT32 objTargetPosition; /**< \brief Target Position (0x607A)*/
 		INT32 objHomeOffset; /**< \brief Home Offset (0x607C)*/
     TOBJ607D objSoftwarePositionLimit; /**< \brief Software Position limit (0x607D)*/
 		UINT8  objInvertDir; /**< \brief Invert Dir (0x607E)*/
 		UINT32 objMaxProfileVelocity; /**< \brief Max Profile Velocity (0x607F)*/
 		UINT32 objMaxMotorSpeed; /**< \brief Max Motor Speed (0x6080)*/
-		UINT32 objProfileVelocity; /**< \brief Profile Velocity (0x6081)*/
-		UINT32 objProfileAcceleration; /**< \brief Profile Acceleration (0x6083)*/
-		UINT32 objProfileDeceleration; /**< \brief Profile Deceleration (0x6084)*/
+		UINT32 objProfileVelocity; /**< \brief Profile Velocity (0x6081)*/ 
+		UINT32 objProfileAcceleration; /**< \brief Profile Acceleration (0x6083)*/ 
+		UINT32 objProfileDeceleration; /**< \brief Profile Deceleration (0x6084)*/ 
     UINT32 objQuickStopDeclaration; /**< \brief Quick Stop Declaration (0x6085)*/
 		INT8   objHomingMethod; /**< \brief Homing Method (0x6098)*/
 		TOBJ6099 objHomingSpeeds; /**< \brief Homing Speeds(0x6099)*/
 		UINT32   objHomingAcceleration; /**< \brief Homing Acceleration (0x609A)*/
-   //  INT16  objTorqueOffset;         /**< \brief Torque Offset (0x60B2)*/
+    INT16  objTorqueOffset;         /**< \brief Torque Offset (0x60B2)*/
     TOBJ60C2 objInterpolationTimePeriod; /**< \brief Interpolation Time Period (0x60C2)*/
 		INT32 objPosDemand; /**< \brief Pos Demand (0x60FC)*/
     INT32 objTargetVelocity; /**< \brief Target Velocity (0x60FF)*/
@@ -844,12 +844,11 @@ OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6071 = {DEFTYPE_INTEGER16, 0x10
 /** \brief Objectx6071 (Target Torque Value) object name*/
 OBJCONST UCHAR OBJMEM aName0x6071[] = "Target Torque Value";
 
-// /** \brief Object 0x6072 (Max Torque) entry description*/
-// OBJCONST TSDOINFOENTRYDESC OBJMEM sEntryDesc0x6072 =
-//     {DEFTYPE_UNSIGNED16, 0x10, (ACCESS_READWRITE | OBJACCESS_RXPDOMAPPING)};
+/** \brief Object 0x6072 (Max Torque) entry description*/
+OBJCONST TSDOINFOENTRYDESC OBJMEM sEntryDesc0x6072 = {DEFTYPE_UNSIGNED16, 0x10, (ACCESS_READWRITE | OBJACCESS_RXPDOMAPPING)};
 
-// /** \brief Object 0x6072 (Max Torque) object name*/
-// OBJCONST UCHAR OBJMEM aName0x6072[] = "Max Torque";
+/** \brief Object 0x6072 (Max Torque) object name*/
+OBJCONST UCHAR OBJMEM aName0x6072[] = "Max Torque";
 
 /** \brief Object 0x6077 (Torque Actual Value) entry description*/
 OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6077 = {DEFTYPE_INTEGER16, 0x10, (ACCESS_READ | OBJACCESS_TXPDOMAPPING) };
@@ -857,11 +856,11 @@ OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6077 = {DEFTYPE_INTEGER16, 0x10
 /** \brief Object 0x6077 (Torque Actual Value) object name*/
 OBJCONST UCHAR OBJMEM aName0x6077[] = "Torque Actual Value";
 
-// /** \brief Object x6078 (Current Actual Value) entry description*/
-// OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6078 = {DEFTYPE_INTEGER16, 0x10, (ACCESS_READ | OBJACCESS_TXPDOMAPPING)};
+/** \brief Object x6078 (Current Actual Value) entry description*/
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6078 = {DEFTYPE_INTEGER16, 0x10, (ACCESS_READ | OBJACCESS_TXPDOMAPPING)};
 
-// /** \brief Objectxx6078 (Current Actual Value) object name*/
-// OBJCONST UCHAR OBJMEM aName0x6078[] = "Current Actual Value";
+/** \brief Objectxx6078 (Current Actual Value) object name*/
+OBJCONST UCHAR OBJMEM aName0x6078[] = "Current Actual Value";
 
 /** \brief Object 0x607A (Target Position) entry description*/
 OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x607A = {DEFTYPE_INTEGER32, 0x20, (ACCESS_READWRITE | OBJACCESS_RXPDOMAPPING)};
@@ -913,19 +912,19 @@ OBJCONST UCHAR OBJMEM aName0x6080[] = "Max Motor Speed";
 OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6081 = {DEFTYPE_UNSIGNED32, 0x20, (ACCESS_READWRITE|OBJACCESS_RXPDOMAPPING)};
 
 /** \brief Object 0x6081 (Profile Velocity) object name*/
-OBJCONST UCHAR OBJMEM aName0x6081[] = "Profile Velocity";
+OBJCONST UCHAR OBJMEM aName0x6081[] = "Profile Velocity"; 
 
 /** \brief Object 0x6083 (Profile Acceleration) entry description*/
 OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6083 = {DEFTYPE_UNSIGNED32, 0x20, (ACCESS_READWRITE|OBJACCESS_RXPDOMAPPING)};
 
 /** \brief Object 0x6083 (Profile Acceleration) object name*/
-OBJCONST UCHAR OBJMEM aName0x6083[] = "Profile Acceleration";
+OBJCONST UCHAR OBJMEM aName0x6083[] = "Profile Acceleration"; 
 
 /** \brief Object 0x6084 (Profile Deceleration) entry description*/
 OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6084 = {DEFTYPE_UNSIGNED32, 0x20, (ACCESS_READWRITE|OBJACCESS_RXPDOMAPPING)};
 
 /** \brief Object 0x6084 (Profile Deceleration) object name*/
-OBJCONST UCHAR OBJMEM aName0x6084[] = "Profile Deceleration";
+OBJCONST UCHAR OBJMEM aName0x6084[] = "Profile Deceleration"; 
 
 /** \brief Object 0x6085 (Quickstop Declaration) entry description*/
 OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6085 = {DEFTYPE_INTEGER32, 0x20, (ACCESS_READWRITE | OBJACCESS_RXPDOMAPPING)};
@@ -954,12 +953,12 @@ OBJCONST TSDOINFOENTRYDESC    OBJMEM asEntryDesc0x6099[] = {
 /** \brief Object 0x6099 (Homing Speeds) object and entry names*/
 OBJCONST UCHAR OBJMEM aName0x6099[] = "Homing Speeds\000Speed during search for switch \000Speed during search for zero\000\377";
 
-// /** \brief Object 0x60B2 (Torque Offset) entry description*/
-// OBJCONST TSDOINFOENTRYDESC OBJMEM sEntryDesc0x60B2 =
-//     {DEFTYPE_INTEGER16, 0x10, (ACCESS_READWRITE | OBJACCESS_RXPDOMAPPING)};
+/** \brief Object 0x60B2 (Torque Offset) entry description*/
+OBJCONST TSDOINFOENTRYDESC OBJMEM sEntryDesc0x60B2 =
+    {DEFTYPE_INTEGER16, 0x10, (ACCESS_READWRITE | OBJACCESS_RXPDOMAPPING)};
 
-// /** \brief Object 0x60B2 (Torque Offset) object name*/
-// OBJCONST UCHAR OBJMEM aName0x60B2[] = "Torque Offset";
+/** \brief Object 0x60B2 (Torque Offset) object name*/
+OBJCONST UCHAR OBJMEM aName0x60B2[] = "Torque Offset";
 
 /** \brief Object 0x609A (Homing Acceleration) entry description*/
 OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x609A = {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE};
@@ -1220,23 +1219,23 @@ QUICKSTOP_RAMP,/*(INT16) FaultReactionCode 0x605E*/
 0xA00,/*(UINT16) Position Window Time 0x6068*/
 0x0,/*(INT32) Velocity Actual Value 0x606C*/
 0x0,/*(INT16) Target Torque Value 0x6071*/
-// 0x0,/*(UINT16) Max Torque 0x6072*/
+0x0,/*(UINT16) Max Torque 0x6072*/
 0x0,/*(INT16) Torque Actual Value 0x6077*/
-// 0x0,/*(INT16) Current Actual Value 0x6078*/
+0x0,/*(INT16) Current Actual Value 0x6078*/
 0x0,/*(INT32) Target Position 0x607A*/
 0x0,/*(INT32) Home Offset 0x607C*/
 {2,0x88CA6C00,0x77359400},/*TOBJ607D Software Position Limit (minLimit: -2000000000 / maxLimit: 2000000000)*/
 0x0,/*(UINT8) Invert Dir 0x607E*/
 0x0,/*(UINT32) Max Profile Velocity 0x607F*/
 0x0,/*(UINT32) Max Motor Speed 0x6080*/
-0x0,/*(UINT32) Profile Velocity 0x6081*/
-0x0,/*(UINT32) Profile Acceleration 0x6083*/
-0x0,/*(UINT32) Profile Deceleration 0x6084*/
+0x0,/*(UINT32) Profile Velocity 0x6081*/ 
+0x0,/*(UINT32) Profile Acceleration 0x6083*/ 
+0x0,/*(UINT32) Profile Deceleration 0x6084*/ 
 0x0,/*(UINT32) QuickStopDeclaration 0x6085*/
 0x0,/*(INT8) Homing Method 0x6098*/
 {2,0,0},/*TOBJ6099 Homing Speeds*/
 0x0,/*(UINT32) QuickStopDeclaration 0x609A*/
-// 0x0,/*(INT16) Torque Offset 0x60B2*/
+0x0,/*(INT16) Torque Offset 0x60B2*/
 {2,1,-3},/*TOBJ60C2 Interpolation Time Period*/
 0x0,/*(INT32) Target Velocity    0x60FC*/
 0x0,/*(INT32) Target Velocity    0x60FF*/
@@ -1327,11 +1326,11 @@ PROTO TOBJECT    OBJMEM DefCiA402AxisObjDic[]
     /* Object 0x6071 */
    {NULL,NULL, 0x6071, {DEFTYPE_INTEGER16 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6071, aName0x6071, NULL, NULL, NULL, 0x0000 },
    /* Object 0x6072 */
-   // {NULL,NULL, 0x6072, {DEFTYPE_UNSIGNED16 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6072, aName0x6072, NULL, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x6072, {DEFTYPE_UNSIGNED16 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6072, aName0x6072, NULL, NULL, NULL, 0x0000 },
    /* Object 0x6077 */
    {NULL,NULL, 0x6077, {DEFTYPE_INTEGER16 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6077, aName0x6077, NULL, NULL, NULL, 0x0000 },
    /* Object 0x6078 */
-   // {NULL,NULL, 0x6078, {DEFTYPE_INTEGER16 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6078, aName0x6078, NULL, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x6078, {DEFTYPE_INTEGER16 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6078, aName0x6078, NULL, NULL, NULL, 0x0000 },
    /* Object 0x607D */
    {NULL,NULL, 0x607D, {DEFTYPE_INTEGER32 , 2 | (OBJCODE_ARR << 8)}, asEntryDesc0x607D, aName0x607D, NULL, NULL, NULL, 0x0000 },
    /* Object 0x607A */
@@ -1344,11 +1343,11 @@ PROTO TOBJECT    OBJMEM DefCiA402AxisObjDic[]
    {NULL,NULL, 0x607F, {DEFTYPE_UNSIGNED32 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x607F, aName0x607F, NULL, NULL, NULL, 0x0000 },
 	 	 	    /* Object 0x6080 */
    {NULL,NULL, 0x6080, {DEFTYPE_UNSIGNED32 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6080, aName0x6080, NULL, NULL, NULL, 0x0000 },
-	 	 	    /* Object 0x6081 */
+	/* Object 0x6081 */
    {NULL,NULL, 0x6081, {DEFTYPE_UNSIGNED32 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6081, aName0x6081, NULL, NULL, NULL, 0x0000 },
-	 	 	    /* Object 0x6083 */
+	/* Object 0x6083 */
    {NULL,NULL, 0x6083, {DEFTYPE_UNSIGNED32 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6083, aName0x6083, NULL, NULL, NULL, 0x0000 },
-	 	 	    /* Object 0x6084 */
+	/* Object 0x6084 */
    {NULL,NULL, 0x6084, {DEFTYPE_UNSIGNED32 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6084, aName0x6084, NULL, NULL, NULL, 0x0000 },
    /* Object 0x6085 */
    {NULL,NULL, 0x6085, {DEFTYPE_UNSIGNED32 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6085, aName0x6085, NULL, NULL, NULL, 0x0000 },
@@ -1359,7 +1358,7 @@ PROTO TOBJECT    OBJMEM DefCiA402AxisObjDic[]
 	    /* Object 0x609A */
    {NULL,NULL, 0x609A, {DEFTYPE_UNSIGNED32 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x609A, aName0x609A, NULL, NULL, NULL, 0x0000 },
    /* Object 0x60B2 */
-   // {NULL,NULL, 0x60B2, {DEFTYPE_INTEGER16 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x60B2, aName0x60B2, NULL, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x60B2, {DEFTYPE_INTEGER16 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x60B2, aName0x60B2, NULL, NULL, NULL, 0x0000 },
    /* Object 0x60C2 */
    {NULL,NULL, 0x60C2, {DEFTYPE_RECORD , 2 | (OBJCODE_REC << 8)}, asEntryDesc0x60C2, aName0x60C2, NULL, NULL, NULL, 0x0000 },
 	    /* Object 0x60FC */

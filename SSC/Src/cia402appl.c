@@ -253,15 +253,15 @@ UINT16 CiA402_Init(void)
              case 0x6071:
                  pDiCEntry->pVarPtr = &LocalAxes[AxisCnt].Objects.objTargetTorqueValue;
                  break;
-            // case 0x6072:
-            //     pDiCEntry->pVarPtr = &LocalAxes[AxisCnt].Objects.objMaxTorque;
-            //     break;
+            case 0x6072:
+                pDiCEntry->pVarPtr = &LocalAxes[AxisCnt].Objects.objMaxTorque;
+                break;
             case 0x6077:
                 pDiCEntry->pVarPtr = &LocalAxes[AxisCnt].Objects.objTorqueActualValue;
                 break;
-            // case 0x6078:
-            //     pDiCEntry->pVarPtr = &LocalAxes[AxisCnt].Objects.objCurrentActualValue;
-            //     break;
+            case 0x6078:
+                pDiCEntry->pVarPtr = &LocalAxes[AxisCnt].Objects.objCurrentActualValue;
+                break;
             case 0x607A:
                 pDiCEntry->pVarPtr = &LocalAxes[AxisCnt].Objects.objTargetPosition;
                 break;
@@ -280,13 +280,13 @@ UINT16 CiA402_Init(void)
 			case 0x6080:
                 pDiCEntry->pVarPtr = &LocalAxes[AxisCnt].Objects.objMaxMotorSpeed;
                 break;
-			case 0x6081:
+			case 0x6081: 
                 pDiCEntry->pVarPtr = &LocalAxes[AxisCnt].Objects.objProfileVelocity;
                 break;
-			case 0x6083:
+			case 0x6083: 
                 pDiCEntry->pVarPtr = &LocalAxes[AxisCnt].Objects.objProfileAcceleration;
                 break;
-            case 0x6084:
+            case 0x6084: 
                 pDiCEntry->pVarPtr = &LocalAxes[AxisCnt].Objects.objProfileDeceleration;
                 break;													
             case 0x6085:
@@ -301,9 +301,9 @@ UINT16 CiA402_Init(void)
 			case 0x609A:
                 pDiCEntry->pVarPtr = &LocalAxes[AxisCnt].Objects.objHomingAcceleration;
                 break;
-            // case 0x60B2:
-            //     pDiCEntry->pVarPtr = &LocalAxes[AxisCnt].Objects.objTorqueOffset;
-            //     break;
+            case 0x60B2:
+                pDiCEntry->pVarPtr = &LocalAxes[AxisCnt].Objects.objTorqueOffset;
+                break;
             case 0x60C2:
                 pDiCEntry->pVarPtr = &LocalAxes[AxisCnt].Objects.objInterpolationTimePeriod;
                 break;
@@ -1262,18 +1262,21 @@ static UINT8* GetObjectVarPtr(TCiA402Axis *pAxis, UINT16 objIndex)
         case 0x6068: return (UINT8*)&pAxis->Objects.objPositionWindowTime;
         case 0x606C: return (UINT8*)&pAxis->Objects.objVelocityActualValue;
         case 0x6071: return (UINT8*)&pAxis->Objects.objTargetTorqueValue;
+        case 0x6072: return (UINT8*)&pAxis->Objects.objMaxTorque;
         case 0x6077: return (UINT8*)&pAxis->Objects.objTorqueActualValue;
+        case 0x6078: return (UINT8*)&pAxis->Objects.objCurrentActualValue;
         case 0x607A: return (UINT8*)&pAxis->Objects.objTargetPosition;
         case 0x607C: return (UINT8*)&pAxis->Objects.objHomeOffset;
         case 0x607E: return (UINT8*)&pAxis->Objects.objInvertDir;
         case 0x607F: return (UINT8*)&pAxis->Objects.objMaxProfileVelocity;
         case 0x6080: return (UINT8*)&pAxis->Objects.objMaxMotorSpeed;
-        case 0x6081: return (UINT8*)&pAxis->Objects.objProfileVelocity;
-        case 0x6083: return (UINT8*)&pAxis->Objects.objProfileAcceleration;
-        case 0x6084: return (UINT8*)&pAxis->Objects.objProfileDeceleration;
+        case 0x6081: return (UINT8*)&pAxis->Objects.objProfileVelocity; 
+        case 0x6083: return (UINT8*)&pAxis->Objects.objProfileAcceleration; 
+        case 0x6084: return (UINT8*)&pAxis->Objects.objProfileDeceleration; 
         case 0x6085: return (UINT8*)&pAxis->Objects.objQuickStopDeclaration;
         case 0x6098: return (UINT8*)&pAxis->Objects.objHomingMethod;
         case 0x609A: return (UINT8*)&pAxis->Objects.objHomingAcceleration;
+        case 0x60B2: return (UINT8*)&pAxis->Objects.objTorqueOffset;
         case 0x60FC: return (UINT8*)&pAxis->Objects.objPosDemand;
         case 0x60FF: return (UINT8*)&pAxis->Objects.objTargetVelocity;
         case 0x6502: return (UINT8*)&pAxis->Objects.objSupportedDriveModes;

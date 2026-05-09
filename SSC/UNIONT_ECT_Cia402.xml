@@ -3250,7 +3250,7 @@
 									<PdoMapping>r</PdoMapping>
 								</Flags>
 							</Object>
-							<!-- <Object>
+							<Object>
 								<Index DependOnSlot="true">#x6072</Index>
 								<Name>Max Torque</Name>
 								<Type>UINT</Type>
@@ -3259,7 +3259,7 @@
 									<Access>rw</Access>
 									<PdoMapping>r</PdoMapping>
 								</Flags>
-							</Object> -->
+							</Object>
 							<Object>
 								<Index DependOnSlot="true">#x6077</Index>
 								<Name>Torque actual value</Name>
@@ -3270,7 +3270,7 @@
 									<PdoMapping>t</PdoMapping>
 								</Flags>
 							</Object>
-							<!-- <Object>
+							<Object>
 								<Index DependOnSlot="true">#x6078</Index>
 								<Name>Current Actual Value</Name>
 								<Type>INT</Type>
@@ -3279,7 +3279,7 @@
 									<Access>ro</Access>
 									<PdoMapping>t</PdoMapping>
 								</Flags>
-							</Object> -->
+							</Object>
 							<Object>
 								<Index DependOnSlot="true">#x607D</Index>
 								<Name>Software position limit</Name>
@@ -3296,7 +3296,7 @@
 									<PdoMapping>r</PdoMapping>
 								</Flags>
 							</Object>
-							<!-- <Object>
+							<Object>
 								<Index DependOnSlot="true">#x6081</Index>
 								<Name>Profile Velocity</Name>
 								<Type>UDINT</Type>
@@ -3325,7 +3325,7 @@
 									<Access>rw</Access>
 									<PdoMapping>r</PdoMapping>
 								</Flags>
-							</Object> -->
+							</Object>
 							<Object>
 								<Index DependOnSlot="true">#x6085</Index>
 								<Name>Quick stop deceleration</Name>
@@ -3336,7 +3336,7 @@
 									<PdoMapping>r</PdoMapping>
 								</Flags>
 							</Object>
-							<!-- <Object>
+							<Object>
 								<Index DependOnSlot="true">#x6098</Index>
 								<Name>Homing Method</Name>
 								<Type>SINT</Type>
@@ -3355,7 +3355,7 @@
 									<Access>rw</Access>
 									<PdoMapping>r</PdoMapping>
 								</Flags>
-							</Object> -->
+							</Object>
 							<Object>
 								<Index DependOnSlot="true">#x60C2</Index>
 								<Name>Interpolation time period</Name>
@@ -3667,7 +3667,7 @@
 									<PdoMapping>r</PdoMapping>
 								</Flags>
 							</Object>
-							<!-- <Object>
+							<Object>
 								<Index DependOnSlot="true">#x6072</Index>
 								<Name>Max Torque</Name>
 								<Type>UINT</Type>
@@ -3676,7 +3676,7 @@
 									<Access>rw</Access>
 									<PdoMapping>r</PdoMapping>
 								</Flags>
-							</Object> -->
+							</Object>
 							<Object>
 								<Index DependOnSlot="true">#x6077</Index>
 								<Name>Torque actual value</Name>
@@ -3687,7 +3687,7 @@
 									<PdoMapping>t</PdoMapping>
 								</Flags>
 							</Object>
-							<!-- <Object>
+							<Object>
 								<Index DependOnSlot="true">#x6078</Index>
 								<Name>Current Actual Value</Name>
 								<Type>INT</Type>
@@ -3696,7 +3696,7 @@
 									<Access>ro</Access>
 									<PdoMapping>t</PdoMapping>
 								</Flags>
-							</Object> -->
+							</Object>
 							<Object>
 								<Index DependOnSlot="true">#x607D</Index>
 								<Name>Software position limit</Name>
@@ -3713,7 +3713,7 @@
 									<PdoMapping>r</PdoMapping>
 								</Flags>
 							</Object>
-							<!-- <Object>
+							<Object>
 								<Index DependOnSlot="true">#x6081</Index>
 								<Name>Profile Velocity</Name>
 								<Type>UDINT</Type>
@@ -3742,7 +3742,7 @@
 									<Access>rw</Access>
 									<PdoMapping>r</PdoMapping>
 								</Flags>
-							</Object> -->
+							</Object>
 							<Object>
 								<Index DependOnSlot="true">#x6085</Index>
 								<Name>Quick stop deceleration</Name>
@@ -3753,7 +3753,7 @@
 									<PdoMapping>r</PdoMapping>
 								</Flags>
 							</Object>
-							<!-- <Object>
+							<Object>
 								<Index DependOnSlot="true">#x6098</Index>
 								<Name>Homing Method</Name>
 								<Type>SINT</Type>
@@ -3772,7 +3772,7 @@
 									<Access>rw</Access>
 									<PdoMapping>r</PdoMapping>
 								</Flags>
-							</Object> -->
+							</Object>
 							<Object>
 								<Index DependOnSlot="true">#x60C2</Index>
 								<Name>Interpolation time period</Name>
@@ -4084,7 +4084,7 @@
 									<PdoMapping>r</PdoMapping>
 								</Flags>
 							</Object>
-							<!-- <Object>
+							<Object>
 								<Index DependOnSlot="true">#x6072</Index>
 								<Name>Max Torque</Name>
 								<Type>UINT</Type>
@@ -4093,7 +4093,7 @@
 									<Access>rw</Access>
 									<PdoMapping>r</PdoMapping>
 								</Flags>
-							</Object> -->
+							</Object>
 							<Object>
 								<Index DependOnSlot="true">#x6077</Index>
 								<Name>Torque actual value</Name>
@@ -4104,7 +4104,7 @@
 									<PdoMapping>t</PdoMapping>
 								</Flags>
 							</Object>
-							<!-- <Object>
+							<Object>
 								<Index DependOnSlot="true">#x6078</Index>
 								<Name>Current Actual Value</Name>
 								<Type>INT</Type>
@@ -4113,7 +4113,7 @@
 									<Access>ro</Access>
 									<PdoMapping>t</PdoMapping>
 								</Flags>
-							</Object> -->
+							</Object>
 							<Object>
 								<Index DependOnSlot="true">#x607D</Index>
 								<Name>Software position limit</Name>
@@ -4130,7 +4130,7 @@
 									<PdoMapping>r</PdoMapping>
 								</Flags>
 							</Object>
-							<!-- <Object>
+							<Object>
 								<Index DependOnSlot="true">#x6081</Index>
 								<Name>Profile Velocity</Name>
 								<Type>UDINT</Type>
@@ -4159,7 +4159,7 @@
 									<Access>rw</Access>
 									<PdoMapping>r</PdoMapping>
 								</Flags>
-							</Object> -->
+							</Object>
 							<Object>
 								<Index DependOnSlot="true">#x6085</Index>
 								<Name>Quick stop deceleration</Name>
@@ -4170,7 +4170,7 @@
 									<PdoMapping>r</PdoMapping>
 								</Flags>
 							</Object>
-							<!-- <Object>
+							<Object>
 								<Index DependOnSlot="true">#x6098</Index>
 								<Name>Homing Method</Name>
 								<Type>SINT</Type>
@@ -4189,7 +4189,7 @@
 									<Access>rw</Access>
 									<PdoMapping>r</PdoMapping>
 								</Flags>
-							</Object> -->
+							</Object>
 							<Object>
 								<Index DependOnSlot="true">#x60C2</Index>
 								<Name>Interpolation time period</Name>
