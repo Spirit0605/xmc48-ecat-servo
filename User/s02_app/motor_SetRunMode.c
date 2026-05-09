@@ -177,7 +177,7 @@ void Motor0_SetRunMode()
       break;
     case  1://对齐电角度，触发式
       Set_CtrlMode = VPos;
-      Set_Ud = 722;
+      Set_Ud = 622;
 
       EleAngle_Zero_Align();
       break;
@@ -199,6 +199,7 @@ void Motor0_SetRunMode()
   }
 }
 
+extern uint16_t CIA402_Debug_Close;
   static int32_t zero_offset[5] = {0};//每个位置记录的电角度偏差
           int32_t avg_offset_level = 0;
           int32_t sum_offst = 0;
@@ -261,6 +262,8 @@ void EleAngle_Zero_Align(void)
               //偏差值在允许范围内，修正编码器零位
               ui_M0_i32AngleSenOffsetAngleCW += average_offst;
               ui_M0_i32AngleSenOffsetAngleCW -= (ui_M0_i32AngleSenOffsetAngleCW > Q22(1))?Q22(1):0;//范围保持在0-360电角度
+              
+              CIA402_Debug_Close = 1; //yqy030035 临时使用的
           }
           else
           {

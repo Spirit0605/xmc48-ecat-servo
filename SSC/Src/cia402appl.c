@@ -772,7 +772,7 @@ BOOL CiA402_TransitionAction(INT16 Characteristic,TCiA402Axis *pCiA402Axis)
  \brief check if a state transition is pending and pass desired ramp-code to CiA402TransitionAction()
  \brief if this functions returns true the state transition is finished.
 *////////////////////////////////////////////////////////////////////////////////////////
-uint16_t CIA402_Debug_Close = 1;//临时使用的YQY.030035_260414
+uint16_t CIA402_Debug_Close = 0;//临时使用的YQY.030035_260414
 void CiA402_Application(TCiA402Axis *pCiA402Axis)
 {
     /*clear "Drive follows the command value" flag if the target values from the master overwritten by the local application*/
@@ -1387,7 +1387,15 @@ UINT16 APPL_GenerateMapping(UINT16* pInputSize,UINT16* pOutputSize)
 
     /*Scan object 0x1C12 RXPDO assign - dynamic size calculation*/
     for(PDOAssignEntryCnt = 0; PDOAssignEntryCnt < sRxPDOassign.u16SubIndex0; PDOAssignEntryCnt++)
-    {
+    {            
+        /*drive mode supported  
+        cst(cyclic sync torque) : bit 9
+        csv(cyclic sync velocity) : bit 8
+        csp (cyclic sync position) : bit 7
+        pv (profile velocity) : bit 2 +
+        pp (profile position) : bit 0 */
+        LocalAxes[PDOAssignEntryCnt].Objects.objSupportedDriveModes = 0x380 | 0x4 | 0x01;
+
         AxisIndex = (sRxPDOassign.aEntries[PDOAssignEntryCnt] & 0xF0) >> 4;
         pPdoMap = GetPDOMapPtr(AxisIndex, sRxPDOassign.aEntries[PDOAssignEntryCnt]);
         if(pPdoMap != NULL)

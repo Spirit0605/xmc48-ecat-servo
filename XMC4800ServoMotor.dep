@@ -2787,6 +2787,10 @@
             <name>$PROJ_DIR$\User\s02_app\motor_Ecat2Ctrl.c</name>
             <outputs>
                 <tool>
+                    <name>ICCARM</name>
+                    <file> 269</file>
+                </tool>
+                <tool>
                     <name>__cstat</name>
                     <file> 203</file>
                 </tool>
