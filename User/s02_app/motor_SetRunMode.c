@@ -306,11 +306,13 @@ void Motor_SetPpTarget(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_
 
   // 2.2 加速度（rpm/s -> r/s²）
        // rpm/s -> Hz/s(rps/s)
-    ui_M0_f32SpdAccHz = (float)acc / 60.0f;
-    ui_M0_f32SpdDecHz = (float)dec / 60.0f;
+    // ui_M0_f32SpdAccHz = (float)acc / 60.0f;//下次别把初始化变量改了
+    // ui_M0_f32SpdDecHz = (float)dec / 60.0f;
+    float SpdAccHz = (float)acc / 60.0f;
+    float SpdDecHz = (float)dec / 60.0f;
 
-  Motor0_stcRunPar.i32Q22_TargetWmIncTs = Q22(ui_M0_f32SpdAccHz / 1000.0f);
-  Motor0_stcRunPar.i32Q22_TargetWmDecTs = Q22(ui_M0_f32SpdDecHz / 1000.0f);
+  Motor0_stcRunPar.i32Q22_TargetWmIncTs = Q22(SpdAccHz / 1000.0f);
+  Motor0_stcRunPar.i32Q22_TargetWmDecTs = Q22(SpdDecHz / 1000.0f);
 
 }
 
@@ -321,12 +323,12 @@ void Motor_SetPvTarget(int32_t TargetVelocity,int32_t acc,int32_t dec)
    Motor0_stcRunPar.u8ChangeSpeedEn = 1;
 
        // rpm/s -> Hz/s(rps/s)
-    ui_M0_f32SpdAccHz = (float)acc / 60.0f;
-    ui_M0_f32SpdDecHz = (float)dec / 60.0f;
+    float SpdAccHz = (float)acc / 60.0f;
+    float SpdDecHz = (float)dec / 60.0f;
 
     // 1ms周期速度斜坡步进，单位 Q22 Hz/tick(rps/ms)
-    Motor0_stcRunPar.i32Q22_TargetWmIncTs = Q22(ui_M0_f32SpdAccHz / 1000.0f);
-    Motor0_stcRunPar.i32Q22_TargetWmDecTs = Q22(ui_M0_f32SpdDecHz / 1000.0f);
+    Motor0_stcRunPar.i32Q22_TargetWmIncTs = Q22(SpdAccHz / 1000.0f);
+    Motor0_stcRunPar.i32Q22_TargetWmDecTs = Q22(SpdDecHz / 1000.0f);
 
   Set_Spd = TargetVelocity;
 }

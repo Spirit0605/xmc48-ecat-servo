@@ -8,8 +8,25 @@
 *////////////////////////////////////////////////////////////////////////////////////////
 void CiA402_RealMotionControl(TCiA402Axis *axis)
 {
+    if (axis->Objects.objModesOfOperationDisplay != axis->Objects.objModesOfOperation)
+    {
+        /* 这里就是 0x6060 模式切换后，只执行一次的地方 */
+       
+        /* 做模式切换初始化、清目标、复位控制器等 */
+        if( Motor_CommandStop())//停机完成
+        {
+            axis->Objects.objModesOfOperationDisplay = axis->Objects.objModesOfOperation;
+        }
+        else
+        {
+            /*停机还没有完成，保持旧的模式，等待停机完成后再切换到新的模式*/
+            axis->Objects.objModesOfOperationDisplay = axis->Objects.objModesOfOperationDisplay;
+             /*clear "Drive follows the command value" flag if the target values from the master overwritten by the local application*/
+             return ;//不执行后续的控制代码，在停机模式下等待
+        }
+    }
+
     //需改成切换模式时先停机复位初始化后再传回当前模式，目前直接传回设置的模式
-    axis->Objects.objModesOfOperationDisplay = axis->Objects.objModesOfOperation;
 
     int32_t Iq_offset;
     //还没有抱闸，先放着
@@ -89,7 +106,7 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
     axis->Objects.objPositionActualValue = Motor_GetPosition();
     axis->Objects.objVelocityActualValue = Motor_GetVelocity();
     axis->Objects.objTorqueActualValue   = Motor_GetTorque();
-//    axis->Objects.objCurrentActualValue  = Motor_GetCurrent();
+   axis->Objects.objCurrentActualValue  = Motor_GetCurrent();
 
     if (Motor_IsTargetReached())
         axis->Objects.objStatusWord |= STATUSWORD_TARGET_REACHED;

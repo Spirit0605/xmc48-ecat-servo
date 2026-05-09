@@ -269,6 +269,12 @@ void Motor0_SpdReg1ms(void)
 				/*加速：目标速度小于命令速度，按增量步进增加*/
 				Motor0_stcRunPar.i32Q22_TargetSpeedWmHz += Motor0_stcRunPar.i32Q22_TargetWmIncTs;
 				Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Motor0_stcRunPar.i32Q22_TargetSpeedWmHz >> 14;
+				//加速为0的情况
+				if(Motor0_stcRunPar.i32Q22_TargetWmIncTs == 0)
+				{
+					Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Motor0_stcRunPar.i32Q8_CmdSpdHz;
+					Motor0_stcRunPar.i32Q22_TargetSpeedWmHz = Motor0_stcRunPar.i32Q8_CmdSpdHz << 14;
+				}
 			} 
 			else if((Motor0_stcRunPar.i32Q8_CmdSpdHz - Motor0_stcRunPar.i32Q8_TargetSpeedWmHz)
 					 < -(Motor0_stcRunPar.i32Q22_TargetWmDecTs >> 14)) 
@@ -276,6 +282,12 @@ void Motor0_SpdReg1ms(void)
 				/*减速：目标速度高于命令速度，按减量步进减小*/
 				Motor0_stcRunPar.i32Q22_TargetSpeedWmHz -= Motor0_stcRunPar.i32Q22_TargetWmDecTs;
 				Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Motor0_stcRunPar.i32Q22_TargetSpeedWmHz >> 14;
+				//减速为0的情况
+				if(Motor0_stcRunPar.i32Q22_TargetWmDecTs == 0)
+				{
+					Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Motor0_stcRunPar.i32Q8_CmdSpdHz;
+					Motor0_stcRunPar.i32Q22_TargetSpeedWmHz = Motor0_stcRunPar.i32Q8_CmdSpdHz << 14;
+				}
 			}
 			else
 			{
@@ -435,7 +447,7 @@ __RAM_FUNC void Motor0_PosReg(void)
 			Pid_Pos(TempPosError, &Motor0_stcPidQ15_PosReg, 15);
 
 			// Motor0_stcRunPar.i32Q8_CmdSpdHz = -Motor0_stcPidQ15_PosReg.i32_Out;//电机侧编码器方向与末端编码器方向相反环路极性要反一下
-			Motor0_stcRunPar.i32CmdSpdRpm = -Motor0_stcPidQ15_PosReg.i32_Out;//HZ(Q8)换算rpm(Q0)
+			Motor0_stcRunPar.i32CmdSpdRpm = Motor0_stcPidQ15_PosReg.i32_Out;//HZ(Q8)换算rpm(Q0)
 		}
 	}
 }
@@ -456,7 +468,7 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 //get angle from MU200&MU128
           if(Motor0_stcRunPar.i32Q0_Vbus > 20){            
             MU200 = /*524287-*/ AngleSensorMU200_Read();    //yqy 编码器方向与电机方向对齐，此乃权宜之计
-            MU128 = /*524287-*/ AngleSensorMU128_Read();          
+            MU128 = 524287- AngleSensorMU128_Read();          
           }
 
         Motor0_stcAngleSensor.i32AngleSensorValue = MU200>>4; //原19BIT转15BIT
