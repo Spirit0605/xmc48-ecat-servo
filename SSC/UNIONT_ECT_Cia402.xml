@@ -3240,7 +3240,7 @@
 									<PdoMapping>t</PdoMapping>
 								</Flags>
 							</Object>
-							<!-- <Object>
+							<Object>
 								<Index DependOnSlot="true">#x6071</Index>
 								<Name>Target Torque Value</Name>
 								<Type>INT</Type>
@@ -3250,7 +3250,7 @@
 									<PdoMapping>r</PdoMapping>
 								</Flags>
 							</Object>
-							<Object>
+							<!-- <Object>
 								<Index DependOnSlot="true">#x6072</Index>
 								<Name>Max Torque</Name>
 								<Type>UINT</Type>
@@ -3657,7 +3657,7 @@
 									<PdoMapping>t</PdoMapping>
 								</Flags>
 							</Object>
-							<!-- <Object>
+							<Object>
 								<Index DependOnSlot="true">#x6071</Index>
 								<Name>Target Torque Value</Name>
 								<Type>INT</Type>
@@ -3667,7 +3667,7 @@
 									<PdoMapping>r</PdoMapping>
 								</Flags>
 							</Object>
-							<Object>
+							<!-- <Object>
 								<Index DependOnSlot="true">#x6072</Index>
 								<Name>Max Torque</Name>
 								<Type>UINT</Type>
@@ -4074,7 +4074,7 @@
 									<PdoMapping>t</PdoMapping>
 								</Flags>
 							</Object>
-							<!-- <Object>
+							<Object>
 								<Index DependOnSlot="true">#x6071</Index>
 								<Name>Target Torque Value</Name>
 								<Type>INT</Type>
@@ -4084,7 +4084,7 @@
 									<PdoMapping>r</PdoMapping>
 								</Flags>
 							</Object>
-							<Object>
+							<!-- <Object>
 								<Index DependOnSlot="true">#x6072</Index>
 								<Name>Max Torque</Name>
 								<Type>UINT</Type>

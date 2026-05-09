@@ -250,9 +250,9 @@ UINT16 CiA402_Init(void)
             case 0x606C:
                 pDiCEntry->pVarPtr = &LocalAxes[AxisCnt].Objects.objVelocityActualValue;
                 break;
-            // case 0x6071:
-            //     pDiCEntry->pVarPtr = &LocalAxes[AxisCnt].Objects.objTargetTorqueValue;
-            //     break;
+             case 0x6071:
+                 pDiCEntry->pVarPtr = &LocalAxes[AxisCnt].Objects.objTargetTorqueValue;
+                 break;
             // case 0x6072:
             //     pDiCEntry->pVarPtr = &LocalAxes[AxisCnt].Objects.objMaxTorque;
             //     break;
@@ -1261,6 +1261,7 @@ static UINT8* GetObjectVarPtr(TCiA402Axis *pAxis, UINT16 objIndex)
         case 0x6067: return (UINT8*)&pAxis->Objects.objPositionWindow;
         case 0x6068: return (UINT8*)&pAxis->Objects.objPositionWindowTime;
         case 0x606C: return (UINT8*)&pAxis->Objects.objVelocityActualValue;
+        case 0x6071: return (UINT8*)&pAxis->Objects.objTargetTorqueValue;
         case 0x6077: return (UINT8*)&pAxis->Objects.objTorqueActualValue;
         case 0x607A: return (UINT8*)&pAxis->Objects.objTargetPosition;
         case 0x607C: return (UINT8*)&pAxis->Objects.objHomeOffset;

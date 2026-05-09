@@ -177,7 +177,7 @@ void Motor0_SetRunMode()
       break;
     case  1://对齐电角度，触发式
       Set_CtrlMode = VPos;
-      Set_Ud = 322;
+      Set_Ud = 722;
 
       EleAngle_Zero_Align();
       break;
@@ -200,6 +200,9 @@ void Motor0_SetRunMode()
 }
 
   static int32_t zero_offset[5] = {0};//每个位置记录的电角度偏差
+          int32_t avg_offset_level = 0;
+          int32_t sum_offst = 0;
+          int32_t average_offst = 0;
 void EleAngle_Zero_Align(void)
 {
 
@@ -239,21 +242,21 @@ void EleAngle_Zero_Align(void)
       case 4:
           /* code */
           //取平均值
-          int32_t sum_offst = 0;
+          sum_offst = 0;
+          avg_offset_level = 0;
           for(uint8_t i=0;i<offset_num;i++)
           {
               sum_offst += zero_offset[i];
           }
-          int32_t average_offst = sum_offst / offset_num;
+          average_offst = sum_offst / offset_num;
 
           //计算平均绝对偏差防止有数据和平均值偏差太大
-          int32_t avg_offset_level = 0;
           for(uint8_t i = 0;i<offset_num;i++)
           {
               avg_offset_level += abs(zero_offset[i] - average_offst);
           }
           
-          if(avg_offset_level < 316543)
+          if(avg_offset_level < 416543)
           {
               //偏差值在允许范围内，修正编码器零位
               ui_M0_i32AngleSenOffsetAngleCW += average_offst;
@@ -262,7 +265,9 @@ void EleAngle_Zero_Align(void)
           else
           {
               //偏差值过大，保持原零位不变
+              //此处应添加判断矫正失败与不用矫正的情况，前者还需要报个错
           }
+          
           status_zero_align = 0;
           offset_num = 0;
           Set_RunMode = 2; //回到停机模式

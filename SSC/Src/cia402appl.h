@@ -590,7 +590,7 @@ typedef struct OBJ_STRUCT_PACKED_START
 		UINT32 objPositionWindow; /**< \brief Position Window (0x6067)*/
 		UINT16 objPositionWindowTime; /**< \brief Position Window Time (0x6068)*/
     INT32 objVelocityActualValue; /**< \brief Actual Velocity Value (0x606C)*/
-   //  INT16 objTargetTorqueValue; /**< \brief Target Torque Value (0x6071)*/
+    INT16 objTargetTorqueValue; /**< \brief Target Torque Value (0x6071)*/
    //  UINT16 objMaxTorque;            /**< \brief Max Torque (0x6072)*/
     INT16 objTorqueActualValue; /**< \brief Torque Actual Value (0x6077)*/
    //  INT16 objCurrentActualValue; /**< \brief Current Actual Value (0x6078)*/
@@ -838,11 +838,11 @@ OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x606C = {DEFTYPE_INTEGER32, 0x20
 /** \brief Object 0x606C (Velocity Actual Value) object name*/
 OBJCONST UCHAR OBJMEM aName0x606C[] = "Velocity Actual Value";
 
-// /** \brief Object x6071 (Target Torque Value) entry description*/
-// OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6071 = {DEFTYPE_INTEGER16, 0x10, (ACCESS_READWRITE | OBJACCESS_RXPDOMAPPING)};
+/** \brief Object x6071 (Target Torque Value) entry description*/
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6071 = {DEFTYPE_INTEGER16, 0x10, (ACCESS_READWRITE | OBJACCESS_RXPDOMAPPING)};
 
-// /** \brief Objectx6071 (Target Torque Value) object name*/
-// OBJCONST UCHAR OBJMEM aName0x6071[] = "Target Torque Value";
+/** \brief Objectx6071 (Target Torque Value) object name*/
+OBJCONST UCHAR OBJMEM aName0x6071[] = "Target Torque Value";
 
 // /** \brief Object 0x6072 (Max Torque) entry description*/
 // OBJCONST TSDOINFOENTRYDESC OBJMEM sEntryDesc0x6072 =
@@ -1219,7 +1219,7 @@ QUICKSTOP_RAMP,/*(INT16) FaultReactionCode 0x605E*/
 0x0,/*(UINT32) Position Window 0x6067*/
 0xA00,/*(UINT16) Position Window Time 0x6068*/
 0x0,/*(INT32) Velocity Actual Value 0x606C*/
-// 0x0,/*(INT16) Target Torque Value 0x6071*/
+0x0,/*(INT16) Target Torque Value 0x6071*/
 // 0x0,/*(UINT16) Max Torque 0x6072*/
 0x0,/*(INT16) Torque Actual Value 0x6077*/
 // 0x0,/*(INT16) Current Actual Value 0x6078*/
@@ -1325,7 +1325,7 @@ PROTO TOBJECT    OBJMEM DefCiA402AxisObjDic[]
    /* Object 0x606C */
    {NULL,NULL, 0x606C, {DEFTYPE_INTEGER32 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x606C, aName0x606C, NULL, NULL, NULL, 0x0000 },
     /* Object 0x6071 */
-   // {NULL,NULL, 0x6071, {DEFTYPE_INTEGER16 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6071, aName0x6071, NULL, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x6071, {DEFTYPE_INTEGER16 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6071, aName0x6071, NULL, NULL, NULL, 0x0000 },
    /* Object 0x6072 */
    // {NULL,NULL, 0x6072, {DEFTYPE_UNSIGNED16 , 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x6072, aName0x6072, NULL, NULL, NULL, 0x0000 },
    /* Object 0x6077 */
