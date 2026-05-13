@@ -79,7 +79,7 @@
 
 入口文件为 `User/s03_user/main.c`。
 
-启动阶段：
+#### 启动阶段：
 
 1. 调用 `DAVE_Init()` 初始化 DAVE APP 和外设。
 2. 调用 `CiA402_Init()` 初始化 CiA402 轴对象。
@@ -87,7 +87,7 @@
 4. 初始化 PWM、FOC 参数、角度传感器、系统定时器和中断。
 5. 启动 CCU8 PWM 定时器。
 
-主循环：
+#### 主循环：
 
 1. 调用 `MainLoop()` 处理 EtherCAT SSC 主循环。
 2. 通过 1 ms systick 触发 `Timer0_Event()`。
@@ -95,12 +95,85 @@
 4. 根据 `Motor0_stcRunPar.u8Status` 执行 `Motor0_Start()` 或 `Motor0_Stop()`。
 5. 保护、故障、调试采样等逻辑在应用层和中断中配合完成。
 
+```mermaid
+graph TD
+    A["启动"] --> B["DAVE_Init<br/>硬件初始化"]
+    B --> C["PWM_M0_TimerInit<br/>Motor0_InitPar"]
+    C --> D["使能中断<br/>启动系统滴答定时器"]
+    D --> E["启动PWM"]
+    E --> F["主循环 while1"]
+    
+    F --> G{"Systick1msFlag<br/>== 1?"}
+    G -->|是| H["Systick1msFlag = 0"]
+    G -->|否| G
+    
+    H --> I["1ms定时器事件<br/>Timer0_Event"]
+    I --> J["ADC后台通道读取"]
+    J --> K["电机速度命令设置<br/>Motor0_SpdSetCmd"]
+    K --> L{"电机状态<br/>== MOTOR_INIT?"}
+    
+    L -->|是| M["电机启动程序"]
+    L -->|否| N{"电机状态<br/>== MOTOR_STOPPING?"}
+    
+    N -->|是| O["电机停止程序"]
+    N -->|否| P["保持运行"]
+    
+    M --> Q{"testMT6816<br/>== 1?"}
+    O --> Q
+    P --> Q
+    
+    Q -->|是| R["读取MT6816<br/>角度传感器"]
+    Q -->|否| S["Class B<br/>自诊断测试"]
+    
+    R --> S
+    S --> F
+    
+    style F fill:#ff9999
+    style I fill:#99ccff
+    style M fill:#99ff99
+    style O fill:#99ff99
+```
+
+#### PWM中断：
+入口文件为`User/s03_user/isr.c`
+
+
+```mermaid
+graph TD
+    A["ISR_Motor0MainCtrlHandler<br/>20kHz触发"] --> B["SPI读取角度<br/>MU128/MU200"]
+    
+    B --> C{"SPI空闲?"}
+    C -->|是| D["SPI_MASTER_Transfer<br/>传输4字节"]
+    C -->|否| E["跳过SPI"]
+    
+    D --> E
+    E --> F["ADC_M0_ReadCurrentAd<br/>读取相电流"]
+    
+    F --> G["Motor0_CtrlProcess<br/>FOC控制核心"]
+    G --> H["FOC算法执行<br/>-坐标变换<br/>-PI调节<br/>-SVPWM"]
+    
+    H --> I{"Class B<br/>自诊断?"}
+    I -->|是| J["IEC60730_IntCntPro<br/>中断计数"]
+    I -->|是| K["IEC60730_bist_test<br/>BIST测试"]
+    I -->|否| L["计算FOC时间"]
+    
+    J --> L
+    K --> L
+    L --> M["ProbeScope_Sampling<br/>示波器采样（不用）"]
+    M --> N["返回"]
+    
+    style A fill:#ff6666
+    style G fill:#ffcc99
+    style H fill:#ffcc99
+```
+
 ## EtherCAT / CiA402
 
 CiA402 相关代码主要在：
 
 - `SSC/Src/cia402appl.c`
 - `SSC/Src/cia402appl.h`
+- `SSC/Src/ecat_def.h`
 - `User/s02_app/motor_Ecat2Ctrl.c`
 - `User/s02_app/motor_SetRunMode.c`
 
@@ -119,13 +192,31 @@ CiA402 相关代码主要在：
 | `0x6077` | Torque Actual Value | 实际转矩 |
 | `0x6078` | Current Actual Value | 实际电流 |
 | `0x607A` | Target Position | 目标位置 |
-| `0x6081` | Profile Velocity | 规划速度 |
+| `0x6081` | Profile Velocity | 轮廓速度 |
 | `0x6083` | Profile Acceleration | 加速度 |
 | `0x6084` | Profile Deceleration | 减速度 |
 | `0x60FF` | Target Velocity | 目标速度 |
 | `0x6502` | Supported Drive Modes | 支持的驱动模式 |
 
-当前模式到控制接口的大致对应关系：
+#### 模式使用上的单位含义
+- PP 模式
+`0x6064`：反馈位置，单位为编码器位置计数
+`0x606C`：反馈速度，单位为 rpm
+`0x607A` ：目标位置，单位为编码器位置计数
+`0x6081`：轮廓速度，单位为 rpm
+`0x6083`：轮廓加速度，单位为 rpm/s
+`0x6084`：轮廓减速度，单位为 rpm/s
+- PV 模式
+`0x606C`：反馈速度，单位为 rpm
+`0x60FF`：目标速度，单位为 rpm
+`0x6083`：轮廓加速度，单位为 rpm/s
+`0x6084`：轮廓减速度，单位为 rpm/s
+- CSP 模式
+`0x607A`：目标位置，单位为编码器位置计数
+- CSV 模式
+`0x60FF`：目标速度，单位为 rpm
+
+#### 当前模式到控制接口的大致对应关系：
 
 | 模式 | CiA402 含义 | 底层接口 |
 | --- | --- | --- |
@@ -140,8 +231,6 @@ ESI / XML 文件主要放在 `SSC/` 目录。TwinCAT 联调时，应选择与当
 ## 调试建议
 
 - EtherCAT 联调优先确认从站能从 `INIT -> PREOP -> SAFEOP -> OP` 正常切换。
-- 如果卡在 `PREOP -> OP`，重点检查 PDO 映射、SyncManager、ESI XML 和 `APPL_GenerateMapping()` 生成结果是否一致。
-- CiA402 上电流程建议按 `Shutdown -> Switch On -> Enable Operation` 顺序下发控制字。
 - 运行模式切换由 `0x6060` 触发，`motor_Ecat2Ctrl.c` 中会在模式变化时更新 `0x6061` 并执行对应初始化。
 - 速度单位、位置 Q 格式和转矩到 Iq 的换算集中在 `motor_SetRunMode.c`，修改对象单位时需要同步检查这里。
 - 故障映射入口为 `Motor_MapFaultToCia402()`，实际错误源来自 `Motor0_stcRunPar.u32ErrorType`。
@@ -158,13 +247,14 @@ ESI / XML 文件主要放在 `SSC/` 目录。TwinCAT 联调时，应选择与当
 
 以下是工程笔记中提到、仍需要结合实机继续验证的方向：
 
+- 开发基于 XMC4800 EtherCAT 固件烧写的 bootloader 支持。
 - 优化 PP 模式接近目标位置时的末端减速轨迹。
 - 梳理模式切换时的初始化变量，避免运行中改写默认参数后无法恢复。
 - 排查 EtherCAT `PREOP -> OP` timeout 问题。
 - 排查 CSV 模式从运动回到 0 速时末端转速不停的问题。
 - 完成通信协议手册，尤其是对象字典、PDO、SDO 和厂家自定义区说明。
 - 将 CiA402 状态机流程与真实电机状态对应起来，例如上电、校准、正常运行、停机、故障。
-- 评估基于 XMC4800 EtherCAT 固件烧写的 bootloader 支持。
+- 改位置环输出转速斜坡规划，优化接近目标时的减速过程。且优化控制精度，把转速环目标值从 rpm 改为更高精度的单位（如Q8格式HZ）。
 - 完善 `0x6072` 等参数默认值，避免关键参数默认为 0。
 - 在 `0x2000` 厂家自定义区加入硬件、固件、参数版本等信息。
 

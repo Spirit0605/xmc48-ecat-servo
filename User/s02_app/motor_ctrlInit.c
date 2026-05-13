@@ -589,7 +589,7 @@ void Motor0_AngleSensorInit(void)
 	Angle_stcCfg.i32PosCtrlMaxSpeed = ui_M0_i32AngleSenPosCtrlMaxSpeed;
 	Angle_stcCfg.i32PosCtrlMinSpeed = ui_M0_i32AngleSenPosCtrlMinSpeed;
 	Angle_stcCfg.i32PosAngleAccuracy = ui_M0_i32AngleSenPosAccuracy;
-	Angle_stcCfg.u8PosCtrlDirection = Motor0_stcRunPar.u8RunDir;//ui_M0_u8RunDir;
+	Angle_stcCfg.u8PosCtrlDirection = Motor0_stcRunPar.u8RunDir;//ui_M0_u8RunDir;//影响电角度偏置计算
 	//Angle_stcCfg.i32PosBrakeDiff = ui_M1_i32AngleSenPosBrakeDiff;
 	Angle_stcCfg.i32PosProtectCntRef = ui_M0_i32AngleSenPosProtectCnt;
 	Angle_stcCfg.i32Q8PosCtrlStopSpeedHz = Q8(ui_M0_i32AngleSenPosStopSpeed);

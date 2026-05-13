@@ -1,6 +1,6 @@
 ###############################################################################
 #
-# IAR ELF Linker V8.40.1.212/W32 for ARM                  12/May/2026  14:51:18
+# IAR ELF Linker V8.40.1.212/W32 for ARM                  13/May/2026  15:47:17
 # Copyright 2007-2019 IAR Systems AB.
 #
 #    Output file  =
@@ -8,7 +8,7 @@
 #    Map file     =
 #        C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3.3\Debug\List\XMC4800ServoMotor.map
 #    Command line =
-#        -f C:\Users\YYYQQQ~1\AppData\Local\Temp\EW9ED.tmp
+#        -f C:\Users\YYYQQQ~1\AppData\Local\Temp\EW8AD6.tmp
 #        ("C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3.3\Debug\Obj\adc_sample.o"
 #        "C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3.3\Debug\Obj\chip_init.o"
 #        "C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3.3\Debug\Obj\cia402appl.o"
@@ -165,11 +165,11 @@ No sections matched the following patterns:
   .intvec            ro code   0x800'0000   0x200  startup_XMC4800.o [1]
                              - 0x800'0200   0x200
 
-"P1", part 1 of 2:                         0x188d
+"P1", part 1 of 2:                         0x187d
   .text              ro code   0x800'0200    0x3a  zero_init3.o [5]
   .text              ro code   0x800'023a    0x46  xmc_gpio.o [1]
-  Initializer bytes  const     0x800'0280  0x180d  <for P3 s0>
-                             - 0x800'1a8d  0x188d
+  Initializer bytes  const     0x800'0280  0x17fd  <for P3 s0>
+                             - 0x800'1a7d  0x187d
 
 "P1", part 2 of 2:                         0xf5bc
   .text              ro code   0x802'0000  0x1814  ecatslv.o [1]
@@ -564,8 +564,8 @@ No sections matched the following patterns:
   .rodata            const     0x802'f5bc     0x0  lz77_init.o [5]
                              - 0x802'f5bc  0xf5bc
 
-"P3", part 1 of 3:                         0x3169
-  P3 s0                       0x1ffe'8000  0x3169  <Init block>
+"P3", part 1 of 3:                         0x3161
+  P3 s0                       0x1ffe'8000  0x3161  <Init block>
     .textrw          inited   0x1ffe'8000   0xa3c  angle_sensor.o [2]
     Veneer           inited   0x1ffe'8a3c     0x8  - Linker created -
     .textrw          inited   0x1ffe'8a44   0x514  chip_init.o [1]
@@ -680,8 +680,10 @@ No sections matched the following patterns:
     .data            inited   0x1ffe'b108     0x4  customer_interface.o [1]
     .data            inited   0x1ffe'b10c     0x4  customer_interface.o [1]
     .data            inited   0x1ffe'b110     0x4  customer_interface.o [1]
-    .data            inited   0x1ffe'b114     0x4  customer_interface.o [1]
-    .data            inited   0x1ffe'b118     0x4  customer_interface.o [1]
+    .data            inited   0x1ffe'b114     0x2  customer_interface.o [1]
+    .data            inited   0x1ffe'b116     0x2  customer_interface.o [1]
+    .data            inited   0x1ffe'b118     0x2  customer_interface.o [1]
+    .data            inited   0x1ffe'b11a     0x2  customer_interface.o [1]
     .data            inited   0x1ffe'b11c     0x2  customer_interface.o [1]
     .data            inited   0x1ffe'b11e     0x2  customer_interface.o [1]
     .data            inited   0x1ffe'b120     0x2  customer_interface.o [1]
@@ -708,10 +710,14 @@ No sections matched the following patterns:
     .data            inited   0x1ffe'b14a     0x2  customer_interface.o [1]
     .data            inited   0x1ffe'b14c     0x2  customer_interface.o [1]
     .data            inited   0x1ffe'b14e     0x2  customer_interface.o [1]
-    .data            inited   0x1ffe'b150     0x2  customer_interface.o [1]
-    .data            inited   0x1ffe'b152     0x2  customer_interface.o [1]
-    .data            inited   0x1ffe'b154     0x2  customer_interface.o [1]
-    .data            inited   0x1ffe'b156     0x2  customer_interface.o [1]
+    .data            inited   0x1ffe'b150     0x1  customer_interface.o [1]
+    .data            inited   0x1ffe'b151     0x1  customer_interface.o [1]
+    .data            inited   0x1ffe'b152     0x1  customer_interface.o [1]
+    .data            inited   0x1ffe'b153     0x1  customer_interface.o [1]
+    .data            inited   0x1ffe'b154     0x1  customer_interface.o [1]
+    .data            inited   0x1ffe'b155     0x1  customer_interface.o [1]
+    .data            inited   0x1ffe'b156     0x1  customer_interface.o [1]
+    .data            inited   0x1ffe'b157     0x1  customer_interface.o [1]
     .data            inited   0x1ffe'b158     0x1  customer_interface.o [1]
     .data            inited   0x1ffe'b159     0x1  customer_interface.o [1]
     .data            inited   0x1ffe'b15a     0x1  customer_interface.o [1]
@@ -721,50 +727,44 @@ No sections matched the following patterns:
     .data            inited   0x1ffe'b15e     0x1  customer_interface.o [1]
     .data            inited   0x1ffe'b15f     0x1  customer_interface.o [1]
     .data            inited   0x1ffe'b160     0x1  customer_interface.o [1]
-    .data            inited   0x1ffe'b161     0x1  customer_interface.o [1]
-    .data            inited   0x1ffe'b162     0x1  customer_interface.o [1]
-    .data            inited   0x1ffe'b163     0x1  customer_interface.o [1]
-    .data            inited   0x1ffe'b164     0x1  customer_interface.o [1]
-    .data            inited   0x1ffe'b165     0x1  customer_interface.o [1]
-    .data            inited   0x1ffe'b166     0x1  customer_interface.o [1]
-    .data            inited   0x1ffe'b167     0x1  customer_interface.o [1]
-    .data            inited   0x1ffe'b168     0x1  customer_interface.o [1]
-                            - 0x1ffe'b169  0x3169
+                            - 0x1ffe'b161  0x3161
 
-"P3", part 2 of 3:                         0x1c24
-  .bss               zero     0x1ffe'b16c  0x1000  e_eeprom_xmc4.o [1]
-  .bss               zero     0x1ffe'c170   0x2f0  cia402appl.o [1]
-  .bss               zero     0x1ffe'c460   0x1d8  dlmalloc.o [3]
-  .bss               zero     0x1ffe'c638   0x12c  systimer.o [1]
-  .bss               zero     0x1ffe'c764    0xe5  motor_ctrlInit.o [1]
-  .bss               zero     0x1ffe'c849     0x2  main.o [1]
-  .bss               zero     0x1ffe'c84b     0x1  chip_init.o [1]
-  .bss               zero     0x1ffe'c84c    0xe4  angle_sensor.o [2]
-  .bss               zero     0x1ffe'c930    0x6c  limitation.o [1]
-  .bss               zero     0x1ffe'c99c    0x5c  motor_ctrlInit.o [1]
-  .bss               zero     0x1ffe'c9f8    0x44  ecatappl.o [1]
-  .bss               zero     0x1ffe'ca3c    0x44  ecatappl.o [1]
-  .bss               zero     0x1ffe'ca80    0x44  objdef.o [1]
-  .bss               zero     0x1ffe'cac4    0x44  objdef.o [1]
-  .bss               zero     0x1ffe'cb08    0x40  chip_init.o [1]
-  .bss               zero     0x1ffe'cb48    0x38  adc_sample.o [1]
-  .bss               zero     0x1ffe'cb80    0x34  mailbox.o [1]
-  .bss               zero     0x1ffe'cbb4    0x34  mailbox.o [1]
-  .bss               zero     0x1ffe'cbe8    0x18  angle_sensor.o [2]
-  .bss               zero     0x1ffe'cc00    0x18  dlmalloc.o [3]
-  .bss               zero     0x1ffe'cc18    0x10  sdoserv.o [1]
-  .bss               zero     0x1ffe'cc28     0xe  timer_event.o [1]
-  .bss               zero     0x1ffe'cc36     0x2  chip_init.o [1]
-  .bss               zero     0x1ffe'cc38     0xc  motor_ctrlInit.o [1]
-  .bss               zero     0x1ffe'cc44     0xc  speed_set.o [1]
-  .bss               zero     0x1ffe'cc50     0x8  coeappl.o [1]
-  .bss               zero     0x1ffe'cc58     0x8  ecatslv.o [1]
-  .bss               zero     0x1ffe'cc60     0x8  motor_ctrl.o [1]
-  .bss               zero     0x1ffe'cc68     0x8  motor_Ecat2Ctrl.o [1]
-  .bss               zero     0x1ffe'cc70     0x8  position_set.o [1]
+"P3", part 2 of 3:                         0x1c2c
+  .bss               zero     0x1ffe'b164  0x1000  e_eeprom_xmc4.o [1]
+  .bss               zero     0x1ffe'c168   0x2f0  cia402appl.o [1]
+  .bss               zero     0x1ffe'c458   0x1d8  dlmalloc.o [3]
+  .bss               zero     0x1ffe'c630   0x12c  systimer.o [1]
+  .bss               zero     0x1ffe'c75c    0xe5  motor_ctrlInit.o [1]
+  .bss               zero     0x1ffe'c841     0x2  main.o [1]
+  .bss               zero     0x1ffe'c843     0x1  chip_init.o [1]
+  .bss               zero     0x1ffe'c844    0xe4  angle_sensor.o [2]
+  .bss               zero     0x1ffe'c928    0x6c  limitation.o [1]
+  .bss               zero     0x1ffe'c994    0x5c  motor_ctrlInit.o [1]
+  .bss               zero     0x1ffe'c9f0    0x44  ecatappl.o [1]
+  .bss               zero     0x1ffe'ca34    0x44  ecatappl.o [1]
+  .bss               zero     0x1ffe'ca78    0x44  objdef.o [1]
+  .bss               zero     0x1ffe'cabc    0x44  objdef.o [1]
+  .bss               zero     0x1ffe'cb00    0x40  chip_init.o [1]
+  .bss               zero     0x1ffe'cb40    0x38  adc_sample.o [1]
+  .bss               zero     0x1ffe'cb78    0x34  mailbox.o [1]
+  .bss               zero     0x1ffe'cbac    0x34  mailbox.o [1]
+  .bss               zero     0x1ffe'cbe0    0x18  angle_sensor.o [2]
+  .bss               zero     0x1ffe'cbf8    0x18  dlmalloc.o [3]
+  .bss               zero     0x1ffe'cc10    0x10  sdoserv.o [1]
+  .bss               zero     0x1ffe'cc20     0xe  timer_event.o [1]
+  .bss               zero     0x1ffe'cc2e     0x2  chip_init.o [1]
+  .bss               zero     0x1ffe'cc30     0xc  motor_ctrlInit.o [1]
+  .bss               zero     0x1ffe'cc3c     0xc  speed_set.o [1]
+  .bss               zero     0x1ffe'cc48     0x8  coeappl.o [1]
+  .bss               zero     0x1ffe'cc50     0x8  ecatslv.o [1]
+  .bss               zero     0x1ffe'cc58     0x8  motor_ctrl.o [1]
+  .bss               zero     0x1ffe'cc60     0x8  motor_Ecat2Ctrl.o [1]
+  .bss               zero     0x1ffe'cc68     0x8  position_set.o [1]
+  .bss               zero     0x1ffe'cc70     0x4  coeappl.o [1]
+  .bss               zero     0x1ffe'cc74     0x4  coeappl.o [1]
   .bss               zero     0x1ffe'cc78     0x4  coeappl.o [1]
-  .bss               zero     0x1ffe'cc7c     0x4  coeappl.o [1]
-  .bss               zero     0x1ffe'cc80     0x4  coeappl.o [1]
+  .bss               zero     0x1ffe'cc7c     0x4  customer_interface.o [1]
+  .bss               zero     0x1ffe'cc80     0x4  customer_interface.o [1]
   .bss               zero     0x1ffe'cc84     0x4  customer_interface.o [1]
   .bss               zero     0x1ffe'cc88     0x4  customer_interface.o [1]
   .bss               zero     0x1ffe'cc8c     0x4  customer_interface.o [1]
@@ -887,7 +887,7 @@ No sections matched the following patterns:
   .bss               zero     0x1ffe'cd8a     0x1  sdoserv.o [1]
   .bss               zero     0x1ffe'cd8b     0x1  sdoserv.o [1]
   .bss               zero     0x1ffe'cd8c     0x1  systimer_conf.o [1]
-                            - 0x1ffe'cd8d  0x1c21
+                            - 0x1ffe'cd8d  0x1c29
 
 "P3", part 3 of 3:                         0x4018
   .noinit            uninit   0x1ffe'cd90    0x10  system_XMC4800.o [1]
@@ -902,9 +902,9 @@ Unused ranges:
 
          From           To       Size
          ----           --       ----
-   0x800'1a8d   0x800'ffff     0xe573
+   0x800'1a7d   0x800'ffff     0xe583
    0x802'f5bc   0x81f'ffff  0x1d'0a44
-  0x1ffe'b169  0x1ffe'b16b        0x3
+  0x1ffe'b161  0x1ffe'b163        0x3
   0x1fff'0da8  0x1fff'ffff     0xf258
   0x2000'0000  0x2001'ffff   0x2'0000
   0x2002'0000  0x2003'ffff   0x2'0000
@@ -917,14 +917,14 @@ Unused ranges:
           Address      Size
           -------      ----
 Zero (__iar_zero_init3)
-    1 destination range, total size 0x1c21:
-          0x1ffe'b16c  0x1c21
+    1 destination range, total size 0x1c29:
+          0x1ffe'b164  0x1c29
 
 Copy/lz77 (__iar_lz77_init3)
-    1 source range, total size 0x180d (48% of destination):
-           0x800'0280  0x180d
-    1 destination range, total size 0x3169:
-          0x1ffe'8000  0x3169
+    1 source range, total size 0x17fd (48% of destination):
+           0x800'0280  0x17fd
+    1 destination range, total size 0x3161:
+          0x1ffe'8000  0x3161
 
 
 
@@ -942,29 +942,29 @@ C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\F
     DAVE.o                         332
     adc_sample.o                    64      284      138       56
     chip_init.o                  1'024    1'300      648       99
-    cia402appl.o                 5'424             3'006    3'318
+    cia402appl.o                 5'424             3'005    3'318
     clock_xmc4.o                    20
     clock_xmc4_conf.o              116                          1
-    coeappl.o                    1'052             1'384      562
+    coeappl.o                    1'052             1'381      562
     cpu_ctrl_xmc4_conf.o           112
-    customer_interface.o                             140      321
+    customer_interface.o                             136      321
     digital_io.o                    28
     digital_io_conf.o                                 40
-    e_eeprom_xmc4.o              1'196                 7    4'112
+    e_eeprom_xmc4.o              1'196                 8    4'112
     e_eeprom_xmc4_conf.o                                        1
     ecat_ssc.o                     128
     ecat_ssc_conf.o                                   12
-    ecatappl.o                   2'328               997    2'240
+    ecatappl.o                   2'328               995    2'240
     ecatcoe.o                      148                          4
     ecatslv.o                    6'164                         67
     event_detector.o                26
-    event_detector_conf.o                             32       32
+    event_detector_conf.o                             31       32
     event_generator.o               32
     event_generator_conf.o                            24       32
     global_ccu4.o                   32
-    global_ccu4_conf.o                                 7       16
+    global_ccu4_conf.o                                 8       16
     global_ccu8.o                   32
-    global_ccu8_conf.o                                 8       16
+    global_ccu8_conf.o                                 7       16
     interrupt.o                    144
     interrupt_conf.o                                  20
     isr.o                           32       68       33        5
@@ -974,26 +974,26 @@ C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\F
     math.o                         414               516
     motor_Ecat2Ctrl.o              560                          8
     motor_SetRunMode.o           1'004                35       72
-    motor_ctrl.o                   416      968      471        8
-    motor_ctrlInit.o             4'624               428    1'213
+    motor_ctrl.o                   416      968      470        8
+    motor_ctrlInit.o             4'624               427    1'213
     objdef.o                     4'172                46      167
     pid.o                                   186       91
     position_set.o                  66                         12
     power_speed_limitation.o       240
     protect.o                      192                72
     pwm_ccu8.o                     856
-    pwm_ccu8_conf.o                                  910      208
+    pwm_ccu8_conf.o                                  909      208
     sdoserv.o                    3'544               120       69
     speed_set.o                    356                23       60
     spi_master.o                   646
-    spi_master_conf.o              536               441      200
+    spi_master_conf.o              536               442      200
     startup_XMC4800.o              952
     system_XMC4800.o               168                         20
     systimer.o                   1'012                        300
     systimer_conf.o                                             1
     timer.o                        158
-    timer_conf.o                                      23       48
-    timer_event.o                  248       52       26       14
+    timer_conf.o                                      24       48
+    timer_event.o                  248       52       25       14
     vadc_global_config.o             4
     vadc_global_config_conf.o      288               140       24
     vadc_group_config.o              4
@@ -1013,12 +1013,12 @@ C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\F
     xmc_usic.o                     668
     xmc_vadc.o                   1'060
     -------------------------------------------------------------
-    Total:                      48'426    2'858    9'886   13'556
+    Total:                      48'426    2'858    9'874   13'556
 
 XMC4800ServoMotor.a: [2]
-    angle_sensor.o               2'288    2'620    1'275      252
+    angle_sensor.o               2'288    2'620    1'272      252
     -------------------------------------------------------------
-    Total:                       2'288    2'620    1'275      252
+    Total:                       2'288    2'620    1'272      252
 
 dl7M_tln.a: [3]
     abort.o                          6
@@ -1064,9 +1064,9 @@ shb_l.a: [6]
     Total:                          20
 
     Gaps                            34                 6        4
-    Linker created                  64       80       84   16'384
+    Linker created                  64       80       83   16'384
 -----------------------------------------------------------------
-    Grand Total:                58'454    5'558   11'251   30'696
+    Grand Total:                58'454    5'558   11'235   30'696
 
 
 *******************************************************************************
@@ -1101,12 +1101,12 @@ APPL_StopOutputHandler   0x802'354f     0x4  Code  Gb  cia402appl.o [1]
 Adc_M0_CurrentCalculate
                         0x1ffe'a2b9   0x11c  Code  Gb  adc_sample.o [1]
 Adc_M0_InitPar           0x802'b7d5    0x38  Code  Gb  adc_sample.o [1]
-Adc_M0_stcOffset        0x1ffe'cb48    0x1c  Data  Lc  adc_sample.o [1]
-Adc_M0_stcSample        0x1ffe'cb64    0x14  Data  Gb  adc_sample.o [1]
+Adc_M0_stcOffset        0x1ffe'cb40    0x1c  Data  Lc  adc_sample.o [1]
+Adc_M0_stcSample        0x1ffe'cb5c    0x14  Data  Gb  adc_sample.o [1]
 Adc_M0_u32OffsetCheckDelay
-                        0x1ffe'cb7c     0x4  Data  Lc  adc_sample.o [1]
-Adc_M0_u8Status         0x1ffe'cb78     0x1  Data  Gb  adc_sample.o [1]
-Adc_i16RsltOfAdc        0x1ffe'cb08    0x40  Data  Gb  chip_init.o [1]
+                        0x1ffe'cb74     0x4  Data  Lc  adc_sample.o [1]
+Adc_M0_u8Status         0x1ffe'cb70     0x1  Data  Gb  adc_sample.o [1]
+Adc_i16RsltOfAdc        0x1ffe'cb00    0x40  Data  Gb  chip_init.o [1]
 AddObjectsToObjDictionary
                          0x802'4bff    0x2a  Code  Gb  coeappl.o [1]
 AngleSensorMU128_Init    0x802'b3ff    0x46  Code  Gb  chip_init.o [1]
@@ -1145,7 +1145,7 @@ CSTACK$$Base            0x1ffe'cda8           --   Gb  - Linker created -
 CSTACK$$Limit           0x1ffe'fda8           --   Gb  - Linker created -
 CV0_LimitCtrl            0x802'b4e5   0x142  Code  Gb  limitation.o [1]
 CV0_LimitInit            0x802'b629    0x7c  Code  Gb  limitation.o [1]
-CV0_stcLimit            0x1ffe'c930    0x6c  Data  Gb  limitation.o [1]
+CV0_stcLimit            0x1ffe'c928    0x6c  Data  Gb  limitation.o [1]
 CheckIfEcatError         0x802'14e9    0x76  Code  Gb  ecatslv.o [1]
 CheckSmSettings          0x802'0111   0x2a8  Code  Gb  ecatslv.o [1]
 CheckSyncTypeValue       0x802'83af   0x118  Code  Gb  objdef.o [1]
@@ -1275,7 +1275,7 @@ LED_Status_ON            0x802'b345     0x2  Code  Gb  chip_init.o [1]
 LatchInputSync0Counter  0x1ffe'cd34     0x2  Data  Gb  ecatslv.o [1]
 LatchInputSync0Value    0x1ffe'cd32     0x2  Data  Gb  ecatslv.o [1]
 LedAlarmFlickControl     0x802'aef3    0xfc  Code  Gb  angle_sensor.o [2]
-LocalAxes               0x1ffe'c170   0x2f0  Data  Gb  cia402appl.o [1]
+LocalAxes               0x1ffe'c168   0x2f0  Data  Gb  cia402appl.o [1]
 MBX_CheckAndCopyMailbox
                          0x802'4013    0xe8  Code  Gb  mailbox.o [1]
 MBX_CopyToSendMailbox    0x802'40fb    0xc6  Code  Gb  mailbox.o [1]
@@ -1290,12 +1290,12 @@ MBX_StartMailboxHandler
 MBX_StopMailboxHandler   0x802'3d29    0xe6  Code  Gb  mailbox.o [1]
 MCU_Relay_OutputWrite    0x802'b343     0x2  Code  Gb  chip_init.o [1]
 MCU_Reset                0x802'b341     0x2  Code  Gb  chip_init.o [1]
-MU128                   0x1ffe'cc64     0x4  Data  Gb  motor_ctrl.o [1]
+MU128                   0x1ffe'cc5c     0x4  Data  Gb  motor_ctrl.o [1]
 MU128_rx_buffer         0x1ffe'afb8     0x8  Data  Gb  chip_init.o [1]
 MU128_rx_init           0x1ffe'b042     0x2  Data  Gb  chip_init.o [1]
 MU128_tx_buffer         0x1ffe'afc0     0x4  Data  Gb  chip_init.o [1]
 MU128_tx_init           0x1ffe'b040     0x2  Data  Gb  chip_init.o [1]
-MU200                   0x1ffe'cc60     0x4  Data  Gb  motor_ctrl.o [1]
+MU200                   0x1ffe'cc58     0x4  Data  Gb  motor_ctrl.o [1]
 MU200_rx_buffer         0x1ffe'afac     0x8  Data  Gb  chip_init.o [1]
 MU200_rx_init           0x1ffe'b03e     0x2  Data  Gb  chip_init.o [1]
 MU200_tx_buffer         0x1ffe'afb4     0x4  Data  Gb  chip_init.o [1]
@@ -1316,7 +1316,7 @@ Motor0_PowerSpdLimitInit
                          0x802'969d    0xe8  Code  Gb  motor_ctrlInit.o [1]
 Motor0_ProtectInit       0x802'9175   0x354  Code  Gb  motor_ctrlInit.o [1]
 Motor0_ProtectInit::cInitPowerOn
-                        0x1ffe'c848     0x1  Data  Lc  motor_ctrlInit.o [1]
+                        0x1ffe'c840     0x1  Data  Lc  motor_ctrlInit.o [1]
 Motor0_SetCtrlMode       0x802'648d   0x140  Code  Gb  motor_SetRunMode.o [1]
 Motor0_SetRunMode        0x802'65cd   0x14a  Code  Gb  motor_SetRunMode.o [1]
 Motor0_SpdLoopCtrl      0x1ffe'a6b4     0x2  Data  Gb  motor_ctrlInit.o [1]
@@ -1339,29 +1339,29 @@ Motor0_stcIab           0x1ffe'a694     0x8  Data  Gb  motor_ctrlInit.o [1]
 Motor0_stcIdq           0x1ffe'a658    0x10  Data  Gb  motor_ctrlInit.o [1]
 Motor0_stcIdqRef        0x1ffe'a668    0x10  Data  Gb  motor_ctrlInit.o [1]
 Motor0_stcIuvw          0x1ffe'a688     0xc  Data  Gb  motor_ctrlInit.o [1]
-Motor0_stcIuvwAbs       0x1ffe'cc38     0xc  Data  Gb  motor_ctrlInit.o [1]
-Motor0_stcLedCtrl       0x1ffe'c83c     0xc  Data  Gb  motor_ctrlInit.o [1]
+Motor0_stcIuvwAbs       0x1ffe'cc30     0xc  Data  Gb  motor_ctrlInit.o [1]
+Motor0_stcLedCtrl       0x1ffe'c834     0xc  Data  Gb  motor_ctrlInit.o [1]
 Motor0_stcPidQ12_IdReg  0x1ffe'a538    0x3c  Data  Gb  motor_ctrlInit.o [1]
 Motor0_stcPidQ12_IqReg  0x1ffe'a574    0x3c  Data  Gb  motor_ctrlInit.o [1]
 Motor0_stcPidQ15_PosReg
                         0x1ffe'a5ec    0x3c  Data  Gb  motor_ctrlInit.o [1]
 Motor0_stcPidQ15_SpdReg
                         0x1ffe'a5b0    0x3c  Data  Gb  motor_ctrlInit.o [1]
-Motor0_stcPosSet        0x1ffe'cc70     0x8  Data  Gb  position_set.o [1]
+Motor0_stcPosSet        0x1ffe'cc68     0x8  Data  Gb  position_set.o [1]
 Motor0_stcPowerPar      0x1ffe'a644    0x14  Data  Gb  motor_ctrlInit.o [1]
 Motor0_stcPowerSpdLimit
-                        0x1ffe'c99c    0x5c  Data  Gb  motor_ctrlInit.o [1]
-Motor0_stcProtectDc     0x1ffe'c804    0x20  Data  Gb  motor_ctrlInit.o [1]
+                        0x1ffe'c994    0x5c  Data  Gb  motor_ctrlInit.o [1]
+Motor0_stcProtectDc     0x1ffe'c7fc    0x20  Data  Gb  motor_ctrlInit.o [1]
 Motor0_stcProtectIpmTemp
-                        0x1ffe'c824    0x18  Data  Gb  motor_ctrlInit.o [1]
-Motor0_stcProtectLock   0x1ffe'c7d4    0x30  Data  Gb  motor_ctrlInit.o [1]
-Motor0_stcProtectLose   0x1ffe'c7a0    0x34  Data  Gb  motor_ctrlInit.o [1]
-Motor0_stcProtectOc     0x1ffe'c764    0x3c  Data  Gb  motor_ctrlInit.o [1]
+                        0x1ffe'c81c    0x18  Data  Gb  motor_ctrlInit.o [1]
+Motor0_stcProtectLock   0x1ffe'c7cc    0x30  Data  Gb  motor_ctrlInit.o [1]
+Motor0_stcProtectLose   0x1ffe'c798    0x34  Data  Gb  motor_ctrlInit.o [1]
+Motor0_stcProtectOc     0x1ffe'c75c    0x3c  Data  Gb  motor_ctrlInit.o [1]
 Motor0_stcRunPar        0x1ffe'a490    0x6c  Data  Gb  motor_ctrlInit.o [1]
 Motor0_stcSoftTimer     0x1ffe'a6ac     0x8  Data  Gb  motor_ctrlInit.o [1]
 Motor0_stcSpdLpfPar     0x1ffe'a628    0x1c  Data  Gb  motor_ctrlInit.o [1]
-Motor0_stcSpdSet        0x1ffe'cc44     0xc  Data  Gb  speed_set.o [1]
-Motor0_stcStartup       0x1ffe'c84c    0xe4  Data  Gb  angle_sensor.o [2]
+Motor0_stcSpdSet        0x1ffe'cc3c     0xc  Data  Gb  speed_set.o [1]
+Motor0_stcStartup       0x1ffe'c844    0xe4  Data  Gb  angle_sensor.o [2]
 Motor0_stcSvmCalc       0x1ffe'a6c4    0x34  Data  Gb  motor_ctrlInit.o [1]
 Motor0_stcSvmGen        0x1ffe'a4fc    0x3c  Data  Gb  motor_ctrlInit.o [1]
 Motor0_stcVabReal       0x1ffe'a6a4     0x8  Data  Gb  motor_ctrlInit.o [1]
@@ -1387,7 +1387,7 @@ OBJ_GetObjectList        0x802'80b7    0xc8  Code  Gb  objdef.o [1]
 OBJ_Read                 0x802'84c7   0x476  Code  Gb  objdef.o [1]
 OBJ_Write                0x802'8945   0x5ec  Code  Gb  objdef.o [1]
 OSCHP_GetFrequency       0x802'8fe5     0x4  Code  Gb  clock_xmc4.o [1]
-ObjDicList              0x1ffe'cc80     0x4  Data  Gb  coeappl.o [1]
+ObjDicList              0x1ffe'cc78     0x4  Data  Gb  coeappl.o [1]
 OutStream_Write          0x802'da59    0x42  Code  Lc  lz77_init.o [5]
 PDI_Isr                  0x802'1f79   0x12a  Code  Gb  ecatappl.o [1]
 PDO_InputMapping         0x802'1d4d    0x6c  Code  Gb  ecatappl.o [1]
@@ -1469,7 +1469,7 @@ PWM_M0_ReadAlgoTimerCycle
                          0x802'b23d     0xc  Code  Gb  chip_init.o [1]
 PWM_M0_ReadPwmTimerCycle
                          0x802'b231     0xc  Code  Gb  chip_init.o [1]
-PWM_M0_Status           0x1ffe'c84b     0x1  Data  Gb  chip_init.o [1]
+PWM_M0_Status           0x1ffe'c843     0x1  Data  Gb  chip_init.o [1]
 PWM_M0_TimerInit         0x802'b0e5   0x14c  Code  Gb  chip_init.o [1]
 PWM_M0_TimerStart        0x802'b249    0xf2  Code  Gb  chip_init.o [1]
 PWM_M0_TrapClear        0x1ffe'8a45    0x42  Code  Gb  chip_init.o [1]
@@ -1572,7 +1572,7 @@ Sync0_Isr                0x802'20a3   0x11c  Code  Gb  ecatappl.o [1]
 Sync1WdCounter          0x1ffe'cd2e     0x2  Data  Gb  ecatslv.o [1]
 Sync1WdValue            0x1ffe'cd30     0x2  Data  Gb  ecatslv.o [1]
 Sync1_Isr                0x802'21bf    0x40  Code  Gb  ecatappl.o [1]
-SyncManInfo             0x1ffe'cc58     0x8  Data  Gb  ecatslv.o [1]
+SyncManInfo             0x1ffe'cc50     0x8  Data  Gb  ecatslv.o [1]
 SysTickTimer_Handler     0x802'e151     0xa  Code  Gb  main.o [1]
 SysTick_Handler          0x802'cea5   0x22c  Code  Gb  systimer.o [1]
 SystemCoreClock         0x1ffe'cda0     0x4  Data  Gb  system_XMC4800.o [1]
@@ -1580,21 +1580,21 @@ SystemCoreClockSetup     0x802'e71d    0x5c  Code  Gb  clock_xmc4_conf.o [1]
 SystemCoreClockUpdate    0x802'8f59    0x84  Code  Wk  system_XMC4800.o [1]
 SystemCoreSetup          0x802'e791    0x70  Code  Gb  cpu_ctrl_xmc4_conf.o [1]
 SystemInit               0x802'ea5d    0x24  Code  Wk  system_XMC4800.o [1]
-Systick100msCnt         0x1ffe'c84a     0x1  Data  Lc  main.o [1]
-Systick1msFlag          0x1ffe'c849     0x1  Data  Lc  main.o [1]
+Systick100msCnt         0x1ffe'c842     0x1  Data  Lc  main.o [1]
+Systick1msFlag          0x1ffe'c841     0x1  Data  Lc  main.o [1]
 TEST_IO                  0x802'ef28    0x14  Data  Gb  digital_io_conf.o [1]
 TIMER_0                 0x1ffe'ae80    0x28  Data  Gb  timer_conf.o [1]
 TIMER_0_config          0x1ffe'b034     0x8  Data  Gb  timer_conf.o [1]
 TIMER_Init               0x802'7c39    0x82  Code  Gb  timer.o [1]
 TIMER_Start              0x802'7cbb    0x1c  Code  Gb  timer.o [1]
 TestTrap                0x1ffe'cd79     0x1  Data  Gb  isr.o [1]
-TimeRelaySum            0x1ffe'cc34     0x1  Data  Lc  timer_event.o [1]
+TimeRelaySum            0x1ffe'cc2c     0x1  Data  Lc  timer_event.o [1]
 Timer0_Event             0x802'b701    0xae  Code  Gb  timer_event.o [1]
 Timer_Init               0x802'b6dd    0x24  Code  Gb  timer_event.o [1]
 Timer_Init::cPowerOnInit
-                        0x1ffe'cc35     0x1  Data  Lc  timer_event.o [1]
+                        0x1ffe'cc2d     0x1  Data  Lc  timer_event.o [1]
 Timer_Trigger           0x1ffe'ae1d    0x34  Code  Gb  timer_event.o [1]
-Timer_stcTrigger        0x1ffe'cc28     0xc  Data  Gb  timer_event.o [1]
+Timer_stcTrigger        0x1ffe'cc20     0xc  Data  Gb  timer_event.o [1]
 Trap_IO                  0x802'ef3c    0x14  Data  Gb  digital_io_conf.o [1]
 UpdateEEPROMLoadedState
                          0x802'0059    0x32  Code  Gb  ecatslv.o [1]
@@ -1827,7 +1827,7 @@ __low_level_init         0x802'ebef     0x4  Code  Gb  low_level_init.o [3]
 __vector_table           0x800'0000          Data  Gb  startup_XMC4800.o [1]
 _call_main               0x802'ebdd          Code  Gb  cmain.o [5]
 _exit                    0x802'ebf9          Code  Gb  cexit.o [5]
-_gm_                    0x1ffe'c460   0x1d8  Data  Lc  dlmalloc.o [3]
+_gm_                    0x1ffe'c458   0x1d8  Data  Lc  dlmalloc.o [3]
 _main                    0x802'ebeb          Code  Gb  cmain.o [5]
 aEepromData             0x1ffe'8f58   0x800  Data  Gb  ecatappl.o [1]
 aName0x1000              0x802'f114     0xc  Data  Gb  coeappl.o [1]
@@ -1893,9 +1893,9 @@ aName0xF000              0x802'e938    0x44  Data  Gb  cia402appl.o [1]
 aName0xF010              0x802'eeb0    0x14  Data  Gb  cia402appl.o [1]
 aName0xF030              0x802'eb10    0x20  Data  Gb  cia402appl.o [1]
 aName0xF050              0x802'ed90    0x18  Data  Gb  cia402appl.o [1]
-aPdInputData            0x1ffe'ca3c    0x44  Data  Gb  ecatappl.o [1]
-aPdOutputData           0x1ffe'c9f8    0x44  Data  Gb  ecatappl.o [1]
-aSdoInfoHeader          0x1ffe'cc18    0x10  Data  Gb  sdoserv.o [1]
+aPdInputData            0x1ffe'ca34    0x44  Data  Gb  ecatappl.o [1]
+aPdOutputData           0x1ffe'c9f0    0x44  Data  Gb  ecatappl.o [1]
+aSdoInfoHeader          0x1ffe'cc10    0x10  Data  Gb  sdoserv.o [1]
 aSubindexDesc           0x1ffe'af9c    0x10  Data  Gb  objdef.o [1]
 abort                    0x802'7ed9     0x6  Code  Gb  abort.o [3]
 acDevicename            0x1ffe'af1c    0x10  Data  Gb  coeappl.o [1]
@@ -1948,27 +1948,27 @@ bSyncSetByUser          0x1ffe'cd82     0x1  Data  Gb  objdef.o [1]
 bWdTrigger              0x1ffe'cd69     0x1  Data  Gb  ecatslv.o [1]
 cAbortCode               0x802'e6a4    0x78  Data  Gb  sdoserv.o [1]
 cBitMask                 0x802'eb90    0x20  Data  Gb  objdef.o [1]
-cia402ErrorCode         0x1ffe'cc68     0x2  Data  Gb  motor_Ecat2Ctrl.o [1]
+cia402ErrorCode         0x1ffe'cc60     0x2  Data  Gb  motor_Ecat2Ctrl.o [1]
 debugShiftValue         0x1ffe'a6bc     0x2  Data  Gb  motor_ctrlInit.o [1]
-debug_Iout              0x1ffe'cbf4     0x4  Data  Gb  angle_sensor.o [2]
-debug_Pout              0x1ffe'cbf8     0x4  Data  Gb  angle_sensor.o [2]
-debug_ReadValue         0x1ffe'cbe8     0x4  Data  Gb  angle_sensor.o [2]
-debug_Set0Flag          0x1ffe'cbfc     0x4  Data  Gb  angle_sensor.o [2]
-debug_calAngle1         0x1ffe'cbec     0x4  Data  Gb  angle_sensor.o [2]
-debug_calAngle2         0x1ffe'cbf0     0x4  Data  Gb  angle_sensor.o [2]
+debug_Iout              0x1ffe'cbec     0x4  Data  Gb  angle_sensor.o [2]
+debug_Pout              0x1ffe'cbf0     0x4  Data  Gb  angle_sensor.o [2]
+debug_ReadValue         0x1ffe'cbe0     0x4  Data  Gb  angle_sensor.o [2]
+debug_Set0Flag          0x1ffe'cbf4     0x4  Data  Gb  angle_sensor.o [2]
+debug_calAngle1         0x1ffe'cbe4     0x4  Data  Gb  angle_sensor.o [2]
+debug_calAngle2         0x1ffe'cbe8     0x4  Data  Gb  angle_sensor.o [2]
 e_eeprom_xmc4_data_buffer
-                        0x1ffe'b16c  0x1000  Data  Lc  e_eeprom_xmc4.o [1]
+                        0x1ffe'b164  0x1000  Data  Lc  e_eeprom_xmc4.o [1]
 e_eeprom_xmc4_fce        0x802'492c     0xc  Data  Lc  e_eeprom_xmc4.o [1]
 e_eeprom_xmc4_sector_info
                         0x1ffe'af2c    0x10  Data  Lc  e_eeprom_xmc4.o [1]
-errorType               0x1ffe'cc6c     0x4  Data  Gb  motor_Ecat2Ctrl.o [1]
+errorType               0x1ffe'cc64     0x4  Data  Gb  motor_Ecat2Ctrl.o [1]
 exit                     0x802'ebf3     0x4  Code  Gb  exit.o [3]
 free                     0x802'6879     0x4  Code  Gb  heaptramp0.o [3]
 g_chipid                0x1ffe'cd90    0x10  Data  Gb  system_XMC4800.o [1]
-g_systick_count         0x1ffe'c760     0x4  Data  Gb  systimer.o [1]
-g_timer_list            0x1ffe'c758     0x4  Data  Gb  systimer.o [1]
-g_timer_tbl             0x1ffe'c638   0x120  Data  Gb  systimer.o [1]
-g_timer_tracker         0x1ffe'c75c     0x4  Data  Gb  systimer.o [1]
+g_systick_count         0x1ffe'c758     0x4  Data  Gb  systimer.o [1]
+g_timer_list            0x1ffe'c750     0x4  Data  Gb  systimer.o [1]
+g_timer_tbl             0x1ffe'c630   0x120  Data  Gb  systimer.o [1]
+g_timer_tracker         0x1ffe'c754     0x4  Data  Gb  systimer.o [1]
 g_xmc_vadc_group_array   0x802'ce94    0x10  Data  Lc  xmc_vadc.o [1]
 global_config            0x802'df14    0x18  Data  Gb  vadc_global_config_conf.o [1]
 group0_config            0x802'f1bc     0xc  Data  Gb  vadc_global_config_conf.o [1]
@@ -1989,7 +1989,7 @@ init_mparams             0x802'4ddb    0x2c  Code  Lc  dlmalloc.o [3]
 init_top                 0x802'4e07    0x34  Code  Lc  dlmalloc.o [3]
 main                     0x802'e15d    0xbc  Code  Gb  main.o [1]
 memcmp                   0x802'7e71          Code  Gb  memcmp.o [5]
-mparams                 0x1ffe'cc00    0x18  Data  Lc  dlmalloc.o [3]
+mparams                 0x1ffe'cbf8    0x18  Data  Lc  dlmalloc.o [3]
 nAlStatus               0x1ffe'cd75     0x1  Data  Gb  ecatslv.o [1]
 nEcatStateTrans         0x1ffe'cd38     0x2  Data  Gb  ecatslv.o [1]
 nEscAddrInputData       0x1ffe'cd44     0x2  Data  Gb  ecatslv.o [1]
@@ -2024,7 +2024,7 @@ psReadMbx               0x1ffe'ccd8     0x4  Data  Gb  mailbox.o [1]
 psRepeatMbx             0x1ffe'ccdc     0x4  Data  Gb  mailbox.o [1]
 psStoreMbx              0x1ffe'cce0     0x4  Data  Gb  mailbox.o [1]
 psWriteMbx              0x1ffe'ccd4     0x4  Data  Gb  mailbox.o [1]
-read_Temp               0x1ffe'cc36     0x2  Data  Gb  chip_init.o [1]
+read_Temp               0x1ffe'cc2e     0x2  Data  Gb  chip_init.o [1]
 sConfiguredModuleIdentList
                         0x1ffe'afd0     0xc  Data  Gb  cia402appl.o [1]
 sCycleDiag              0x1ffe'cd50     0x2  Data  Gb  objdef.o [1]
@@ -2075,13 +2075,13 @@ sEntryDesc0x60FF         0x802'f340     0x8  Data  Gb  cia402appl.o [1]
 sEntryDesc0x6502         0x802'f348     0x8  Data  Gb  cia402appl.o [1]
 sErrorSettings          0x1ffe'afe8     0xc  Data  Gb  objdef.o [1]
 sIdentity               0x1ffe'af08    0x14  Data  Gb  coeappl.o [1]
-sMbxReceiveQueue        0x1ffe'cbb4    0x34  Data  Gb  mailbox.o [1]
-sMbxSendQueue           0x1ffe'cb80    0x34  Data  Gb  mailbox.o [1]
+sMbxReceiveQueue        0x1ffe'cbac    0x34  Data  Gb  mailbox.o [1]
+sMbxSendQueue           0x1ffe'cb78    0x34  Data  Gb  mailbox.o [1]
 sModulardeviceprofile   0x1ffe'b01c     0x8  Data  Gb  cia402appl.o [1]
 sModuleProfileInfo      0x1ffe'afc4     0xc  Data  Gb  cia402appl.o [1]
 sRxPDOassign            0x1ffe'b00c     0x8  Data  Gb  cia402appl.o [1]
-sSyncManInPar           0x1ffe'cac4    0x44  Data  Gb  objdef.o [1]
-sSyncManOutPar          0x1ffe'ca80    0x44  Data  Gb  objdef.o [1]
+sSyncManInPar           0x1ffe'cabc    0x44  Data  Gb  objdef.o [1]
+sSyncManOutPar          0x1ffe'ca78    0x44  Data  Gb  objdef.o [1]
 sSyncmanagertype        0x1ffe'b02c     0x8  Data  Gb  coeappl.o [1]
 sTxPDOassign            0x1ffe'b014     0x8  Data  Gb  cia402appl.o [1]
 segment_holding          0x802'4dc1    0x1a  Code  Lc  dlmalloc.o [3]
@@ -2103,17 +2103,17 @@ u16SmSync0Counter       0x1ffe'cd22     0x2  Data  Gb  ecatslv.o [1]
 u16SmSync0Value         0x1ffe'cd24     0x2  Data  Gb  ecatslv.o [1]
 u16StoreIndex           0x1ffe'cd52     0x2  Data  Gb  sdoserv.o [1]
 u32CheckForDcOverrunCnt
-                        0x1ffe'cc7c     0x4  Data  Gb  coeappl.o [1]
+                        0x1ffe'cc74     0x4  Data  Gb  coeappl.o [1]
 u32CycleTimeStartValue  0x1ffe'ccbc     0x4  Data  Gb  ecatappl.o [1]
 u32Devicetype           0x1ffe'b044     0x4  Data  Gb  coeappl.o [1]
-u32LastDc32Value        0x1ffe'cc78     0x4  Data  Gb  coeappl.o [1]
+u32LastDc32Value        0x1ffe'cc70     0x4  Data  Gb  coeappl.o [1]
 u32MinCycleTimeStartValue
                         0x1ffe'ccc0     0x4  Data  Gb  ecatappl.o [1]
 u32MinCycleTimeValue    0x1ffe'ccc8     0x4  Data  Gb  ecatappl.o [1]
 u32StoreDataSize        0x1ffe'cce8     0x4  Data  Gb  sdoserv.o [1]
 u32SystemTimeReadFailure
                         0x1ffe'ccc4     0x4  Data  Gb  ecatappl.o [1]
-u64Timestamp            0x1ffe'cc50     0x8  Data  Gb  coeappl.o [1]
+u64Timestamp            0x1ffe'cc48     0x8  Data  Gb  coeappl.o [1]
 u8EcatErrorLed          0x1ffe'cd73     0x1  Data  Gb  ecatslv.o [1]
 u8LocalErrorState       0x1ffe'cd70     0x1  Data  Gb  ecatslv.o [1]
 u8MailboxSendReqStored  0x1ffe'cd80     0x1  Data  Gb  mailbox.o [1]
@@ -2123,12 +2123,12 @@ u8PendingSdo            0x1ffe'cd83     0x1  Data  Gb  sdoserv.o [1]
 u8StoreSubindex         0x1ffe'cd85     0x1  Data  Gb  sdoserv.o [1]
 u8dummy                 0x1ffe'cd76     0x1  Data  Gb  ecatslv.o [1]
 ui_M0_LoseDetectDelayMs
-                        0x1ffe'b150     0x2  Data  Gb  customer_interface.o [1]
+                        0x1ffe'b148     0x2  Data  Gb  customer_interface.o [1]
 ui_M0_LoseDetectLowLimtA
-                        0x1ffe'b152     0x2  Data  Gb  customer_interface.o [1]
+                        0x1ffe'b14a     0x2  Data  Gb  customer_interface.o [1]
 ui_M0_LoseDetectUpLimtA
-                        0x1ffe'b154     0x2  Data  Gb  customer_interface.o [1]
-ui_M0_LoseShiftBit      0x1ffe'b165     0x1  Data  Gb  customer_interface.o [1]
+                        0x1ffe'b14c     0x2  Data  Gb  customer_interface.o [1]
+ui_M0_LoseShiftBit      0x1ffe'b15d     0x1  Data  Gb  customer_interface.o [1]
 ui_M0_f32AdcMultiShuntSampleWindowUs
                         0x1ffe'b074     0x4  Data  Gb  customer_interface.o [1]
 ui_M0_f32AdcMultiShuntTrigOffsetUs
@@ -2142,28 +2142,28 @@ ui_M0_f32CloseLoopTargetSpdHz
 ui_M0_f32CloseStableTimeS
                         0x1ffe'b0c8     0x4  Data  Gb  customer_interface.o [1]
 ui_M0_f32CurrentAverMaxA
-                        0x1ffe'b114     0x4  Data  Gb  customer_interface.o [1]
+                        0x1ffe'b10c     0x4  Data  Gb  customer_interface.o [1]
 ui_M0_f32CurrentAverTimeAcc
-                        0x1ffe'b162     0x1  Data  Gb  customer_interface.o [1]
-ui_M0_f32CurrentMaxA    0x1ffe'b110     0x4  Data  Gb  customer_interface.o [1]
+                        0x1ffe'b15a     0x1  Data  Gb  customer_interface.o [1]
+ui_M0_f32CurrentMaxA    0x1ffe'b108     0x4  Data  Gb  customer_interface.o [1]
 ui_M0_f32DeadTimeUs     0x1ffe'b070     0x4  Data  Gb  customer_interface.o [1]
 ui_M0_f32DtCompMaxCurrentA
-                        0x1ffe'b0fc     0x4  Data  Gb  customer_interface.o [1]
+                        0x1ffe'b0f4     0x4  Data  Gb  customer_interface.o [1]
 ui_M0_f32DtFiterCutFreqMax
-                        0x1ffe'b10c     0x4  Data  Gb  customer_interface.o [1]
-ui_M0_f32DtFiterCutFreqMin
-                        0x1ffe'b108     0x4  Data  Gb  customer_interface.o [1]
-ui_M0_f32DtFiterCutFreqRatio
                         0x1ffe'b104     0x4  Data  Gb  customer_interface.o [1]
-ui_M0_f32DtMaxRatio     0x1ffe'b100     0x4  Data  Gb  customer_interface.o [1]
+ui_M0_f32DtFiterCutFreqMin
+                        0x1ffe'b100     0x4  Data  Gb  customer_interface.o [1]
+ui_M0_f32DtFiterCutFreqRatio
+                        0x1ffe'b0fc     0x4  Data  Gb  customer_interface.o [1]
+ui_M0_f32DtMaxRatio     0x1ffe'b0f8     0x4  Data  Gb  customer_interface.o [1]
 ui_M0_f32DtMinRatio     0x1ffe'cc94     0x4  Data  Gb  customer_interface.o [1]
 ui_M0_f32DtTonoffDelayUs
                         0x1ffe'cc98     0x4  Data  Gb  customer_interface.o [1]
 ui_M0_f32MaxBscChargeDuty
                         0x1ffe'b084     0x4  Data  Gb  customer_interface.o [1]
 ui_M0_f32MinBscChargeDuty
-                        0x1ffe'cc88     0x4  Data  Gb  customer_interface.o [1]
-ui_M0_f32PosKi          0x1ffe'cc8c     0x4  Data  Gb  customer_interface.o [1]
+                        0x1ffe'cc80     0x4  Data  Gb  customer_interface.o [1]
+ui_M0_f32PosKi          0x1ffe'cc84     0x4  Data  Gb  customer_interface.o [1]
 ui_M0_f32PosKi2         0x1ffe'b0bc     0x4  Data  Gb  customer_interface.o [1]
 ui_M0_f32PosKp          0x1ffe'b0b8     0x4  Data  Gb  customer_interface.o [1]
 ui_M0_f32PosKp2         0x1ffe'b0c0     0x4  Data  Gb  customer_interface.o [1]
@@ -2177,10 +2177,10 @@ ui_M0_f32SpdHzFiterCutoffFreqMin
                         0x1ffe'b0d8     0x4  Data  Gb  customer_interface.o [1]
 ui_M0_f32SpdHzFiterCutoffFreqRatio
                         0x1ffe'b0d4     0x4  Data  Gb  customer_interface.o [1]
-ui_M0_f32StartupAngle   0x1ffe'cc90     0x4  Data  Gb  customer_interface.o [1]
+ui_M0_f32StartupAngle   0x1ffe'cc88     0x4  Data  Gb  customer_interface.o [1]
 ui_M0_f32StartupIsMaxA  0x1ffe'b05c     0x4  Data  Gb  customer_interface.o [1]
 ui_M0_f32StepOutEmfRatio
-                        0x1ffe'b118     0x4  Data  Gb  customer_interface.o [1]
+                        0x1ffe'b110     0x4  Data  Gb  customer_interface.o [1]
 ui_M0_f32Svm5SegDuty    0x1ffe'b07c     0x4  Data  Gb  customer_interface.o [1]
 ui_M0_f32dKi            0x1ffe'b08c     0x4  Data  Gb  customer_interface.o [1]
 ui_M0_f32dKp            0x1ffe'b090     0x4  Data  Gb  customer_interface.o [1]
@@ -2191,19 +2191,19 @@ ui_M0_f32spdKi_start    0x1ffe'b0a4     0x4  Data  Gb  customer_interface.o [1]
 ui_M0_f32spdKp          0x1ffe'b0a0     0x4  Data  Gb  customer_interface.o [1]
 ui_M0_f32spdKp_start    0x1ffe'b0a8     0x4  Data  Gb  customer_interface.o [1]
 ui_M0_i32AngleSenOffsetAngleCCW
-                        0x1ffe'b0e4     0x4  Data  Gb  customer_interface.o [1]
+                        0x1ffe'cc90     0x4  Data  Gb  customer_interface.o [1]
 ui_M0_i32AngleSenOffsetAngleCW
-                        0x1ffe'b0e0     0x4  Data  Gb  customer_interface.o [1]
+                        0x1ffe'cc8c     0x4  Data  Gb  customer_interface.o [1]
 ui_M0_i32AngleSenPosAccuracy
-                        0x1ffe'b0f0     0x4  Data  Gb  customer_interface.o [1]
-ui_M0_i32AngleSenPosCtrlMaxSpeed
                         0x1ffe'b0e8     0x4  Data  Gb  customer_interface.o [1]
+ui_M0_i32AngleSenPosCtrlMaxSpeed
+                        0x1ffe'b0e0     0x4  Data  Gb  customer_interface.o [1]
 ui_M0_i32AngleSenPosCtrlMinSpeed
-                        0x1ffe'b0ec     0x4  Data  Gb  customer_interface.o [1]
+                        0x1ffe'b0e4     0x4  Data  Gb  customer_interface.o [1]
 ui_M0_i32AngleSenPosProtectCnt
-                        0x1ffe'b0f4     0x4  Data  Gb  customer_interface.o [1]
+                        0x1ffe'b0ec     0x4  Data  Gb  customer_interface.o [1]
 ui_M0_i32AngleSenPosStopSpeed
-                        0x1ffe'b0f8     0x4  Data  Gb  customer_interface.o [1]
+                        0x1ffe'b0f0     0x4  Data  Gb  customer_interface.o [1]
 ui_M0_i32CurrentCarryFreq
                         0x1ffe'b06c     0x4  Data  Gb  customer_interface.o [1]
 ui_M0_i32PWMCarryFreq   0x1ffe'b068     0x4  Data  Gb  customer_interface.o [1]
@@ -2215,74 +2215,74 @@ ui_M0_i32PosPISwitchPoint
 ui_M0_i32PosPISwitchPoint2
                         0x1ffe'b0b4     0x4  Data  Gb  customer_interface.o [1]
 ui_M0_i32SpdRpmMax      0x1ffe'b050     0x4  Data  Gb  customer_interface.o [1]
-ui_M0_i32SpdRpmMin      0x1ffe'cc84     0x4  Data  Gb  customer_interface.o [1]
+ui_M0_i32SpdRpmMin      0x1ffe'cc7c     0x4  Data  Gb  customer_interface.o [1]
 ui_M0_u16ConstChargeTimeMs
-                        0x1ffe'b11e     0x2  Data  Gb  customer_interface.o [1]
+                        0x1ffe'b116     0x2  Data  Gb  customer_interface.o [1]
 ui_M0_u16LockClearRetryTime5Ms
-                        0x1ffe'b14e     0x2  Data  Gb  customer_interface.o [1]
+                        0x1ffe'b146     0x2  Data  Gb  customer_interface.o [1]
 ui_M0_u16LockRestartTime5Ms
-                        0x1ffe'b14c     0x2  Data  Gb  customer_interface.o [1]
-ui_M0_u16LockRotorRpm   0x1ffe'b146     0x2  Data  Gb  customer_interface.o [1]
+                        0x1ffe'b144     0x2  Data  Gb  customer_interface.o [1]
+ui_M0_u16LockRotorRpm   0x1ffe'b13e     0x2  Data  Gb  customer_interface.o [1]
 ui_M0_u16LockRotorTimeMs
-                        0x1ffe'b148     0x2  Data  Gb  customer_interface.o [1]
+                        0x1ffe'b140     0x2  Data  Gb  customer_interface.o [1]
 ui_M0_u16LoseClearRetryTime5Ms
-                        0x1ffe'b156     0x2  Data  Gb  customer_interface.o [1]
+                        0x1ffe'b14e     0x2  Data  Gb  customer_interface.o [1]
 ui_M0_u16LoseRestartTime5Ms
                         0x1ffe'cd18     0x2  Data  Gb  customer_interface.o [1]
 ui_M0_u16OcClearRetryTime5Ms
-                        0x1ffe'b144     0x2  Data  Gb  customer_interface.o [1]
-ui_M0_u16OcRestartTime5Ms
-                        0x1ffe'b142     0x2  Data  Gb  customer_interface.o [1]
-ui_M0_u16PowerFultClearTimeS
-                        0x1ffe'b12e     0x2  Data  Gb  customer_interface.o [1]
-ui_M0_u16PowerLimitMinSpd
-                        0x1ffe'b128     0x2  Data  Gb  customer_interface.o [1]
-ui_M0_u16PowerMaxW      0x1ffe'b126     0x2  Data  Gb  customer_interface.o [1]
-ui_M0_u16PowerOverMaxWt
-                        0x1ffe'b12a     0x2  Data  Gb  customer_interface.o [1]
-ui_M0_u16PowerOverTimeS
-                        0x1ffe'b12c     0x2  Data  Gb  customer_interface.o [1]
-ui_M0_u16SlopChargeTimeMs
-                        0x1ffe'b11c     0x2  Data  Gb  customer_interface.o [1]
-ui_M0_u16StepOutTimeMs  0x1ffe'b14a     0x2  Data  Gb  customer_interface.o [1]
-ui_M0_u16StopInvDirDownSpdRpm
-                        0x1ffe'b122     0x2  Data  Gb  customer_interface.o [1]
-ui_M0_u16StopInvDirEndDelayTimeMs
-                        0x1ffe'b124     0x2  Data  Gb  customer_interface.o [1]
-ui_M0_u16StopNormalDownSpdRpm
-                        0x1ffe'b120     0x2  Data  Gb  customer_interface.o [1]
-ui_M0_u16VbusEmgMaxV    0x1ffe'b130     0x2  Data  Gb  customer_interface.o [1]
-ui_M0_u16VbusEmgMinV    0x1ffe'b132     0x2  Data  Gb  customer_interface.o [1]
-ui_M0_u16VbusErrorClearTimeMs
-                        0x1ffe'b140     0x2  Data  Gb  customer_interface.o [1]
-ui_M0_u16VbusExitHighV  0x1ffe'b138     0x2  Data  Gb  customer_interface.o [1]
-ui_M0_u16VbusExitLowV   0x1ffe'b13a     0x2  Data  Gb  customer_interface.o [1]
-ui_M0_u16VbusMaxV       0x1ffe'b134     0x2  Data  Gb  customer_interface.o [1]
-ui_M0_u16VbusMinV       0x1ffe'b136     0x2  Data  Gb  customer_interface.o [1]
-ui_M0_u16VbusOverTimeMs
                         0x1ffe'b13c     0x2  Data  Gb  customer_interface.o [1]
+ui_M0_u16OcRestartTime5Ms
+                        0x1ffe'b13a     0x2  Data  Gb  customer_interface.o [1]
+ui_M0_u16PowerFultClearTimeS
+                        0x1ffe'b126     0x2  Data  Gb  customer_interface.o [1]
+ui_M0_u16PowerLimitMinSpd
+                        0x1ffe'b120     0x2  Data  Gb  customer_interface.o [1]
+ui_M0_u16PowerMaxW      0x1ffe'b11e     0x2  Data  Gb  customer_interface.o [1]
+ui_M0_u16PowerOverMaxWt
+                        0x1ffe'b122     0x2  Data  Gb  customer_interface.o [1]
+ui_M0_u16PowerOverTimeS
+                        0x1ffe'b124     0x2  Data  Gb  customer_interface.o [1]
+ui_M0_u16SlopChargeTimeMs
+                        0x1ffe'b114     0x2  Data  Gb  customer_interface.o [1]
+ui_M0_u16StepOutTimeMs  0x1ffe'b142     0x2  Data  Gb  customer_interface.o [1]
+ui_M0_u16StopInvDirDownSpdRpm
+                        0x1ffe'b11a     0x2  Data  Gb  customer_interface.o [1]
+ui_M0_u16StopInvDirEndDelayTimeMs
+                        0x1ffe'b11c     0x2  Data  Gb  customer_interface.o [1]
+ui_M0_u16StopNormalDownSpdRpm
+                        0x1ffe'b118     0x2  Data  Gb  customer_interface.o [1]
+ui_M0_u16VbusEmgMaxV    0x1ffe'b128     0x2  Data  Gb  customer_interface.o [1]
+ui_M0_u16VbusEmgMinV    0x1ffe'b12a     0x2  Data  Gb  customer_interface.o [1]
+ui_M0_u16VbusErrorClearTimeMs
+                        0x1ffe'b138     0x2  Data  Gb  customer_interface.o [1]
+ui_M0_u16VbusExitHighV  0x1ffe'b130     0x2  Data  Gb  customer_interface.o [1]
+ui_M0_u16VbusExitLowV   0x1ffe'b132     0x2  Data  Gb  customer_interface.o [1]
+ui_M0_u16VbusMaxV       0x1ffe'b12c     0x2  Data  Gb  customer_interface.o [1]
+ui_M0_u16VbusMinV       0x1ffe'b12e     0x2  Data  Gb  customer_interface.o [1]
+ui_M0_u16VbusOverTimeMs
+                        0x1ffe'b134     0x2  Data  Gb  customer_interface.o [1]
 ui_M0_u16VbusUnderTimeMs
-                        0x1ffe'b13e     0x2  Data  Gb  customer_interface.o [1]
+                        0x1ffe'b136     0x2  Data  Gb  customer_interface.o [1]
 ui_M0_u32StopNormalDownOTimeMs
                         0x1ffe'b0cc     0x4  Data  Gb  customer_interface.o [1]
 ui_M0_u32Svm5SegSpdRpm  0x1ffe'a48e     0x2  Data  Gb  customer_interface.o [1]
 ui_M0_u8DtCompEn        0x1ffe'cd5f     0x1  Data  Gb  customer_interface.o [1]
-ui_M0_u8FaultClearEn    0x1ffe'b15d     0x1  Data  Gb  customer_interface.o [1]
-ui_M0_u8IpmTempExtHigh  0x1ffe'b168     0x1  Data  Gb  customer_interface.o [1]
-ui_M0_u8IpmTempMax      0x1ffe'b167     0x1  Data  Gb  customer_interface.o [1]
+ui_M0_u8FaultClearEn    0x1ffe'b155     0x1  Data  Gb  customer_interface.o [1]
+ui_M0_u8IpmTempExtHigh  0x1ffe'b160     0x1  Data  Gb  customer_interface.o [1]
+ui_M0_u8IpmTempMax      0x1ffe'b15f     0x1  Data  Gb  customer_interface.o [1]
 ui_M0_u8IpmTempProtectEn
                         0x1ffe'cd62     0x1  Data  Gb  customer_interface.o [1]
 ui_M0_u8LockProtectEn   0x1ffe'cd61     0x1  Data  Gb  customer_interface.o [1]
-ui_M0_u8LockRetryTimes  0x1ffe'b163     0x1  Data  Gb  customer_interface.o [1]
-ui_M0_u8LoseProtectEn   0x1ffe'b164     0x1  Data  Gb  customer_interface.o [1]
-ui_M0_u8LoseRetryTimes  0x1ffe'b166     0x1  Data  Gb  customer_interface.o [1]
-ui_M0_u8PosPiCycleMs    0x1ffe'b159     0x1  Data  Gb  customer_interface.o [1]
+ui_M0_u8LockRetryTimes  0x1ffe'b15b     0x1  Data  Gb  customer_interface.o [1]
+ui_M0_u8LoseProtectEn   0x1ffe'b15c     0x1  Data  Gb  customer_interface.o [1]
+ui_M0_u8LoseRetryTimes  0x1ffe'b15e     0x1  Data  Gb  customer_interface.o [1]
+ui_M0_u8PosPiCycleMs    0x1ffe'b151     0x1  Data  Gb  customer_interface.o [1]
 ui_M0_u8PowerLimitEn    0x1ffe'cd60     0x1  Data  Gb  customer_interface.o [1]
-ui_M0_u8PowerLimitMode  0x1ffe'b15c     0x1  Data  Gb  customer_interface.o [1]
-ui_M0_u8PwmStopIqZero   0x1ffe'b15b     0x1  Data  Gb  customer_interface.o [1]
-ui_M0_u8RunLevel        0x1ffe'b15a     0x1  Data  Gb  customer_interface.o [1]
-ui_M0_u8SWHwRetryTimes  0x1ffe'b161     0x1  Data  Gb  customer_interface.o [1]
-ui_M0_u8SpdPiCycleMs    0x1ffe'b158     0x1  Data  Gb  customer_interface.o [1]
+ui_M0_u8PowerLimitMode  0x1ffe'b154     0x1  Data  Gb  customer_interface.o [1]
+ui_M0_u8PwmStopIqZero   0x1ffe'b153     0x1  Data  Gb  customer_interface.o [1]
+ui_M0_u8RunLevel        0x1ffe'b152     0x1  Data  Gb  customer_interface.o [1]
+ui_M0_u8SWHwRetryTimes  0x1ffe'b159     0x1  Data  Gb  customer_interface.o [1]
+ui_M0_u8SpdPiCycleMs    0x1ffe'b150     0x1  Data  Gb  customer_interface.o [1]
 ui_M0_u8StopEndDelayTimeMs
                         0x1ffe'b0d0     0x4  Data  Gb  customer_interface.o [1]
 ui_M0_u8StopFaultMode   0x1ffe'cd5d     0x1  Data  Gb  customer_interface.o [1]
@@ -2292,9 +2292,9 @@ ui_M0_u8SvmOverModulateEn
                         0x1ffe'cd5c     0x1  Data  Gb  customer_interface.o [1]
 ui_M0_u8SvmOverModulateMaxRatio
                         0x1ffe'b080     0x4  Data  Gb  customer_interface.o [1]
-ui_M0_u8SwOcProtectEn   0x1ffe'b15f     0x1  Data  Gb  customer_interface.o [1]
-ui_M0_u8SwOcPwmCycle    0x1ffe'b160     0x1  Data  Gb  customer_interface.o [1]
-ui_M0_u8VbusProtectEn   0x1ffe'b15e     0x1  Data  Gb  customer_interface.o [1]
+ui_M0_u8SwOcProtectEn   0x1ffe'b157     0x1  Data  Gb  customer_interface.o [1]
+ui_M0_u8SwOcPwmCycle    0x1ffe'b158     0x1  Data  Gb  customer_interface.o [1]
+ui_M0_u8VbusProtectEn   0x1ffe'b156     0x1  Data  Gb  customer_interface.o [1]
 zero_offset             0x1ffe'ac78    0x14  Data  Lc  motor_SetRunMode.o [1]
 
 
@@ -2307,7 +2307,7 @@ zero_offset             0x1ffe'ac78    0x14  Data  Lc  motor_SetRunMode.o [1]
 
   58'454 bytes of readonly  code memory
    5'558 bytes of readwrite code memory
-  11'251 bytes of readonly  data memory
+  11'235 bytes of readonly  data memory
   30'696 bytes of readwrite data memory
 
 Errors: none
