@@ -208,7 +208,7 @@ extern uint16_t CIA402_Debug_Close;
 void EleAngle_Zero_Align(void)
 {
 
-  static uint8_t status_zero_align = 0;//每＋1表示强拖到下一个位置，0-4分别是0°，36°，-36°，0°，完成
+  static uint8_t status_zero_align = 0;//每＋1表示强拖到下一个位置，0-5分别是0°，36°，0°，-36°，0°，完成
   static uint16_t alig_time_count = 0;//对齐计时器，计时0.25s记录一次数据
 
   static uint8_t offset_num = 0;//记录偏差的次数，0~4
@@ -235,13 +235,17 @@ void EleAngle_Zero_Align(void)
           break;
       case 2:
           /* code */
-          Set_Pos = 0.9;//强拖到-36°电角度
+          Set_Pos = 0;//强拖到0°电角度（+36°与-36°之间新增校准点）
           break;
       case 3:
           /* code */
-          Set_Pos = 0;//强拖到0°电角度
+          Set_Pos = 0.9;//强拖到-36°电角度
           break;
       case 4:
+          /* code */
+          Set_Pos = 0;//强拖到0°电角度
+          break;
+      case 5:
           /* code */
           //取平均值
           sum_offst = 0;
@@ -258,7 +262,7 @@ void EleAngle_Zero_Align(void)
               avg_offset_level += abs(zero_offset[i] - average_offst);
           }
           
-          if(avg_offset_level < 416543)
+          if(avg_offset_level < (104858 * 5)) //9°平均容差 
           {
               //偏差值在允许范围内，修正编码器零位
               ui_M0_i32AngleSenOffsetAngleCW += average_offst;
