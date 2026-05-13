@@ -109,21 +109,21 @@ void Motor0_SpdSetCmd(void)
 	/* 速度限幅：大于最大限值则截断，小于最小限值则提升 */
 	//这里的限幅是绝对值的限幅，正负转都要考虑到，所以先取绝对值进行比较，再根据原符号修正回来
 	uint32_t u32Temp = ABS(Motor0_stcRunPar.i32CmdSpdRpm);
-	if(u32Temp > ui_M0_i32SpdRpmMax) 
+	if(u32Temp > Motor0_stcRunPar.i32CmdSpdRpmMax) 
 	{
-		u32Temp = ui_M0_i32SpdRpmMax;
+		u32Temp = Motor0_stcRunPar.i32CmdSpdRpmMax;
 		if(Motor0_stcRunPar.i32CmdSpdRpm > 0)
 		{
-			Motor0_stcRunPar.i32CmdSpdRpm = ui_M0_i32SpdRpmMax;
+			Motor0_stcRunPar.i32CmdSpdRpm = Motor0_stcRunPar.i32CmdSpdRpmMax;
 		}
 		else if(Motor0_stcRunPar.i32CmdSpdRpm < 0)
 		{
-			Motor0_stcRunPar.i32CmdSpdRpm = -ui_M0_i32SpdRpmMax;
+			Motor0_stcRunPar.i32CmdSpdRpm = -Motor0_stcRunPar.i32CmdSpdRpmMax;
 		}
 	}
-	else if(u32Temp < ui_M0_i32SpdRpmMin) 
+	else if(u32Temp < Motor0_stcRunPar.i32CmdSpdRpmMin) //未超过限幅值
 	{
-		u32Temp = ui_M0_i32SpdRpmMin;
+		u32Temp = Motor0_stcRunPar.i32CmdSpdRpmMin;
 		if(Motor0_stcRunPar.i32CmdSpdRpm > 0)
 		{
 			Motor0_stcRunPar.i32CmdSpdRpm = u32Temp;
