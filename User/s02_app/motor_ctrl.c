@@ -467,8 +467,8 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
         
 //get angle from MU200&MU128
           if(Motor0_stcRunPar.i32Q0_Vbus > 20){            
-            MU200 = /*524287-*/ AngleSensorMU200_Read();    //yqy 编码器方向与电机方向对齐，此乃权宜之计
-            MU128 = 524287- AngleSensorMU128_Read();          
+            MU200 = 524287-/*524287-*/ AngleSensorMU200_Read();    //yqy 编码器方向与电机方向对齐，此乃权宜之计
+            MU128 =  AngleSensorMU128_Read();          
           }
 
         Motor0_stcAngleSensor.i32AngleSensorValue = MU200>>4; //原19BIT转15BIT

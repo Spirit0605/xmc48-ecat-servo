@@ -8,6 +8,18 @@
 *////////////////////////////////////////////////////////////////////////////////////////
 void CiA402_RealMotionControl(TCiA402Axis *axis)
 {
+    axis->Objects.objPositionActualValue = Motor_GetPosition();
+    axis->Objects.objVelocityActualValue = Motor_GetVelocity();
+    axis->Objects.objTorqueActualValue   = Motor_GetTorque();
+    axis->Objects.objCurrentActualValue  = Motor_GetCurrent();
+  
+  
+    if (Motor_HasFault())
+    {
+        CiA402_LocalError(Motor_MapFaultToCia402());
+    }
+    
+    
     if (axis->Objects.objModesOfOperationDisplay != axis->Objects.objModesOfOperation)
     {
         /* 这里就是 0x6060 模式切换后，只执行一次的地方 */
@@ -16,6 +28,8 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
         if( Motor_CommandStop())//停机完成
         {
             axis->Objects.objModesOfOperationDisplay = axis->Objects.objModesOfOperation;
+            axis->Objects.objTargetPosition = axis->Objects.objPositionActualValue;
+            axis->Objects.objTargetVelocity = axis->Objects.objVelocityActualValue;
         }
         else
         {
@@ -36,13 +50,14 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
     if (axis->bAxisFunctionEnabled&&    
         axis->bLowLevelPowerApplied &&
         axis->bHighLevelPowerApplied &&
-        !axis->bBrakeApplied)
+        !axis->bBrakeApplied&&
+        Motor0_stcRunPar.u8Status <= MOTOR_RUNNING )
     {        
         switch(axis->Objects.objModesOfOperationDisplay)
         {        
-        case NO_MODE:
-          Motor_CommandStop();
-            break;
+//        case NO_MODE:
+//          Motor_CommandStop();
+//            break;
 
         case PROFILE_POSITION_MODE:
             Motor_SetPpTarget(axis->Objects.objTargetPosition, 
@@ -103,18 +118,12 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
         Motor_CommandStop();
     }
 
-    axis->Objects.objPositionActualValue = Motor_GetPosition();
-    axis->Objects.objVelocityActualValue = Motor_GetVelocity();
-    axis->Objects.objTorqueActualValue   = Motor_GetTorque();
-   axis->Objects.objCurrentActualValue  = Motor_GetCurrent();
 
     if (Motor_IsTargetReached())
         axis->Objects.objStatusWord |= STATUSWORD_TARGET_REACHED;
     else
         axis->Objects.objStatusWord &= ~STATUSWORD_TARGET_REACHED;
 
-    if (Motor_HasFault())
-        CiA402_LocalError(Motor_MapFaultToCia402());
 }
 
 // typedef struct OBJ_STRUCT_PACKED_START

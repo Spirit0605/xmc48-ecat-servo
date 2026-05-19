@@ -180,7 +180,6 @@ void Motor0_SetRunMode()
       Set_CtrlMode = VPos;
       Set_Ud = 622;
 
-      EleAngle_Zero_Align();
       break;
     case 2://停机 ，触发式 
       if(Motor0_stcRunPar.u8Status == MOTOR_RUNNING)
@@ -213,6 +212,8 @@ void EleAngle_Zero_Align(void)
 
   static uint8_t offset_num = 0;//记录偏差的次数，0~4
 
+  if(Set_RunMode != 1) return ;
+  
   if(alig_time_count++ >= 400)//每200ms记录一次数据，200*5ms=1000ms
   {
     zero_offset[offset_num] = Motor0_stcAngleSensor.i32Q22_ElecAngleCal - Q22(Set_Pos);
@@ -305,7 +306,7 @@ void Motor_SetPpTarget(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_
   // 目标：让位置环输出速度时，受 6081/6083/6084 限制
 
   // 2.1 位置模式最大轮廓速度（rpm）设置
-  ui_M0_i32SpdRpmMax = ProfileVelocity ;
+  Motor0_stcRunPar.i32CmdSpdRpmMax = ProfileVelocity ;
   Motor0_stcPidQ15_PosReg.i32_OutMax = ui_M0_i32SpdRpmMax;
   Motor0_stcPidQ15_PosReg.i32_OutMin = -ui_M0_i32SpdRpmMax;
 
@@ -364,6 +365,7 @@ uint8_t Motor_CommandStop()
   {
       Set_RunMode = 2;//进入停机模式(自由停机)
   }
+      Set_CtrlMode = NONE_MODE;
   return Motor0_stcRunPar.u8Status == MOTOR_STOP;
 }
 

@@ -365,6 +365,7 @@ int main(void) // XMC4800-2048
        Motor0_Stop();
     }
     
+    Motor0_SetRunMode();
     // Solve_Cmd();
 	#if defined (__ICCARM__)
     #if (IEC60730_EN == TRUE) /*flash test*/  
