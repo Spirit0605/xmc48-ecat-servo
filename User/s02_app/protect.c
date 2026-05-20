@@ -655,7 +655,7 @@ void Protect_LosePhaseErrorClear0(stc_ProtectLosePhase_t* pstc) //5ms timer
 ** \param [in] pstc: IPM temperature protect structure
 ** \retval	 Motor0_stcRunPar.u32ErrorType, IPM temperature: i16Temperature
 *******************************************************************************/
-void Protect_IpmTemperature1(int16_t i32IpmTempAd, stc_ProtectIpm_t* pstc)
+void Protect_IpmTemperature0(int16_t i32IpmTempAd, stc_ProtectIpm_t* pstc)
 {
     if(i32IpmTempAd == 0) return;
 	

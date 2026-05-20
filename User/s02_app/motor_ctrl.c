@@ -501,7 +501,8 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 		if(0 == Motor0_stcSoftTimer.u32Timer0) 
 		{
 			//Protect_LockRotor(Motor0_stcRunPar.i32SpdRpmLpf, Motor0_stcPll.i32Q8_Edf, Motor0_stcPll.i32Q8_Eqf, &Motor0_stcProtectLock);
-			Protect_SwOverAverCurrent(Motor0_stcIdq, &Motor0_stcProtectOc);
+			// Protect_SwOverAverCurrent(Motor0_stcIdq, &Motor0_stcProtectOc);
+			Protect_SwOverAverCurrent0(Motor0_stcIdq, &Motor0_stcProtectOc);
 		} 
 		else if(1 == Motor0_stcSoftTimer.u32Timer0) 
 		{
@@ -511,7 +512,8 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 		{
 			if(Motor0_stcStartup.u8DisablePwmFlag == 0) 
 			{
-				Protect_SwOverCurrent(Motor0_stcIuvwAbs, &Motor0_stcProtectOc);
+				// Protect_SwOverCurrent(Motor0_stcIuvwAbs, &Motor0_stcProtectOc);
+				Protect_SwOverCurrent0(Motor0_stcIuvwAbs, &Motor0_stcProtectOc);
 			}
 		} 
 		else if(3 == Motor0_stcSoftTimer.u32Timer0) 

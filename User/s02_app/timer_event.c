@@ -128,7 +128,8 @@ void Timer0_Event(void)
 		}
 		Motor0_StopTimerDec();
 		CV0_LimitCtrl();
-		Protect_DcVoltage(Motor0_stcRunPar.i32Q0_Vbus, &Motor0_stcProtectDc);
+		// Protect_DcVoltage(Motor0_stcRunPar.i32Q0_Vbus, &Motor0_stcProtectDc);
+		Protect_DcVoltage0(Motor0_stcRunPar.i32Q0_Vbus, &Motor0_stcProtectDc);
 		
 		EleAngle_Zero_Align();
 //		Vofa_Sendgraph();
@@ -141,7 +142,8 @@ void Timer0_Event(void)
 			Timer_stcTrigger.u8T50msCnt = 0;
 			Timer_stcTrigger.cT50ms = TRUE;
 		}
-		Protect_OverCurrentErrorClear(&Motor0_stcProtectOc);
+		// Protect_OverCurrentErrorClear(&Motor0_stcProtectOc);
+		Protect_OverCurrentErrorClear0(&Motor0_stcProtectOc);
 		//Protect_LockRotorErrorClear(&Motor0_stcProtectLock);
 		Protect_LosePhaseErrorClear(&Motor0_stcProtectLose);
 		Motor_PowerFaultClear(&Motor0_stcPowerSpdLimit);
@@ -164,7 +166,7 @@ void Timer0_Event(void)
 			}
         }
 		
-		Protect_IpmTemperature1(Adc_i16RsltOfAdc[ADC_GRP_BOARD_TEMP_NUM][ADC_CH_BOARD_TEMP], &Motor0_stcProtectIpmTemp);
+		Protect_IpmTemperature0(Adc_i16RsltOfAdc[ADC_GRP_BOARD_TEMP_NUM][ADC_CH_BOARD_TEMP], &Motor0_stcProtectIpmTemp);
 
 		DemoRun();
 

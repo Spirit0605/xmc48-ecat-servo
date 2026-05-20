@@ -178,7 +178,11 @@ extern void LedAlarmFlickControl(stc_ledstate_t* pstc);
 extern __RAM_FUNC void Protect_SwOverAverCurrent(stc_dq_t stc_Idq, stc_ProtectOC_t* pstc);
 
 
-extern void Protect_IpmTemperature1(int16_t i32IpmTempAd, stc_ProtectIpm_t* pstcIpm);
+extern __RAM_FUNC void Protect_DcVoltage0(uint16_t u16DCVoltageV, stc_ProtectDcVoltage_t* pstc);
+extern __RAM_FUNC void Protect_SwOverCurrent0(stc_uvw_t stcIuvw, stc_ProtectOC_t* pstc);
+extern void Protect_OverCurrentErrorClear0(stc_ProtectOC_t* pstc);
+extern __RAM_FUNC void Protect_SwOverAverCurrent0(stc_dq_t stc_Idq, stc_ProtectOC_t* pstc);
+extern void Protect_IpmTemperature0(int16_t i32IpmTempAd, stc_ProtectIpm_t* pstcIpm);
 
 #endif 
 
