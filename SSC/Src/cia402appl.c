@@ -1394,7 +1394,7 @@ UINT16 APPL_GenerateMapping(UINT16* pInputSize,UINT16* pOutputSize)
         csp (cyclic sync position) : bit 7
         pv (profile velocity) : bit 2 +
         pp (profile position) : bit 0 */
-        LocalAxes[PDOAssignEntryCnt].Objects.objSupportedDriveModes = 0x380 | 0x4 | 0x01;
+        LocalAxes[PDOAssignEntryCnt].Objects.objSupportedDriveModes = CIA402_SUPPORTED_DRIVE_MODES_DEFAULT;
 
         AxisIndex = (sRxPDOassign.aEntries[PDOAssignEntryCnt] & 0xF0) >> 4;
         pPdoMap = GetPDOMapPtr(AxisIndex, sRxPDOassign.aEntries[PDOAssignEntryCnt]);

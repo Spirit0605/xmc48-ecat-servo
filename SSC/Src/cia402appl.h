@@ -125,6 +125,12 @@ V5.01 : Start file change log
 #define CYCLIC_SYNC_POSITION_MODE   8 /**< \brief Cyclic Synchronous Position mode*/
 #define CYCLIC_SYNC_VELOCITY_MODE   9 /**< \brief Cyclic Synchronous Velocity mode*/
 #define CYCLIC_SYNC_TORQUE_MODE     10/**< \brief Cyclic Synchronous Torque mode*/
+
+#define CIA402_SUPPORTED_DRIVE_MODES_DEFAULT  ((UINT32)((1UL << (PROFILE_POSITION_MODE - 1)) \
+                                            | (1UL << (PROFILE_VELOCITY_MODE - 1)) \
+                                            | (1UL << (CYCLIC_SYNC_POSITION_MODE - 1)) \
+                                            | (1UL << (CYCLIC_SYNC_VELOCITY_MODE - 1)) \
+                                            | (1UL << (CYCLIC_SYNC_TORQUE_MODE - 1))))
 //+11 to +127 reserved
 
 
@@ -337,6 +343,14 @@ V5.01 : Start file change log
 #define CSV_MODULE_ID           0x00319800 /**< \brief Module Id for cyclic synchronous velocity mode*/
 
 #define MAX_PDO_ENTRIES    8 /**< \brief Maximum number of entries in a PDO mapping object*/
+
+#define CIA402_DEFAULT_MAX_TORQUE             0xFFFFU
+#define CIA402_DEFAULT_MAX_PROFILE_VELOCITY   4400UL
+#define CIA402_DEFAULT_MAX_MOTOR_SPEED        4400UL
+#define CIA402_DEFAULT_PROFILE_VELOCITY       4400UL
+#define CIA402_DEFAULT_PROFILE_ACCELERATION   60000UL
+#define CIA402_DEFAULT_PROFILE_DECELERATION   60000UL
+#define CIA402_DEFAULT_QUICK_STOP_DECELERATION 60000UL
 
 
 /**
@@ -927,7 +941,7 @@ OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6084 = {DEFTYPE_UNSIGNED32, 0x2
 OBJCONST UCHAR OBJMEM aName0x6084[] = "Profile Deceleration"; 
 
 /** \brief Object 0x6085 (Quickstop Declaration) entry description*/
-OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6085 = {DEFTYPE_INTEGER32, 0x20, (ACCESS_READWRITE | OBJACCESS_RXPDOMAPPING)};
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x6085 = {DEFTYPE_UNSIGNED32, 0x20, (ACCESS_READWRITE | OBJACCESS_RXPDOMAPPING)};
 
 /** \brief Object 0x6085 (Quickstop Declaration) object name*/
 OBJCONST UCHAR OBJMEM aName0x6085[] = "Quick stop deceleration";
@@ -947,8 +961,8 @@ OBJCONST UCHAR OBJMEM aName0x6098[] = "Homing Method";
  */
 OBJCONST TSDOINFOENTRYDESC    OBJMEM asEntryDesc0x6099[] = {
     {DEFTYPE_UNSIGNED8, 0x08, ACCESS_READ},
-    {DEFTYPE_INTEGER32, 0x20, ACCESS_READWRITE},
-    {DEFTYPE_INTEGER32, 0x20, ACCESS_READWRITE}};
+    {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE},
+    {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}};
 
 /** \brief Object 0x6099 (Homing Speeds) object and entry names*/
 OBJCONST UCHAR OBJMEM aName0x6099[] = "Homing Speeds\000Speed during search for switch \000Speed during search for zero\000\377";
@@ -1219,19 +1233,19 @@ QUICKSTOP_RAMP,/*(INT16) FaultReactionCode 0x605E*/
 0xA00,/*(UINT16) Position Window Time 0x6068*/
 0x0,/*(INT32) Velocity Actual Value 0x606C*/
 0x0,/*(INT16) Target Torque Value 0x6071*/
-0x0,/*(UINT16) Max Torque 0x6072*/
+CIA402_DEFAULT_MAX_TORQUE,/*(UINT16) Max Torque 0x6072*/
 0x0,/*(INT16) Torque Actual Value 0x6077*/
 0x0,/*(INT16) Current Actual Value 0x6078*/
 0x0,/*(INT32) Target Position 0x607A*/
 0x0,/*(INT32) Home Offset 0x607C*/
 {2,0x88CA6C00,0x77359400},/*TOBJ607D Software Position Limit (minLimit: -2000000000 / maxLimit: 2000000000)*/
 0x0,/*(UINT8) Invert Dir 0x607E*/
-0x0,/*(UINT32) Max Profile Velocity 0x607F*/
-0x0,/*(UINT32) Max Motor Speed 0x6080*/
-0x0,/*(UINT32) Profile Velocity 0x6081*/ 
-0x0,/*(UINT32) Profile Acceleration 0x6083*/ 
-0x0,/*(UINT32) Profile Deceleration 0x6084*/ 
-0x0,/*(UINT32) QuickStopDeclaration 0x6085*/
+CIA402_DEFAULT_MAX_PROFILE_VELOCITY,/*(UINT32) Max Profile Velocity 0x607F*/
+CIA402_DEFAULT_MAX_MOTOR_SPEED,/*(UINT32) Max Motor Speed 0x6080*/
+CIA402_DEFAULT_PROFILE_VELOCITY,/*(UINT32) Profile Velocity 0x6081*/
+CIA402_DEFAULT_PROFILE_ACCELERATION,/*(UINT32) Profile Acceleration 0x6083*/
+CIA402_DEFAULT_PROFILE_DECELERATION,/*(UINT32) Profile Deceleration 0x6084*/
+CIA402_DEFAULT_QUICK_STOP_DECELERATION,/*(UINT32) QuickStopDeclaration 0x6085*/
 0x0,/*(INT8) Homing Method 0x6098*/
 {2,0,0},/*TOBJ6099 Homing Speeds*/
 0x0,/*(UINT32) QuickStopDeclaration 0x609A*/
@@ -1239,7 +1253,7 @@ QUICKSTOP_RAMP,/*(INT16) FaultReactionCode 0x605E*/
 {2,1,-3},/*TOBJ60C2 Interpolation Time Period*/
 0x0,/*(INT32) Target Velocity    0x60FC*/
 0x0,/*(INT32) Target Velocity    0x60FF*/
-0x0/*(UINT32) Supported Drive Modes 0x6502*/
+CIA402_SUPPORTED_DRIVE_MODES_DEFAULT/*(UINT32) Supported Drive Modes 0x6502*/
 }
 #endif
 ;

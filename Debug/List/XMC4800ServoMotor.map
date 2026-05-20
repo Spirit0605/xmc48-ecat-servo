@@ -1,6 +1,6 @@
 ###############################################################################
 #
-# IAR ELF Linker V8.40.1.212/W32 for ARM                  19/May/2026  19:33:53
+# IAR ELF Linker V8.40.1.212/W32 for ARM                  20/May/2026  14:35:31
 # Copyright 2007-2019 IAR Systems AB.
 #
 #    Output file  =
@@ -8,7 +8,7 @@
 #    Map file     =
 #        C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3.3\Debug\List\XMC4800ServoMotor.map
 #    Command line =
-#        -f C:\Users\YYYQQQ~1\AppData\Local\Temp\EW4B9F.tmp
+#        -f C:\Users\YYYQQQ~1\AppData\Local\Temp\EW5299.tmp
 #        ("C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3.3\Debug\Obj\adc_sample.o"
 #        "C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3.3\Debug\Obj\chip_init.o"
 #        "C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3.3\Debug\Obj\cia402appl.o"
@@ -165,11 +165,11 @@ No sections matched the following patterns:
   .intvec            ro code   0x800'0000   0x200  startup_XMC4800.o [1]
                              - 0x800'0200   0x200
 
-"P1", part 1 of 2:                         0x187d
+"P1", part 1 of 2:                         0x1887
   .text              ro code   0x800'0200    0x3a  zero_init3.o [5]
   .text              ro code   0x800'023a    0x46  xmc_gpio.o [1]
-  Initializer bytes  const     0x800'0280  0x17fd  <for P3 s0>
-                             - 0x800'1a7d  0x187d
+  Initializer bytes  const     0x800'0280  0x1807  <for P3 s0>
+                             - 0x800'1a87  0x1887
 
 "P1", part 2 of 2:                         0xf5d0
   .text              ro code   0x802'0000  0x1814  ecatslv.o [1]
@@ -902,7 +902,7 @@ Unused ranges:
 
          From           To       Size
          ----           --       ----
-   0x800'1a7d   0x800'ffff     0xe583
+   0x800'1a87   0x800'ffff     0xe579
    0x802'f5d0   0x81f'ffff  0x1d'0a30
   0x1ffe'b161  0x1ffe'b163        0x3
   0x1fff'0da8  0x1fff'ffff     0xf258
@@ -921,8 +921,8 @@ Zero (__iar_zero_init3)
           0x1ffe'b164  0x1c29
 
 Copy/lz77 (__iar_lz77_init3)
-    1 source range, total size 0x17fd (48% of destination):
-           0x800'0280  0x17fd
+    1 source range, total size 0x1807 (48% of destination):
+           0x800'0280  0x1807
     1 destination range, total size 0x3161:
           0x1ffe'8000  0x3161
 
@@ -940,31 +940,31 @@ command line/config:
 
 C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3.3\Debug\Obj: [1]
     DAVE.o                         332
-    adc_sample.o                    64      284      138       56
-    chip_init.o                  1'024    1'300      648       99
-    cia402appl.o                 5'424             3'005    3'318
+    adc_sample.o                    64      284      139       56
+    chip_init.o                  1'024    1'300      649       99
+    cia402appl.o                 5'424             3'006    3'318
     clock_xmc4.o                    20
     clock_xmc4_conf.o              116                          1
-    coeappl.o                    1'052             1'381      562
+    coeappl.o                    1'052             1'384      562
     cpu_ctrl_xmc4_conf.o           112
     customer_interface.o                             136      321
     digital_io.o                    28
     digital_io_conf.o                                 40
-    e_eeprom_xmc4.o              1'196                 8    4'112
+    e_eeprom_xmc4.o              1'196                 7    4'112
     e_eeprom_xmc4_conf.o                                        1
     ecat_ssc.o                     128
     ecat_ssc_conf.o                                   12
-    ecatappl.o                   2'328               995    2'240
+    ecatappl.o                   2'328               996    2'240
     ecatcoe.o                      148                          4
     ecatslv.o                    6'164                         67
     event_detector.o                26
-    event_detector_conf.o                             31       32
+    event_detector_conf.o                             32       32
     event_generator.o               32
     event_generator_conf.o                            24       32
     global_ccu4.o                   32
-    global_ccu4_conf.o                                 8       16
+    global_ccu4_conf.o                                 7       16
     global_ccu8.o                   32
-    global_ccu8_conf.o                                 7       16
+    global_ccu8_conf.o                                 8       16
     interrupt.o                    144
     interrupt_conf.o                                  20
     isr.o                           32       68       33        5
@@ -974,26 +974,26 @@ C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\F
     math.o                         414               516
     motor_Ecat2Ctrl.o              592                          8
     motor_SetRunMode.o             988                35       72
-    motor_ctrl.o                   416      968      470        8
-    motor_ctrlInit.o             4'624               427    1'213
+    motor_ctrl.o                   416      968      471        8
+    motor_ctrlInit.o             4'624               428    1'213
     objdef.o                     4'172                46      167
-    pid.o                                   186       91
+    pid.o                                   186       90
     position_set.o                  66                         12
     power_speed_limitation.o       240
     protect.o                      192                72
     pwm_ccu8.o                     856
-    pwm_ccu8_conf.o                                  909      208
+    pwm_ccu8_conf.o                                  910      208
     sdoserv.o                    3'544               120       69
     speed_set.o                    356                23       60
     spi_master.o                   646
-    spi_master_conf.o              536               442      200
+    spi_master_conf.o              536               441      200
     startup_XMC4800.o              952
     system_XMC4800.o               168                         20
     systimer.o                   1'012                        300
     systimer_conf.o                                             1
     timer.o                        158
-    timer_conf.o                                      24       48
-    timer_event.o                  248       52       25       14
+    timer_conf.o                                      23       48
+    timer_event.o                  248       52       26       14
     vadc_global_config.o             4
     vadc_global_config_conf.o      288               140       24
     vadc_group_config.o              4
@@ -1013,12 +1013,12 @@ C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\F
     xmc_usic.o                     668
     xmc_vadc.o                   1'060
     -------------------------------------------------------------
-    Total:                      48'446    2'858    9'874   13'556
+    Total:                      48'446    2'858    9'882   13'556
 
 XMC4800ServoMotor.a: [2]
-    angle_sensor.o               2'288    2'620    1'272      252
+    angle_sensor.o               2'288    2'620    1'274      252
     -------------------------------------------------------------
-    Total:                       2'288    2'620    1'272      252
+    Total:                       2'288    2'620    1'274      252
 
 dl7M_tln.a: [3]
     abort.o                          6
@@ -1066,7 +1066,7 @@ shb_l.a: [6]
     Gaps                            34                 6        4
     Linker created                  64       80       83   16'384
 -----------------------------------------------------------------
-    Grand Total:                58'474    5'558   11'235   30'696
+    Grand Total:                58'474    5'558   11'245   30'696
 
 
 *******************************************************************************
@@ -2308,7 +2308,7 @@ zero_offset             0x1ffe'ac78    0x14  Data  Lc  motor_SetRunMode.o [1]
 
   58'474 bytes of readonly  code memory
    5'558 bytes of readwrite code memory
-  11'235 bytes of readonly  data memory
+  11'245 bytes of readonly  data memory
   30'696 bytes of readwrite data memory
 
 Errors: none
