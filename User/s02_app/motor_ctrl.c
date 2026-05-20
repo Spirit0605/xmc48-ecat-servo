@@ -485,9 +485,9 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 
 	if(Motor0_stcRunPar.u8ControlDoingFlag == TRUE) 
 	{
+		Motor0_ThetaGen();
 		Park(&Motor0_stcIab, &Motor0_stcIdq);
 
-		Motor0_ThetaGen();
 		Motor0_SpeedHzLpf();
 
 		Motor0_PosReg();
