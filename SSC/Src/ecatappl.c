@@ -743,7 +743,9 @@ pAPPL_EEPROM_Read = NULL;
     pAPPL_EEPROM_Reload = NULL;
     pAPPL_EEPROM_Store = NULL;
 
-
+    pAPPL_FoeRead = NULL;
+    pAPPL_FoeReadData = NULL;
+    pAPPL_FoeError = NULL;
 
 
     /* ECATCHANGE_START(V5.13) COE4*/

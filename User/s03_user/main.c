@@ -44,6 +44,8 @@
 #include "h03_user\customer_interface.h"
 //#include "h03_user\tse_calibration.h"
 #include "h02_app\position_set.h"
+#include "SSC/Bootloader/firmwareupdate_SSC.h"
+#include "xmc_scu.h"
 
 
 //#include "ecat_def.h"
@@ -84,6 +86,7 @@ static uint8_t WDT_TimerFlag = 0; // watch dog timer cycle flag
 /******************************************************************************/
 /* Local function prototypes ('static')                                       */
 /******************************************************************************/
+static void FirmwareUpdate_ResetToBootloader(void);
 
 /******************************************************************************/
 /* Function implementation - global ('extern') and local ('static')           */
@@ -101,6 +104,24 @@ void SysTickTimer_Handler(void *args) //systick timer interrupt
 {
 	Systick1msFlag = 1;  // generate 1ms timer flag
 	Timer_Trigger();     // call timer 1ms and 5ms trigger function
+}
+
+/**
+********************************************************************************
+** \brief bootloader reset function
+**        1. clear reset reason
+**        2. set normal boot mode
+**        3. trigger system reset to enter bootloader
+** \param [in] none
+** \retval	 none
+*******************************************************************************/
+static void FirmwareUpdate_ResetToBootloader(void)
+{
+	XMC_SCU_RESET_ClearDeviceResetReason();
+	XMC_SCU_SetBootMode(XMC_SCU_BOOTMODE_NORMAL);
+	PPB->AIRCR = (1UL << PPB_AIRCR_SYSRESETREQ_Pos)
+			   | (0x5FAUL << PPB_AIRCR_VECTKEY_Pos)
+			   | (0x1UL << PPB_AIRCR_PRIGROUP_Pos);
 }
 
 /**
@@ -198,6 +219,10 @@ int main(void) // XMC4800-2048
   while(1U)
   {
     MainLoop();
+	if(FWUPDATE_GetDownloadFinished() == 1U)
+	{
+		FirmwareUpdate_ResetToBootloader();
+	}
 	/* watch dog feed */
     /*fixed 100ms prewarning interval to feed*/
 #if 0

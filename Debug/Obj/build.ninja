@@ -91,11 +91,16 @@ build xmc_usic.pbi : index xmc_usic.xcl
 build xmc_vadc.pbi : index xmc_vadc.xcl
 build xmc_wdt.pbi : index xmc_wdt.xcl
 build probe_scope.pbi : index probe_scope.xcl
+build firmwareupdate_SSC.pbi : index firmwareupdate_SSC.xcl
+build flashprog.pbi : index flashprog.xcl
+build bootmode.pbi : index bootmode.xcl
 build cia402appl.pbi : index cia402appl.xcl
 build coeappl.pbi : index coeappl.xcl
 build ecatappl.pbi : index ecatappl.xcl
 build ecatcoe.pbi : index ecatcoe.xcl
+build ecatfoe.pbi : index ecatfoe.xcl
 build ecatslv.pbi : index ecatslv.xcl
+build foeappl.pbi : index foeappl.xcl
 build mailbox.pbi : index mailbox.xcl
 build objdef.pbi : index objdef.xcl
 build sdoserv.pbi : index sdoserv.xcl
@@ -126,10 +131,11 @@ build XMC4800ServoMotor_part3.pbi : link vadc_global_config.pbi vadc_global_conf
 build XMC4800ServoMotor_part4.pbi : link xmc_can.pbi xmc_ccu4.pbi xmc_ccu8.pbi xmc_common.pbi xmc_dac.pbi xmc_dma.pbi xmc_dsd.pbi xmc_ebu.pbi xmc_ecat.pbi xmc_eru.pbi
 build XMC4800ServoMotor_part5.pbi : link xmc_eth_mac.pbi xmc_eth_phy_dp83848.pbi xmc_eth_phy_ksz8031rnl.pbi xmc_eth_phy_ksz8081rnb.pbi xmc_fce.pbi xmc_gpio.pbi xmc_hrpwm.pbi xmc_i2c.pbi xmc_i2s.pbi xmc_ledts.pbi
 build XMC4800ServoMotor_part6.pbi : link xmc_posif.pbi xmc_rtc.pbi xmc_sdmmc.pbi xmc_spi.pbi xmc_uart.pbi xmc_usbd.pbi xmc_usbh.pbi xmc_usic.pbi xmc_vadc.pbi xmc_wdt.pbi
-build XMC4800ServoMotor_part7.pbi : link probe_scope.pbi cia402appl.pbi coeappl.pbi ecatappl.pbi ecatcoe.pbi ecatslv.pbi mailbox.pbi objdef.pbi sdoserv.pbi coordinate_transform.pbi
-build XMC4800ServoMotor_part8.pbi : link filter.pbi math.pbi pid.pbi svpwm.pbi adc_sample.pbi limitation.pbi motor_ctrl.pbi motor_ctrlInit.pbi motor_Ecat2Ctrl.pbi motor_SetRunMode.pbi
-build XMC4800ServoMotor_part9.pbi : link position_set.pbi power_speed_limitation.pbi protect.pbi speed_set.pbi timer_event.pbi chip_init.pbi customer_interface.pbi isr.pbi main.pbi
-build XMC4800ServoMotor.pbd : link XMC4800ServoMotor_part0.pbi XMC4800ServoMotor_part1.pbi XMC4800ServoMotor_part2.pbi XMC4800ServoMotor_part3.pbi XMC4800ServoMotor_part4.pbi XMC4800ServoMotor_part5.pbi XMC4800ServoMotor_part6.pbi XMC4800ServoMotor_part7.pbi XMC4800ServoMotor_part8.pbi XMC4800ServoMotor_part9.pbi
+build XMC4800ServoMotor_part7.pbi : link probe_scope.pbi firmwareupdate_SSC.pbi flashprog.pbi bootmode.pbi cia402appl.pbi coeappl.pbi ecatappl.pbi ecatcoe.pbi ecatfoe.pbi ecatslv.pbi
+build XMC4800ServoMotor_part8.pbi : link foeappl.pbi mailbox.pbi objdef.pbi sdoserv.pbi coordinate_transform.pbi filter.pbi math.pbi pid.pbi svpwm.pbi adc_sample.pbi
+build XMC4800ServoMotor_part9.pbi : link limitation.pbi motor_ctrl.pbi motor_ctrlInit.pbi motor_Ecat2Ctrl.pbi motor_SetRunMode.pbi position_set.pbi power_speed_limitation.pbi protect.pbi speed_set.pbi timer_event.pbi
+build XMC4800ServoMotor_part10.pbi : link chip_init.pbi customer_interface.pbi isr.pbi main.pbi
+build XMC4800ServoMotor.pbd : link XMC4800ServoMotor_part0.pbi XMC4800ServoMotor_part1.pbi XMC4800ServoMotor_part2.pbi XMC4800ServoMotor_part3.pbi XMC4800ServoMotor_part4.pbi XMC4800ServoMotor_part5.pbi XMC4800ServoMotor_part6.pbi XMC4800ServoMotor_part7.pbi XMC4800ServoMotor_part8.pbi XMC4800ServoMotor_part9.pbi XMC4800ServoMotor_part10.pbi
 build XMC4800ServoMotor.pbw : browsedata XMC4800ServoMotor.pbd
 
 

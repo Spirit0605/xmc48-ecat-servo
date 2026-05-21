@@ -663,15 +663,15 @@
                 <option>
                     <name>OOCOutputFormat</name>
                     <version>3</version>
-                    <state>0</state>
+                    <state>3</state>
                 </option>
                 <option>
                     <name>OCOutputOverride</name>
-                    <state>0</state>
+                    <state>1</state>
                 </option>
                 <option>
                     <name>OOCOutputFile</name>
-                    <state>XMC4800ServoMotor.srec</state>
+                    <state>XMC4800ServoMotor.bin</state>
                 </option>
                 <option>
                     <name>OOCCommandLineProducer</name>
@@ -679,7 +679,7 @@
                 </option>
                 <option>
                     <name>OOCObjCopyEnable</name>
-                    <state>0</state>
+                    <state>1</state>
                 </option>
             </data>
         </settings>
@@ -790,7 +790,7 @@
                 </option>
                 <option>
                     <name>IlinkIcfFile</name>
-                    <state>$TOOLKIT_DIR$\config\linker\Infineon\XMC4800xxxxx2048.icf</state>
+                    <state>$PROJ_DIR$\XMC4800xxxxx2048_IAP.icf</state>
                 </option>
                 <option>
                     <name>IlinkIcfFileSlave</name>
@@ -2026,11 +2026,11 @@
                 </option>
                 <option>
                     <name>IlinkIcfOverride</name>
-                    <state>0</state>
+                    <state>1</state>
                 </option>
                 <option>
                     <name>IlinkIcfFile</name>
-                    <state>lnk0t.icf</state>
+                    <state>$PROJ_DIR$\XMC4800xxxxx2048_IAP.icf</state>
                 </option>
                 <option>
                     <name>IlinkIcfFileSlave</name>
@@ -2905,9 +2905,36 @@
     <group>
         <name>SSC</name>
         <group>
+            <name>Bootloader</name>
+            <file>
+                <name>$PROJ_DIR$\SSC\Bootloader\firmwareupdate_SSC.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\SSC\Bootloader\firmwareupdate_SSC.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\SSC\Bootloader\flashprog.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\SSC\Bootloader\flashprog.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\SSC\Bootloader\linker_script_IAP_reference.ld</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\SSC\Bootloader\README.md</name>
+            </file>
+        </group>
+        <group>
             <name>Src</name>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\applInterface.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\SSC\Src\bootmode.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\SSC\Src\bootmode.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\cia402appl.c</name>
@@ -4012,6 +4039,12 @@
                 <name>$PROJ_DIR$\SSC\Src\ecatcoe.h</name>
             </file>
             <file>
+                <name>$PROJ_DIR$\SSC\Src\ecatfoe.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\SSC\Src\ecatfoe.h</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\SSC\Src\ecatslv.c</name>
                 <configuration>
                     <name>Debug</name>
@@ -4289,6 +4322,12 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\esc.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\SSC\Src\foeappl.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\SSC\Src\foeappl.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\mailbox.c</name>
@@ -5269,5 +5308,8 @@
     </group>
     <file>
         <name>$PROJ_DIR$\Dave\Generated\Config.xml</name>
+    </file>
+    <file>
+        <name>$PROJ_DIR$\XMC4800xxxxx2048_IAP.icf</name>
     </file>
 </project>

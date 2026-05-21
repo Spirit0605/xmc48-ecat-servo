@@ -113,6 +113,36 @@ PROTO void(*pAPPL_EEPROM_Store)(void);
 
 
 
+/////////////////////////////////////////////////////////////////////////////////////////
+/**
+\param     pName         Pointer to the name of the file
+\param     nameSize      Length of the file name
+\param     password      Password for the file read
+\param     maxBlockSize  Maximum size of a data block
+\param     pData         Destination pointer for the first FoE fragment
+
+\brief    The function is called when a file read request was received.
+*////////////////////////////////////////////////////////////////////////////////////////
+PROTO UINT16 (*pAPPL_FoeRead)(UINT16 MBXMEM * pName, UINT16 nameSize, UINT32 password, UINT16 maxBlockSize, UINT16 *pData);
+
+/////////////////////////////////////////////////////////////////////////////////////////
+/**
+\param     offset        File offset which shall be transmitted next
+\param     maxBlockSize  Maximum size of a data block
+\param     pData         Destination pointer for the next FoE fragment
+
+\brief    The function is called to transmit FoE read data after a previous ACK.
+*////////////////////////////////////////////////////////////////////////////////////////
+PROTO UINT16(*pAPPL_FoeReadData)(UINT32 offset, UINT16 maxBlockSize, UINT16 *pData);
+
+/////////////////////////////////////////////////////////////////////////////////////////
+/**
+\param     errorCode     Error code sent by the EtherCAT master
+
+\brief    The function is called when the master sends an FoE abort.
+*////////////////////////////////////////////////////////////////////////////////////////
+PROTO void(*pAPPL_FoeError)(UINT32 errorCode);
+
 /* ECATCHANGE_START(V5.13) COE4*/
 /////////////////////////////////////////////////////////////////////////////////////////
 /**
