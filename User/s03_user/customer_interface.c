@@ -46,8 +46,8 @@ float   ui_M0_f32StartupIsMaxA    = 68.0f; //20.0 (A) motor startup run max curr
 /*
  * motor accelerate and dec speed
  */
-float    ui_M0_f32SpdAccHz  = 1000.0f;      // (hz/s) max acceleration hz spd. eg. 1.67hz/s = 1.67*60 = 100rpm/s
-float    ui_M0_f32SpdDecHz  = 1000.0f;      // (hz/s) min deceleration hz spd. eg. 1.67hz/s = 1.67*60 = 100rpm/s
+float    ui_M0_f32SpdAccHz  = 16.70f*2;      // (hz/s) max acceleration hz spd. eg. 1.67hz/s = 1.67*60 = 100rpm/s
+float    ui_M0_f32SpdDecHz  = 16.70f*2;      // (hz/s) min deceleration hz spd. eg. 1.67hz/s = 1.67*60 = 100rpm/s
 /*
  * motor default run direction
  */
@@ -109,8 +109,10 @@ float ui_M0_f32qKp           = 0.9/4;//0.9/2;//0.3f;    // q PI Kp
 
 float ui_M0_f32spdKi         = 0.0004;//0.016;//0.00025f*8;  // spd PI ki
 float ui_M0_f32spdKp         = 2.304/2;//0.72;//0.06f*4;    // spd PI Kp
-float ui_M0_f32spdKi_start   = 0.0004*8;   // spd Ki when motor in startup process
-float ui_M0_f32spdKp_start   = 2.304*2;     // spd Kp when motor in startup process
+float ui_M0_f32spdKi_start   = 0.0012;   // spd Ki when motor in startup process
+float ui_M0_f32spdKp_start   = 2.304/2*3;     // spd Kp when motor in startup process
+int32_t ui_M0_i32Q8SpdLow    = Q8(7.5f);    // speed threshold 1,when 7.5hz(450rpm), Q8 Hz_of_machanic_spd
+int32_t ui_M0_i32Q8SpdHigh   = Q8(35.0f);   // speed threshold 2,when 35hz(2100rpm) Q8 Hz
 uint8_t ui_M0_u8SpdPiCycleMs = 1;        // (1/20(CarryFreq khz) ms) spd PI regulate cycle
 
 /* set position PI*/

@@ -378,6 +378,25 @@ void Motor0_SpdReg1ms(void)
 	Deadtime_CurrentFilterSet(Motor0_stcRunPar.i32Q8_TargetSpeedWmHz, &Motor0_stcDeadTimeComp);	
 }
 
+int32_t Spd_PID_para_Linear(float run_para, float start_para)
+{
+	int32_t speed_hz_q8 = ABS(Motor0_stcRunPar.i32Q8_EstimWmHzf);
+
+	if(ui_M0_i32Q8SpdHigh <= ui_M0_i32Q8SpdLow || speed_hz_q8 >= ui_M0_i32Q8SpdHigh)
+	{
+		return Q15(run_para);
+	}
+
+	if(speed_hz_q8 <= ui_M0_i32Q8SpdLow)
+	{
+		return Q15(start_para);
+	}
+
+	return Q15(start_para + (run_para - start_para) *
+		   (float)(speed_hz_q8 - ui_M0_i32Q8SpdLow) /
+		   (ui_M0_i32Q8SpdHigh - ui_M0_i32Q8SpdLow));
+}
+
 //转速环
 __RAM_FUNC void Motor0_SpdReg(void) 
 {
@@ -415,8 +434,8 @@ __RAM_FUNC void Motor0_SpdReg(void)
 				Motor0_stcPidQ15_SpdReg.i32_OutMin = -Motor0_stcPidQ15_SpdReg.i32_OutMax;
 
 				/* 速度 PID 增益从配置参数读取（Q15格式） */
-				Motor0_stcPidQ15_SpdReg.i32QN_Kp = Q15(ui_M0_f32spdKp);
-				Motor0_stcPidQ15_SpdReg.i32QN_Ki = Q15(ui_M0_f32spdKi);
+				Motor0_stcPidQ15_SpdReg.i32QN_Kp = Spd_PID_para_Linear(ui_M0_f32spdKp,ui_M0_f32spdKp_start);
+				Motor0_stcPidQ15_SpdReg.i32QN_Ki = Spd_PID_para_Linear(ui_M0_f32spdKi,ui_M0_f32spdKi_start);
 			}
 
 			int32_t TempSpeedError = Motor0_stcRunPar.i32Q8_TargetSpeedWmHz - Motor0_stcRunPar.i32Q8_EstimWmHzf;
