@@ -483,7 +483,7 @@ Backup*
 *.sbr
 
 # Firmware Files
-*.bin
+# *.bin
 *.h86
 *.hex
 
