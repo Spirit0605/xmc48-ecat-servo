@@ -56,6 +56,7 @@ V4.30 : create file (state machine; handling state transition options; input fee
 
 
 #include "coeappl.h"
+#include "../Bootloader/firmwareupdate_SSC.h"
 
 #define _CiA402_
 #include "cia402appl.h"
@@ -1107,6 +1108,8 @@ UINT16 APPL_StartMailboxHandler(void)
 
 UINT16 APPL_StopMailboxHandler(void)
 {
+    FWUPDATE_StateTransitionInit();
+
     return ALSTATUSCODE_NOERROR;
 }
 

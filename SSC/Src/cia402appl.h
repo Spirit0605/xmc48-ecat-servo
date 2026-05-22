@@ -130,8 +130,8 @@ V5.01 : Start file change log
                                             | (1UL << (PROFILE_VELOCITY_MODE - 1)) \
                                             | (1UL << (CYCLIC_SYNC_POSITION_MODE - 1)) \
                                             | (1UL << (CYCLIC_SYNC_VELOCITY_MODE - 1)) \
-                                            | (1UL << (CYCLIC_SYNC_TORQUE_MODE - 1)))) /* \
-                                            | (1UL << (HOMING_MODE - 1)) */
+                                            | (1UL << (CYCLIC_SYNC_TORQUE_MODE - 1)))) \
+                                            | (1UL << (HOMING_MODE - 1))
 //+11 to +127 reserved
 
 
