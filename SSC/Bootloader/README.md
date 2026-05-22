@@ -6,7 +6,7 @@
 
 - `firmwareupdate_SSC.c/.h`：接收 FoE 固件数据，写入 backup 分区，执行 CRC32 校验，并写入固件长度 metadata 页。
 - `flashprog.c/.h`：XMC Flash 编程辅助模块，供固件升级流程写入和校验 flash 使用。
-- `FoE/GenerateFoEImage.ps1`：读取 IAR 生成的 raw binary，执行 4 字节补齐，计算并追加 CRC32，生成 FoE 下载文件。
+- `FoE/GenerateFoEImage.ps1`：读取 IAR 生成的 raw binary，按官方例程的 srecord 流程补齐、计算并追加 CRC32，生成 FoE 下载文件。
 - `linker_script_IAP_reference.ld`：IAP Application 链接脚本参考，用于将应用放到 bootloader 区之后。
 
 SSC 生成侧的 BOOT/FoE 相关模块已经放在 `SSC/Src` 下，包括 `ecatfoe.*`、`foeappl.*`、`bootmode.*`，以及已加入 BOOT 状态支持的 `ecatslv.*`。
@@ -40,9 +40,9 @@ SSC\Bootloader\FoE\XMC4800ServoMotor_foe.bin
 
 1. 默认读取 `Debug\Exe\XMC4800ServoMotor.bin`。
 2. 如果 raw binary 不存在，则尝试用 `ielftool` 从 ELF 生成临时 binary。
-3. 将 payload 长度补齐到 4 字节边界，补充值为 `0xFF`。
-4. 按 bootloader 使用的 CRC-32 模型计算 payload CRC。
-5. 将 CRC32 以 little-endian 形式追加到文件末尾。
+3. 将 payload 长度补齐到 4 字节边界，补充值为 `0x00`。
+4. 对补齐后的 payload 执行 4 字节 byte-swap，按官方例程 `crc.srec` 的 `crc32-b-e` 流程计算 CRC32。
+5. 将 CRC32 以 little-endian 形式追加到未 byte-swap 的 payload 文件末尾。
 
 FoE Master 下载时应选择 `XMC4800ServoMotor_foe.bin`。
 

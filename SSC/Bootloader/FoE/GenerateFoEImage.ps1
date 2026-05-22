@@ -45,6 +45,24 @@ function Get-Crc32 {
     return ($crc -bxor [uint32]::MaxValue)
 }
 
+function ConvertTo-WordByteSwapped {
+    param([byte[]]$Data)
+
+    if (($Data.Length % 4) -ne 0) {
+        throw "Data length must be 4-byte aligned before word byte swap."
+    }
+
+    $swapped = [byte[]]::new($Data.Length)
+    for ($i = 0; $i -lt $Data.Length; $i += 4) {
+        $swapped[$i] = $Data[$i + 3]
+        $swapped[$i + 1] = $Data[$i + 2]
+        $swapped[$i + 2] = $Data[$i + 1]
+        $swapped[$i + 3] = $Data[$i]
+    }
+
+    return $swapped
+}
+
 $out = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputPath)
 $outDir = Split-Path -Parent $out
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null
@@ -66,11 +84,12 @@ $bytes = [System.Collections.Generic.List[byte]]::new()
 $bytes.AddRange([System.IO.File]::ReadAllBytes($rawBin))
 
 while (($bytes.Count % 4) -ne 0) {
-    $bytes.Add(0xFF)
+    $bytes.Add(0x00)
 }
 
 $payload = $bytes.ToArray()
-$crc = Get-Crc32 -Data $payload
+$crcInput = ConvertTo-WordByteSwapped -Data $payload
+$crc = Get-Crc32 -Data $crcInput
 $crcBytes = [BitConverter]::GetBytes([uint32]$crc)
 $bytes.AddRange($crcBytes)
 
@@ -79,5 +98,6 @@ $bytes.AddRange($crcBytes)
 "Raw binary : $rawBin"
 "FoE image  : $out"
 "Payload    : $($payload.Length) bytes"
+"CRC model  : srec_cat pad 0x00 + byte-swap 4 + crc32-b-e + byte-swap 4"
 "CRC32      : 0x{0:X8}" -f $crc
 "Total size : $($bytes.Count) bytes"
