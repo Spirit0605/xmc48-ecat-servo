@@ -27,6 +27,24 @@ function Find-IelfTool {
     throw "ielftool.exe not found. Pass -IelfToolPath explicitly."
 }
 
+function Get-Crc32 {
+    param([byte[]]$Data)
+
+    $crc = [uint32]::MaxValue
+    foreach ($byte in $Data) {
+        $crc = $crc -bxor [uint32]$byte
+        for ($i = 0; $i -lt 8; $i++) {
+            if (($crc -band 1) -ne 0) {
+                $crc = ($crc -shr 1) -bxor [uint32]3988292384
+            } else {
+                $crc = $crc -shr 1
+            }
+        }
+    }
+
+    return ($crc -bxor [uint32]::MaxValue)
+}
+
 $out = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputPath)
 $outDir = Split-Path -Parent $out
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null
@@ -44,5 +62,22 @@ if ($RawBinPath -and (Test-Path -LiteralPath $RawBinPath)) {
     }
 }
 
-$crcScript = Join-Path $PSScriptRoot "crc32\AddCrc32ToBin.ps1"
-& $crcScript -InputPath $rawBin -OutputPath $out
+$bytes = [System.Collections.Generic.List[byte]]::new()
+$bytes.AddRange([System.IO.File]::ReadAllBytes($rawBin))
+
+while (($bytes.Count % 4) -ne 0) {
+    $bytes.Add(0xFF)
+}
+
+$payload = $bytes.ToArray()
+$crc = Get-Crc32 -Data $payload
+$crcBytes = [BitConverter]::GetBytes([uint32]$crc)
+$bytes.AddRange($crcBytes)
+
+[System.IO.File]::WriteAllBytes($out, $bytes.ToArray())
+
+"Raw binary : $rawBin"
+"FoE image  : $out"
+"Payload    : $($payload.Length) bytes"
+"CRC32      : 0x{0:X8}" -f $crc
+"Total size : $($bytes.Count) bytes"

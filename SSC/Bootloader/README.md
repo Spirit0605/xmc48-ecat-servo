@@ -6,8 +6,7 @@
 
 - `firmwareupdate_SSC.c/.h`：接收 FoE 固件数据，写入 backup 分区，执行 CRC32 校验，并写入固件长度 metadata 页。
 - `flashprog.c/.h`：XMC Flash 编程辅助模块，供固件升级流程写入和校验 flash 使用。
-- `GenerateFoEImage.ps1`：读取 IAR 生成的 raw binary，调用 CRC 脚本生成 FoE 下载文件。
-- `crc32/AddCrc32ToBin.ps1`：对 raw binary 执行 4 字节补齐，并在末尾追加 CRC32。
+- `FoE/GenerateFoEImage.ps1`：读取 IAR 生成的 raw binary，执行 4 字节补齐，计算并追加 CRC32，生成 FoE 下载文件。
 - `linker_script_IAP_reference.ld`：IAP Application 链接脚本参考，用于将应用放到 bootloader 区之后。
 
 SSC 生成侧的 BOOT/FoE 相关模块已经放在 `SSC/Src` 下，包括 `ecatfoe.*`、`foeappl.*`、`bootmode.*`，以及已加入 BOOT 状态支持的 `ecatslv.*`。
@@ -26,7 +25,7 @@ IAR 已配置为在 `Debug/Exe` 下生成 raw binary。这个 raw binary 是 FoE
 在工程根目录直接执行：
 
 ```powershell
-PowerShell -ExecutionPolicy Bypass -File .\SSC\Bootloader\GenerateFoEImage.ps1
+PowerShell -ExecutionPolicy Bypass -File .\SSC\Bootloader\FoE\GenerateFoEImage.ps1
 ```
 
 默认输出：
@@ -40,7 +39,7 @@ SSC\Bootloader\FoE\XMC4800ServoMotor_foe.bin
 脚本处理流程：
 
 1. 默认读取 `Debug\Exe\XMC4800ServoMotor.bin`。
-2. 调用 `SSC\Bootloader\crc32\AddCrc32ToBin.ps1`。
+2. 如果 raw binary 不存在，则尝试用 `ielftool` 从 ELF 生成临时 binary。
 3. 将 payload 长度补齐到 4 字节边界，补充值为 `0xFF`。
 4. 按 bootloader 使用的 CRC-32 模型计算 payload CRC。
 5. 将 CRC32 以 little-endian 形式追加到文件末尾。
