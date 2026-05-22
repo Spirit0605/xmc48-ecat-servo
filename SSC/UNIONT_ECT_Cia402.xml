@@ -15,7 +15,7 @@
 		</Groups>
 		<Devices>
 			<Device Physics="YY">
-				<Type ProductCode="#x00000000" RevisionNo="#x26050700">UNIONT_Cia402</Type>
+				<Type ProductCode="#x00000000" RevisionNo="#x26052200">UNIONT_Cia402</Type>
 				<Name>UNIONT_Cia402</Name>
 				<Info>
 					<StateMachine>
@@ -1574,7 +1574,7 @@
 									<SubItem>
 										<Name>Revision Number</Name>
 										<Info>
-											<DefaultData>26041001</DefaultData>
+											<DefaultData>26052200</DefaultData>
 										</Info>
 									</SubItem>
 									<SubItem>
@@ -2814,6 +2814,7 @@
 				<Sm DefaultSize="#x0C" StartAddress="#x1400" ControlByte="#x20" Enable="1">Inputs</Sm>
 				<Mailbox DataLinkLayer="true">
 					<CoE SdoInfo="true" PdoAssign="true" PdoConfig="true" CompleteAccess="false" SegmentedSdo="true" />
+					<FoE />
 				</Mailbox>
 				<Dc>
 					<OpMode>
@@ -2846,6 +2847,7 @@
 				<Eeprom>
 					<ByteSize>2048</ByteSize>
 					<ConfigData>003C0000FF0100000000</ConfigData>
+					<BootStrap>0010800080108000</BootStrap>
 				</Eeprom>
 				<ImageData16x14>424dd6020000000000003600000028000000100000000e0000000100180000000000a0020000c40e0000c40e00000000000000000000fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff4e0b9ecb03deabd69fdfbf7fffffffffffff6e6c7e8af42e6b251fbf4e6fffffffffffffaf2e3e5b14fe8af43f9edd8da981bea9900eb9a00dc9d25f0d39ee9c278db8f01e79700f5a000e8bf71ffffffffffffe8bf71f5a100f19e00e3b050dfa537e59600df9200e6b760f6e5c6f2dbafde9d24e29400ea9900eccb8cffffffffffffedca8aeb9a00ea9900e8bd6ef9eed8e69909e8be6ffffffffffffffffffffbf4e7e09a17e0a940fefdfafffffffffffffdfcf7dfa435df9c1dfdf9f1ffffffeac683fcf5e9ffffffffffffffffffffffffefd29cf6e7c9fffffffffffffffffffffffff4e1bcf0d6a6ffffffffffffe9c684fbf5e9ffffffffffffffffffffffffefd29df6e6c7fffffffffffffffffffffffff4e2bfefd5a3fffffff9eed9e59a0be7bd6efffffffffffffffffffbf5e8df9b1ae2aa41ffffffffffffffffffffffffe2a83cdd9918fcf8efdfa538e69700e39400f4e0baffffffffffffe5b65ceb9a00e29400e2ab43f3dfb7f3deb7e1a940e29400ea9900e7bd6cdb9a1fec9a00ef9c00f1d8a9ffffffffffffe1ac45f39f00ea9900dc9818eed098efd198db9716ea9900f19e00e4b254f5e3c2ebb040e8bf72fefcf8fffffffffffff8ebd3e9b249e8b75afbf5e9fffffffffffffbf4e7e8b758e9b149faf0deffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff</ImageData16x14>
 			</Device>

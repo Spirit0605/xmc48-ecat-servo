@@ -406,7 +406,7 @@ EWARM/settings
 # ---> IAR
 # Compiled binaries
 *.o
-*.bin
+# *.bin
 *.elf
 *.hex
 *.map

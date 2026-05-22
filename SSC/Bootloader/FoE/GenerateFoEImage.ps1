@@ -53,7 +53,7 @@ if ($RawBinPath -and (Test-Path -LiteralPath $RawBinPath)) {
     $rawBin = (Resolve-Path -LiteralPath $RawBinPath).Path
 } else {
     $elf = (Resolve-Path -LiteralPath $ElfPath).Path
-    $rawBin = [System.IO.Path]::ChangeExtension($out, ".app.bin")
+    $rawBin = [System.IO.Path]::ChangeExtension($out, ".raw.bin")
     $ielftool = Find-IelfTool -ExplicitPath $IelfToolPath
 
     & $ielftool --silent --bin $elf $rawBin
