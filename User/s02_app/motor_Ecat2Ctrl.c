@@ -124,10 +124,20 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
     }
 
 
-    if (Motor_IsTargetReached())
-        axis->Objects.objStatusWord |= STATUSWORD_TARGET_REACHED;
+    if(axis->Objects.objModesOfOperationDisplay == PROFILE_POSITION_MODE)
+    {
+        if(Motor_PpTargetReached0())
+            axis->Objects.objStatusWord |= STATUSWORD_TARGET_REACHED;
+        else
+            axis->Objects.objStatusWord &= ~STATUSWORD_TARGET_REACHED;
+    }
     else
-        axis->Objects.objStatusWord &= ~STATUSWORD_TARGET_REACHED;
+    {
+        if (Motor_IsTargetReached())
+            axis->Objects.objStatusWord |= STATUSWORD_TARGET_REACHED;
+        else
+            axis->Objects.objStatusWord &= ~STATUSWORD_TARGET_REACHED;
+    }
 
 }
 
