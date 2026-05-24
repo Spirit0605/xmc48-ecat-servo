@@ -322,6 +322,124 @@ void Motor_SetPpTarget(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_
 
 }
 
+typedef struct
+{
+  uint8_t active;
+  int32_t target_position;
+  uint32_t profile_velocity;
+  uint32_t profile_acc;
+  uint32_t profile_dec;
+  float plan_position_q19;
+  float plan_velocity_q19_tick;
+} motor_pp0_plan_t;
+
+static motor_pp0_plan_t Motor0_stcPpPlan0 = {0};
+
+static float Motor_PpAbsF(float value)
+{
+  return (value >= 0.0f) ? value : -value;
+}
+
+static float Motor_PpMinF(float a, float b)
+{
+  return (a < b) ? a : b;
+}
+
+static int32_t Motor_PpLimitProfileVelocity(uint32_t profile_velocity)
+{
+  int32_t limit = (profile_velocity > (uint32_t)ui_M0_i32SpdRpmMax) ?
+                  ui_M0_i32SpdRpmMax :
+                  (int32_t)profile_velocity;
+
+  return (limit < 0) ? 0 : limit;
+}
+
+// PP模式初版轨迹规划器：按6081/6083/6084生成中间位置目标，便于和旧Motor_SetPpTarget对比
+void Motor_SetPpTarget0(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_t acc, uint32_t dec)
+{
+  int32_t profile_velocity_limit = Motor_PpLimitProfileVelocity(ProfileVelocity);
+  uint8_t new_plan =
+    (Motor0_stcPpPlan0.active == 0) ||
+    (Set_CtrlMode != FOC_POS) ||
+    (Motor0_stcPpPlan0.target_position != TargetPosition) ||
+    (Motor0_stcPpPlan0.profile_velocity != ProfileVelocity) ||
+    (Motor0_stcPpPlan0.profile_acc != acc) ||
+    (Motor0_stcPpPlan0.profile_dec != dec);
+
+  Set_CtrlMode = FOC_POS;
+  Motor0_stcRunPar.u8ChangeSpeedEn = 1;
+  Motor0_stcRunPar.i32CmdSpdRpmMax = profile_velocity_limit;
+  Motor0_stcPidQ15_PosReg.i32_OutMax = profile_velocity_limit;
+  Motor0_stcPidQ15_PosReg.i32_OutMin = -profile_velocity_limit;
+  Motor0_stcPidQ15_PosReg.i32_IOutMax = profile_velocity_limit;
+  Motor0_stcPidQ15_PosReg.i32_IOutMin = -profile_velocity_limit;
+
+  if(new_plan)
+  {
+    Motor0_stcPpPlan0.active = 1;
+    Motor0_stcPpPlan0.target_position = TargetPosition;
+    Motor0_stcPpPlan0.profile_velocity = ProfileVelocity;
+    Motor0_stcPpPlan0.profile_acc = acc;
+    Motor0_stcPpPlan0.profile_dec = dec;
+    Motor0_stcPpPlan0.plan_position_q19 = (float)Motor0_stcAngleSensor.i32MechAngleValue;
+    Motor0_stcPpPlan0.plan_velocity_q19_tick = 0.0f;
+    Motor0_stcPidQ15_PosReg.i32_Pout = 0;
+    Motor0_stcPidQ15_PosReg.i32_Iout = 0;
+    Motor0_stcPidQ15_PosReg.i32_Out = 0;
+    Motor0_stcPidQ15_PosReg.i32_OutPre = 0;
+    Motor0_stcPidQ15_PosReg.i32QN_Iout = 0;
+  }
+
+  if((profile_velocity_limit == 0) || (acc == 0) || (dec == 0))
+  {
+    Motor0_stcPpPlan0.plan_velocity_q19_tick = 0.0f;
+    Set_MechPos = Motor0_stcPpPlan0.plan_position_q19 / 524288.0f;
+    return;
+  }
+
+  const float q19_per_rpm_tick = 524288.0f / 60000.0f;
+  const float q19_vel_max = (float)profile_velocity_limit * q19_per_rpm_tick;
+  const float q19_acc_tick = ((float)acc * 524288.0f) / 60000000.0f;
+  const float q19_dec_tick = ((float)dec * 524288.0f) / 60000000.0f;
+  float distance = (float)TargetPosition - Motor0_stcPpPlan0.plan_position_q19;
+  float abs_distance = Motor_PpAbsF(distance);
+
+  if(abs_distance <= 1.0f)
+  {
+    Motor0_stcPpPlan0.plan_position_q19 = (float)TargetPosition;
+    Motor0_stcPpPlan0.plan_velocity_q19_tick = 0.0f;
+  }
+  else
+  {
+    float stop_distance =
+      (Motor0_stcPpPlan0.plan_velocity_q19_tick * Motor0_stcPpPlan0.plan_velocity_q19_tick) /
+      (2.0f * q19_dec_tick);
+
+    if(abs_distance <= stop_distance)
+    {
+      Motor0_stcPpPlan0.plan_velocity_q19_tick -= q19_dec_tick;
+    }
+    else
+    {
+      Motor0_stcPpPlan0.plan_velocity_q19_tick += q19_acc_tick;
+    }
+
+    if(Motor0_stcPpPlan0.plan_velocity_q19_tick < 1.0f)
+    {
+      Motor0_stcPpPlan0.plan_velocity_q19_tick = 1.0f;
+    }
+    if(Motor0_stcPpPlan0.plan_velocity_q19_tick > q19_vel_max)
+    {
+      Motor0_stcPpPlan0.plan_velocity_q19_tick = q19_vel_max;
+    }
+
+    float step = Motor_PpMinF(Motor0_stcPpPlan0.plan_velocity_q19_tick, abs_distance);
+    Motor0_stcPpPlan0.plan_position_q19 += (distance >= 0.0f) ? step : -step;
+  }
+
+  Set_MechPos = Motor0_stcPpPlan0.plan_position_q19 / 524288.0f;
+}
+
 //PV模式下输入目标速度，单位rpm，正反转由正负号控制,输入加速度和减速度，单位rpm/s
 void Motor_SetPvTarget(int32_t TargetVelocity,int32_t acc,int32_t dec)
 {
