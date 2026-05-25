@@ -60,15 +60,15 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
 //            break;
 
         case PROFILE_POSITION_MODE:
-//            Motor_SetPpTarget(axis->Objects.objTargetPosition, 
-//                axis->Objects.objProfileVelocity, 
-//                axis->Objects.objProfileAcceleration, 
-//                axis->Objects.objProfileDeceleration);
-
-            Motor_SetPpTarget0(axis->Objects.objTargetPosition, 
+            Motor_SetPpTarget(axis->Objects.objTargetPosition, 
                 axis->Objects.objProfileVelocity, 
                 axis->Objects.objProfileAcceleration, 
                 axis->Objects.objProfileDeceleration);
+
+//            Motor_SetPpTarget0(axis->Objects.objTargetPosition, 
+//                axis->Objects.objProfileVelocity, 
+//                axis->Objects.objProfileAcceleration, 
+//                axis->Objects.objProfileDeceleration);
             break;
 
         // case VELOCITY_MODE:
