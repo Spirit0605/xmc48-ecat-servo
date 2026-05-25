@@ -334,7 +334,22 @@ typedef struct
   uint32_t profile_dec;
 } motor_pp0_plan_t;
 
+typedef struct
+{
+  uint8_t active;
+  int32_t target_position;
+  int32_t start_position;
+  int32_t total_distance;
+  int32_t direction;
+  uint32_t profile_velocity;
+  uint32_t profile_acc;
+  uint32_t profile_dec;
+  float plan_speed_rpm;
+  float peak_speed_rpm;
+} motor_pp1_plan_t;
+
 static motor_pp0_plan_t Motor0_stcPpPlan0 = {0};
+static motor_pp1_plan_t Motor0_stcPpPlan1 = {0};
 
 static int32_t Motor_PpAbsDiffI32(int32_t a, int32_t b)
 {
@@ -382,6 +397,37 @@ static int32_t Motor_PpSpeedLimitByDistance(uint32_t acc_rpm_s, int32_t distance
 static int32_t Motor_PpMinI32(int32_t a, int32_t b)
 {
   return (a < b) ? a : b;
+}
+
+static float Motor_PpCalcPeakSpeedRpm(int32_t distance_q19, int32_t profile_limit_rpm,
+                                      uint32_t acc_rpm_s, uint32_t dec_rpm_s)
+{
+  float distance_rev;
+  float profile_speed;
+  float full_speed_distance_rev;
+  float peak_speed;
+
+  if((distance_q19 <= 0) || (profile_limit_rpm <= 0) || (acc_rpm_s == 0) || (dec_rpm_s == 0))
+  {
+    return 0.0f;
+  }
+
+  distance_rev = (float)distance_q19 / 524288.0f;
+  profile_speed = (float)profile_limit_rpm;
+  full_speed_distance_rev =
+    (profile_speed * profile_speed) / (120.0f * (float)acc_rpm_s) +
+    (profile_speed * profile_speed) / (120.0f * (float)dec_rpm_s);
+
+  if(distance_rev > full_speed_distance_rev)
+  {
+    return profile_speed;
+  }
+
+  peak_speed = Motor_PpSqrtF(distance_rev * 120.0f *
+               (float)acc_rpm_s * (float)dec_rpm_s /
+               ((float)acc_rpm_s + (float)dec_rpm_s));
+
+  return (peak_speed > profile_speed) ? profile_speed : peak_speed;
 }
 
 static void Motor_PpApplySpeedLimit(int32_t speed_limit_rpm)
@@ -440,6 +486,92 @@ static void Motor_PpResetPositionPid(void)
   Motor0_stcPidQ15_PosReg.i32QN_Iout = 0;
 }
 
+static void Motor_PpClearPositionIntegral(void)
+{
+  Motor0_stcPidQ15_PosReg.i32_Iout = 0;
+  Motor0_stcPidQ15_PosReg.i32QN_Iout = 0;
+}
+
+static void Motor_Pp1UpdateSpeed(int32_t actual_position)
+{
+  int32_t remain_distance = Motor_PpAbsDiffI32(Motor0_stcPpPlan1.target_position, actual_position);
+  float stop_distance_q19;
+  float acc_step_rpm;
+  float dec_step_rpm;
+
+  if(remain_distance <= 500)
+  {
+    Motor0_stcPpPlan1.plan_speed_rpm = 0.0f;
+    return;
+  }
+
+  stop_distance_q19 =
+    ((Motor0_stcPpPlan1.plan_speed_rpm * Motor0_stcPpPlan1.plan_speed_rpm) /
+    (120.0f * (float)Motor0_stcPpPlan1.profile_dec)) * 524288.0f;
+
+  acc_step_rpm = (float)Motor0_stcPpPlan1.profile_acc / 1000.0f;
+  dec_step_rpm = (float)Motor0_stcPpPlan1.profile_dec / 1000.0f;
+
+  if((float)remain_distance <= (stop_distance_q19 + 500.0f))
+  {
+    Motor0_stcPpPlan1.plan_speed_rpm -= dec_step_rpm;
+  }
+  else
+  {
+    Motor0_stcPpPlan1.plan_speed_rpm += acc_step_rpm;
+  }
+
+  if(Motor0_stcPpPlan1.plan_speed_rpm > Motor0_stcPpPlan1.peak_speed_rpm)
+  {
+    Motor0_stcPpPlan1.plan_speed_rpm = Motor0_stcPpPlan1.peak_speed_rpm;
+  }
+  else if(Motor0_stcPpPlan1.plan_speed_rpm < 0.0f)
+  {
+    Motor0_stcPpPlan1.plan_speed_rpm = 0.0f;
+  }
+}
+
+static int32_t Motor_Pp1CalcVirtualTarget(int32_t actual_position)
+{
+  int32_t speed_cmd_rpm = (int32_t)((float)Motor0_stcPpPlan1.direction * Motor0_stcPpPlan1.plan_speed_rpm);
+  int32_t kp = Motor0_stcPidQ15_PosReg.i32QN_Kp;
+  int64_t pos_error_q15;
+  int64_t virtual_target;
+
+  if((Motor0_stcPpPlan1.plan_speed_rpm <= 0.0f) || (kp <= 0))
+  {
+    return Motor0_stcPpPlan1.target_position;
+  }
+
+  pos_error_q15 = ((int64_t)speed_cmd_rpm * 32768LL) / (int64_t)kp;
+  virtual_target = (int64_t)actual_position + (pos_error_q15 * 16LL);
+
+  if(Motor0_stcPpPlan1.direction > 0)
+  {
+    if(virtual_target > Motor0_stcPpPlan1.target_position)
+    {
+      virtual_target = Motor0_stcPpPlan1.target_position;
+    }
+    if(virtual_target < actual_position)
+    {
+      virtual_target = actual_position;
+    }
+  }
+  else
+  {
+    if(virtual_target < Motor0_stcPpPlan1.target_position)
+    {
+      virtual_target = Motor0_stcPpPlan1.target_position;
+    }
+    if(virtual_target > actual_position)
+    {
+      virtual_target = actual_position;
+    }
+  }
+
+  return (int32_t)virtual_target;
+}
+
 // PP模式实验版：目标位置直接给位置环，按6081/6083/6084动态限制位置环输出速度
 void Motor_SetPpTarget0(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_t acc, uint32_t dec)
 {
@@ -485,6 +617,58 @@ void Motor_SetPpTarget0(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
 uint8_t Motor_PpTargetReached0(void)
 {
   return Motor0_stcPpPlan0.target_reached;
+}
+
+// PP模式实验版1：规划速度，再反推位置环虚拟目标位置，使位置环输出接近规划速度
+void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_t acc, uint32_t dec)
+{
+  int32_t actual_position = Motor0_stcAngleSensor.i32MechAngleValue;
+  int32_t profile_velocity_limit = Motor_PpLimitProfileVelocity(ProfileVelocity);
+  int32_t virtual_target;
+  uint8_t new_plan =
+    (Motor0_stcPpPlan1.active == 0) ||
+    (Set_CtrlMode != FOC_POS) ||
+    (Motor0_stcPpPlan1.target_position != TargetPosition) ||
+    (Motor0_stcPpPlan1.profile_velocity != ProfileVelocity) ||
+    (Motor0_stcPpPlan1.profile_acc != acc) ||
+    (Motor0_stcPpPlan1.profile_dec != dec);
+
+  Set_CtrlMode = FOC_POS;
+  Set_Spd = 0;
+  Motor0_stcRunPar.u8ChangeSpeedEn = 0;
+  Motor0_stcRunPar.i32Q22_TargetWmIncTs = Q22(((float)acc / 60.0f) / 1000.0f);
+  Motor0_stcRunPar.i32Q22_TargetWmDecTs = Q22(((float)dec / 60.0f) / 1000.0f);
+  Motor_PpApplySpeedLimit(profile_velocity_limit);
+
+  if(new_plan)
+  {
+    Motor0_stcPpPlan1.active = 1;
+    Motor0_stcPpPlan1.target_position = TargetPosition;
+    Motor0_stcPpPlan1.start_position = actual_position;
+    Motor0_stcPpPlan1.total_distance = Motor_PpAbsDiffI32(TargetPosition, actual_position);
+    Motor0_stcPpPlan1.direction = (TargetPosition >= actual_position) ? 1 : -1;
+    Motor0_stcPpPlan1.profile_velocity = ProfileVelocity;
+    Motor0_stcPpPlan1.profile_acc = acc;
+    Motor0_stcPpPlan1.profile_dec = dec;
+    Motor0_stcPpPlan1.plan_speed_rpm = 0.0f;
+    Motor0_stcPpPlan1.peak_speed_rpm =
+      Motor_PpCalcPeakSpeedRpm(Motor0_stcPpPlan1.total_distance, profile_velocity_limit, acc, dec);
+    Motor_PpResetPositionPid();
+  }
+
+  if((profile_velocity_limit == 0) || (acc == 0) || (dec == 0) ||
+     (Motor_PpAbsDiffI32(TargetPosition, actual_position) <= 500))
+  {
+    Motor0_stcPpPlan1.plan_speed_rpm = 0.0f;
+    Set_MechPos = (float)TargetPosition / 524288.0f;
+    Motor_PpApplySpeedLimit(0);
+    return;
+  }
+
+  Motor_Pp1UpdateSpeed(actual_position);
+  virtual_target = Motor_Pp1CalcVirtualTarget(actual_position);
+  Set_MechPos = (float)virtual_target / 524288.0f;
+  Motor_PpClearPositionIntegral();
 }
 
 //PV模式下输入目标速度，单位rpm，正反转由正负号控制,输入加速度和减速度，单位rpm/s
