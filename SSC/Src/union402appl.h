@@ -1,0 +1,79 @@
+/*
+* UNIONTEC manufacturer specific CiA402 objects.
+*/
+
+#ifndef _UNION402APPL_H_
+#define _UNION402APPL_H_
+
+#include "objdef.h"
+
+#define UNION402_STR_SERIAL_LEN            16
+#define UNION402_STR_ALIAS_LEN             16
+#define UNION402_STR_HW_VERSION_LEN        8
+#define UNION402_STR_PRODUCT_MODEL_LEN     15
+#define UNION402_STR_FW_VERSION_LEN        12
+#define UNION402_STR_PARAMETER_VERSION_LEN 12
+#define UNION402_STR_EEPROM_VERSION_LEN    8
+#define UNION402_STR_PROTOCOL_VERSION_LEN  8
+#define UNION402_STR_BUILD_DATE_LEN        12
+#define UNION402_STR_BUILD_TIME_LEN        10
+
+#define UNION402_SERIAL_DEFAULT            "0000000000000000"
+#define UNION402_ALIAS_DEFAULT             "UNIONT_Cia402"
+#define UNION402_HW_VERSION_DEFAULT        "1.0.0.0"
+#define UNION402_PRODUCT_MODEL_DEFAULT     "UNIONDrive-30NM"
+#define UNION402_FW_VERSION1_DEFAULT       "0x26052200"
+#define UNION402_FW_VERSION2_DEFAULT       "0.3.3.3"
+#define UNION402_PARAMETER_VERSION_DEFAULT "0.0.0.0"
+#define UNION402_EEPROM_VERSION_DEFAULT    "1.0.0.0"
+#define UNION402_PROTOCOL_VERSION_DEFAULT  "1.0.0.0"
+
+/** \brief 0x2000 (Vendor Device Information) data structure*/
+typedef struct OBJ_STRUCT_PACKED_START {
+   UINT16   u16SubIndex0; /**< \brief SubIndex0*/
+   CHAR     acSerialNumber[UNION402_STR_SERIAL_LEN]; /**< \brief Serial number*/
+   CHAR     acDeviceAlias[UNION402_STR_ALIAS_LEN]; /**< \brief Device alias*/
+   CHAR     acHardwareVersion[UNION402_STR_HW_VERSION_LEN]; /**< \brief Hardware version*/
+   CHAR     acProductModel[UNION402_STR_PRODUCT_MODEL_LEN]; /**< \brief Product model*/
+   CHAR     acFirmwareVersion1[UNION402_STR_FW_VERSION_LEN]; /**< \brief Firmware version 1*/
+   CHAR     acFirmwareVersion2[UNION402_STR_FW_VERSION_LEN]; /**< \brief Firmware version 2*/
+   CHAR     acParameterVersion[UNION402_STR_PARAMETER_VERSION_LEN]; /**< \brief Parameter version*/
+   CHAR     acEepromVersion[UNION402_STR_EEPROM_VERSION_LEN]; /**< \brief EEPROM version*/
+   CHAR     acProtocolVersion[UNION402_STR_PROTOCOL_VERSION_LEN]; /**< \brief Communication protocol version*/
+   CHAR     acFirmwareBuildDate[UNION402_STR_BUILD_DATE_LEN]; /**< \brief Firmware build date*/
+   CHAR     acFirmwareBuildTime[UNION402_STR_BUILD_TIME_LEN]; /**< \brief Firmware build time*/
+} OBJ_STRUCT_PACKED_END
+TOBJ2000;
+
+#ifdef _CiA402_
+OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x2000[] = {
+   {DEFTYPE_UNSIGNED8, 0x08, ACCESS_READ},
+   {DEFTYPE_VISIBLESTRING, BYTE2BIT(UNION402_STR_SERIAL_LEN), ACCESS_READ},
+   {DEFTYPE_VISIBLESTRING, BYTE2BIT(UNION402_STR_ALIAS_LEN), ACCESS_READ},
+   {DEFTYPE_VISIBLESTRING, BYTE2BIT(UNION402_STR_HW_VERSION_LEN), ACCESS_READ},
+   {DEFTYPE_VISIBLESTRING, BYTE2BIT(UNION402_STR_PRODUCT_MODEL_LEN), ACCESS_READ},
+   {DEFTYPE_VISIBLESTRING, BYTE2BIT(UNION402_STR_FW_VERSION_LEN), ACCESS_READ},
+   {DEFTYPE_VISIBLESTRING, BYTE2BIT(UNION402_STR_FW_VERSION_LEN), ACCESS_READ},
+   {DEFTYPE_VISIBLESTRING, BYTE2BIT(UNION402_STR_PARAMETER_VERSION_LEN), ACCESS_READ},
+   {DEFTYPE_VISIBLESTRING, BYTE2BIT(UNION402_STR_EEPROM_VERSION_LEN), ACCESS_READ},
+   {DEFTYPE_VISIBLESTRING, BYTE2BIT(UNION402_STR_PROTOCOL_VERSION_LEN), ACCESS_READ},
+   {DEFTYPE_VISIBLESTRING, BYTE2BIT(UNION402_STR_BUILD_DATE_LEN), ACCESS_READ},
+   {DEFTYPE_VISIBLESTRING, BYTE2BIT(UNION402_STR_BUILD_TIME_LEN), ACCESS_READ}};
+
+OBJCONST UCHAR OBJMEM aName0x2000[] =
+   "Vendor Device Information\000"
+   "Serial number\000"
+   "Device alias\000"
+   "Hardware version\000"
+   "Product model\000"
+   "Firmware version 1\000"
+   "Firmware version 2\000"
+   "Parameter version\000"
+   "EEPROM version\000"
+   "Communication protocol version\000"
+   "Firmware build date\000"
+   "Firmware build time\000"
+   "\377";
+#endif
+
+#endif //_UNION402APPL_H_
