@@ -628,7 +628,6 @@ typedef struct OBJ_STRUCT_PACKED_START
 		INT32 objPosDemand; /**< \brief Pos Demand (0x60FC)*/
     INT32 objTargetVelocity; /**< \brief Target Velocity (0x60FF)*/
     UINT32 objSupportedDriveModes; /**< \brief Supported Drive Modes (0x6502)*/
-    TOBJ2000 sVendorDeviceInfo; /**< \brief Vendor Device Information (0x2000)*/
 }OBJ_STRUCT_PACKED_END
 CiA402Objects;
 
@@ -1256,19 +1255,7 @@ CIA402_DEFAULT_QUICK_STOP_DECELERATION,/*(UINT32) QuickStopDeclaration 0x6085*/
 {2,1,-3},/*TOBJ60C2 Interpolation Time Period*/
 0x0,/*(INT32) Target Velocity    0x60FC*/
 0x0,/*(INT32) Target Velocity    0x60FF*/
-CIA402_SUPPORTED_DRIVE_MODES_DEFAULT,/*(UINT32) Supported Drive Modes 0x6502*/
-{11,
- UNION402_SERIAL_DEFAULT,
- UNION402_ALIAS_DEFAULT,
- UNION402_HW_VERSION_DEFAULT,
- UNION402_PRODUCT_MODEL_DEFAULT,
- UNION402_FW_VERSION1_DEFAULT,
- UNION402_FW_VERSION2_DEFAULT,
- UNION402_PARAMETER_VERSION_DEFAULT,
- UNION402_EEPROM_VERSION_DEFAULT,
- UNION402_PROTOCOL_VERSION_DEFAULT,
- __DATE__,
- __TIME__}/*TOBJ2000 Vendor Device Information*/
+CIA402_SUPPORTED_DRIVE_MODES_DEFAULT/*(UINT32) Supported Drive Modes 0x6502*/
 }
 #endif
 ;
@@ -1285,7 +1272,7 @@ PROTO TOBJECT    OBJMEM ApplicationObjDic[]
    /* Object 0x1C13 */
    {NULL,NULL, 0x1C13, {DEFTYPE_UNSIGNED16, MAX_AXES | (OBJCODE_ARR << 8)}, asPDOAssignEntryDesc, aName0x1C13, &sTxPDOassign, NULL, NULL, 0x0000 },
    /* Object 0x2000 */
-   {NULL,NULL, 0x2000, {DEFTYPE_RECORD, 11 | (OBJCODE_REC << 8)}, asEntryDesc0x2000, aName0x2000, &DefCiA402ObjectValues.sVendorDeviceInfo, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x2000, {DEFTYPE_RECORD, 11 | (OBJCODE_REC << 8)}, asEntryDesc0x2000, aName0x2000, &sVendorDeviceInfo, NULL, NULL, 0x0000 },
     /* Object 0xF000 */
    {NULL,NULL,   0xF000, {DEFTYPE_RECORD, 2 | (OBJCODE_REC << 8)}, asEntryDesc0xF000, aName0xF000, &sModulardeviceprofile, NULL, NULL, 0x0000 },
     /* Object 0xF010 */

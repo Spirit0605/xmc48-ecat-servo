@@ -4,30 +4,30 @@
 
 ## Debug 观察入口
 
-当前上位机看到的 `0x2000 Vendor Device Information` 数据存放在 [cia402appl.h](./cia402appl.h) 的 `CiA402Objects` 结构体成员中：
+当前上位机看到的 `0x2000 Vendor Device Information` 来自 [union402appl.h](./union402appl.h) 中的全局变量：
 
 ```c
 TOBJ2000 sVendorDeviceInfo;
 ```
 
-SDO 对象字典当前指向 `DefCiA402ObjectValues.sVendorDeviceInfo`，因此在 XMC / IAR debug 时，可直接在 Watch 窗口观察或临时修改：
+在 XMC / IAR debug 时，可直接在 Watch 窗口观察或临时修改：
 
 ```c
-DefCiA402ObjectValues.sVendorDeviceInfo
-DefCiA402ObjectValues.sVendorDeviceInfo.acSerialNumber
-DefCiA402ObjectValues.sVendorDeviceInfo.acDeviceAlias
-DefCiA402ObjectValues.sVendorDeviceInfo.acHardwareVersion
-DefCiA402ObjectValues.sVendorDeviceInfo.acProductModel
-DefCiA402ObjectValues.sVendorDeviceInfo.acFirmwareVersion1
-DefCiA402ObjectValues.sVendorDeviceInfo.acFirmwareVersion2
-DefCiA402ObjectValues.sVendorDeviceInfo.acParameterVersion
-DefCiA402ObjectValues.sVendorDeviceInfo.acEepromVersion
-DefCiA402ObjectValues.sVendorDeviceInfo.acProtocolVersion
-DefCiA402ObjectValues.sVendorDeviceInfo.acFirmwareBuildDate
-DefCiA402ObjectValues.sVendorDeviceInfo.acFirmwareBuildTime
+sVendorDeviceInfo
+sVendorDeviceInfo.acSerialNumber
+sVendorDeviceInfo.acDeviceAlias
+sVendorDeviceInfo.acHardwareVersion
+sVendorDeviceInfo.acProductModel
+sVendorDeviceInfo.acFirmwareVersion1
+sVendorDeviceInfo.acFirmwareVersion2
+sVendorDeviceInfo.acParameterVersion
+sVendorDeviceInfo.acEepromVersion
+sVendorDeviceInfo.acProtocolVersion
+sVendorDeviceInfo.acFirmwareBuildDate
+sVendorDeviceInfo.acFirmwareBuildTime
 ```
 
-这些字段是 RAM 中的对象值。当前 `0x2000` 在 SDO 中定义为只读，所以上位机不能通过 SDO 写入；debug 中修改只影响本次运行，断电或复位后会回到 `UNION402_*_DEFAULT` 默认值。若以后需要永久保存，应从 EEPROM/Flash/出厂配置读取后再填充 `DefCiA402ObjectValues.sVendorDeviceInfo`。
+这些字段是 RAM 中的对象值。当前 `0x2000` 在 SDO 中定义为只读，所以上位机不能通过 SDO 写入；debug 中修改只影响本次运行，断电或复位后会回到 `UNION402_*_DEFAULT` 默认值。若以后需要永久保存，应从 EEPROM/Flash/出厂配置读取后再填充 `sVendorDeviceInfo`。
 
 `0x2000` 的对象描述在 [union402appl.h](./union402appl.h) 中：
 
@@ -35,12 +35,13 @@ DefCiA402ObjectValues.sVendorDeviceInfo.acFirmwareBuildTime
 TOBJ2000
 asEntryDesc0x2000
 aName0x2000
+sVendorDeviceInfo
 ```
 
 对象字典入口在 [cia402appl.h](./cia402appl.h) 的 `ApplicationObjDic[]` 中：
 
 ```c
-{NULL,NULL, 0x2000, {DEFTYPE_RECORD, 11 | (OBJCODE_REC << 8)}, asEntryDesc0x2000, aName0x2000, &DefCiA402ObjectValues.sVendorDeviceInfo, NULL, NULL, 0x0000 },
+{NULL,NULL, 0x2000, {DEFTYPE_RECORD, 11 | (OBJCODE_REC << 8)}, asEntryDesc0x2000, aName0x2000, &sVendorDeviceInfo, NULL, NULL, 0x0000 },
 ```
 
 ## 添加 Vendor 对象步骤
@@ -51,7 +52,7 @@ aName0x2000
 2. 在 `TOBJ2000` 中按子索引顺序增加字段。
 3. 在 `asEntryDesc0x2000[]` 中增加对应的类型、bit 长度和访问权限。
 4. 在 `aName0x2000[]` 中增加子项名称。
-5. 在 `DefCiA402ObjectValues.sVendorDeviceInfo` 初始化列表中增加默认值，并更新 `u16SubIndex0`。
+5. 在 `sVendorDeviceInfo` 初始化列表中增加默认值，并更新 `u16SubIndex0`。
 6. 在 [cia402appl.h](./cia402appl.h) 的 `ApplicationObjDic[]` 中更新 `0x2000` 的最大子索引数量。
 7. 同步修改 ESI XML：更新 `DT2000` 的 `BitSize`、各 `SubItem` 的 `BitOffs`、`0x2000` 对象的 `BitSize`、`SubIndex 000` 默认值和新增子项默认值。
 8. 重新编译固件，重新导入 ESI，在上位机中通过 SDO 读取验证。
@@ -83,18 +84,18 @@ aName0x2000
 
 | 索引 | 子索引 | 名称 | 访问 | 当前来源 |
 |---|---:|---|---|---|
-| `0x2000` | `0x00` | Vendor Device Information 子项数量 | RO | `DefCiA402ObjectValues.sVendorDeviceInfo.u16SubIndex0` |
-| `0x2000` | `0x01` | Serial number | RO | `DefCiA402ObjectValues.sVendorDeviceInfo.acSerialNumber` |
-| `0x2000` | `0x02` | Device alias | RO | `DefCiA402ObjectValues.sVendorDeviceInfo.acDeviceAlias` |
-| `0x2000` | `0x03` | Hardware version | RO | `DefCiA402ObjectValues.sVendorDeviceInfo.acHardwareVersion` |
-| `0x2000` | `0x04` | Product model | RO | `DefCiA402ObjectValues.sVendorDeviceInfo.acProductModel` |
-| `0x2000` | `0x05` | Firmware version 1 | RO | `DefCiA402ObjectValues.sVendorDeviceInfo.acFirmwareVersion1` |
-| `0x2000` | `0x06` | Firmware version 2 | RO | `DefCiA402ObjectValues.sVendorDeviceInfo.acFirmwareVersion2` |
-| `0x2000` | `0x07` | Parameter version | RO | `DefCiA402ObjectValues.sVendorDeviceInfo.acParameterVersion` |
-| `0x2000` | `0x08` | EEPROM version | RO | `DefCiA402ObjectValues.sVendorDeviceInfo.acEepromVersion` |
-| `0x2000` | `0x09` | Communication protocol version | RO | `DefCiA402ObjectValues.sVendorDeviceInfo.acProtocolVersion` |
-| `0x2000` | `0x0A` | Firmware build date | RO | `DefCiA402ObjectValues.sVendorDeviceInfo.acFirmwareBuildDate` |
-| `0x2000` | `0x0B` | Firmware build time | RO | `DefCiA402ObjectValues.sVendorDeviceInfo.acFirmwareBuildTime` |
+| `0x2000` | `0x00` | Vendor Device Information 子项数量 | RO | `sVendorDeviceInfo.u16SubIndex0` |
+| `0x2000` | `0x01` | Serial number | RO | `sVendorDeviceInfo.acSerialNumber` |
+| `0x2000` | `0x02` | Device alias | RO | `sVendorDeviceInfo.acDeviceAlias` |
+| `0x2000` | `0x03` | Hardware version | RO | `sVendorDeviceInfo.acHardwareVersion` |
+| `0x2000` | `0x04` | Product model | RO | `sVendorDeviceInfo.acProductModel` |
+| `0x2000` | `0x05` | Firmware version 1 | RO | `sVendorDeviceInfo.acFirmwareVersion1` |
+| `0x2000` | `0x06` | Firmware version 2 | RO | `sVendorDeviceInfo.acFirmwareVersion2` |
+| `0x2000` | `0x07` | Parameter version | RO | `sVendorDeviceInfo.acParameterVersion` |
+| `0x2000` | `0x08` | EEPROM version | RO | `sVendorDeviceInfo.acEepromVersion` |
+| `0x2000` | `0x09` | Communication protocol version | RO | `sVendorDeviceInfo.acProtocolVersion` |
+| `0x2000` | `0x0A` | Firmware build date | RO | `sVendorDeviceInfo.acFirmwareBuildDate` |
+| `0x2000` | `0x0B` | Firmware build time | RO | `sVendorDeviceInfo.acFirmwareBuildTime` |
 
 ## 后续建议添加对象清单
 
