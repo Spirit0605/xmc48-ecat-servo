@@ -105,6 +105,7 @@ main.pbi: \
   C:\Program\ Files\ (x86)\IAR\ Systems\Embedded\ Workbench\ 8.3\arm\inc\c\assert.h \
   C:\Program\ Files\ (x86)\IAR\ Systems\Embedded\ Workbench\ 8.3\arm\inc\c\stdio.h \
   C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3.3\User\define.h \
+  C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3.3\SSC\Src\union402appl.h \
   C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3.3\Libraries\CMSIS\Infineon\XMC4800_series\Include\system_XMC4800.h \
   C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3.3\Libraries\CMSIS\Include\mpu_armv7.h \
   C:\Program\ Files\ (x86)\IAR\ Systems\Embedded\ Workbench\ 8.3\arm\inc\c\iccarm_builtin.h \
