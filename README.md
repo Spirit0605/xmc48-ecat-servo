@@ -138,82 +138,87 @@
 
 #### 主循环：
 
-1. 调用 `MainLoop()` 处理 EtherCAT SSC 主循环。
-2. 通过 1 ms systick 触发 `Timer0_Event()`。
-3. 执行 `Motor0_PosSetCmd()`、`Motor0_SpdSetCmd()`。
-4. 根据 `Motor0_stcRunPar.u8Status` 执行 `Motor0_Start()` 或 `Motor0_Stop()`。
-5. 保护、故障、调试采样等逻辑在应用层和中断中配合完成。
+1. 每轮循环先调用 `MainLoop()`，处理 EtherCAT SSC 协议栈、邮箱、状态机和周期数据交换。
+2. 检查 `FWUPDATE_GetDownloadFinished()`，如果 FoE 固件下载已经完成，则调用 `FirmwareUpdate_ResetToBootloader()` 复位并进入 Bootloader 处理固件迁移。
+3. 当前软件看门狗未启用，`WATCHDOG_Start()` 和 `Watchdog_Handler()` 处于注释状态；主循环中保留的 `WATCHDOG_Service()` 逻辑通常不会被触发。ClassB/IEC60730 当前总开关也为 `FALSE`。
+4. `SysTickTimer_Handler()` 每 1 ms 置位 `Systick1msFlag`，主循环检测到该标志后清零，并执行后台 ADC 读取、`Timer0_Event()`、位置/速度命令下发和电机启停状态机。
+5. `Timer0_Event()` 内部按 1 ms、5 ms、50 ms 节拍执行低优先级任务，包括速度环 1 ms 任务、速度滤波、停机计时、母线电压保护、上电校零、过流/缺相清除、功率故障清除、LED 告警和温度保护等。
+6. 主循环每个 1 ms 周期还会调用 `Motor0_PosSetCmd()`、`Motor0_SpdSetCmd()` 和 `Motor0_SetRunMode()`；其中 `Motor0_SetRunMode()` 负责当前运行模式任务，例如上电校零或后续运行模式处理。
+7. 如果 `Motor0_stcRunPar.u8Status` 为 `MOTOR_INIT`，主循环调用 `Motor0_Start()`；如果为 `MOTOR_STOPPING`，主循环调用 `Motor0_Stop()`；其他状态保持当前运行状态。
 
 ```mermaid
-graph TD
-    A["启动"] --> B["DAVE_Init<br/>硬件初始化"]
-    B --> C["PWM_M0_TimerInit<br/>Motor0_InitPar"]
-    C --> D["使能中断<br/>启动系统滴答定时器"]
-    D --> E["启动PWM"]
-    E --> F["主循环 while1"]
-    
-    F --> G{"Systick1msFlag<br/>== 1?"}
-    G -->|是| H["Systick1msFlag = 0"]
-    G -->|否| G
-    
-    H --> I["1ms定时器事件<br/>Timer0_Event"]
-    I --> J["ADC后台通道读取"]
-    J --> K["电机速度命令设置<br/>Motor0_SpdSetCmd"]
-    K --> L{"电机状态<br/>== MOTOR_INIT?"}
-    
-    L -->|是| M["电机启动程序"]
-    L -->|否| N{"电机状态<br/>== MOTOR_STOPPING?"}
-    
-    N -->|是| O["电机停止程序"]
-    N -->|否| P["保持运行"]
-    
-    M --> Q{"testMT6816<br/>== 1?"}
-    O --> Q
-    P --> Q
-    
-    Q -->|是| R["读取MT6816<br/>角度传感器"]
-    Q -->|否| S["Class B<br/>自诊断测试"]
-    
-    R --> S
-    S --> F
-    
-    style F fill:#ff9999
-    style I fill:#99ccff
-    style M fill:#99ff99
-    style O fill:#99ff99
+flowchart TD
+    A["上电复位"] --> B["DAVE_Init<br/>初始化 DAVE APP 和外设"]
+    B --> C["CiA402_Init<br/>初始化 CiA402 轴对象"]
+    C --> D["APPL_GenerateMapping<br/>生成当前 PDO 输入/输出长度"]
+    D --> E{"DAVE_Init<br/>是否成功?"}
+    E -->|否| Z["停在错误 while"]
+    E -->|是| F["关中断<br/>PWM_M0_TimerInit<br/>Motor0_InitPar"]
+    F --> G["使能 PWM/Trap 中断<br/>再开全局中断"]
+    G --> H["启动 1ms SYSTIMER<br/>启动 CCU8 PWM"]
+    H --> I["初始化 MU200/MU128 角度传感器<br/>ProbeScope 当前关闭"]
+    I --> J["主循环 while(1)"]
+
+    J --> K["MainLoop<br/>处理 EtherCAT SSC"]
+    K --> L{"FoE 下载完成?"}
+    L -->|是| M["FirmwareUpdate_ResetToBootloader<br/>复位进入 Bootloader"]
+    L -->|否| N["看门狗当前未启用<br/>ClassB 当前关闭"]
+    N --> O{"Systick1msFlag == 1?"}
+    O -->|否| J
+    O -->|是| P["清 Systick1msFlag<br/>100ms 空闲事件计数"]
+    P --> Q["ADC_M0_ReadBackGroundChannel<br/>读取后台 ADC"]
+    Q --> R["Timer0_Event<br/>执行 1ms/5ms/50ms 低优先级任务"]
+    R --> S["Motor0_PosSetCmd<br/>Motor0_SpdSetCmd"]
+    S --> T{"Motor0_stcRunPar.u8Status"}
+    T -->|MOTOR_INIT| U["Motor0_Start"]
+    T -->|MOTOR_STOPPING| V["Motor0_Stop"]
+    T -->|其它| W["保持当前状态"]
+    U --> X["Motor0_SetRunMode<br/>执行上电校零/运行模式任务"]
+    V --> X
+    W --> X
+    X --> Y["返回主循环"]
+    Y --> J
+
+    style J fill:#ff9999
+    style R fill:#99ccff
+    style U fill:#99ff99
+    style V fill:#99ff99
 ```
 
 #### PWM中断：
 入口文件为`User/s03_user/isr.c`
 
+当前 `FocTimeCost` 用于粗略观察 FOC 控制中断耗时。代码在中断末尾读取 `PWM_CCU8_M0_Trigger` 的当前计数值，并记录运行期间观察到的最大值：
+
+```c
+FocTimeCostTemp = XMC_CCU8_SLICE_GetTimerValue(PWM_CCU8_M0_Trigger.ccu8_slice_ptr);
+if(FocTimeCost < FocTimeCostTemp) FocTimeCost = FocTimeCostTemp;
+```
+
+当前 XMC4800 配置下 `PWM_FREQUENCY_Hz = 72000000`，因此可按以下方式粗略换算：
+
+```text
+耗时(s)  = FocTimeCost / 72000000
+耗时(us) = FocTimeCost / 72
+```
+
+注意：该值是读取 CCU8 触发定时器当前计数得到的估算值，更接近“从该 CCU8 周期起点到当前代码位置的计数”，不一定严格等于 ISR 入口到出口耗时。如果需要精确测量 FOC ISR 自身耗时，应在中断入口和出口分别读取计数做差，或通过 GPIO 翻转后用示波器测量。
+
 
 ```mermaid
-graph TD
-    A["ISR_Motor0MainCtrlHandler<br/>20kHz触发"] --> B["SPI读取角度<br/>MU128/MU200"]
-    
-    B --> C{"SPI空闲?"}
-    C -->|是| D["SPI_MASTER_Transfer<br/>传输4字节"]
-    C -->|否| E["跳过SPI"]
-    
-    D --> E
-    E --> F["ADC_M0_ReadCurrentAd<br/>读取相电流"]
-    
-    F --> G["Motor0_CtrlProcess<br/>FOC控制核心"]
-    G --> H["FOC算法执行<br/>-坐标变换<br/>-PI调节<br/>-SVPWM"]
-    
-    H --> I{"Class B<br/>自诊断?"}
-    I -->|是| J["IEC60730_IntCntPro<br/>中断计数"]
-    I -->|是| K["IEC60730_bist_test<br/>BIST测试"]
-    I -->|否| L["计算FOC时间"]
-    
-    J --> L
-    K --> L
-    L --> M["ProbeScope_Sampling<br/>示波器采样（不用）"]
-    M --> N["返回"]
-    
+flowchart TD
+    A["ISR_Motor0MainCtrlHandler<br/>PWM 控制中断触发"] --> B["ADC_M0_ReadCurrentAd<br/>按当前扇区读取相电流"]
+    B --> C["Motor0_SetCtrlMode<br/>更新电机控制状态"]
+    C --> D["Motor0_CtrlProcess<br/>执行 FOC 控制核心"]
+    D --> E["电流环/速度环/位置环相关处理<br/>坐标变换、PI 调节、SVPWM 输出"]
+    E --> F["ClassB 当前关闭<br/>IEC60730 检查不参与编译"]
+    F --> G["记录 FOC 最大耗时<br/>FocTimeCost"]
+    G --> H["ProbeScope 当前关闭<br/>不执行 ProbeScope_Sampling"]
+    H --> I["返回"]
+
     style A fill:#ff6666
-    style G fill:#ffcc99
-    style H fill:#ffcc99
+    style D fill:#ffcc99
+    style E fill:#ffcc99
 ```
 
 ## EtherCAT / CiA402

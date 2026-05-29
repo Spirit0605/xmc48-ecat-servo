@@ -498,3 +498,8 @@ JLinkLog.txt
 
 # Other Files
 
+XMC4800ServoMotor.dep
+Debug/Exe/XMC4800ServoMotor.sim
+Debug/Obj/motor_ctrl.pbi.dep
+settings/XMC4800ServoMotor.dnx
+settings/XMC4800ServoMotor.wsdt
