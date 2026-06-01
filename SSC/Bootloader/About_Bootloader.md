@@ -1,4 +1,5 @@
-﻿# EtherCAT FoE 固件升级应用侧模块
+﻿
+# EtherCAT FoE 固件升级应用侧模块
 
 本目录保存从 `ETHCAT_FWUPDATE_SSC_APPLICATION_XMC48` 移植过来的应用侧固件升级模块。
 
