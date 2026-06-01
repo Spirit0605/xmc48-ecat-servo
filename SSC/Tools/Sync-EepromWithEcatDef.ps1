@@ -129,6 +129,183 @@ function Get-BootstrapBytesFromEsi([string]$Path) {
     return ,$bytes
 }
 
+function Get-NewLine([string]$Text) {
+    if ($Text.Contains("`r`n")) {
+        return "`r`n"
+    }
+
+    return "`n"
+}
+
+function Format-HexAttribute([uint32]$Value) {
+    return ("#x{0:X8}" -f $Value)
+}
+
+function Format-LeHex([uint32]$Value, [int]$Bytes) {
+    $parts = @()
+    for ($i = 0; $i -lt $Bytes; $i++) {
+        $parts += ("{0:X2}" -f (($Value -shr ($i * 8)) -band 0xFF))
+    }
+
+    return ($parts -join "")
+}
+
+function Format-ByteHex([byte[]]$Bytes) {
+    return (($Bytes | ForEach-Object { "{0:X2}" -f $_ }) -join "")
+}
+
+function Set-TextRange([string]$Text, [int]$Index, [int]$Length, [string]$Value) {
+    return $Text.Substring(0, $Index) + $Value + $Text.Substring($Index + $Length)
+}
+
+function Update-EsiRegexValues([string]$Pattern, [string]$NewValue, [string]$Name) {
+    $matches = [regex]::Matches($script:esiText, $Pattern)
+    if ($matches.Count -eq 0) {
+        return
+    }
+
+    $changed = $false
+    $oldValues = New-Object System.Collections.Generic.List[string]
+    for ($i = $matches.Count - 1; $i -ge 0; $i--) {
+        $valueGroup = $matches[$i].Groups["value"]
+        $oldValue = $valueGroup.Value
+        if ($oldValue -ne $NewValue) {
+            $oldValues.Add($oldValue)
+            $script:esiText = Set-TextRange $script:esiText $valueGroup.Index $valueGroup.Length $NewValue
+            $changed = $true
+        }
+    }
+
+    if ($changed) {
+        $oldSummary = (($oldValues | Select-Object -Unique) -join ", ")
+        $script:esiChanges.Add(("{0}: {1} -> {2}" -f $Name, $oldSummary, $NewValue))
+    }
+}
+
+function Update-EsiIdentityDefault([string]$SubItemName, [string]$NewValue) {
+    $object = [regex]::Match($script:esiText, "(?s)<Object>\s*<Index>#x1018</Index>.*?</Object>")
+    if (!$object.Success) {
+        return
+    }
+
+    $escapedName = [regex]::Escape($SubItemName)
+    $match = [regex]::Match($object.Value, "(?s)<SubItem>\s*<Name>$escapedName</Name>\s*<Info>\s*<DefaultData>(?<value>.*?)</DefaultData>")
+    if (!$match.Success) {
+        return
+    }
+
+    $valueGroup = $match.Groups["value"]
+    if ($valueGroup.Value -ne $NewValue) {
+        $absoluteIndex = $object.Index + $valueGroup.Index
+        $script:esiText = Set-TextRange $script:esiText $absoluteIndex $valueGroup.Length $NewValue
+        $script:esiChanges.Add(("ESI Identity {0}: {1} -> {2}" -f $SubItemName, $valueGroup.Value, $NewValue))
+    }
+}
+
+function Update-EsiElementText([string]$ElementName, [string]$NewValue, [string]$Name) {
+    $escapedElement = [regex]::Escape($ElementName)
+    $pattern = "(?s)<$escapedElement>(?<value>.*?)</$escapedElement>"
+    Update-EsiRegexValues $pattern $NewValue $Name
+}
+
+function Update-EsiMailbox([hashtable]$Defines) {
+    $match = [regex]::Match($script:esiText, "(?s)(?<indent>[ \t]*)<Mailbox\b[^>]*DataLinkLayer=`"true`"[^>]*>.*?</Mailbox>")
+    if (!$match.Success) {
+        return
+    }
+
+    $newLine = Get-NewLine $script:esiText
+    $indent = $match.Groups["indent"].Value
+    $childIndent = $indent + "`t"
+
+    $mailboxSupported = Get-Define $Defines "MAILBOX_SUPPORTED" 1
+    $coeSupported = Get-Define $Defines "COE_SUPPORTED" 0
+    $foeSupported = Get-Define $Defines "FOE_SUPPORTED" 0
+    $eoeSupported = Get-Define $Defines "EOE_SUPPORTED" 0
+    $soeSupported = Get-Define $Defines "SOE_SUPPORTED" 0
+    $completeAccess = Get-Define $Defines "COMPLETE_ACCESS_SUPPORTED" 0
+    $completeAccessText = if ($completeAccess -ne 0) { "true" } else { "false" }
+
+    $lines = New-Object System.Collections.Generic.List[string]
+    $lines.Add($indent + '<Mailbox DataLinkLayer="true">')
+    if ($mailboxSupported -ne 0) {
+        if ($coeSupported -ne 0) {
+            $lines.Add($childIndent + '<CoE SdoInfo="true" PdoAssign="true" PdoConfig="true" CompleteAccess="' + $completeAccessText + '" SegmentedSdo="true" />')
+        }
+        if ($foeSupported -ne 0) {
+            $lines.Add($childIndent + '<FoE />')
+        }
+        if ($eoeSupported -ne 0) {
+            $lines.Add($childIndent + '<EoE />')
+        }
+        if ($soeSupported -ne 0) {
+            $lines.Add($childIndent + '<SoE />')
+        }
+    }
+    $lines.Add($indent + '</Mailbox>')
+
+    $newBlock = ($lines -join $newLine)
+    if ($match.Value -ne $newBlock) {
+        $script:esiText = Set-TextRange $script:esiText $match.Index $match.Length $newBlock
+        $script:esiChanges.Add("ESI Mailbox protocols updated from ecat_def.h")
+    }
+}
+
+function Update-EsiWithEcatDef([string]$Path, [hashtable]$Defines, [byte[]]$EepromData, [byte[]]$BootBytes) {
+    $script:esiText = $null
+    $script:esiChanges = New-Object System.Collections.Generic.List[string]
+
+    if ([string]::IsNullOrWhiteSpace($Path) -or !(Test-Path $Path)) {
+        return @{
+            Text = $null
+            Changes = $script:esiChanges
+        }
+    }
+
+    $script:esiText = Get-Content -Raw -Encoding UTF8 $Path
+
+    if ($Defines.ContainsKey("VENDOR_ID")) {
+        $vendorId = [uint32]$Defines["VENDOR_ID"]
+        Update-EsiRegexValues "(?s)<Vendor>\s*<Id>(?<value>.*?)</Id>" (Format-HexAttribute $vendorId) "ESI Vendor Id"
+        Update-EsiIdentityDefault "Vendor ID" (Format-LeHex $vendorId 4)
+    }
+    if ($Defines.ContainsKey("PRODUCT_CODE")) {
+        $productCode = [uint32]$Defines["PRODUCT_CODE"]
+        Update-EsiRegexValues '(<Type\b[^>]*\bProductCode=")(?<value>[^"]*)(")' (Format-HexAttribute $productCode) "ESI Type ProductCode"
+        Update-EsiIdentityDefault "Product Code" (Format-LeHex $productCode 4)
+    }
+    if ($Defines.ContainsKey("REVISION_NUMBER")) {
+        $revisionNumber = [uint32]$Defines["REVISION_NUMBER"]
+        Update-EsiRegexValues '(<Type\b[^>]*\bRevisionNo=")(?<value>[^"]*)(")' (Format-HexAttribute $revisionNumber) "ESI Type RevisionNo"
+        Update-EsiIdentityDefault "Revision Number" (Format-LeHex $revisionNumber 4)
+    }
+    if ($Defines.ContainsKey("SERIAL_NUMBER")) {
+        $serialNumber = [uint32]$Defines["SERIAL_NUMBER"]
+        Update-EsiIdentityDefault "Serial number" (Format-LeHex $serialNumber 4)
+    }
+
+    Update-EsiMailbox $Defines
+
+    if ($Defines.ContainsKey("ESC_EEPROM_SIZE")) {
+        Update-EsiElementText "ByteSize" ([string]([uint32]$Defines["ESC_EEPROM_SIZE"])) "ESI EEPROM ByteSize"
+    }
+
+    if ($null -ne $EepromData -and $EepromData.Length -ge 10) {
+        $configBytes = New-Object byte[] 10
+        [Array]::Copy($EepromData, 0, $configBytes, 0, 10)
+        Update-EsiElementText "ConfigData" (Format-ByteHex $configBytes) "ESI EEPROM ConfigData"
+    }
+
+    if ($null -ne $BootBytes) {
+        Update-EsiElementText "BootStrap" (Format-ByteHex $BootBytes) "ESI EEPROM BootStrap"
+    }
+
+    return @{
+        Text = $script:esiText
+        Changes = $script:esiChanges
+    }
+}
+
 function Format-EepromHeader([byte[]]$Data) {
     $lines = @()
     $lines += "/*"
@@ -156,7 +333,7 @@ function Format-EepromHeader([byte[]]$Data) {
 
 $defines = Read-Defines $EcatDefPath
 $eeprom = Read-EepromBytes $EepromPath
-$changes = New-Object System.Collections.Generic.List[string]
+$eepromChanges = New-Object System.Collections.Generic.List[string]
 
 $identityMap = @(
     @{ Name = "VENDOR_ID"; Offset = 0x10 },
@@ -171,7 +348,7 @@ foreach ($item in $identityMap) {
         $new = [uint32]$defines[$item.Name]
         if ($old -ne $new) {
             Write-U32LE $eeprom $item.Offset $new
-            $changes.Add(("{0}: 0x{1:X8} -> 0x{2:X8}" -f $item.Name, $old, $new))
+            $eepromChanges.Add(("{0}: 0x{1:X8} -> 0x{2:X8}" -f $item.Name, $old, $new))
         }
     }
 }
@@ -211,7 +388,7 @@ if ($coeSupported -ne 0) {
 }
 if ($oldCoE -ne $newCoE) {
     $eeprom[$coeOffset] = [byte]$newCoE
-    $changes.Add(("General.CoE details: 0x{0:X2} -> 0x{1:X2}" -f $oldCoE, $newCoE))
+    $eepromChanges.Add(("General.CoE details: 0x{0:X2} -> 0x{1:X2}" -f $oldCoE, $newCoE))
 }
 
 $protocolFields = @(
@@ -225,7 +402,7 @@ foreach ($field in $protocolFields) {
     $new = if ($field.Enabled -ne 0) { [byte]1 } else { [byte]0 }
     if ($old -ne $new) {
         $eeprom[$field.Offset] = $new
-        $changes.Add(("{0}: 0x{1:X2} -> 0x{2:X2}" -f $field.Name, $old, $new))
+        $eepromChanges.Add(("{0}: 0x{1:X2} -> 0x{2:X2}" -f $field.Name, $old, $new))
     }
 }
 
@@ -251,24 +428,44 @@ for ($i = 0; $i -lt 8; $i++) {
 $oldBootstrap = ((Read-EepromBytes $EepromPath)[0x20..0x27] | ForEach-Object { "{0:X2}" -f $_ }) -join ""
 $newBootstrap = ($eeprom[0x20..0x27] | ForEach-Object { "{0:X2}" -f $_ }) -join ""
 if ($oldBootstrap -ne $newBootstrap) {
-    $changes.Add(("Bootstrap mailbox: {0} -> {1}" -f $oldBootstrap, $newBootstrap))
+    $eepromChanges.Add(("Bootstrap mailbox: {0} -> {1}" -f $oldBootstrap, $newBootstrap))
 }
 
-if ($changes.Count -eq 0) {
-    Write-Host "eeprom.h is already aligned with ecat_def.h for supported fields."
+$esiResult = Update-EsiWithEcatDef $EsiPath $defines $eeprom $bootBytes
+$esiChanges = $esiResult.Changes
+
+if (($eepromChanges.Count -eq 0) -and ($esiChanges.Count -eq 0)) {
+    Write-Host "ESI and eeprom.h are already aligned with ecat_def.h for supported fields."
     exit 0
 }
 
-Write-Host "EEPROM updates:"
-foreach ($change in $changes) {
-    Write-Host "  - $change"
+if ($eepromChanges.Count -gt 0) {
+    Write-Host "EEPROM updates:"
+    foreach ($change in $eepromChanges) {
+        Write-Host "  - $change"
+    }
+}
+
+if ($esiChanges.Count -gt 0) {
+    Write-Host "ESI updates:"
+    foreach ($change in $esiChanges) {
+        Write-Host "  - $change"
+    }
 }
 
 if ($WhatIf) {
-    Write-Host "WhatIf set; eeprom.h was not written."
+    Write-Host "WhatIf set; no files were written."
     exit 0
 }
 
-$newText = Format-EepromHeader $eeprom
-Set-Content -Path $EepromPath -Value $newText -Encoding ASCII -NoNewline
-Write-Host "Updated $EepromPath"
+if ($eepromChanges.Count -gt 0) {
+    $newText = Format-EepromHeader $eeprom
+    Set-Content -Path $EepromPath -Value $newText -Encoding ASCII -NoNewline
+    Write-Host "Updated $EepromPath"
+}
+
+if ($esiChanges.Count -gt 0) {
+    $utf8NoBom = New-Object System.Text.UTF8Encoding -ArgumentList $false
+    [System.IO.File]::WriteAllText($EsiPath, $esiResult.Text, $utf8NoBom)
+    Write-Host "Updated $EsiPath"
+}
