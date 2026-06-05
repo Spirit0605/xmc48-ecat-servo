@@ -152,7 +152,7 @@ UINT16 FOE_Write(UINT16 MBXMEM * pName, UINT16 nameSize, UINT32 password)
 {
 	if(bBootMode)
 	{
-		if(password == 0xBEEFBEEF)
+		if((password == 0x00000000) || (password == 0xBEEFBEEF))
 		{
 			FWUPDATE_StartDownload();
 			return 0;

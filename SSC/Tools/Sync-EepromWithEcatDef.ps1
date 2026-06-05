@@ -368,6 +368,7 @@ $foeSupported = Get-Define $defines "FOE_SUPPORTED" 0
 $eoeSupported = Get-Define $defines "EOE_SUPPORTED" 0
 $soeSupported = Get-Define $defines "SOE_SUPPORTED" 0
 $completeAccess = Get-Define $defines "COMPLETE_ACCESS_SUPPORTED" 0
+$mailboxSupported = Get-Define $defines "MAILBOX_SUPPORTED" 1
 
 # ETG EEPROM General category layout used by SSC Tool:
 # byte +5: CoE details, byte +6: FoE details, byte +7: EoE details, byte +8: SoE channels/details.
@@ -406,6 +407,20 @@ foreach ($field in $protocolFields) {
     }
 }
 
+$mailboxProtocolsOffset = 0x38
+$oldMailboxProtocols = Read-U16LE $eeprom $mailboxProtocolsOffset
+$newMailboxProtocols = [uint32]0
+if ($mailboxSupported -ne 0) {
+    if ($eoeSupported -ne 0) { $newMailboxProtocols = $newMailboxProtocols -bor 0x0002 }
+    if ($coeSupported -ne 0) { $newMailboxProtocols = $newMailboxProtocols -bor 0x0004 }
+    if ($foeSupported -ne 0) { $newMailboxProtocols = $newMailboxProtocols -bor 0x0008 }
+    if ($soeSupported -ne 0) { $newMailboxProtocols = $newMailboxProtocols -bor 0x0010 }
+}
+if ($oldMailboxProtocols -ne $newMailboxProtocols) {
+    Write-U16LE $eeprom $mailboxProtocolsOffset $newMailboxProtocols
+    $eepromChanges.Add(("Mailbox protocols: 0x{0:X4} -> 0x{1:X4}" -f $oldMailboxProtocols, $newMailboxProtocols))
+}
+
 $bootstrapSupported = Get-Define $defines "BOOTSTRAPMODE_SUPPORTED" 0
 if (($bootstrapSupported -ne 0) -and ($foeSupported -ne 0)) {
     $bootBytes = Get-BootstrapBytesFromEsi $EsiPath
@@ -417,16 +432,17 @@ if (($bootstrapSupported -ne 0) -and ($foeSupported -ne 0)) {
     $bootBytes = New-Object byte[] 8
 }
 
+$bootstrapOffset = 0x28
 for ($i = 0; $i -lt 8; $i++) {
-    $old = $eeprom[0x20 + $i]
+    $old = $eeprom[$bootstrapOffset + $i]
     $new = $bootBytes[$i]
     if ($old -ne $new) {
-        $eeprom[0x20 + $i] = $new
+        $eeprom[$bootstrapOffset + $i] = $new
     }
 }
 
-$oldBootstrap = ((Read-EepromBytes $EepromPath)[0x20..0x27] | ForEach-Object { "{0:X2}" -f $_ }) -join ""
-$newBootstrap = ($eeprom[0x20..0x27] | ForEach-Object { "{0:X2}" -f $_ }) -join ""
+$oldBootstrap = ((Read-EepromBytes $EepromPath)[$bootstrapOffset..($bootstrapOffset + 7)] | ForEach-Object { "{0:X2}" -f $_ }) -join ""
+$newBootstrap = ($eeprom[$bootstrapOffset..($bootstrapOffset + 7)] | ForEach-Object { "{0:X2}" -f $_ }) -join ""
 if ($oldBootstrap -ne $newBootstrap) {
     $eepromChanges.Add(("Bootstrap mailbox: {0} -> {1}" -f $oldBootstrap, $newBootstrap))
 }

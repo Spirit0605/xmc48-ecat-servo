@@ -208,6 +208,11 @@ static void write_u32le(uint8_t *data, size_t off, uint32_t value) {
     data[off + 3] = (uint8_t)((value >> 24) & 0xFF);
 }
 
+static void write_u16le(uint8_t *data, size_t off, uint16_t value) {
+    data[off] = (uint8_t)(value & 0xFF);
+    data[off + 1] = (uint8_t)((value >> 8) & 0xFF);
+}
+
 static Category find_category(const Bytes *eeprom, uint16_t category_id) {
     Category c = {0, 0, 0, 0};
     size_t pos = 0x80;
@@ -673,7 +678,7 @@ int main(int argc, char **argv) {
     StrList eeprom_changes = {0};
     StrList esi_changes = {0};
     Category general;
-    uint32_t coe, foe, eoe, soe, ca, bootstrap;
+    uint32_t mailbox, coe, foe, eoe, soe, ca, bootstrap;
     uint8_t boot[8] = {0};
     char *esi_text = NULL;
     size_t esi_len = 0;
@@ -732,6 +737,7 @@ int main(int argc, char **argv) {
     get_define(&defs, "EOE_SUPPORTED", 0, &eoe);
     get_define(&defs, "SOE_SUPPORTED", 0, &soe);
     get_define(&defs, "COMPLETE_ACCESS_SUPPORTED", 0, &ca);
+    get_define(&defs, "MAILBOX_SUPPORTED", 1, &mailbox);
 
     {
         size_t off = general.payload + 5;
@@ -761,18 +767,33 @@ int main(int argc, char **argv) {
         }
     }
 
+    if (eeprom.len >= 0x3A) {
+        uint16_t old = read_u16le(eeprom.data, 0x38);
+        uint16_t next = 0;
+        if (mailbox) {
+            if (eoe) next = (uint16_t)(next | 0x0002);
+            if (coe) next = (uint16_t)(next | 0x0004);
+            if (foe) next = (uint16_t)(next | 0x0008);
+            if (soe) next = (uint16_t)(next | 0x0010);
+        }
+        if (old != next) {
+            write_u16le(eeprom.data, 0x38, next);
+            sl_addf(&eeprom_changes, "Mailbox protocols: 0x%04X -> 0x%04X", old, next);
+        }
+    }
+
     get_define(&defs, "BOOTSTRAPMODE_SUPPORTED", 0, &bootstrap);
     if (bootstrap && foe) {
         if (!get_bootstrap_from_esi(esi_path, boot)) {
             if (eeprom.len >= 0x38) memcpy(boot, eeprom.data + 0x30, 8);
         }
     }
-    if (eeprom.len >= 0x28) {
-        if (memcmp(eeprom.data + 0x20, boot, 8)) {
+    if (eeprom.len >= 0x30) {
+        if (memcmp(eeprom.data + 0x28, boot, 8)) {
             char old_hex[17], new_hex[17];
-            byte_hex(eeprom.data + 0x20, 8, old_hex);
+            byte_hex(eeprom.data + 0x28, 8, old_hex);
             byte_hex(boot, 8, new_hex);
-            memcpy(eeprom.data + 0x20, boot, 8);
+            memcpy(eeprom.data + 0x28, boot, 8);
             sl_addf(&eeprom_changes, "Bootstrap mailbox: %s -> %s", old_hex, new_hex);
         }
     }
