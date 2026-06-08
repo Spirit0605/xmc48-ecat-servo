@@ -191,3 +191,278 @@ ethercat foe_write -p 1 -o XMC4800ServoMotor_foe.bin /tmp/XMC4800ServoMotor_foe_
 | FoE 写入命令未报错 | BOOT/FoE 链路已经可以工作到下载阶段 | 数据可能已被从站接收 | 断电重上电后重新扫描，确认设备是否恢复 |
 | FoE 后第 2/3 个设备消失 | 第 2 个设备作为链路中间节点没有重新拉起 EtherCAT，导致后级也不可见 | 固件迁移后应用未启动、设备停在 bootloader/复位状态、或需要物理断电重启 | 给从站断电重上电，再执行 `ethercat rescan` 和读取 `0x6502` |
 | 无法读取 `0x6502` | 当前总线上没有 `-p 1` | 设备未重新枚举 | 设备重新出现后再读 `ethercat upload -p 1 -t uint32 0x6502 0` |
+
+## 2026-06-08 复测记录
+
+重新连接 Pi `192.168.1.56` 后，三设备均重新出现：
+
+```text
+0  0:0  PREOP  +  XMC_ESC
+1  0:1  PREOP  +  UNIONT_Cia402
+2  0:2  PREOP  +  ZeroErr Driver
+```
+
+读取 `UNIONT_Cia402(-p 1)` 的 `0x6502`：
+
+```text
+ethercat upload -p 1 -t uint32 0x6502 0
+0x000003a5 933
+```
+
+结论：上一次写入 `XMC4800ServoMotor_foe_0x6502equals0x3A5.bin` 后，设备重新上电/重新枚举后 `0x6502` 已从 `0x00000385` 变为 `0x000003A5`，说明那次 BOOT/FoE/bootloader 固件迁移已经生效。
+
+同时发现设备重新枚举后的 SII 又回到旧配置：
+
+```text
+Mailboxes:
+  Bootstrap RX: 0x0000/0, TX: 0x0000/0
+  Standard  RX: 0x1000/128, TX: 0x1080/128
+  Supported protocols: CoE
+```
+
+SII 原始字段：
+
+```text
+000020 00 10 80 00 80 10 80 00 00 00 00 00 00 00 00 00
+000030 00 10 80 00 80 10 80 00 04 00 00 00 00 00 00 00
+```
+
+这说明烧进去的 `0x3A5` 固件仍携带旧 EEPROM 内容，应用启动后又把实物 SII 恢复成 `Bootstrap 0/0`、`CoE only`。
+
+为了再次测试 FoE，临时修复实物 SII：
+
+```text
+0x28..0x2F = 00 10 80 00 80 10 80 00
+0x38..0x39 = 0c 00
+```
+
+修复后 IgH 显示：
+
+```text
+Mailboxes:
+  Bootstrap RX: 0x1000/128, TX: 0x1080/128
+  Standard  RX: 0x1000/128, TX: 0x1080/128
+  Supported protocols: CoE, FoE
+```
+
+随后尝试反向写入 `XMC4800ServoMotor_foe_0x6502equals0x385.bin`：
+
+```text
+ethercat states -p 1 BOOT
+
+1  0:1  BOOT   +  UNIONT_Cia402
+
+ethercat foe_write -p 1 -o XMC4800ServoMotor_foe.bin /tmp/XMC4800ServoMotor_foe_0x6502equals0x385.bin
+Failed to write via FoE: FOE_ACK_ERROR
+```
+
+反向写入后读取：
+
+```text
+ethercat upload -p 1 -t uint32 0x6502 0
+0x000003a5 933
+```
+
+结论：反向写入 `0x385` 镜像没有成功，`0x6502` 未变化。
+
+| 现象 | 判断 | 可能原因 | 下一步 |
+| --- | --- | --- | --- |
+| 2026-06-08 读取 `0x6502 = 0x000003A5` | 上一次 `0x3A5` FoE 烧录已生效 | bootloader 已完成固件迁移 | 说明 BOOT/FoE 主流程至少成功过一次 |
+| 重新枚举后 SII 又变成 `Bootstrap 0/0`、`CoE only` | 新应用携带的 EEPROM 内容仍是旧配置 | 当时烧入的 `0x3A5` 镜像不是当前修正后的 EEPROM 版本 | 重新生成带正确 `eeprom.h` 的应用/FoE 镜像，再烧入验证 |
+| 临时修 SII 后可以进入 BOOT | BOOT 拒绝问题仍由 SII BootStrap 字段决定 | 修复 `0x28..0x2F` 后 BOOT 正常 | 工程生成逻辑应保持写 `0x28..0x2F`，不要回到 `0x20..0x27` |
+| 反向烧 `0x385` 返回 `FOE_ACK_ERROR` | 本次 FoE 下载未完成 | 镜像可能被 bootloader 拒绝、CRC/内容不匹配、或该旧镜像与当前 bootloader 约束不一致 | 重新用当前工程生成新的 `0x385/0x3A5` FoE 镜像，再复测 |
+
+## 2026-06-08 重新生成镜像并复测
+
+基于当前已修正 `eeprom.h` / SII 生成逻辑，重新构建了两套固件：
+
+| 文件 | 说明 | 大小 |
+| --- | --- | --- |
+| `Debug/Exe/XMC4800ServoMotor.bin` | 当前默认工程 raw bin，默认 `0x6502 = 0x385` | 72898 |
+| `Debug/Exe/XMC4800ServoMotor.hex` | 当前默认工程 hex，默认 `0x6502 = 0x385` | 205105 |
+| `SSC/Bootloader/FoE/XMC4800ServoMotor_foe_0x6502equals0x385.bin` | 当前工程重新生成的 FoE 镜像，目标 `0x6502 = 0x385` | 72904 |
+| `SSC/Bootloader/FoE/XMC4800ServoMotor_foe_0x6502equals0x3A5.bin` | 临时打开 Homing bit 后重新生成的 FoE 镜像，目标 `0x6502 = 0x3A5` | 72904 |
+| `SSC/Bootloader/FoE/XMC4800ServoMotor_0x6502equals0x385.hex` | `0x385` 对应应用 hex | 205105 |
+| `SSC/Bootloader/FoE/XMC4800ServoMotor_0x6502equals0x3A5.hex` | `0x3A5` 对应应用 hex | 205107 |
+
+生成 `0x385` FoE 镜像时 CRC：
+
+```text
+CRC32      : 0x3BB85157
+Total size : 72904 bytes
+```
+
+生成 `0x3A5` FoE 镜像时 CRC：
+
+```text
+CRC32      : 0x97D8A0B8
+Total size : 72904 bytes
+```
+
+使用当前设备状态复测：
+
+```text
+0x6502 before = 0x000003a5
+Bootstrap RX: 0x1000/128, TX: 0x1080/128
+Supported protocols: CoE, FoE
+```
+
+写入重新生成的 `0x385`：
+
+```text
+ethercat states -p 1 BOOT
+1  0:1  BOOT   +  UNIONT_Cia402
+
+ethercat foe_write -p 1 -o XMC4800ServoMotor_foe.bin /tmp/XMC4800ServoMotor_foe_0x6502equals0x385_new.bin
+Failed to write via FoE: FOE_ACK_ERROR
+
+0x6502 after = 0x000003a5
+```
+
+写入重新生成的 `0x3A5`：
+
+```text
+ethercat states -p 1 BOOT
+1  0:1  BOOT   +  UNIONT_Cia402
+
+ethercat foe_write -p 1 -o XMC4800ServoMotor_foe.bin /tmp/XMC4800ServoMotor_foe_0x6502equals0x3A5_new.bin
+Failed to write via FoE: FOE_ACK_ERROR
+
+0x6502 after = 0x000003a5
+```
+
+结论：当前重新生成的两份 FoE 镜像都能进入 BOOT，但都在 FoE ACK 阶段失败，返回 `FOE_ACK_ERROR`。因此目前失败点已经不是 SII/BOOT mailbox，也不是旧文件未重新生成，而是 bootloader/FoE 应用层 ACK 或固件接收校验流程。
+
+## 2026-06-08 J-Link 重烧后复测
+
+用户通过 J-Link 重新烧录当前工程后，重新连接 Pi 测试：
+
+```text
+0  0:0  PREOP  +  XMC_ESC
+1  0:1  PREOP  +  UNIONT_Cia402
+2  0:2  ???    +  0x00000000:0x00000000
+
+0x6502 = 0x00000385
+```
+
+这说明 J-Link 烧录的当前默认应用已经生效，`0x6502` 从之前的 `0x3A5` 回到了 `0x385`。
+
+但重新上电/重烧后，SII 仍是旧配置：
+
+```text
+Bootstrap RX: 0x0000/0, TX: 0x0000/0
+Supported protocols: CoE
+```
+
+再次临时修复实物 SII：
+
+```text
+0x28..0x2F = 00 10 80 00 80 10 80 00
+0x38..0x39 = 0c 00
+```
+
+修复后：
+
+```text
+Bootstrap RX: 0x1000/128, TX: 0x1080/128
+Supported protocols: CoE, FoE
+```
+
+随后尝试写入重新生成的 `0x3A5` FoE 镜像：
+
+```text
+ethercat states -p 1 BOOT
+1  0:1  BOOT   +  UNIONT_Cia402
+
+ethercat foe_write -p 1 -o XMC4800ServoMotor_foe.bin /tmp/XMC4800ServoMotor_foe_0x6502equals0x3A5_new.bin
+Failed to write via FoE: FOE_PROT_ERROR
+```
+
+等待设备重新枚举后读取：
+
+```text
+0x6502 = 0x00000385
+```
+
+同时 SII 又恢复为旧配置：
+
+```text
+Bootstrap RX: 0x0000/0, TX: 0x0000/0
+Supported protocols: CoE
+```
+
+| 现象 | 判断 | 可能原因 | 下一步 |
+| --- | --- | --- | --- |
+| J-Link 后 `0x6502 = 0x385` | 当前默认应用烧录生效 | 应用区已更新 | 继续用该版本验证 FoE |
+| 上电后 SII 仍回旧配置 | EEPROM/SII 没有随应用刷新 | emulated EEPROM 中旧内容仍被读回，或当前启动流程覆盖了 SII | 需要解决 EEPROM 持久内容更新问题，不能只临时用主站写 SII |
+| 临时修 SII 后可进 BOOT | BOOT mailbox 修复仍有效 | `0x28..0x2F` 正确后 BOOT 正常 | 保持工程生成和实物 EEPROM 一致 |
+| FoE 写 `0x3A5` 返回 `FOE_PROT_ERROR` | FoE 请求仍未完成 | 可能是设备端 FoE 协议处理/密码/最后 ACK/复位时序问题 | 下一步应在固件侧加 FoE 错误码/阶段记录，或用支持 password 的 FoE 主站交叉验证 |
+
+## 2026-06-08 全擦 Flash 后复测通过
+
+用户使用 J-Flash Lite 将芯片内部 Flash 全擦，重新烧入：
+
+1. `SSC/Bootloader/FoE/ETHCAT_FWUPDATE_BOOTLOADER_XMC48.hex`
+2. 当前 IAR application
+
+重新连接 Pi 后，初始状态：
+
+```text
+0  0:0  PREOP  +  XMC_ESC
+1  0:1  PREOP  +  UNIONT_Cia402
+2  0:2  PREOP  +  ZeroErr Driver
+
+0x6502 = 0x00000385
+```
+
+SII/EEPROM 已持久保持修复后的 BOOT/FoE 配置：
+
+```text
+Mailboxes:
+  Bootstrap RX: 0x1000/128, TX: 0x1080/128
+  Standard  RX: 0x1000/128, TX: 0x1080/128
+  Supported protocols: CoE, FoE
+```
+
+随后使用当前重新生成的 `0x3A5` FoE 镜像测试：
+
+```text
+ethercat states -p 1 BOOT
+
+1  0:1  BOOT   +  UNIONT_Cia402
+
+ethercat foe_write -p 1 -o XMC4800ServoMotor_foe.bin /tmp/XMC4800ServoMotor_foe_0x6502equals0x3A5_current.bin
+```
+
+本次 FoE 写入命令无错误返回。写入后切 INIT，并等待重新枚举：
+
+```text
+wait 14s
+0  0:0  PREOP  +  XMC_ESC
+1  0:1  PREOP  +  UNIONT_Cia402
+2  0:2  PREOP  +  ZeroErr Driver
+```
+
+复读 `0x6502`：
+
+```text
+0x6502 = 0x000003a5
+```
+
+SII/EEPROM 仍保持修复后的 BOOT/FoE 配置：
+
+```text
+Mailboxes:
+  Bootstrap RX: 0x1000/128, TX: 0x1080/128
+  Standard  RX: 0x1000/128, TX: 0x1080/128
+  Supported protocols: CoE, FoE
+```
+
+| 问题 | 结果 | 说明 |
+| --- | --- | --- |
+| EEPROM/SII 持久化 | 已解决 | 全擦内部 Flash 后，emulated EEPROM 由当前 `aEepromData` 重新初始化，BOOT mailbox 和 FoE protocol 不再回旧值 |
+| BOOT 切换 | 已解决 | `UNIONT_Cia402` 可正常进入 BOOT |
+| IgH FoE 写入 | 已解决 | 当前 application 中允许 password `0` 的 FoE 逻辑已生效，`ethercat foe_write` 可完成写入 |
+| 固件更新验证 | 已通过 | `0x6502` 从 `0x00000385` 变为 `0x000003A5` |
+
+结论：当前正确流程为先清除旧 emulated EEPROM，再烧入 bootloader 和当前 application。之后 FoE 升级链路可用，且 SII/EEPROM 配置能够持久保持。

@@ -408,7 +408,7 @@ EWARM/settings
 *.o
 # *.bin
 *.elf
-*.hex
+# *.hex
 *.map
 *.out
 *.obj
@@ -485,7 +485,7 @@ Backup*
 # Firmware Files
 # *.bin
 *.h86
-*.hex
+# *.hex
 
 # Build Files
 .bat
@@ -499,6 +499,12 @@ JLinkLog.txt
 # Other Files
 
 XMC4800ServoMotor.dep
+!Debug/
+Debug/*
+!Debug/Exe/
+Debug/Exe/*
+!Debug/Exe/XMC4800ServoMotor.bin
+!Debug/Exe/XMC4800ServoMotor.hex
 Debug/Exe/XMC4800ServoMotor.sim
 Debug/Obj/motor_ctrl.pbi.dep
 settings/XMC4800ServoMotor.dnx
