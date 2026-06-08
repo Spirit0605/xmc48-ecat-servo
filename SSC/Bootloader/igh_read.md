@@ -466,3 +466,65 @@ Mailboxes:
 | 固件更新验证 | 已通过 | `0x6502` 从 `0x00000385` 变为 `0x000003A5` |
 
 结论：当前正确流程为先清除旧 emulated EEPROM，再烧入 bootloader 和当前 application。之后 FoE 升级链路可用，且 SII/EEPROM 配置能够持久保持。
+
+## 2026-06-08 连续 FoE 回归测试
+
+在已经通过 FoE 更新到 `0x3A5` 后，继续做连续升级/回退测试。
+
+初始状态：
+
+```text
+0  0:0  PREOP  +  XMC_ESC
+1  0:1  PREOP  +  UNIONT_Cia402
+2  0:2  PREOP  +  ZeroErr Driver
+
+0x6502 = 0x000003a5
+
+Mailboxes:
+  Bootstrap RX: 0x1000/128, TX: 0x1080/128
+  Standard  RX: 0x1000/128, TX: 0x1080/128
+  Supported protocols: CoE, FoE
+```
+
+测试 1：写入 `0x385` 镜像：
+
+```text
+ethercat states -p 1 BOOT
+1  0:1  BOOT   +  UNIONT_Cia402
+
+ethercat foe_write -p 1 -o XMC4800ServoMotor_foe.bin /tmp/XMC4800ServoMotor_foe_0x6502equals0x385_current.bin
+Failed to write via FoE: FOE_PROT_ERROR
+
+wait 6s 后设备重新出现
+0x6502 = 0x000003a5
+```
+
+测试 2：再次写入 `0x3A5` 镜像：
+
+```text
+ethercat states -p 1 BOOT
+1  0:1  BOOT   +  UNIONT_Cia402
+
+ethercat foe_write -p 1 -o XMC4800ServoMotor_foe.bin /tmp/XMC4800ServoMotor_foe_0x6502equals0x3A5_current.bin
+Failed to write via FoE: FOE_PROT_ERROR
+
+wait 6s 后设备重新出现
+0x6502 = 0x000003a5
+```
+
+SII 在两次测试后仍保持正确：
+
+```text
+Bootstrap RX: 0x1000/128, TX: 0x1080/128
+Supported protocols: CoE, FoE
+```
+
+| 测试项 | 结果 | 说明 |
+| --- | --- | --- |
+| SII 持久化 | 通过 | 连续测试后仍保持 BOOT mailbox 和 FoE protocol |
+| 进入 BOOT | 通过 | 两次都能进入 BOOT |
+| FoE 写入 `0x385` | 失败 | 返回 `FOE_PROT_ERROR`，`0x6502` 未回退 |
+| FoE 写入 `0x3A5` | 失败 | 返回 `FOE_PROT_ERROR`，`0x6502` 未变化 |
+| 设备恢复 | 通过 | 每次失败后约 6 秒重新枚举 |
+
+结论：全擦后第一次从 J-Link application 通过 FoE 升级到 `0x3A5` 已验证成功；但运行 FoE 升级后的 `0x3A5` application 后，继续执行后续 FoE 升级/回退会失败。当前剩余问题集中在“升级后的 application/bootloader 再次进入 BOOT 后的 FoE 协议处理”，不是 SII 持久化问题。
