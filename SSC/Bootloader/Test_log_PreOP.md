@@ -473,3 +473,108 @@ EtherCAT DEBUG 0-2: Changing state from SAFEOP to PREOP (forced).
 ```text
 /tmp/preop_zero_dc_restart_20260609_140223.log
 ```
+
+## 2026-06-09 ZeroErr 与 UNIONT_Cia402 调换连接顺序后的复测
+
+测试背景：将 `ZeroErr Driver` 与 `UNIONT_Cia402` 在总线上的连接顺序调换后重新测试 ZeroErr。
+
+调换后的拓扑：
+
+```text
+0  0:0  PREOP  +  XMC_ESC
+1  0:1  PREOP  +  ZeroErr Driver
+2  0:2  PREOP  +  UNIONT_Cia402
+```
+
+ZeroErr 主站读取到的 PDO 未变化：
+
+```text
+SM2 / 0x1600 / 10 byte:
+  0x607A:00 / 32 bit
+  0x60FE:00 / 32 bit
+  0x6040:00 / 16 bit
+
+SM3 / 0x1A00 / 10 byte:
+  0x6064:00 / 32 bit
+  0x60FD:00 / 32 bit
+  0x6041:00 / 16 bit
+```
+
+由于 ZeroErr 位置由 `0:2` 变为 `0:1`，测试程序由原 `/tmp/zero_dc_op` 复制并仅修改位置号，生成：
+
+```text
+/tmp/zero_dc_op_pos1
+```
+
+测试配置：
+
+```text
+RxPDO 0x1600: 607A/32, 60FE/32, 6040/16
+TxPDO 0x1A00: 6064/32, 60FD/32, 6041/16
+DC: AssignActivate 0x0300, cycle 4ms, shift 600us
+```
+
+短窗口测试：
+
+```text
+3 次正常退出：
+timeout -s INT 6s /tmp/zero_dc_op_pos1
+
+3 次异常退出：
+timeout -s KILL 6s /tmp/zero_dc_op_pos1
+```
+
+观察结果：
+
+1. 部分轮次可在 6 秒内进入 OP，程序侧状态为：
+
+```text
+m_al=0x0a wc=3/2 zero_al=0x08 op=1 sw=0x1250
+```
+
+2. 部分轮次在 6 秒窗口内仍显示：
+
+```text
+m_al=0x02 wc=0/0 zero_al=0x02 op=0
+```
+
+该现象表示当时还停在 PREOP，并非已经到 SAFEOP 后 OP 超时。
+
+长窗口确认测试：
+
+```text
+timeout -s INT 20s /tmp/zero_dc_op_pos1
+```
+
+长窗口结果：ZeroErr 最终进入 OP。
+
+程序侧典型输出：
+
+```text
+[1251] m_al=0x02 wc=0/0 zero_al=0x02 op=0
+[1501] m_al=0x0a wc=3/2 zero_al=0x08 op=1 sw=0x1250
+```
+
+内核典型日志：
+
+```text
+EtherCAT WARNING 0-1: Slave did not sync after 5000 ms.
+EtherCAT DEBUG 0-1: Setting DC AssignActivate to 0x0300.
+EtherCAT DEBUG 0-1: Now in SAFEOP.
+EtherCAT 0: Domain 0: Working counter changed to 3/3.
+EtherCAT DEBUG 0-1: Now in OP. Finished configuration.
+```
+
+对比结论：
+
+1. 调换顺序后，ZeroErr 确实出现了 DC 同步等待时间变长的现象，内核报 `Slave did not sync after 5000 ms`。
+2. 该现象仍不同于客户日志中的 `Timeout while setting state OP`：本次 ZeroErr 是长时间停在 PREOP/DC sync 阶段，随后仍能进入 SAFEOP 和 OP。
+3. 当前没有在 ZeroErr 上复现 `SAFEOP -> OP timeout`。
+4. 这个结果提示总线顺序/DC 参考时钟/传播延迟会影响进入 OP 前的 DC 同步时间；但目前观察到 IgH 超过 5 秒同步等待后仍继续配置并成功进入 OP。
+
+原始日志：
+
+```text
+/tmp/preop_zero_pos1_restart_20260609_143113.log
+/tmp/preop_zero_pos1_long_20260609_143455.log
+```
