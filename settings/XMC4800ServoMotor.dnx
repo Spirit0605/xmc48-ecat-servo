@@ -16,7 +16,7 @@
         <LeaveTargetRunning>_ 0</LeaveTargetRunning>
     </JLinkDriver>
     <DebugChecksum>
-        <Checksum>2580444899</Checksum>
+        <Checksum>2239656429</Checksum>
     </DebugChecksum>
     <Exceptions>
         <StopOnUncaught>_ 0</StopOnUncaught>
@@ -130,8 +130,10 @@
         <Category>_ 0</Category>
     </LogFile>
     <Aliases>
-        <A0>_ "C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\forSend\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2Lib\User\s02_app\angle_sensor.c" ""</A0>
-        <Count>1</Count>
+        <A0>_ "C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\forSend\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2Lib\User\s01_module\deadTimeCompensation.c" ""</A0>
+        <A1>_ "C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\forSend\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2Lib\User\s02_app\angle_sensor.c" ""</A1>
+        <A2>_ "C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\forSend\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2Lib\User\s02_app\motor_startup.c" ""</A2>
+        <Count>3</Count>
         <SuppressDialog>0</SuppressDialog>
     </Aliases>
     <DriverProfiling>
