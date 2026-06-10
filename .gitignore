@@ -509,3 +509,9 @@ Debug/Exe/XMC4800ServoMotor.sim
 Debug/Obj/motor_ctrl.pbi.dep
 settings/XMC4800ServoMotor.dnx
 settings/XMC4800ServoMotor.wsdt
+Debug/Exe/XMC4800ServoMotor.sim
+Debug/Exe/XMC4800ServoMotor.bin
+XMC4800ServoMotor.dep
+Debug/Obj/main.pbi.dep
+settings/XMC4800ServoMotor.dnx
+settings/XMC4800ServoMotor.wsdt
