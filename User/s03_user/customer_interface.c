@@ -107,10 +107,18 @@ float ui_M0_f32dKp           = 0.9/4;//0.9/2;//0.3f;    // d PI Kp
 float ui_M0_f32qKi           = 0.05/4;//0.1/2;//0.05f;     // q PI Ki
 float ui_M0_f32qKp           = 0.9/4;//0.9/2;//0.3f;    // q PI Kp
 
-float ui_M0_f32spdKi         = 0.0004;//0.016;//0.00025f*8;  // spd PI ki
-float ui_M0_f32spdKp         = 2.304/2;//0.72;//0.06f*4;    // spd PI Kp
-float ui_M0_f32spdKi_start   = 0.0012;   // spd Ki when motor in startup process
-float ui_M0_f32spdKp_start   = 2.304/2*3;     // spd Kp when motor in startup process
+#if (MOTOR_TYPE == 1)
+	float ui_M0_f32spdKi         = 0.0005;//0.016;//0.00025f*8;  // spd PI ki
+	float ui_M0_f32spdKp         = 0.8;//0.72;//0.06f*4;    // spd PI Kp
+	float ui_M0_f32spdKi_start   = 0.00005;   // spd Ki when motor in startup process
+	float ui_M0_f32spdKp_start   = 0.25;     // spd Kp when motor in startup process
+#elif (MOTOR_TYPE == 2)
+	float ui_M0_f32spdKi         = 0.0005;//0.016;//0.00025f*8;  // spd PI ki
+	float ui_M0_f32spdKp         = 0.4;//0.72;//0.06f*4;    // spd PI Kp
+	float ui_M0_f32spdKi_start   = 0.00005;   // spd Ki when motor in startup process
+	float ui_M0_f32spdKp_start   = 0.1;     // spd Kp when motor in startup process
+#endif
+
 int32_t ui_M0_i32Q8SpdLow    = Q8(7.5f);    // speed threshold 1,when 7.5hz(450rpm), Q8 Hz_of_machanic_spd
 int32_t ui_M0_i32Q8SpdHigh   = Q8(35.0f);   // speed threshold 2,when 35hz(2100rpm) Q8 Hz
 uint8_t ui_M0_u8SpdPiCycleMs = 1;        // (1/20(CarryFreq khz) ms) spd PI regulate cycle
@@ -277,11 +285,11 @@ uint8_t   ui_M0_u8UartLoseTimeS          = 10;       // uart lost detect time
 
 /* dc bus voltage error */
 uint8_t   ui_M0_u8VbusProtectEn          = 1;         // enable or disable DC voltage protect
-uint16_t  ui_M0_u16VbusEmgMaxV           = 55;       // (v) DC > 420V: direct report over error without time delay check
+uint16_t  ui_M0_u16VbusEmgMaxV           = 65;       // (v) DC > 420V: direct report over error without time delay check
 uint16_t  ui_M0_u16VbusEmgMinV           = 18;       // (v) DC < 100V: direct report under error without time delay check
-uint16_t  ui_M0_u16VbusMaxV              = 50;       // (v) DC > 400V: report error after a time delay check
+uint16_t  ui_M0_u16VbusMaxV              = 62;       // (v) DC > 400V: report error after a time delay check
 uint16_t  ui_M0_u16VbusMinV              = 18;       // (v) DC < 140V: report error after a time delay check
-uint16_t  ui_M0_u16VbusExitHighV         = 50;       // (v) DC < 380V: clear over voltage error after atime delay check
+uint16_t  ui_M0_u16VbusExitHighV         = 60;       // (v) DC < 380V: clear over voltage error after atime delay check
 uint16_t  ui_M0_u16VbusExitLowV          = 20;       // (v) DC > 160V: clear under voltage error after atime delay check
 uint16_t  ui_M0_u16VbusOverTimeMs        = 50;        // (ms) over voltage detect time delay
 uint16_t  ui_M0_u16VbusUnderTimeMs       = 200;       // (ms) under voltage detect time delay

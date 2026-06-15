@@ -16,7 +16,7 @@
         <LeaveTargetRunning>_ 0</LeaveTargetRunning>
     </JLinkDriver>
     <DebugChecksum>
-        <Checksum>2649207487</Checksum>
+        <Checksum>2876197579</Checksum>
     </DebugChecksum>
     <Exceptions>
         <StopOnUncaught>_ 0</StopOnUncaught>
@@ -27,8 +27,8 @@
         <ShowSource>1</ShowSource>
     </Trace1>
     <Disassembly>
-        <MixedMode>1</MixedMode>
         <InstrCount>0</InstrCount>
+        <MixedMode>1</MixedMode>
     </Disassembly>
     <CodeCoverage>
         <Enabled>0</Enabled>
@@ -59,6 +59,7 @@
     <struct_types>
         <Fmt0>CiA402Objects-objSupportedDriveModes	4	0</Fmt0>
         <Fmt1>stc_motor_Run_t-u32ErrorType	4	0</Fmt1>
+        <Fmt2>stc_motor_Run_t-u32ErrorTypeBack	4	0</Fmt2>
     </struct_types>
     <Trace2>
         <Enabled>0</Enabled>

@@ -205,7 +205,7 @@ int main(void) // XMC4800-2048
   /* Placeholder for user application code. The while loop below can be replaced with user application code. */
   //MU150_WriteCommd_Act
   
-//  AngleSensorMU200_Init();
+  AngleSensorMU200_Init();
   AngleSensorMU128_Init();
   
   
