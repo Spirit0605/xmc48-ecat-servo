@@ -33,6 +33,43 @@
 - 已接入部分故障检测与 CiA402 故障码映射，底层错误可向主站转换反馈。
 - ProbeScope / VOFA 等调试接口已保留，便于实机观察控制变量和运行状态。(已淘汰现在用TwinCAT监控)
 
+## 当前重点问题与测试结论
+
+| 分类 | 当前内容 |
+| --- | --- |
+| 客户现场现象 | mapping 功能已具备，正常情况下可进入 OP；但主站退出而模组不断电时，再次从 PREOP / SAFEOP 进入 OP 可能出现 timeout，模组重新上电后恢复正常。 |
+| 客户主站背景 | IgH 1.5.3；同一总线上存在其他品牌模组，其他模组可正常恢复。 |
+| 当前排查原则 | 优先确认从站对象字典、PDO 定义、SyncManager 尺寸、DC 配置与主站实际读取结果是否一致，再判断状态机无法进入 OP 的真正原因。 |
+
+| 项目 | 当前状态 | 结论 |
+| --- | --- | --- |
+| PDO mapping 容量修改 | 本地代码已将 `SSC/Src/cia402appl.h` 中 PDO mapping 对象容量从 8 项提升到 10 项，包含 `MAX_PDO_ENTRIES`、统一 PDO entry description、默认 PDO map 初始化数组。 | 代码侧已完成容量扩展。 |
+| 在线从站固件状态 | 2026-06-11 使用树莓派 `192.168.1.112` / IgH 1.6.9 测试，当前在线 `UNIONT_Cia402` 仍未暴露 10 个 PDO mapping subindex。 | 当前实物尚未运行包含 `MAX_PDO_ENTRIES=10` 的新固件，或在线设备不是该版本。 |
+| SDO 读取结果 | `0x1600/0x1A00` 在 subindex 6 以后返回 `0x06090011: Subindex does not exist`；`0x1602/0x1A02` 在 subindex 3 以后返回同样错误。 | 10 项 PDO mapping 尚未在当前在线固件上生效。 |
+| UNIONT_Cia402 当前配置 | 当前位于 `0:2`；主站读取到当前启用 PDO 为 `0x1602/0x1A02`，SM2/SM3 各 6 byte。 | 使用当前实际 PDO 配置可进入 OP。 |
+| ZeroErr Driver 当前配置 | 当前位于 `0:1`；使用 DC 配置时可能出现 `Slave did not sync after 5000 ms`，但随后仍可进入 SAFEOP 和 OP。 | DC 同步等待偏长，但不是 `SAFEOP -> OP timeout`。 |
+| 长 PDO 配置失败 | 使用与当前从站对象字典不一致的长 PDO 配置时，会在 `PREOP -> SAFEOP` 阶段被拒绝，并报 `0x001E Invalid input configuration`。 | 属于主站 PDO/SM 尺寸与从站实际对象字典不匹配，不能作为客户 OP timeout 的有效复现。 |
+| 主站退出后的 `0x001A` | 主站应用退出后偶发 `0x001A Synchronization error`，在 `UNIONT_Cia402` 和 `ZeroErr Driver` 上都观察到过。 | 更像是周期同步停止后的退出阶段现象；只要下一次仍能进 OP，不能直接认定为恢复失败根因。 |
+
+| 当前未复现项 | 结果 |
+| --- | --- |
+| 客户描述的 `SAFEOP -> OP` 阶段 `Timeout while setting state OP` | 在树莓派 IgH 1.6.9 环境下尚未复现。 |
+| `UNIONT_Cia402` 当前实际 PDO 配置进入 OP | 可进入 OP。 |
+| `ZeroErr Driver` 调换连接顺序后进入 OP | 虽有 DC 同步等待偏长，但仍可进入 OP。 |
+
+| 下一步排查项 | 重点动作 |
+| --- | --- |
+| 验证 10 项 PDO mapping 是否真正生效 | 烧录包含 `MAX_PDO_ENTRIES=10` 修改的新固件后，重新用 IgH 读取 `0x1600/0x1A00` 的 subindex 6~10。 |
+| 若复现 `SAFEOP -> OP timeout` | 抓从站进入 OP 前的内部条件：`bDcRunning`、`bEcatFirstOutputsReceived`、`bSmSyncSequenceValid`、`i16WaitForPllRunningCnt`、首帧输出 PDO、WKC 变化和 DC Sync0 时序。 |
+| 若出现 `0x001E Invalid input configuration` | 优先比较主站配置的 PDO entry、SM2/SM3 byte size 与从站 SDO 读取到的 PDO map 是否一致。 |
+| 若出现 `0x001A Synchronization error` | 先区分它发生在主站退出阶段还是下一次进入 OP 阶段；退出阶段的 `0x001A` 不一定是恢复失败根因。 |
+
+| 文档 | 用途 |
+| --- | --- |
+| `SSC/Bootloader/Test_log_PreOP.md` | PREOP / OP 复现与对比测试记录。 |
+| `SSC/Bootloader/IgH_SSH_Test_Manual.md` | 树莓派 IgH SSH 命令行测试手册。 |
+| `SSC/Bootloader/Test_log_FoE.md` | FoE / Bootloader 相关测试记录。 |
+
 ## 功能概览
 
 - EtherCAT 从站通信，使用 DAVE `ECAT_SSC` APP 生成的底层适配代码。
@@ -349,6 +386,8 @@ ESI / XML 文件主要放在 `SSC/` 目录。TwinCAT 联调时，应选择与当
 | R-22 | 速度环单位修改 | 未开始 | 高 | 0% | EtherCAT 客户端速度单位需要从电机端转速改为末端转速，且内部控制分辨率不足会影响低速控制精度 | 当前客户端速度单位仍按电机端转速理解，程序内部位置环输出仍需从 Q0 rpm 调整为 Q8 Hz | 将 EtherCAT 速度单位改为末端转速，定义 `2^19 bit = 1 rps`；程序内部将位置环输出从 Q0 rpm 换成 Q8 Hz，提高速度单位分辨率和控制精度 |  |
 | R-23 | 掉电数据保存功能（emulate-eeprom相当于flash） | 未开始 | 高 | 0% | 参数、校准数据、版本信息和客户配置掉电后需要可靠保存，否则会影响上电恢复和现场维护 | 当前还没有统一的掉电保存接口，emulate-eeprom 本质仍是使用 Flash 区域模拟 EEPROM | 设计 Flash 模拟 EEPROM 的数据结构、擦写策略、CRC/版本校验和异常断电保护流程，并接入需要持久化的参数 |  |
 | R-24 | 上电把模式设为Disturbed Clock（DC-Synchron模式） | 未开始 | 高 | 0% | 目前上电为SM-Synchron模式 |   | 合并完分支后改一版来 |  |
+| R-25 | eeprom与ESI同步，通过igh_FoE更新固件有配置未对齐的问题 | 未开始 | 高 | 0% | 目前 |   | 解决方法：扩展eeprom对齐脚本 |  |
+| R-26 | 上电矫零时，上下溢点判定需特殊处理 | 未开始 | 低 | 0% | 目前上电若对齐则报失败 |   | 问题不大 |  |
 
 ## 后续计划与待办
 

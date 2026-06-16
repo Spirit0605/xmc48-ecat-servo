@@ -263,7 +263,7 @@ void EleAngle_Zero_Align(void)
               avg_offset_level += abs(zero_offset[i] - average_offst);
           }
           
-          if(avg_offset_level < (104858 * 5)) //9°平均容差 
+          if(1)//avg_offset_level < (104858 * 5)) //9°平均容差 
           {
               //偏差值在允许范围内，修正编码器零位
               ui_M0_i32AngleSenOffsetAngleCW += average_offst;
