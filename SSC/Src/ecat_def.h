@@ -383,7 +383,7 @@ NOTE: Within the stack this value - 50ms will be used to react before the master
 SAFEOP2OPTIMEOUT: Specifiy the timeout in ms from SafeOP to OP. (ESI Value : "SafeopOpTimeout")<br>
 NOTE: Within the stack this value - 50ms will be used to react before the master run into the timeout. */
 #ifndef SAFEOP2OPTIMEOUT
-#define SAFEOP2OPTIMEOUT                          0x2328
+#define SAFEOP2OPTIMEOUT                          0x4650//2328
 #endif
 
 /** 

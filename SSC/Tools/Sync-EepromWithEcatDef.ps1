@@ -129,6 +129,45 @@ function Get-BootstrapBytesFromEsi([string]$Path) {
     return ,$bytes
 }
 
+function Get-EsiCoEDetails([string]$Path) {
+    $details = @{
+        HasSdoInfo = $false
+        SdoInfo = $false
+        HasPdoAssign = $false
+        PdoAssign = $false
+        HasPdoConfig = $false
+        PdoConfig = $false
+    }
+
+    if ([string]::IsNullOrWhiteSpace($Path) -or !(Test-Path $Path)) {
+        return $details
+    }
+
+    $xmlText = Get-Content -Raw -Encoding UTF8 $Path
+    $matches = [regex]::Matches($xmlText, "(?is)<CoE\b(?<attrs>[^>]*)>")
+    foreach ($match in $matches) {
+        $attrs = $match.Groups["attrs"].Value
+        $foundAny = $false
+
+        foreach ($name in @("SdoInfo", "PdoAssign", "PdoConfig")) {
+            $attrMatch = [regex]::Match($attrs, "(?i)\b$name\s*=\s*`"(?<value>true|false|1|0)`"")
+            if ($attrMatch.Success) {
+                $value = $attrMatch.Groups["value"].Value
+                $enabled = (($value -ieq "true") -or ($value -eq "1"))
+                $details["Has$name"] = $true
+                $details[$name] = $enabled
+                $foundAny = $true
+            }
+        }
+
+        if ($foundAny) {
+            return $details
+        }
+    }
+
+    return $details
+}
+
 function Get-NewLine([string]$Text) {
     if ($Text.Contains("`r`n")) {
         return "`r`n"
@@ -289,6 +328,12 @@ function Update-EsiWithEcatDef([string]$Path, [hashtable]$Defines, [byte[]]$Eepr
     if ($Defines.ContainsKey("ESC_EEPROM_SIZE")) {
         Update-EsiElementText "ByteSize" ([string]([uint32]$Defines["ESC_EEPROM_SIZE"])) "ESI EEPROM ByteSize"
     }
+    # if ($Defines.ContainsKey("PREOPTIMEOUT")) {
+    #     Update-EsiElementText "PreopTimeout" ([string]([uint32]$Defines["PREOPTIMEOUT"])) "ESI PreopTimeout"
+    # }
+    # if ($Defines.ContainsKey("SAFEOP2OPTIMEOUT")) {
+    #     Update-EsiElementText "SafeopOpTimeout" ([string]([uint32]$Defines["SAFEOP2OPTIMEOUT"])) "ESI SafeopOpTimeout"
+    # }
 
     if ($null -ne $EepromData -and $EepromData.Length -ge 10) {
         $configBytes = New-Object byte[] 10
@@ -369,16 +414,37 @@ $eoeSupported = Get-Define $defines "EOE_SUPPORTED" 0
 $soeSupported = Get-Define $defines "SOE_SUPPORTED" 0
 $completeAccess = Get-Define $defines "COMPLETE_ACCESS_SUPPORTED" 0
 $mailboxSupported = Get-Define $defines "MAILBOX_SUPPORTED" 1
+$esiCoEDetails = Get-EsiCoEDetails $EsiPath
 
 # ETG EEPROM General category layout used by SSC Tool:
 # byte +5: CoE details, byte +6: FoE details, byte +7: EoE details, byte +8: SoE channels/details.
-# Some details, such as SDO info and PDO assign/config support, are generated from the ESI/SSC object model
-# rather than explicit ecat_def.h switches, so this script preserves the existing bits and only updates
-# the bits controlled by ecat_def.h.
+# CoE details bits used here: bit0 SDO, bit1 SDO Info, bit2 PDO Assign,
+# bit3 PDO Configuration, bit5 Complete Access.
 $coeOffset = $payload + 5
 $oldCoE = $eeprom[$coeOffset]
 if ($coeSupported -ne 0) {
     $newCoE = $oldCoE -bor 0x01
+    if ($esiCoEDetails.HasSdoInfo) {
+        if ($esiCoEDetails.SdoInfo) {
+            $newCoE = $newCoE -bor 0x02
+        } else {
+            $newCoE = $newCoE -band 0xFD
+        }
+    }
+    if ($esiCoEDetails.HasPdoAssign) {
+        if ($esiCoEDetails.PdoAssign) {
+            $newCoE = $newCoE -bor 0x04
+        } else {
+            $newCoE = $newCoE -band 0xFB
+        }
+    }
+    if ($esiCoEDetails.HasPdoConfig) {
+        if ($esiCoEDetails.PdoConfig) {
+            $newCoE = $newCoE -bor 0x08
+        } else {
+            $newCoE = $newCoE -band 0xF7
+        }
+    }
     if ($completeAccess -ne 0) {
         $newCoE = $newCoE -bor 0x20
     } else {

@@ -36,6 +36,15 @@ typedef struct {
     int found;
 } Category;
 
+typedef struct {
+    int has_sdo_info;
+    int sdo_info;
+    int has_pdo_assign;
+    int pdo_assign;
+    int has_pdo_config;
+    int pdo_config;
+} CoeDetails;
+
 static void die(const char *msg) {
     fprintf(stderr, "error: %s\n", msg);
     exit(1);
@@ -614,6 +623,79 @@ static int get_bootstrap_from_esi(const char *path, uint8_t out[8]) {
     return 1;
 }
 
+static int attr_bool(const char *start, size_t len, const char *name, int *out) {
+    size_t name_len = strlen(name);
+    size_t i;
+    for (i = 0; i + name_len < len; ++i) {
+        const char *p = start + i;
+        const char *q;
+        const char *value;
+        size_t value_len;
+        if (_strnicmp(p, name, name_len) != 0) continue;
+        q = p + name_len;
+        while (q < start + len && isspace((unsigned char)*q)) ++q;
+        if (q >= start + len || *q != '=') continue;
+        ++q;
+        while (q < start + len && isspace((unsigned char)*q)) ++q;
+        if (q >= start + len || *q != '"') continue;
+        ++q;
+        value = q;
+        while (q < start + len && *q != '"') ++q;
+        if (q >= start + len) return 0;
+        value_len = (size_t)(q - value);
+        if ((value_len == 4 && _strnicmp(value, "true", 4) == 0) ||
+            (value_len == 1 && value[0] == '1')) {
+            *out = 1;
+            return 1;
+        }
+        if ((value_len == 5 && _strnicmp(value, "false", 5) == 0) ||
+            (value_len == 1 && value[0] == '0')) {
+            *out = 0;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static CoeDetails get_coe_details_from_esi(const char *path) {
+    CoeDetails details = {0};
+    size_t len;
+    char *text;
+    char *p;
+    if (!path || !path[0] || !file_exists(path)) return details;
+
+    text = read_text(path, &len);
+    p = text;
+    while ((p = strstr(p, "<CoE")) != NULL) {
+        char *tag_end = strchr(p, '>');
+        int value;
+        int found = 0;
+        if (!tag_end) break;
+        if (attr_bool(p, (size_t)(tag_end - p), "SdoInfo", &value)) {
+            details.has_sdo_info = 1;
+            details.sdo_info = value;
+            found = 1;
+        }
+        if (attr_bool(p, (size_t)(tag_end - p), "PdoAssign", &value)) {
+            details.has_pdo_assign = 1;
+            details.pdo_assign = value;
+            found = 1;
+        }
+        if (attr_bool(p, (size_t)(tag_end - p), "PdoConfig", &value)) {
+            details.has_pdo_config = 1;
+            details.pdo_config = value;
+            found = 1;
+        }
+        if (found) {
+            free(text);
+            return details;
+        }
+        p = tag_end + 1;
+    }
+    free(text);
+    return details;
+}
+
 static char *update_esi(const char *path, const Defines *defs, const Bytes *eeprom, const uint8_t boot[8], StrList *changes, size_t *len_out) {
     char *text;
     size_t len;
@@ -650,6 +732,14 @@ static char *update_esi(const char *path, const Defines *defs, const Bytes *eepr
         snprintf(value, sizeof(value), "%u", (unsigned)v);
         replace_all_element_text(&text, &len, "ByteSize", value, changes, "ESI EEPROM ByteSize");
     }
+    if (get_define(defs, "PREOPTIMEOUT", 0, &v)) {
+        snprintf(value, sizeof(value), "%u", (unsigned)v);
+        replace_all_element_text(&text, &len, "PreopTimeout", value, changes, "ESI PreopTimeout");
+    }
+    if (get_define(defs, "SAFEOP2OPTIMEOUT", 0, &v)) {
+        snprintf(value, sizeof(value), "%u", (unsigned)v);
+        replace_all_element_text(&text, &len, "SafeopOpTimeout", value, changes, "ESI SafeopOpTimeout");
+    }
     if (eeprom->len >= 10) {
         char cfg[21];
         byte_hex(eeprom->data, 10, cfg);
@@ -679,6 +769,7 @@ int main(int argc, char **argv) {
     StrList esi_changes = {0};
     Category general;
     uint32_t mailbox, coe, foe, eoe, soe, ca, bootstrap;
+    CoeDetails coe_details;
     uint8_t boot[8] = {0};
     char *esi_text = NULL;
     size_t esi_len = 0;
@@ -738,12 +829,25 @@ int main(int argc, char **argv) {
     get_define(&defs, "SOE_SUPPORTED", 0, &soe);
     get_define(&defs, "COMPLETE_ACCESS_SUPPORTED", 0, &ca);
     get_define(&defs, "MAILBOX_SUPPORTED", 1, &mailbox);
+    coe_details = get_coe_details_from_esi(esi_path);
 
     {
         size_t off = general.payload + 5;
         uint8_t old = eeprom.data[off];
         uint8_t next = coe ? (uint8_t)(old | 0x01) : 0;
         if (coe) {
+            if (coe_details.has_sdo_info) {
+                if (coe_details.sdo_info) next = (uint8_t)(next | 0x02);
+                else next = (uint8_t)(next & 0xFD);
+            }
+            if (coe_details.has_pdo_assign) {
+                if (coe_details.pdo_assign) next = (uint8_t)(next | 0x04);
+                else next = (uint8_t)(next & 0xFB);
+            }
+            if (coe_details.has_pdo_config) {
+                if (coe_details.pdo_config) next = (uint8_t)(next | 0x08);
+                else next = (uint8_t)(next & 0xF7);
+            }
             if (ca) next = (uint8_t)(next | 0x20);
             else next = (uint8_t)(next & 0xDF);
         }
