@@ -1899,12 +1899,6 @@
                     <file> 72</file>
                 </tool>
             </outputs>
-            <inputs>
-                <tool>
-                    <name>ICCARM</name>
-                    <file> 491 115 589 89 56 591 180 96 99 355 261 468 82 185 240 347 470 407 400 396 390 394 199 402 403 492 507 366 459 455 16 462 453 461 29 2 3 493 494 496 487 508 490 503 244</file>
-                </tool>
-            </inputs>
         </file>
         <file>
             <name>$PROJ_DIR$\SSC\Src\ecatcoe.c</name>

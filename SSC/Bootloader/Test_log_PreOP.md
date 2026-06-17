@@ -737,6 +737,233 @@ sudo ethercat reg_read -p 4 -t uint16 0x0440
 
 如果该实验能显著改善 warm restart 恢复，则可确认差异点主要在“进 OP 前必须收到 first output”的严格策略。最终量产是否采用该策略，需要结合伺服输出安全要求决定。
 
+### 2026-06-17 参数 A/B 测试：修改 OP_PD_REQUIRED 与 SAFEOP2OPTIMEOUT
+
+#### 测试目的
+
+在确认动态 PDO mapping 能力位问题已解决后，继续验证 `SAFEOP -> OP` 卡住是否由 SSC 状态机参数过严导致。重点验证：
+
+| 参数 | 验证目的 |
+| --- | --- |
+| `OP_PD_REQUIRED` | 判断是否因为进入 OP 前强制要求收到 first output PDO，导致 `0x001B Sync manager watchdog` |
+| `SAFEOP2OPTIMEOUT` | 判断从站侧 SafeOP 到 OP 的等待时间是否过短，导致主站 warm restart 后未等到 DC/输出稳定 |
+
+#### 实验过程
+
+生成一版测试固件，修改内容为：
+
+```text
+OP_PD_REQUIRED: 1 -> 0
+SAFEOP2OPTIMEOUT: 增大到 0x4650，即 18000 ms
+```
+
+保持现场故障拓扑不变：
+
+```text
+主站 -> 珞石关节电机从站 -> 本设备 -> 后级从站
+```
+
+主站仍使用 DC 模式，复现方式为：
+
+```text
+第一次进入 OP 成功
+停止/重启 IgH 主站
+观察本设备是否能再次进入 OP
+```
+
+#### 实验现象 1：修改后仍会 OP timeout，但 0x001B 不再稳定出现
+
+修改参数后的其中一次日志：
+
+```text
+EtherCAT: Requesting master 0...
+EtherCAT: Successfully requested master 0.
+EtherCAT 0: Domain0: Logical address 0x00000000, 24 byte, expected working counter 3.
+EtherCAT 0:   Datagram domain0-0-main: Logical offset 0x00000000, 24 byte, type LRW.
+EtherCAT 0: Starting EtherCAT-OP thread.
+EtherCAT WARNING 0: 1 datagram UNMATCHED!
+EtherCAT ERROR 0-2: AL status message 0x0011: "Invalid requested state change".
+EtherCAT 0-2: Acknowledged state INIT.
+EtherCAT WARNING 0-2: Slave did not sync after 5000 ms.
+EtherCAT 0: Domain 0: Working counter changed to 3/3.
+EtherCAT ERROR 0-2: Timeout while setting state OP.
+EtherCAT 0: Slave states on main device: PREOP, SAFEOP.
+```
+
+观察点：
+
+| 现象 | 解释 |
+| --- | --- |
+| `Domain WKC = 3/3` | 该轮次 PDO datagram 已经达到期望 WKC，不再是 `3/6` 或 `5/6` |
+| 未打印 `0x001B Sync manager watchdog` | `OP_PD_REQUIRED=0` 可能绕过了 first output watchdog 分支 |
+| 打印 `Slave did not sync after 5000 ms` | 卡点转向 DC sync / reference clock / Sync0 同步等待 |
+| 仍然 `Timeout while setting state OP` | 修改参数未能解决最终无法进入 OP 的问题 |
+
+#### 实验现象 2：回到修改前参数后，仍复现同类 OP timeout
+
+将测试条件回到修改 `OP_PD_REQUIRED` 和 `SAFEOP2OPTIMEOUT` 之前后，现场仍复现：
+
+```text
+EtherCAT: Requesting master 0...
+EtherCAT: Successfully requested master 0.
+EtherCAT 0: Domain0: Logical address 0x00000000, 24 byte, expected working counter 3.
+EtherCAT 0: Starting EtherCAT-OP thread.
+EtherCAT WARNING 0: 1 datagram UNMATCHED!
+EtherCAT 0: Domain 0: Working counter changed to 3/3.
+EtherCAT ERROR 0-2: Timeout while setting state OP.
+EtherCAT 0: Slave states on main device: PREOP, SAFEOP.
+EtherCAT 0: Slave states on main device: PREOP, SAFEOP + ERROR.
+```
+
+此时尝试读取问题位置寄存器：
+
+```bash
+sudo timeout 3s ethercat reg_read -p 2 0x0134 2
+sudo timeout 3s ethercat reg_read -p 2 0x0130 6
+```
+
+曾出现：
+
+```text
+Failed to read register: Input/output error
+```
+
+或无输出。
+
+#### 实验结果
+
+| 验证项 | 结果 |
+| --- | --- |
+| `OP_PD_REQUIRED=0` 是否彻底解决问题 | 否，仍可能 OP timeout |
+| `SAFEOP2OPTIMEOUT` 增大是否彻底解决问题 | 否，IgH 侧仍约 5 秒报 `Timeout while setting state OP` |
+| 问题是否完全由 first output watchdog 导致 | 否，后续出现 DC sync 等待和寄存器不可读现象 |
+| 问题是否完全由从站侧 SafeOP->OP timeout 太短导致 | 否，主站侧 5 秒 timeout 更明显 |
+| 当前更应关注方向 | DC reference / Sync0 / 相邻端口链路状态 / PHY 转发状态 |
+
+#### 阶段结论
+
+该 A/B 测试说明：
+
+```text
+OP_PD_REQUIRED 和 SAFEOP2OPTIMEOUT 会影响报错分支和等待窗口，
+但不是该问题的最终根因。
+```
+
+修改 `OP_PD_REQUIRED=0` 后，`0x001B Sync manager watchdog` 不再稳定出现，说明 first output 条件确实参与过故障表现；但最终仍会出现 OP timeout、DC sync 等待或寄存器读取失败。因此根因更可能在 DC warm restart 后的参考时钟、Sync0 同步、主站状态流转，或珞石下游端口与本设备上游端口之间的链路/转发状态。
+
+### 2026-06-17 补充实验：触发后寄存器不可读，插拔网线后恢复
+
+#### 补充现象
+
+现场进一步确认：
+
+| 条件/操作 | 结果 |
+| --- | --- |
+| 珞石关节电机从站接在本设备前一级 | 第一次可成功进入 OP |
+| 第一次 OP 后重启 IgH 主站 | 无论主站如何重启，本设备都不能再进入 OP，稳定卡入 `SAFEOP + ERROR` |
+| 珞石关节电机从站接在本设备后面 | 不触发该问题 |
+| 本设备重新上电 | 恢复，可重新稳定进入 OP |
+| 将珞石关节电机从站换到其他位置 | 恢复 |
+| 将本设备换到其他位置 | 恢复 |
+| 故障触发后直接读本设备 ESC 寄存器 | 读取失败或无返回 |
+| 故障触发后重新插拔网线 | ESC 寄存器重新可读 |
+
+该现象说明问题具有很强的相邻拓扑依赖性，尤其依赖：
+
+```text
+珞石关节电机从站的下游端口 -> 本设备的上游端口
+```
+
+#### 实验过程
+
+故障触发后，尝试在不断电条件下读取各从站 ESC 寄存器：
+
+```bash
+for p in 0 1 2 3 4; do
+    echo "==== p$p ===="
+    sudo timeout 2s ethercat reg_read -p $p 0x0110 2 || echo "DL status failed"
+    sudo timeout 2s ethercat reg_read -p $p 0x0130 2 || echo "AL status failed"
+    sudo timeout 2s ethercat reg_read -p $p 0x0134 2 || echo "AL code failed"
+    sudo timeout 2s ethercat reg_read -p $p 0x0800 32 || echo "SM0 failed"
+    sudo timeout 2s ethercat reg_read -p $p 0x0810 32 || echo "SM1 failed"
+    sudo timeout 2s ethercat reg_read -p $p 0x0820 32 || echo "SM2 failed"
+    sudo timeout 2s ethercat reg_read -p $p 0x0830 32 || echo "SM3 failed"
+    sudo timeout 2s ethercat reg_read -p $p 0x0980 8 || echo "DC failed"
+    sudo timeout 2s ethercat reg_read -p $p 0x0440 2 || echo "PD watchdog failed"
+done
+```
+
+触发后直接读取本设备寄存器时，曾出现：
+
+```text
+Failed to read register: Input/output error
+```
+
+或读取无返回。重新插拔相关网线后，再执行上述读取命令，寄存器可恢复访问。
+
+#### 实验结果
+
+重新插拔网线恢复访问后，多个从站读到的 AL 状态均回到 PREOP 且 AL code 为 0：
+
+| 从站位置 | `0x0130` AL status | `0x0134` AL code | 说明 |
+| --- | --- | --- | --- |
+| `p0` | `0x0002` | `0x0000` | PREOP，无 AL error |
+| `p1` | `0x0002` | `0x0000` | PREOP，无 AL error |
+| `p2` | `0x0002` | `0x0000` | PREOP，无 AL error |
+| `p3` | `0x0002` | `0x0000` | PREOP，无 AL error |
+| `p4` | `0x0002` | `0x0000` | PREOP，无 AL error |
+
+注意：重新插拔网线本身会触发 PHY/link 重新建立，也会改变 ESC/DL 层状态。因此插拔后读到的 `0x0134=0x0000` 不能代表故障瞬间没有 AL error，只能说明链路恢复后从站已回到可访问、无 AL error 的状态。
+
+#### 推测更新
+
+该补充实验把问题优先级从 `OP_PD_REQUIRED`、`SAFEOP2OPTIMEOUT`、PDO/EEPROM 配置继续往下压到链路层/端口层：
+
+```text
+珞石关节电机从站接在本设备前一级
+-> 第一次 OP 成功，说明基本 PDO、EEPROM、DC 配置并非一开始就错误
+-> 主站 warm restart 后，珞石下游端口与本设备上游端口之间进入异常链路/转发状态
+-> IgH 后续帧不能稳定到达本设备，或返回帧不能稳定经过珞石回到主站
+-> 主站表现为 OP timeout / SAFEOP + ERROR / 寄存器读取失败
+-> 插拔网线后 PHY/link 重新协商，寄存器重新可读，状态恢复
+```
+
+因此，当前更可能的根因不再是单一从站应用层状态机参数，而是以下方向之一：
+
+| 方向 | 推测 |
+| --- | --- |
+| PHY/link 兼容性 | 珞石下游端口和本设备上游 PHY 在 DC warm restart 后进入异常 link 状态 |
+| EtherCAT 端口转发 | 珞石从站在主站重启后对下游端口的转发状态异常，导致后级寄存器访问失败 |
+| DC warm restart 时序 | DC 模式下主站停止/重启造成前级从站端口、参考时钟或传播延迟状态异常 |
+| 本设备恢复策略 | 本设备没有在该异常链路状态下主动复位 PHY/ESC，只能靠断电、换位置或插拔网线恢复 |
+| 相邻拓扑触发 | 珞石放在后级不触发，说明问题主要发生在“珞石下游端口 -> 本设备上游端口”这一段 |
+
+#### 后续验证建议
+
+为了进一步确认是相邻链路问题还是本设备内部状态残留，建议继续做以下实验：
+
+| 实验 | 目的 |
+| --- | --- |
+| 故障后只插拔“珞石 -> 本设备”的网线 | 如果恢复，基本坐实相邻端口/PHY/link 问题 |
+| 故障后只插拔“主站 -> 珞石”或珞石上游线 | 判断珞石整体转发状态是否被重置后恢复 |
+| 故障后只插拔“本设备 -> 后级”的线 | 如果无效，说明问题集中在本设备上游方向 |
+| 珞石在前但禁用珞石 DC，仅本设备使用 DC | 判断是否珞石 DC 参与触发 |
+| 珞石在前但固定 DC reference clock 不选珞石 | 判断是否 IgH 自动选择参考时钟导致 |
+| 珞石在前但不让珞石进入 OP，只配置本设备 | 判断是否珞石进入 OP 后端口行为触发 |
+| 故障后执行 `ethercat rescan` | 若仍不能恢复，说明需要 PHY/link reset 级别恢复 |
+| 本设备固件增加 UART/LED/对象字典诊断 | 在主站读不到寄存器时，仍能记录本地 ESC DL、AL、SM、DC、PHY 状态 |
+
+固件侧可考虑的临时验证方向：
+
+```text
+检测到长时间无有效 EtherCAT 帧、link 异常、DC/SM watchdog 异常或 OP 后主站消失
+-> 尝试复位本设备 PHY
+-> 或复位 EtherCAT ESC/PDI 相关状态
+-> 必要时触发 MCU soft reset
+```
+
+该方向的依据是：物理插拔网线可以恢复，而软件上最接近插拔效果的是 PHY/link reset 或 ESC/DL reset。
+
 ### 当前结论
 
 本次问题的当前判断：
@@ -751,3 +978,82 @@ sudo ethercat reg_read -p 4 -t uint16 0x0440
 | 本设备与其他厂家差异 | 本设备使用 SSC 严格路径：`OP_PD_REQUIRED=1`、ESC SM watchdog、DC sequence/first output 检查严格 |
 | 优先解决方向 | 主站侧固定 DC reference、OP 前稳定 cyclic outputs、等待 WKC 满值、规范 ACK/INIT/PREOP/SAFEOP/OP 流程 |
 | 从站侧验证方向 | 临时 `OP_PD_REQUIRED=0` 做 A/B；必要时延迟 watchdog 或增加 DC/first output 调试信息 |
+
+后续补充实验表明，触发后本设备寄存器可能不可读，重新插拔网线后恢复。因此当前还需要把“相邻端口/PHY/link 转发状态异常”作为更高优先级方向排查；`OP_PD_REQUIRED` 和 `SAFEOP2OPTIMEOUT` 不是最终根因。
+
+## 2026-06-17 其他待处理问题记录
+
+除当前“珞石关节电机前置 + DC warm restart 后本设备卡 SAFEOP_ERROR/寄存器不可读”问题外，当前还存在以下独立问题，需要后续分别排查和实现。
+
+| 编号 | 问题 | 当前现象/需求 | 初步判断 | 后续方向 |
+| --- | --- | --- | --- | --- |
+| 1 | Vendor 对象调参未支持 | `0x2000~0x3FFF` 厂商对象目前未完整支持客户侧调参 | 需要和 Flash 参数保存/加载机制配合，否则 SDO 写入后无法可靠持久化 | 梳理 vendor object list，区分 RAM 即时参数、需掉电保存参数、只读诊断参数；实现 SDO 写入校验、应用层生效、Flash 保存和上电恢复 |
+| 2 | 客户电机每圈卡 49 下 | 客户现场电机转动时每圈出现 49 次卡顿，次数刚好与减速器减速比相同；要求 `10 rpm` 低速下也能稳住转速 | 初步猜测电机侧每圈某些位置存在阻滞/力矩波动；由于次数等于减速比，也可能是电机侧一圈一次的问题经减速器映射到输出端 49 次 | 需要采集电机侧位置、输出侧位置、电流/力矩、速度波形；区分机械卡滞、齿槽/编码器误差、控制环补偿不足；控制侧可考虑摩擦/齿槽补偿、速度环/电流环参数优化，并以 `10 rpm` 稳速能力作为验收项 |
+| 3 | 通信断联后的控制状态处理 | EtherCAT 通信断联或主站停止后，需要停止或重置控制状态 | 当前如果通信中断后控制状态未及时退出，可能存在安全和恢复风险 | 在 OP 退出、SM watchdog、link down、主站断联等路径中明确执行停止输出、清控制字/目标值、切换 CiA402 状态或触发安全停机；恢复通信时要求重新使能 |
+
+### Vendor 对象调参待实现要点
+
+`0x2000~0x3FFF` 厂商对象如果要支持客户调参，不能只增加对象字典条目，还需要完整闭环：
+
+```text
+SDO 写入
+-> 参数范围/权限/状态检查
+-> 写入 RAM 参数结构
+-> 通知控制应用立即生效或等待重启生效
+-> 按策略写入 Flash
+-> 上电时从 Flash 加载并校验 CRC/版本
+```
+
+需要特别区分：
+
+| 类型 | 行为 |
+| --- | --- |
+| 实时调试参数 | SDO 写入后立即生效，必要时不保存 Flash |
+| 持久化参数 | SDO 写入后按对象或命令保存到 Flash |
+| 通信/电机关键参数 | 需要状态限制，例如只允许 PREOP/SAFEOP 或伺服未使能时修改 |
+| 诊断/状态对象 | 只读，不应写 Flash |
+
+### 每圈 49 次卡顿问题待验证要点
+
+该问题需要单独做运动控制侧排查。客户明确要求 `10 rpm` 低速运行时也能稳住转速，因此不能只用中高速运行效果作为判断依据。建议至少采集：
+
+| 信号 | 目的 |
+| --- | --- |
+| 电机侧编码器位置 | 判断卡顿是否固定在电机机械角度 |
+| 输出侧位置或估算输出角度 | 判断是否与减速器输出角度相关 |
+| `0x6077` torque actual value 或等效电流 | 判断卡顿点是否有力矩尖峰 |
+| `0x606C` velocity actual value | 判断速度纹波是否与 49 次/圈一致 |
+| 目标位置/速度/控制模式 | 排除主站轨迹或 PDO 更新周期造成的节拍问题 |
+| `10 rpm` 低速稳态速度误差和速度纹波 | 作为低速稳速能力的验收指标 |
+
+当前推测：
+
+```text
+若输出端每圈卡 49 下，且减速比为 49，
+则可能是电机侧每转一处阻滞或误差，经减速器映射为输出端 49 次周期性扰动。
+```
+
+但最终需要通过电机侧位置和力矩波形验证。控制上可能通过参数整定、摩擦补偿、齿槽补偿或速度环/电流环优化缓解。
+
+建议后续单独建立 `10 rpm` 低速稳速测试项：
+
+```text
+目标速度：10 rpm
+测试方向：正转、反转
+测试时间：每个方向至少连续运行多圈
+记录信号：目标速度、实际速度、位置、电流/力矩、控制模式、状态字
+验收重点：速度不周期性卡顿，49 次/圈扰动被明显抑制，稳态速度纹波满足客户要求
+```
+
+### 通信断联控制状态处理待实现要点
+
+通信断联、主站停止、SM watchdog 或 OP 退出时，需要明确控制策略。建议实现原则：
+
+| 场景 | 建议动作 |
+| --- | --- |
+| OP -> SAFEOP | 停止接收新目标，保持或清零输出目标，调用安全停机路径 |
+| SAFEOP + ERROR / SM watchdog | 立即撤销运行使能或进入 Quick Stop/Fault Reaction |
+| 主站长时间无 PDO | 触发通信超时，停止电机输出或进入安全状态 |
+| 通信恢复 | 不自动恢复使能，要求主站重新发送 CiA402 控制字完成状态机使能 |
+
+该项需要和 CiA402 状态机、驱动使能、Quick Stop/Fault Reaction 行为统一，避免通信恢复后电机因旧目标值继续运动。
