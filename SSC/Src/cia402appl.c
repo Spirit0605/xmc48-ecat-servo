@@ -76,6 +76,42 @@ V4.30 : create file (state machine; handling state transition options; input fee
 ------
 -----------------------------------------------------------------------------------------*/
 TCiA402Axis       LocalAxes[MAX_AXES];
+
+static void CiA402_StopAxesOnOutputLoss(void)
+{
+    UINT16 i;
+
+    for(i = 0; i < MAX_AXES; i++)
+    {
+        TCiA402Axis *pAxis = &LocalAxes[i];
+
+        if(!pAxis->bAxisIsActive)
+        {
+            continue;
+        }
+
+        pAxis->u16PendingOptionCode = 0;
+        pAxis->i16State = STATE_SWITCH_ON_DISABLED;
+        pAxis->bBrakeApplied = TRUE;
+        pAxis->bHighLevelPowerApplied = FALSE;
+        pAxis->bAxisFunctionEnabled = FALSE;
+        pAxis->bConfigurationAllowed = TRUE;
+
+        pAxis->Objects.objControlWord = 0;
+        pAxis->Objects.objTargetPosition = pAxis->Objects.objPositionActualValue;
+        pAxis->Objects.objTargetVelocity = 0;
+        pAxis->Objects.objTargetTorqueValue = 0;
+        pAxis->Objects.objTorqueOffset = 0;
+
+        pAxis->Objects.objStatusWord &= ~(STATUSWORD_STATE_MASK |
+                                          STATUSWORD_VOLTAGE_ENABLED |
+                                          STATUSWORD_DRIVE_FOLLOWS_COMMAND);
+        pAxis->Objects.objStatusWord |= STATUSWORD_STATE_SWITCHEDONDISABLED;
+    }
+
+    Motor_CommandStop();
+}
+
 /*-----------------------------------------------------------------------------------------
 ------
 ------    application specific functions
@@ -1238,6 +1274,8 @@ UINT16 APPL_StartOutputHandler(void)
 
 UINT16 APPL_StopOutputHandler(void)
 {
+    CiA402_StopAxesOnOutputLoss();
+
     return ALSTATUSCODE_NOERROR;
 }
 
