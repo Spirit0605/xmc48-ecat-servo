@@ -578,3 +578,176 @@ EtherCAT DEBUG 0-1: Now in OP. Finished configuration.
 /tmp/preop_zero_pos1_restart_20260609_143113.log
 /tmp/preop_zero_pos1_long_20260609_143455.log
 ```
+
+## 2026-06-17 特定上游从站接入后 DC 模式 warm restart 卡 SAFEOP_ERROR
+
+### 现场现象
+
+现场反馈：动态 PDO mapping 能力位问题已解决后，仍存在另一个 warm restart 问题。该问题具有以下触发特征：
+
+| 条件 | 现象 |
+| --- | --- |
+| SM 模式 | 不会出现该问题 |
+| DC 模式 | 具备触发条件 |
+| 总线中未插入珞石关节电机从站 | 不报该错误 |
+| 在本设备前级串入珞石关节电机 EtherCAT 从站 | 主站重新启动后，本设备可能卡入 `SAFEOP + ERROR` |
+| 其他厂家设备遇到类似现象 | 重启几次后可能恢复 |
+| 本设备 | 重启多次仍不易恢复 |
+
+IgH 现场日志片段：
+
+```text
+Jun 17 11:34:38 SRC5000x86 kernel: EtherCAT 0: Slave states on main device: INIT, PREOP, SAFEOP + ERROR.
+Jun 17 11:34:38 SRC5000x86 kernel: EtherCAT ERROR 0-2: AL status message 0x0011: "Invalid requested state change".
+Jun 17 11:34:38 SRC5000x86 kernel: EtherCAT 0-2: Acknowledged state INIT.
+Jun 17 11:34:42 SRC5000x86 kernel: EtherCAT 0: Domain 0: Working counter changed to 3/6.
+Jun 17 11:34:47 SRC5000x86 kernel: EtherCAT ERROR 0-2: Timeout while setting state OP.
+Jun 17 11:34:47 SRC5000x86 kernel: EtherCAT ERROR 0-4: AL status message 0x001B: "Sync manager watchdog".
+Jun 17 11:34:47 SRC5000x86 kernel: EtherCAT 0: Domain 0: Working counter changed to 5/6.
+Jun 17 11:34:47 SRC5000x86 kernel: EtherCAT 0-4: Acknowledged state SAFEOP.
+Jun 17 11:34:48 SRC5000x86 kernel: EtherCAT 0: Domain 0: 2 working counter changes - now 5/6.
+```
+
+### 日志判断
+
+本次关键 AL status 是：
+
+| 从站 | AL status | 含义 | 判断 |
+| --- | --- | --- | --- |
+| `0-2` | `0x0011 Invalid requested state change` | 主站请求了当前状态下不合法的状态切换 | 更像是重启/恢复流程中的状态请求顺序问题，不是最终卡住的核心原因 |
+| `0-4` | `0x001B Sync manager watchdog` | SyncManager 过程数据 watchdog | 是本次 `SAFEOP + ERROR` 的核心错误 |
+
+同时，Domain working counter 从 `3/6` 变化到 `5/6`，没有达到期望 `6/6`。这说明主站 cyclic PDO datagram 没有被所有参与 domain 的从站完整确认。只要 WKC 不满，DC 模式下从站就可能因为 output PDO 没有稳定到达而触发 SM watchdog。
+
+### 与 SSC 代码路径的对应关系
+
+本工程当前相关配置：
+
+| 配置 | 当前值 | 影响 |
+| --- | --- | --- |
+| `DC_SUPPORTED` | `1` | 支持 DC 模式 |
+| `OP_PD_REQUIRED` | `1` | `SAFEOP -> OP` 需要有效 output process data |
+| `ESC_SM_WD_SUPPORTED` | `1` | 使用 ESC SyncManager watchdog |
+| `MIN_PD_CYCLE_TIME` | `0x1E848` | 约 125 us |
+| `PD_OUTPUT_CALC_AND_COPY_TIME` | `0` | 未声明额外 output 处理时间 |
+| `PD_INPUT_CALC_AND_COPY_TIME` | `0` | 未声明额外 input 处理时间 |
+
+SSC 状态机中，DC 模式下 `SAFEOP -> OP` 超时会检查：
+
+| 条件 | 返回 AL status |
+| --- | --- |
+| `bDcRunning == FALSE` | `0x002D No sync error` |
+| `bEcatFirstOutputsReceived == FALSE && nPdOutputSize > 0` | `0x001B Sync manager watchdog` |
+| `bSmSyncSequenceValid == FALSE` | `0x001A Synchronization error` |
+
+现场报 `0x001B`，因此更接近：
+
+```text
+Sync0/DC 已经开始或至少不是第一失败点
+但是从站没有在要求窗口内收到有效 output PDO
+=> bEcatFirstOutputsReceived 未置位
+=> SAFEOP -> OP 超时后报 Sync manager watchdog
+```
+
+### 问题起因推测
+
+当前最可能的链路：
+
+```text
+珞石关节电机从站插入到本设备前级
+-> IgH DC reference clock、传播延迟补偿、Sync0 相位或 cyclic datagram 时序发生变化
+-> 主站 warm restart 后，请求 OP 时 cyclic output PDO 尚未对所有从站稳定
+-> Domain WKC 只有 3/6 或 5/6，而不是 6/6
+-> 本设备在 DC + OP_PD_REQUIRED + ESC SM watchdog 条件下判定未收到有效 outputs
+-> 从站返回 0x001B Sync manager watchdog
+-> 卡在 SAFEOP + ERROR
+```
+
+该问题不是动态 PDO mapping 能力位问题。动态 PDO 问题通常表现为 IgH 打印 `Slave does not support changing the PDO mapping` 或 `0x001E Invalid input configuration`；本次核心错误是 `0x001B`。
+
+### 为什么其他厂家设备可能重启几次能恢复
+
+推测其他厂家设备在相同扰动下具备更宽松的状态机或 watchdog 策略：
+
+| 差异点 | 本设备当前倾向 | 其他厂家可能行为 | 结果差异 |
+| --- | --- | --- | --- |
+| `SAFEOP -> OP` 对 output PDO 的要求 | `OP_PD_REQUIRED=1`，必须先收到有效 output PDO | 允许未收到 first output 时先进入 OP，或进入 OP 后再等待 PDO | 其他设备更容易恢复 |
+| SM watchdog 启动时机 | 使用 ESC SM watchdog，较严格 | watchdog 启动更晚、时间更长、或仅 OP 稳定后启用 | 其他设备对主站重启窗口更宽容 |
+| DC/Sync sequence 容错 | SSC 默认检查 `bDcRunning`、`bSmSyncSequenceValid`、`bEcatFirstOutputsReceived` | DC PLL/Sync sequence 容错窗口更长 | 上游 DC 抖动时其他设备不一定马上报错 |
+| AL error 恢复 | 依赖主站 ACK error + 正确状态流转 + 重新收到有效 PDO | 可能在 INIT/SAFEOP ACK 后内部清理更彻底 | 其他设备多试几次可能恢复 |
+| output PDO 尺寸 | 有 RxPDO，`nPdOutputSize > 0`，watchdog 条件生效 | 某些设备 RxPDO 为空或 watchdog 逻辑不同 | 本设备更容易触发 `0x001B` |
+
+### 建议解决方案
+
+#### 主站侧优先方案
+
+优先在 IgH 主站侧修正 warm restart 流程。目标是在请求 OP 前，确保全链路 DC 和 cyclic PDO 已稳定。
+
+| 措施 | 目的 |
+| --- | --- |
+| 显式选择稳定的 DC reference clock | 避免插入珞石关节电机从站后 IgH 自动选择新的、不稳定的 reference clock |
+| 主站重启时先 ACK error，再统一拉 INIT/PREOP/SAFEOP | 避免部分从站仍在 `SAFEOP + ERROR` 时直接请求 OP |
+| 请求 OP 前先启动 cyclic task 并持续发送 output PDO | 确保 `bEcatFirstOutputsReceived` 可以置位 |
+| 等待 Domain WKC 达到期望值，例如 `6/6` 后再请求 OP | 避免 WKC `3/6`、`5/6` 时强行进 OP |
+| 检查 DC sync 等待时间和 OP timeout | 避免主站 5 秒左右先超时，而从站/ESI 配置允许更长等待 |
+| 对比插入前后的 `ethercat slaves -v` | 确认 reference clock、AssignActivate、Sync0 cycle/shift、拓扑位置是否变化 |
+
+推荐状态恢复流程：
+
+```text
+1. master release / app stop 时，不直接依赖进程退出后的隐式处理
+2. 对所有从站 ACK error
+3. states INIT
+4. 重新配置 PDO/DC/domain
+5. states PREOP
+6. states SAFEOP
+7. cyclic task 开始稳定发送 output PDO
+8. 确认 WKC == expected
+9. states OP
+```
+
+现场建议采集：
+
+```bash
+sudo ethercat slaves -v
+sudo ethercat reg_read -p 4 -t uint16 0x0130
+sudo ethercat reg_read -p 4 -t uint16 0x0134
+sudo ethercat reg_read -p 4 -t uint16 0x0440
+```
+
+其中 `0x0134=0x001B` 可确认 SM watchdog；`0x0440` 可辅助判断 ESC process data watchdog 状态。
+
+#### 从站侧可选缓解方案
+
+如果主站侧无法完全保证 OP 前 outputs 已稳定，可以考虑从站侧增加容错，但需要评估安全影响。
+
+| 方案 | 改动 | 优点 | 风险 |
+| --- | --- | --- | --- |
+| 放宽 OP 进入条件 | 将 `OP_PD_REQUIRED` 从 `1` 改为 `0` 做 A/B 验证 | 可验证是否由 first output 要求过严导致；可能提升 warm restart 成功率 | 可能在未收到有效 outputs 时进入 OP，需要应用层确保输出安全 |
+| 延迟启用 output watchdog | 在应用确认首帧 outputs 或 OP 稳定后再严格 watchdog | 提高主站重启窗口容错 | 偏离 SSC 默认严格行为，需要仔细测试 |
+| 拉长/调整 watchdog 或 OP 超时 | 主站和 ESI/SSC 超时保持一致 | 给 DC/PLL/first output 更多时间 | 不能解决 WKC 长期不满，只能缓解短暂抖动 |
+| 增加调试计数输出 | 记录 `bDcRunning`、`bEcatFirstOutputsReceived`、`bSmSyncSequenceValid`、`i16WaitForPllRunningCnt` | 能直接定位卡在 DC、first output 还是 sync sequence | 需要临时固件或调试接口 |
+| INIT/ACK 时更彻底清状态 | 确认 watchdog、first output、DC sequence 标志在状态回退时清理 | 改善多次重启后的恢复能力 | 需要确认不会掩盖真实同步故障 |
+
+建议第一步只做 A/B 实验：
+
+```c
+#define OP_PD_REQUIRED 0
+```
+
+如果该实验能显著改善 warm restart 恢复，则可确认差异点主要在“进 OP 前必须收到 first output”的严格策略。最终量产是否采用该策略，需要结合伺服输出安全要求决定。
+
+### 当前结论
+
+本次问题的当前判断：
+
+| 项目 | 结论 |
+| --- | --- |
+| 是否动态 PDO mapping 问题 | 否 |
+| 直接 AL status | `0x001B Sync manager watchdog` |
+| 触发条件 | DC 模式 + 前级插入珞石关节电机从站 + 主站 warm restart；SM 模式不触发，未插入珞石关节电机从站时不报该错误 |
+| 上游信号 | Domain WKC 不满，`3/6` 或 `5/6` |
+| 最可能根因 | 插入上游从站后 DC/传播延迟/参考时钟/周期 PDO 时序变化，导致本设备未在 OP 请求窗口内收到有效 output PDO |
+| 本设备与其他厂家差异 | 本设备使用 SSC 严格路径：`OP_PD_REQUIRED=1`、ESC SM watchdog、DC sequence/first output 检查严格 |
+| 优先解决方向 | 主站侧固定 DC reference、OP 前稳定 cyclic outputs、等待 WKC 满值、规范 ACK/INIT/PREOP/SAFEOP/OP 流程 |
+| 从站侧验证方向 | 临时 `OP_PD_REQUIRED=0` 做 A/B；必要时延迟 watchdog 或增加 DC/first output 调试信息 |

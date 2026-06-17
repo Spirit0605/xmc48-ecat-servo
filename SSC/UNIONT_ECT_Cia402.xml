@@ -21,7 +21,7 @@
 					<StateMachine>
 						<Timeout>
 							<PreopTimeout>2000</PreopTimeout>
-							<SafeopOpTimeout>9000</SafeopOpTimeout>
+							<SafeopOpTimeout>18000</SafeopOpTimeout>
 							<BackToInitTimeout>5000</BackToInitTimeout>
 							<BackToSafeopTimeout>200</BackToSafeopTimeout>
 						</Timeout>

@@ -328,12 +328,12 @@ function Update-EsiWithEcatDef([string]$Path, [hashtable]$Defines, [byte[]]$Eepr
     if ($Defines.ContainsKey("ESC_EEPROM_SIZE")) {
         Update-EsiElementText "ByteSize" ([string]([uint32]$Defines["ESC_EEPROM_SIZE"])) "ESI EEPROM ByteSize"
     }
-    # if ($Defines.ContainsKey("PREOPTIMEOUT")) {
-    #     Update-EsiElementText "PreopTimeout" ([string]([uint32]$Defines["PREOPTIMEOUT"])) "ESI PreopTimeout"
-    # }
-    # if ($Defines.ContainsKey("SAFEOP2OPTIMEOUT")) {
-    #     Update-EsiElementText "SafeopOpTimeout" ([string]([uint32]$Defines["SAFEOP2OPTIMEOUT"])) "ESI SafeopOpTimeout"
-    # }
+    if ($Defines.ContainsKey("PREOPTIMEOUT")) {
+        Update-EsiElementText "PreopTimeout" ([string]([uint32]$Defines["PREOPTIMEOUT"])) "ESI PreopTimeout"
+    }
+    if ($Defines.ContainsKey("SAFEOP2OPTIMEOUT")) {
+        Update-EsiElementText "SafeopOpTimeout" ([string]([uint32]$Defines["SAFEOP2OPTIMEOUT"])) "ESI SafeopOpTimeout"
+    }
 
     if ($null -ne $EepromData -and $EepromData.Length -ge 10) {
         $configBytes = New-Object byte[] 10
