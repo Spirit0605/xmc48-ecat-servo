@@ -1,0 +1,3659 @@
+<!DOCTYPE html><html><head>
+      <title>交接文档</title>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      
+      <link rel="stylesheet" href="file:///c:\Users\yyyqqqyyy\.vscode\extensions\shd101wyy.markdown-preview-enhanced-0.8.30\crossnote\dependencies\katex\katex.min.css">
+      
+      
+      
+      
+      
+      
+      
+      <style>
+      code[class*=language-],pre[class*=language-]{color:#333;background:0 0;font-family:Consolas,"Liberation Mono",Menlo,Courier,monospace;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.4;-moz-tab-size:8;-o-tab-size:8;tab-size:8;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=language-]{padding:.8em;overflow:auto;border-radius:3px;background:#f5f5f5}:not(pre)>code[class*=language-]{padding:.1em;border-radius:.3em;white-space:normal;background:#f5f5f5}.token.blockquote,.token.comment{color:#969896}.token.cdata{color:#183691}.token.doctype,.token.macro.property,.token.punctuation,.token.variable{color:#333}.token.builtin,.token.important,.token.keyword,.token.operator,.token.rule{color:#a71d5d}.token.attr-value,.token.regex,.token.string,.token.url{color:#183691}.token.atrule,.token.boolean,.token.code,.token.command,.token.constant,.token.entity,.token.number,.token.property,.token.symbol{color:#0086b3}.token.prolog,.token.selector,.token.tag{color:#63a35c}.token.attr-name,.token.class,.token.class-name,.token.function,.token.id,.token.namespace,.token.pseudo-class,.token.pseudo-element,.token.url-reference .token.variable{color:#795da3}.token.entity{cursor:help}.token.title,.token.title .token.punctuation{font-weight:700;color:#1d3e81}.token.list{color:#ed6a43}.token.inserted{background-color:#eaffea;color:#55a532}.token.deleted{background-color:#ffecec;color:#bd2c00}.token.bold{font-weight:700}.token.italic{font-style:italic}.language-json .token.property{color:#183691}.language-markup .token.tag .token.punctuation{color:#333}.language-css .token.function,code.language-css{color:#0086b3}.language-yaml .token.atrule{color:#63a35c}code.language-yaml{color:#183691}.language-ruby .token.function{color:#333}.language-markdown .token.url{color:#795da3}.language-makefile .token.symbol{color:#795da3}.language-makefile .token.variable{color:#183691}.language-makefile .token.builtin{color:#0086b3}.language-bash .token.keyword{color:#0086b3}pre[data-line]{position:relative;padding:1em 0 1em 3em}pre[data-line] .line-highlight-wrapper{position:absolute;top:0;left:0;background-color:transparent;display:block;width:100%}pre[data-line] .line-highlight{position:absolute;left:0;right:0;padding:inherit 0;margin-top:1em;background:hsla(24,20%,50%,.08);background:linear-gradient(to right,hsla(24,20%,50%,.1) 70%,hsla(24,20%,50%,0));pointer-events:none;line-height:inherit;white-space:pre}pre[data-line] .line-highlight:before,pre[data-line] .line-highlight[data-end]:after{content:attr(data-start);position:absolute;top:.4em;left:.6em;min-width:1em;padding:0 .5em;background-color:hsla(24,20%,50%,.4);color:#f4f1ef;font:bold 65%/1.5 sans-serif;text-align:center;vertical-align:.3em;border-radius:999px;text-shadow:none;box-shadow:0 1px #fff}pre[data-line] .line-highlight[data-end]:after{content:attr(data-end);top:auto;bottom:.4em}html body{font-family:'Helvetica Neue',Helvetica,'Segoe UI',Arial,freesans,sans-serif;font-size:16px;line-height:1.6;color:#333;background-color:#fff;overflow:initial;box-sizing:border-box;word-wrap:break-word}html body>:first-child{margin-top:0}html body h1,html body h2,html body h3,html body h4,html body h5,html body h6{line-height:1.2;margin-top:1em;margin-bottom:16px;color:#000}html body h1{font-size:2.25em;font-weight:300;padding-bottom:.3em}html body h2{font-size:1.75em;font-weight:400;padding-bottom:.3em}html body h3{font-size:1.5em;font-weight:500}html body h4{font-size:1.25em;font-weight:600}html body h5{font-size:1.1em;font-weight:600}html body h6{font-size:1em;font-weight:600}html body h1,html body h2,html body h3,html body h4,html body h5{font-weight:600}html body h5{font-size:1em}html body h6{color:#5c5c5c}html body strong{color:#000}html body del{color:#5c5c5c}html body a:not([href]){color:inherit;text-decoration:none}html body a{color:#08c;text-decoration:none}html body a:hover{color:#00a3f5;text-decoration:none}html body img{max-width:100%}html body>p{margin-top:0;margin-bottom:16px;word-wrap:break-word}html body>ol,html body>ul{margin-bottom:16px}html body ol,html body ul{padding-left:2em}html body ol.no-list,html body ul.no-list{padding:0;list-style-type:none}html body ol ol,html body ol ul,html body ul ol,html body ul ul{margin-top:0;margin-bottom:0}html body li{margin-bottom:0}html body li.task-list-item{list-style:none}html body li>p{margin-top:0;margin-bottom:0}html body .task-list-item-checkbox{margin:0 .2em .25em -1.8em;vertical-align:middle}html body .task-list-item-checkbox:hover{cursor:pointer}html body blockquote{margin:16px 0;font-size:inherit;padding:0 15px;color:#5c5c5c;background-color:#f0f0f0;border-left:4px solid #d6d6d6}html body blockquote>:first-child{margin-top:0}html body blockquote>:last-child{margin-bottom:0}html body hr{height:4px;margin:32px 0;background-color:#d6d6d6;border:0 none}html body table{margin:10px 0 15px 0;border-collapse:collapse;border-spacing:0;display:block;width:100%;overflow:auto;word-break:normal;word-break:keep-all}html body table th{font-weight:700;color:#000}html body table td,html body table th{border:1px solid #d6d6d6;padding:6px 13px}html body dl{padding:0}html body dl dt{padding:0;margin-top:16px;font-size:1em;font-style:italic;font-weight:700}html body dl dd{padding:0 16px;margin-bottom:16px}html body code{font-family:Menlo,Monaco,Consolas,'Courier New',monospace;font-size:.85em;color:#000;background-color:#f0f0f0;border-radius:3px;padding:.2em 0}html body code::after,html body code::before{letter-spacing:-.2em;content:'\00a0'}html body pre>code{padding:0;margin:0;word-break:normal;white-space:pre;background:0 0;border:0}html body .highlight{margin-bottom:16px}html body .highlight pre,html body pre{padding:1em;overflow:auto;line-height:1.45;border:#d6d6d6;border-radius:3px}html body .highlight pre{margin-bottom:0;word-break:normal}html body pre code,html body pre tt{display:inline;max-width:initial;padding:0;margin:0;overflow:initial;line-height:inherit;word-wrap:normal;background-color:transparent;border:0}html body pre code:after,html body pre code:before,html body pre tt:after,html body pre tt:before{content:normal}html body blockquote,html body dl,html body ol,html body p,html body pre,html body ul{margin-top:0;margin-bottom:16px}html body kbd{color:#000;border:1px solid #d6d6d6;border-bottom:2px solid #c7c7c7;padding:2px 4px;background-color:#f0f0f0;border-radius:3px}@media print{html body{background-color:#fff}html body h1,html body h2,html body h3,html body h4,html body h5,html body h6{color:#000;page-break-after:avoid}html body blockquote{color:#5c5c5c}html body pre{page-break-inside:avoid}html body table{display:table}html body img{display:block;max-width:100%;max-height:100%}html body code,html body pre{word-wrap:break-word;white-space:pre}}.markdown-preview{width:100%;height:100%;box-sizing:border-box}.markdown-preview ul{list-style:disc}.markdown-preview ul ul{list-style:circle}.markdown-preview ul ul ul{list-style:square}.markdown-preview ol{list-style:decimal}.markdown-preview ol ol,.markdown-preview ul ol{list-style-type:lower-roman}.markdown-preview ol ol ol,.markdown-preview ol ul ol,.markdown-preview ul ol ol,.markdown-preview ul ul ol{list-style-type:lower-alpha}.markdown-preview .newpage,.markdown-preview .pagebreak{page-break-before:always}.markdown-preview pre.line-numbers{position:relative;padding-left:3.8em;counter-reset:linenumber}.markdown-preview pre.line-numbers>code{position:relative}.markdown-preview pre.line-numbers .line-numbers-rows{position:absolute;pointer-events:none;top:1em;font-size:100%;left:0;width:3em;letter-spacing:-1px;border-right:1px solid #999;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none}.markdown-preview pre.line-numbers .line-numbers-rows>span{pointer-events:none;display:block;counter-increment:linenumber}.markdown-preview pre.line-numbers .line-numbers-rows>span:before{content:counter(linenumber);color:#999;display:block;padding-right:.8em;text-align:right}.markdown-preview .mathjax-exps .MathJax_Display{text-align:center!important}.markdown-preview:not([data-for=preview]) .code-chunk .code-chunk-btn-group{display:none}.markdown-preview:not([data-for=preview]) .code-chunk .status{display:none}.markdown-preview:not([data-for=preview]) .code-chunk .output-div{margin-bottom:16px}.markdown-preview .md-toc{padding:0}.markdown-preview .md-toc .md-toc-details{margin:0;padding:0;border:none}.markdown-preview .md-toc summary.md-toc-link-wrapper{cursor:pointer;list-style-position:outside}.markdown-preview .md-toc summary.md-toc-link-wrapper::marker{font-size:.85em}.markdown-preview .md-toc .md-toc-link-wrapper .md-toc-link{display:inline;padding:.25rem 0}.markdown-preview .md-toc .md-toc-link-wrapper .md-toc-link div,.markdown-preview .md-toc .md-toc-link-wrapper .md-toc-link p{display:inline}.markdown-preview .md-toc .md-toc-link-wrapper.highlighted .md-toc-link{font-weight:800}.markdown-preview .md-toc .md-toc-link-wrapper[data-level='0']{margin-left:12px}.markdown-preview .md-toc .md-toc-link-wrapper[data-level='1']{margin-left:28px}.markdown-preview .md-toc .md-toc-link-wrapper[data-level='2']{margin-left:44px}.markdown-preview .md-toc .md-toc-link-wrapper[data-level='3']{margin-left:60px}.markdown-preview .md-toc .md-toc-link-wrapper[data-level='4']{margin-left:76px}.markdown-preview .md-toc .md-toc-link-wrapper[data-level='5']{margin-left:80px}.markdown-preview a.tag,.markdown-preview a.tag:active,.markdown-preview a.tag:link,.markdown-preview a.tag:visited,.markdown-preview span.tag:not(.token){display:inline-block;background-color:var(--vscode-badge-background,rgba(127,127,127,.18));color:var(--vscode-badge-foreground,currentColor);border-radius:2em;font-size:.85em;font-weight:500;padding:.05em .55em;line-height:1.5;white-space:nowrap;text-decoration:none;text-shadow:none;box-shadow:none;transition:background-color .12s ease,opacity .12s ease}.markdown-preview a.tag{cursor:pointer}.markdown-preview a.tag:focus,.markdown-preview a.tag:hover{background-color:var(--vscode-badge-background,rgba(127,127,127,.32));color:var(--vscode-badge-foreground,currentColor);opacity:.85;text-decoration:none;outline:0}.markdown-preview .wikilink-embed-content{border-left:3px solid var(--vscode-textBlockQuote-border,rgba(128,128,128,.3));background:var(--vscode-textBlockQuote-background,rgba(128,128,128,.05));margin:.5em 0;padding:.5em .75em;border-radius:0 3px 3px 0}.markdown-preview .wikilink-embed-content.wikilink-embed-error{border-left-color:var(--vscode-errorForeground,#cf222e);color:var(--vscode-errorForeground,#cf222e);font-style:italic;opacity:.8}.markdown-preview .wikilink-embed-content h1:first-child,.markdown-preview .wikilink-embed-content h2:first-child,.markdown-preview .wikilink-embed-content h3:first-child,.markdown-preview .wikilink-embed-content h4:first-child,.markdown-preview .wikilink-embed-content h5:first-child,.markdown-preview .wikilink-embed-content h6:first-child{margin-top:.25em}.markdown-preview .wikilink-embed-content .wikilink-embed-content{margin:.25em 0;padding:.25em .5em}.markdown-preview .block-id{display:none}.scrollbar-style::-webkit-scrollbar{width:8px}.scrollbar-style::-webkit-scrollbar-track{border-radius:10px;background-color:transparent}.scrollbar-style::-webkit-scrollbar-thumb{border-radius:5px;background-color:var(--vscode-scrollbarSlider-background,rgba(150,150,150,.66));border:4px solid var(--vscode-scrollbarSlider-background,rgba(150,150,150,.66));background-clip:content-box}.scrollbar-style::-webkit-scrollbar-thumb:hover{background-color:var(--vscode-scrollbarSlider-hoverBackground,rgba(120,120,120,.66))}html body[for=html-export]:not([data-presentation-mode]){position:relative;width:100%;height:100%;top:0;left:0;margin:0;padding:0;overflow:auto}html body[for=html-export]:not([data-presentation-mode]) .markdown-preview{position:relative;top:0;min-height:100vh}@media screen and (min-width:914px){html body[for=html-export]:not([data-presentation-mode]) .markdown-preview{padding:2em calc(50% - 457px + 2em)}}@media screen and (max-width:914px){html body[for=html-export]:not([data-presentation-mode]) .markdown-preview{padding:2em}}@media screen and (max-width:450px){html body[for=html-export]:not([data-presentation-mode]) .markdown-preview{font-size:14px!important;padding:1em}}@media print{html body[for=html-export]:not([data-presentation-mode]) #sidebar-toc-btn{display:none}}html body[for=html-export]:not([data-presentation-mode]) #sidebar-toc-btn{position:fixed;bottom:8px;left:8px;font-size:28px;cursor:pointer;color:inherit;z-index:99;width:32px;text-align:center;opacity:.4}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] #sidebar-toc-btn{opacity:1}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc{position:fixed;top:0;left:0;width:300px;height:100%;padding:32px 0 48px 0;font-size:14px;box-shadow:0 0 4px rgba(150,150,150,.33);box-sizing:border-box;overflow:auto;background-color:inherit}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc::-webkit-scrollbar{width:8px}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc::-webkit-scrollbar-track{border-radius:10px;background-color:transparent}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc::-webkit-scrollbar-thumb{border-radius:5px;background-color:var(--vscode-scrollbarSlider-background,rgba(150,150,150,.66));border:4px solid var(--vscode-scrollbarSlider-background,rgba(150,150,150,.66));background-clip:content-box}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc::-webkit-scrollbar-thumb:hover{background-color:var(--vscode-scrollbarSlider-hoverBackground,rgba(120,120,120,.66))}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc a{text-decoration:none}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc .md-toc{padding:0 16px}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc .md-toc .md-toc-details{margin:0;padding:0;border:none}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc .md-toc .md-toc-link-wrapper .md-toc-link{display:inline;padding:.25rem 0}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc .md-toc .md-toc-link-wrapper .md-toc-link div,html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc .md-toc .md-toc-link-wrapper .md-toc-link p{display:inline}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc .md-toc .md-toc-link-wrapper.highlighted .md-toc-link{font-weight:800}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc .md-toc .md-toc-link-wrapper[data-level='0']{padding-left:0}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc .md-toc .md-toc-link-wrapper[data-level='1']{padding-left:16px}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc .md-toc .md-toc-link-wrapper[data-level='2']{padding-left:32px}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc .md-toc .md-toc-link-wrapper[data-level='3']{padding-left:48px}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc .md-toc .md-toc-link-wrapper[data-level='4']{padding-left:64px}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc .md-toc .md-toc-link-wrapper[data-level='5']{padding-left:80px}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .markdown-preview{left:300px;width:calc(100% - 300px);padding:2em calc(50% - 457px - 300px / 2);margin:0;box-sizing:border-box}@media screen and (max-width:1274px){html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .markdown-preview{padding:2em}}@media screen and (max-width:450px){html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .markdown-preview{width:100%}}html body[for=html-export]:not([data-presentation-mode]):not([html-show-sidebar-toc]) .markdown-preview{left:50%;transform:translateX(-50%)}html body[for=html-export]:not([data-presentation-mode]):not([html-show-sidebar-toc]) .md-sidebar-toc{display:none}
+/* Please visit the URL below for more information: */
+/*   https://shd101wyy.github.io/markdown-preview-enhanced/#/customize-css */
+
+      </style>
+      <!-- The content below will be included at the end of the <head> element. -->
+<script type="text/javascript">
+  document.addEventListener("DOMContentLoaded", function () {
+    // your code here
+  });
+</script>
+    </head>
+    <body for="html-export">
+      <div class="crossnote markdown-preview  ">
+      
+<h1 id="xmc4800-ethercat-ssc-servo-交接文档">XMC4800 EtherCAT SSC Servo 交接文档 </h1>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+<th>日期</th>
+<th>作者</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ECAT_MOTOR</td>
+<td>V1.3</td>
+<td>2026-06-24</td>
+<td>YQY.030035 &amp;&amp; True_editor"Codex"</td>
+</tr>
+</tbody>
+</table>
+<p>本文档面向后续接手本项目的嵌入式、电机控制和 EtherCAT 从站开发人员。文档目标不是替代代码注释或协议标准，而是帮助新人先建立项目全貌，知道工程如何打开、如何编译、如何上电验证，以及后续应该从哪些文件入手继续开发。</p>
+<h2 id="1-项目概览">1. 项目概览 </h2>
+<h3 id="11-项目定位">1.1 项目定位 </h3>
+<p>本项目是基于 Infineon XMC4800 的 EtherCAT 伺服驱动固件工程，集成 Beckhoff EtherCAT Slave Stack Code（SSC）、CiA402 设备模型和电机 FOC 控制框架，用于实现伺服驱动器在 EtherCAT 主站下的位置、速度、转矩等控制模式。</p>
+<p>当前工程不是单独的电机控制 demo，而是面向产品化伺服驱动形态的固件框架。它把 XMC4800 底层外设、FOC 电机控制、EtherCAT 实时通信、CiA402 对象字典、PDO/SDO、FoE 远程升级和客户硬件适配整合到同一套工程中。</p>
+<h3 id="12-项目目标">1.2 项目目标 </h3>
+<p>本项目的主要交付目标如下：</p>
+<ul>
+<li>打通 EtherCAT 主站到驱动器底层控制的完整链路。</li>
+<li>按 CiA402 标准实现控制字、状态字、模式切换、目标值下发和实际值反馈。</li>
+<li>支持 PP、PV、CSP、CSV、CST 等常见伺服运行模式。</li>
+<li>建立 FOC 控制链路，包括 PWM、ADC、电流环、速度环、位置环、限幅和保护逻辑。</li>
+<li>支持 FoE / IAP Bootloader 远程固件升级流程。</li>
+<li>形成对象字典、PDO/SDO、ESI XML、调试流程和风险项的工程文档。</li>
+</ul>
+<h3 id="13-当前工程状态">1.3 当前工程状态 </h3>
+<p>当前工程已经完成主体框架搭建，整体处于“功能基本打通，继续收敛实机稳定性、协议一致性和交付质量”的阶段。</p>
+<p>已完成或基本完成的内容：</p>
+<ul>
+<li>XMC4800 平台基础工程已建立，DAVE 生成代码、XMCLib、CMSIS、启动文件和 IAR 工程已集成。</li>
+<li>EtherCAT SSC 从站框架已接入，包含 DAVE <code>ECAT_SSC</code> APP 和 SSC 源码。</li>
+<li>CiA402 基础对象字典和状态机已接入，支持标准控制字、状态字、模式选择和模式反馈。</li>
+<li>主站可以通过 EtherCAT 对象下发目标位置、目标速度、目标转矩等控制量。</li>
+<li>PP、PV、CSP、CSV、CST 等模式到底层电机控制接口的映射关系已建立。</li>
+<li>电机 FOC 控制链路已具备，包含 PWM、ADC、SVPWM、坐标变换、电流环、速度环、位置环、限幅和保护逻辑。</li>
+<li>FoE / Bootloader 功能已基本完成，支持通过 EtherCAT 下载升级固件，并由 Bootloader 搬运到 Application 分区。</li>
+<li>部分故障检测与 CiA402 故障码映射已接入，底层错误可向主站转换反馈。</li>
+</ul>
+<p>仍需继续收敛的内容：</p>
+<ul>
+<li>EtherCAT 主站退出后再次进入 OP 的稳定性和异常复现。</li>
+<li>动态 PDO、ESI XML、对象字典和在线 SDO 读取结果的一致性。</li>
+<li>CiA402 状态机与真实电机上电、校准、使能、运行、停机、故障复位流程的进一步绑定。</li>
+<li>PP 模式轨迹规划、末端减速、低速控制精度和实机参数调试。</li>
+<li>速度单位、位置环输出单位和末端机械量单位的进一步统一。</li>
+</ul>
+<h3 id="14-目标硬件与软件对象">1.4 目标硬件与软件对象 </h3>
+<p>目标 MCU：</p>
+<ul>
+<li>Infineon <code>XMC4800-E196x2048</code></li>
+<li>工程也面向 XMC4800-2048 系列目标芯片</li>
+</ul>
+<p>主要硬件功能：</p>
+<ul>
+<li>三相逆变功率级 PWM 输出</li>
+<li>ADC 电流采样和母线电压采样</li>
+<li>角度传感器 / 编码器接口</li>
+<li>EtherCAT 从站通信接口</li>
+<li>过流、过压、欠压、温度、缺相等保护链路</li>
+</ul>
+<p>主要软件对象：</p>
+<ul>
+<li>FOC 电机控制</li>
+<li>CiA402 伺服对象模型</li>
+<li>EtherCAT SSC 从站协议栈</li>
+<li>CoE / SDO / PDO</li>
+<li>ESI XML</li>
+<li>FoE / IAP Bootloader</li>
+</ul>
+<h3 id="15-关键目录速览">1.5 关键目录速览 </h3>
+<p>新人接手时优先关注以下目录：</p>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>User/s03_user</code></td>
+<td>主函数、中断、芯片初始化、用户接口配置。</td>
+</tr>
+<tr>
+<td><code>User/s02_app</code></td>
+<td>电机控制应用层，包含 FOC 主流程、保护、速度/位置控制、EtherCAT 到控制接口。</td>
+</tr>
+<tr>
+<td><code>User/s01_module</code></td>
+<td>算法模块，包含 SVPWM、PID、滤波、坐标变换等。</td>
+</tr>
+<tr>
+<td><code>SSC/Src</code></td>
+<td>EtherCAT SSC、CoE、PDO/SDO、CiA402、FoE/BOOT 相关代码。</td>
+</tr>
+<tr>
+<td><code>SSC/Bootloader</code></td>
+<td>FoE/Application 侧固件升级模块、测试记录和升级相关文档。</td>
+</tr>
+<tr>
+<td><code>Dave/Generated</code></td>
+<td>DAVE 自动生成的外设初始化和底层驱动适配代码。</td>
+</tr>
+<tr>
+<td><code>Libraries</code></td>
+<td>XMCLib、CMSIS、Newlib 等库文件。</td>
+</tr>
+<tr>
+<td><code>ProbeScope</code></td>
+<td>历史调试接口，当前主要调试方式更偏向 TwinCAT 和实机工具。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="16-关键文件速览">1.6 关键文件速览 </h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>User/s03_user/main.c</code></td>
+<td>系统入口、主循环、EtherCAT 主循环调用、FoE 下载完成后的复位入口。</td>
+</tr>
+<tr>
+<td><code>User/s03_user/isr.c</code></td>
+<td>FOC 中断、过流中断等中断服务函数。</td>
+</tr>
+<tr>
+<td><code>User/s02_app/motor_ctrl.c</code></td>
+<td>FOC 控制主流程、电流/速度/位置环相关处理。</td>
+</tr>
+<tr>
+<td><code>User/s02_app/motor_SetRunMode.c</code></td>
+<td>本地控制模式、EtherCAT 控制目标到底层运行模式的接口。</td>
+</tr>
+<tr>
+<td><code>User/s02_app/motor_Ecat2Ctrl.c</code></td>
+<td>CiA402 对象值到底层电机控制接口的映射。</td>
+</tr>
+<tr>
+<td><code>SSC/Src/cia402appl.c</code></td>
+<td>CiA402 应用层、对象映射、状态机相关入口。</td>
+</tr>
+<tr>
+<td><code>SSC/Src/cia402appl.h</code></td>
+<td>CiA402 对象字典、PDO mapping、对象结构体和默认值定义。</td>
+</tr>
+<tr>
+<td><code>SSC/Src/ecat_def.h</code></td>
+<td>SSC 编译配置，如 FoE、BOOT、CoE、PDO 等功能开关。</td>
+</tr>
+<tr>
+<td><code>SSC/Src/foeappl.c</code></td>
+<td>FoE 应用层回调，接收固件下载数据。</td>
+</tr>
+<tr>
+<td><code>SSC/Bootloader/firmwareupdate_SSC.c</code></td>
+<td>FoE 固件接收、写 backup 分区、CRC 校验和下载完成标志。</td>
+</tr>
+<tr>
+<td><code>SSC/Bootloader/flashprog.c</code></td>
+<td>XMC Flash 擦写、页缓存、CRC32 等底层工具。</td>
+</tr>
+<tr>
+<td><code>SSC/UNIONT_ECT_Cia402.xml</code></td>
+<td>当前主要使用的 ESI XML 文件。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="17-当前开发重点">1.7 当前开发重点 </h3>
+<p>后续开发建议优先按以下顺序推进：</p>
+<ol>
+<li>先保证 EtherCAT 通信基础稳定，尤其是 PREOP、SAFEOP、OP 状态切换和主站退出后的恢复。</li>
+<li>再核对对象字典、PDO mapping、ESI XML 和在线 SDO 读取结果是否一致。</li>
+<li>然后继续收敛 CiA402 状态机与真实电机状态的绑定关系。</li>
+<li>在通信和状态机稳定后，再深入优化 PP/PV/CSP/CSV/CST 等模式下的控制效果。</li>
+<li>最后逐步处理速度单位、低速性能、编码器采样、SPI 中断/DMA 和更完整的故障诊断。</li>
+</ol>
+<h2 id="2-快速上手">2. 快速上手 </h2>
+<h3 id="21-开发环境">2.1 开发环境 </h3>
+<p>推荐使用以下环境打开和构建工程：</p>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>推荐版本 / 说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DAVE</td>
+<td>DAVE 4.5，用于查看和生成 XMC4800 外设配置。</td>
+</tr>
+<tr>
+<td>IAR Embedded Workbench for ARM</td>
+<td>IAR 8.40 或更高版本，用于编译和调试当前工程。</td>
+</tr>
+<tr>
+<td>TwinCAT</td>
+<td>用于 EtherCAT 主站扫描、加载 ESI、查看对象字典、调试 PDO/SDO 和 CiA402 状态。</td>
+</tr>
+<tr>
+<td>J-Link / IAR Debugger</td>
+<td>用于本地烧录、单步调试和观察变量。</td>
+</tr>
+<tr>
+<td>示波器 / 电流探头</td>
+<td>用于观察 PWM、相电流、母线电压、编码器 SPI、故障输入等硬件信号。</td>
+</tr>
+<tr>
+<td>FoE Master / TwinCAT FoE 功能</td>
+<td>用于测试 EtherCAT 远程固件升级。</td>
+</tr>
+</tbody>
+</table>
+<p>工程主要文件：</p>
+<ul>
+<li>IAR Workspace：<code>XMC4800ServoMotor.eww</code></li>
+<li>IAR Project：<code>XMC4800ServoMotor.ewp</code></li>
+<li>DAVE/Eclipse 工程：<code>.project</code>、<code>.cproject</code></li>
+<li>普通链接脚本：<code>XMC4800xxxxx2048.icf</code></li>
+<li>IAP Application 链接脚本：<code>XMC4800xxxxx2048_IAP.icf</code></li>
+</ul>
+<h3 id="22-第一次打开工程">2.2 第一次打开工程 </h3>
+<p>推荐流程：</p>
+<ol>
+<li>使用 IAR 打开 <code>XMC4800ServoMotor.eww</code>。</li>
+<li>选择 <code>Debug</code> 配置。</li>
+<li>确认目标芯片为 <code>XMC4800-E196x2048</code>。</li>
+<li>检查 include path 是否指向当前仓库内目录，重点包括 <code>User</code>、<code>SSC</code>、<code>Dave/Generated</code>、<code>Libraries</code>。</li>
+<li>执行 <code>Project -&gt; Make</code>，确认可以完整编译。</li>
+<li>若修改过 DAVE APP 配置，再回到 DAVE 中重新生成 <code>Dave/Generated</code>，然后回 IAR 编译。</li>
+</ol>
+<p>构建成功后，常见输出文件位于：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>Debug/Exe/XMC4800ServoMotor.elf
+</code></pre><h3 id="23-烧录方式选择">2.3 烧录方式选择 </h3>
+<p>本项目存在两种烧录/运行方式，新人必须先区分清楚。</p>
+<h4 id="普通-application-烧录">普通 Application 烧录 </h4>
+<p>普通 Application 烧录适合早期调试或不启用 Bootloader 的场景。此时应用从普通 Application 地址运行，调试流程相对简单。</p>
+<p>使用场景：</p>
+<ul>
+<li>本地单步调试。</li>
+<li>验证电机控制逻辑。</li>
+<li>暂时不测试 FoE 远程升级。</li>
+</ul>
+<p>注意事项：</p>
+<ul>
+<li>普通烧录可能会覆盖 Bootloader 区域。</li>
+<li>如果当前板子已经用于 FoE/IAP 验证，烧录前必须确认是否允许擦除 Bootloader。</li>
+</ul>
+<h4 id="iap--foe-application-烧录">IAP / FoE Application 烧录 </h4>
+<p>IAP / FoE 模式下，Flash 被划分为 Bootloader、EEPROM emulation、Application、Backup 等区域。Bootloader 先运行，检查 backup 区是否存在新固件，必要时搬运到 Application 分区，然后跳转到应用。</p>
+<p>使用场景：</p>
+<ul>
+<li>验证 EtherCAT FoE 远程升级。</li>
+<li>模拟客户现场远程维护。</li>
+<li>验证断电重启后的固件搬运和版本切换。</li>
+</ul>
+<p>注意事项：</p>
+<ul>
+<li>Bootloader 需要先烧入芯片起始区域。</li>
+<li>Application 必须按 IAP 地址链接和烧录，不能覆盖 Bootloader。</li>
+<li>FoE 下载文件末尾需要带官方流程一致的 CRC32。</li>
+<li>烧录器设置中要避免全片擦除导致 Bootloader 被抹掉。</li>
+</ul>
+<h3 id="24-第一次上电前检查">2.4 第一次上电前检查 </h3>
+<p>新人第一次接板子时，不建议直接带电机闭环运行。建议先按以下顺序检查：</p>
+<ol>
+<li>确认电源、电机、编码器、EtherCAT 网线、调试器连接正确。</li>
+<li>确认功率级供电和控制板供电符合硬件要求。</li>
+<li>确认当前烧录的是普通 Application 还是 IAP Application。</li>
+<li>如果需要测试 FoE，确认 Bootloader 已经烧入且 Application 链接地址正确。</li>
+<li>上电后先不要给高风险控制命令，先观察 MCU 是否正常运行。</li>
+<li>在 TwinCAT 中扫描 EtherCAT 从站，确认能识别设备和 ESI。</li>
+<li>读取 <code>0x6040</code>、<code>0x6041</code>、<code>0x6060</code>、<code>0x6061</code> 等基础对象，确认对象字典可访问。</li>
+<li>确认当前从站可以从 INIT 进入 PREOP、SAFEOP、OP。</li>
+<li>在不带负载或低风险条件下，逐步验证电流采样、编码器角度、速度反馈和 PWM 输出。</li>
+</ol>
+<h3 id="25-新人第一天建议验证流程">2.5 新人第一天建议验证流程 </h3>
+<p>第一天不要急着修改控制算法，建议先完成以下闭环验证：</p>
+<ol>
+<li>
+<p><strong>编译验证</strong></p>
+<ul>
+<li>使用 IAR 打开工程。</li>
+<li>编译 <code>Debug</code> 配置。</li>
+<li>确认无编译错误。</li>
+</ul>
+</li>
+<li>
+<p><strong>烧录验证</strong></p>
+<ul>
+<li>明确本次使用普通 Application 还是 IAP Application。</li>
+<li>烧录后确认程序能运行到 <code>main()</code> 主循环。</li>
+<li>若使用 IAP，确认中断向量表和 Application 起始地址符合 IAP 配置。</li>
+</ul>
+</li>
+<li>
+<p><strong>EtherCAT 识别验证</strong></p>
+<ul>
+<li>用 TwinCAT 扫描从站。</li>
+<li>加载正确 ESI XML。</li>
+<li>确认设备可以进入 PREOP。</li>
+<li>读取基础对象字典。</li>
+</ul>
+</li>
+<li>
+<p><strong>EtherCAT OP 验证</strong></p>
+<ul>
+<li>使用当前固件实际支持的 PDO 配置。</li>
+<li>确认可以进入 SAFEOP 和 OP。</li>
+<li>若报 <code>0x001E Invalid input configuration</code>，优先检查主站 PDO/SM 尺寸是否和从站实际对象字典一致。</li>
+<li>若报 <code>0x001A Synchronization error</code>，先区分是主站退出阶段还是下一次进入 OP 阶段。</li>
+</ul>
+</li>
+<li>
+<p><strong>电机反馈验证</strong></p>
+<ul>
+<li>观察编码器角度是否连续变化。</li>
+<li>观察速度反馈是否合理。</li>
+<li>观察 ADC 母线电压、电流采样是否符合实际。</li>
+</ul>
+</li>
+<li>
+<p><strong>低风险控制验证</strong></p>
+<ul>
+<li>先验证停机状态、使能状态和故障状态反馈。</li>
+<li>再验证低速或小幅度位置/速度命令。</li>
+<li>不要在未确认角度方向、电流方向和限幅前直接大电流闭环运行。</li>
+</ul>
+</li>
+<li>
+<p><strong>FoE 升级验证</strong></p>
+<ul>
+<li>仅在确认 Bootloader 和 IAP Application 烧录流程正确后进行。</li>
+<li>使用当前脚本生成 FoE bin。</li>
+<li>通过 TwinCAT/FoE Master 下载。</li>
+<li>下载完成后确认 MCU 复位、Bootloader 搬运、Application 正常启动。</li>
+</ul>
+</li>
+</ol>
+<h3 id="26-常用调试入口">2.6 常用调试入口 </h3>
+<p>新人调试时可以优先从以下入口下断点或观察变量：</p>
+<table>
+<thead>
+<tr>
+<th>目标</th>
+<th>推荐入口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主循环是否运行</td>
+<td><code>User/s03_user/main.c</code> 的 <code>while(1)</code></td>
+</tr>
+<tr>
+<td>EtherCAT 主循环</td>
+<td><code>MainLoop()</code></td>
+</tr>
+<tr>
+<td>FoE 下载完成复位</td>
+<td><code>FWUPDATE_GetDownloadFinished()</code>、<code>FirmwareUpdate_ResetToBootloader()</code></td>
+</tr>
+<tr>
+<td>FOC 中断是否进入</td>
+<td><code>ISR_Motor0MainCtrlHandler()</code></td>
+</tr>
+<tr>
+<td>FOC 控制主流程</td>
+<td><code>Motor0_CtrlProcess()</code></td>
+</tr>
+<tr>
+<td>速度环 / 位置环</td>
+<td><code>Motor0_SpdReg1ms()</code>、<code>Motor0_SpdReg()</code>、<code>Motor0_PosReg()</code></td>
+</tr>
+<tr>
+<td>EtherCAT 目标值映射</td>
+<td><code>CiA402_RealMotionControl()</code></td>
+</tr>
+<tr>
+<td>运行模式切换</td>
+<td><code>Motor0_SetRunMode()</code></td>
+</tr>
+<tr>
+<td>CiA402 状态机</td>
+<td><code>CiA402_StateMachine()</code></td>
+</tr>
+<tr>
+<td>对象字典和 PDO</td>
+<td><code>SSC/Src/cia402appl.h</code>、<code>SSC/Src/cia402appl.c</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="27-常见上手误区">2.7 常见上手误区 </h3>
+<ul>
+<li>不要只改 <code>cia402appl.h/c</code> 里的对象字典而忘记同步 ESI XML。</li>
+<li>不要用主站侧的长 PDO 配置去匹配尚未暴露对应 subindex 的旧固件。</li>
+<li>不要把普通 Application 和 IAP Application 的链接地址混用。</li>
+<li>不要在 Bootloader 测试板上随意全片擦除。</li>
+<li>不要在未确认编码器方向、电流方向和 PWM 相序前直接提高电流或速度。</li>
+<li>不要把主站退出阶段的 <code>0x001A Synchronization error</code> 直接等同于下一次进 OP 失败根因。</li>
+<li>不要只看 TwinCAT 显示的 ESI 对象树，还要用在线 SDO 读取确认从站实际固件暴露了哪些对象。</li>
+</ul>
+<h3 id="28-建议的交接资料阅读顺序">2.8 建议的交接资料阅读顺序 </h3>
+<p>建议新人按以下顺序阅读本仓库文档和代码：</p>
+<ol>
+<li>先读本文档第 1、2 章，了解项目是什么、怎么打开、怎么跑。</li>
+<li>再读根目录 <code>README.md</code>，了解当前工程状态、风险项和测试结论。</li>
+<li>然后看 <code>User/s03_user/main.c</code> 和 <code>User/s03_user/isr.c</code>，理解主循环和 FOC 中断。</li>
+<li>接着看 <code>User/s02_app/motor_ctrl.c</code>、<code>motor_SetRunMode.c</code>、<code>motor_Ecat2Ctrl.c</code>，理解电机控制链路和 EtherCAT 命令如何进入控制层。</li>
+<li>再看 <code>SSC/Src/cia402appl.h/c</code>，理解 CiA402 对象字典、PDO 和状态机。</li>
+<li>最后看 <code>SSC/Bootloader</code> 下的 FoE / Bootloader 文档和测试记录，理解远程升级链路。</li>
+</ol>
+<h2 id="3-目录结构与代码分层">3. 目录结构与代码分层 </h2>
+<p>本章用于回答两个问题：代码放在哪里，以及每一层代码负责什么。新人接手时不要一开始就从某个函数深挖到底，建议先按层理解工程边界，再进入具体模块。</p>
+<h3 id="31-顶层目录结构">3.1 顶层目录结构 </h3>
+<p>当前工程顶层目录大致如下：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>.
+├── Dave/
+│   ├── Generated/          # DAVE 生成代码，包含 ECAT_SSC、PWM、ADC、TIMER 等 APP
+│   └── Model/              # DAVE APP 配置与模型文件
+├── Libraries/
+│   ├── CMSIS/              # CMSIS 与 XMC4800 设备头文件
+│   ├── Newlib/             # Newlib syscall 支持
+│   └── XMCLib/             # Infineon XMC 外设库
+├── SSC/
+│   ├── Src/                # EtherCAT SSC、CoE、CiA402、FoE/BOOT 相关代码
+│   ├── Bootloader/         # FoE / Application 侧固件升级模块和测试记录
+│   └── *.xml / *.esp       # ESI XML、SSC 配置和参考文件
+├── User/
+│   ├── h01_module/         # 算法模块头文件
+│   ├── s01_module/         # SVPWM、PID、滤波、坐标变换等算法实现
+│   ├── h02_app/            # 电机控制应用层头文件
+│   ├── s02_app/            # FOC、速度/位置、保护、EtherCAT 到控制映射
+│   ├── h03_user/           # 硬件初始化、中断、用户接口头文件
+│   ├── s03_user/           # main、ISR、chip init、customer interface
+│   └── XMC4800ServoMotor.a # 历史封装库
+├── ProbeScope/             # ProbeScope / VOFA 调试接口
+├── Startup/                # GCC/DAVE 启动文件
+├── IAR Startup/            # IAR 启动文件
+├── Debug/                  # 构建输出目录
+└── XMC4800ServoMotor.*     # IAR 工程、依赖和调试配置文件
+</code></pre><h3 id="32-代码分层总览">3.2 代码分层总览 </h3>
+<p>推荐把工程理解成五层：</p>
+<table>
+<thead>
+<tr>
+<th>层级</th>
+<th>主要目录</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>硬件与外设层</td>
+<td><code>Dave/Generated</code>、<code>Libraries</code>、<code>User/s03_user</code></td>
+<td>时钟、GPIO、PWM、ADC、SPI、EtherCAT ESC、定时器和中断初始化。</td>
+</tr>
+<tr>
+<td>电机控制算法层</td>
+<td><code>User/s01_module</code>、<code>User/h01_module</code></td>
+<td>SVPWM、PID、坐标变换、滤波、限幅等通用算法。</td>
+</tr>
+<tr>
+<td>电机控制应用层</td>
+<td><code>User/s02_app</code>、<code>User/h02_app</code></td>
+<td>FOC 主流程、速度环、位置环、保护、运行模式、命令接口。</td>
+</tr>
+<tr>
+<td>EtherCAT 通信层</td>
+<td><code>SSC/Src</code>、<code>Dave/Generated/ECAT_SSC</code></td>
+<td>EtherCAT 状态机、Mailbox、CoE、SDO、PDO、FoE、BOOT。</td>
+</tr>
+<tr>
+<td>CiA402 映射层</td>
+<td><code>SSC/Src/cia402appl.*</code>、<code>User/s02_app/motor_Ecat2Ctrl.c</code></td>
+<td>将 CiA402 对象和运行模式映射到底层电机控制接口。</td>
+</tr>
+</tbody>
+</table>
+<p>这五层之间的典型数据方向如下：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>TwinCAT / EtherCAT Master
+        ↓
+EtherCAT SSC / CoE / PDO / SDO
+        ↓
+CiA402 对象字典和状态机
+        ↓
+motor_Ecat2Ctrl.c / motor_SetRunMode.c
+        ↓
+FOC 电流环 / 速度环 / 位置环
+        ↓
+SVPWM / PWM / 功率级 / 电机
+</code></pre><p>反馈方向则相反：编码器、电流、电压、故障状态等底层数据会逐级回填到 CiA402 对象，例如实际位置、实际速度、实际转矩、状态字和错误码。</p>
+<h3 id="33-硬件与外设层">3.3 硬件与外设层 </h3>
+<p>硬件与外设层负责让芯片和外设先正确工作。新人调试硬件问题时应优先看这一层。</p>
+<p>关键目录和文件：</p>
+<table>
+<thead>
+<tr>
+<th>文件 / 目录</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Dave/Generated/DAVE.c</code>、<code>DAVE.h</code></td>
+<td>DAVE APP 初始化入口，<code>DAVE_Init()</code> 会调用各外设初始化。</td>
+</tr>
+<tr>
+<td><code>Dave/Generated/ECAT_SSC</code></td>
+<td>DAVE 生成的 EtherCAT SSC 底层适配。</td>
+</tr>
+<tr>
+<td><code>Dave/Generated/PWM_CCU8</code></td>
+<td>PWM CCU8 相关 DAVE 生成代码。</td>
+</tr>
+<tr>
+<td><code>Dave/Generated/VADC_*</code></td>
+<td>ADC / VADC 相关 DAVE 生成代码。</td>
+</tr>
+<tr>
+<td><code>User/s03_user/chip_init.c</code></td>
+<td>用户侧芯片和外设初始化封装。</td>
+</tr>
+<tr>
+<td><code>User/s03_user/isr.c</code></td>
+<td>FOC 中断、过流中断等 ISR 入口。</td>
+</tr>
+<tr>
+<td><code>User/s03_user/main.c</code></td>
+<td>系统初始化和主循环。</td>
+</tr>
+</tbody>
+</table>
+<p>新人在这一层常见的排查点：</p>
+<ul>
+<li>PWM 是否真正启动，CCU8 时钟和周期是否正确。</li>
+<li>ADC 是否被正确触发，采样结果是否合理。</li>
+<li>EtherCAT ESC 是否初始化成功，主站是否能扫描到从站。</li>
+<li>编码器 / SPI 是否有时钟、片选和数据返回。</li>
+<li>过流、Trap、Kill 等保护输入是否会误触发。</li>
+</ul>
+<h3 id="34-电机控制算法层">3.4 电机控制算法层 </h3>
+<p>算法层提供 FOC 需要的基础算法，原则上应尽量保持独立和可复用。</p>
+<p>关键文件：</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>User/s01_module/svpwm.c</code>、<code>svpwm.h</code></td>
+<td>SVPWM / PWM 占空比计算。</td>
+</tr>
+<tr>
+<td><code>User/s01_module/pid.c</code>、<code>pid.h</code></td>
+<td>PID / PI 调节器。</td>
+</tr>
+<tr>
+<td><code>User/s01_module/coordinate_transform.c</code>、<code>coordinate_transform.h</code></td>
+<td>Clarke / Park 等坐标变换。</td>
+</tr>
+<tr>
+<td><code>User/s01_module/filter.c</code>、<code>filter.h</code></td>
+<td>一阶低通等滤波功能。</td>
+</tr>
+<tr>
+<td><code>User/s01_module/math.c</code>、<code>math.h</code></td>
+<td>数学辅助函数。</td>
+</tr>
+</tbody>
+</table>
+<p>这一层的修改原则：</p>
+<ul>
+<li>修改算法前先确认数据格式，例如 Q8、Q12、Q15、Q22。</li>
+<li>不要在算法函数里直接耦合 EtherCAT 对象或主站逻辑。</li>
+<li>涉及电流环、速度环、位置环稳定性的改动，需要低电压、低电流、低速度逐步验证。</li>
+</ul>
+<h3 id="35-电机控制应用层">3.5 电机控制应用层 </h3>
+<p>应用层是电机控制开发最常进入的区域。它把目标值、运行模式、保护状态和底层 FOC 算法连接起来。</p>
+<p>关键文件：</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>User/s02_app/motor_ctrl.c</code></td>
+<td>FOC 控制主流程，包含角度、采样、电流环、速度环、位置环等。</td>
+</tr>
+<tr>
+<td><code>User/s02_app/motor_ctrlInit.c</code></td>
+<td>电机控制参数和状态初始化。</td>
+</tr>
+<tr>
+<td><code>User/s02_app/motor_SetRunMode.c</code></td>
+<td>控制模式设置、上电校零、PP/PV/CSP/CSV/CST 等接口。</td>
+</tr>
+<tr>
+<td><code>User/s02_app/motor_Ecat2Ctrl.c</code></td>
+<td>EtherCAT / CiA402 目标值到底层控制接口的转换。</td>
+</tr>
+<tr>
+<td><code>User/s02_app/protect.c</code></td>
+<td>母线电压、过流、堵转、缺相、温度等保护逻辑。</td>
+</tr>
+<tr>
+<td><code>User/s02_app/position_set.c</code></td>
+<td>位置命令和位置环相关处理。</td>
+</tr>
+<tr>
+<td><code>User/s02_app/speed_set.c</code></td>
+<td>速度命令和速度设定相关处理。</td>
+</tr>
+<tr>
+<td><code>User/s02_app/timer_event.c</code></td>
+<td>1 ms / 5 ms / 50 ms 等低优先级周期任务。</td>
+</tr>
+</tbody>
+</table>
+<p>这一层的典型开发任务：</p>
+<ul>
+<li>调整速度环或位置环参数。</li>
+<li>修改运行模式下目标值如何下发。</li>
+<li>增加 PP 轨迹规划、速度限幅、转矩限幅。</li>
+<li>增加或修改保护策略。</li>
+<li>处理模式切换时目标突变、猛转、积分残留等问题。</li>
+</ul>
+<h3 id="36-ethercat-通信层">3.6 EtherCAT 通信层 </h3>
+<p>EtherCAT 通信层负责从站协议、邮箱、对象访问和周期数据交换。新人开发 EtherCAT 功能时，必须同时关注固件对象字典和 ESI XML。</p>
+<p>关键文件：</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SSC/Src/ecat_def.h</code></td>
+<td>SSC 功能开关，如 CoE、FoE、BOOT、PDO 等。</td>
+</tr>
+<tr>
+<td><code>SSC/Src/ecatslv.c</code>、<code>ecatslv.h</code></td>
+<td>EtherCAT 从站状态机和状态切换。</td>
+</tr>
+<tr>
+<td><code>SSC/Src/mailbox.c</code>、<code>mailbox.h</code></td>
+<td>Mailbox 服务分发，CoE / FoE 等入口。</td>
+</tr>
+<tr>
+<td><code>SSC/Src/ecatcoe.c</code>、<code>ecatcoe.h</code></td>
+<td>CoE 协议处理。</td>
+</tr>
+<tr>
+<td><code>SSC/Src/sdoserv.c</code>、<code>sdoserv.h</code></td>
+<td>SDO 服务处理。</td>
+</tr>
+<tr>
+<td><code>SSC/Src/objdef.c</code>、<code>objdef.h</code></td>
+<td>对象字典访问和对象描述处理。</td>
+</tr>
+<tr>
+<td><code>SSC/Src/ecatfoe.c</code>、<code>ecatfoe.h</code></td>
+<td>FoE 协议处理。</td>
+</tr>
+<tr>
+<td><code>SSC/Src/foeappl.c</code>、<code>foeappl.h</code></td>
+<td>FoE 应用层回调。</td>
+</tr>
+</tbody>
+</table>
+<p>这一层的典型问题：</p>
+<ul>
+<li>主站能扫描到从站，但无法进入 SAFEOP 或 OP。</li>
+<li>PDO 长度与 SyncManager 长度不匹配。</li>
+<li>ESI XML 中显示的对象和固件在线 SDO 读取不一致。</li>
+<li>主站写 PDO mapping 时返回 SDO abort。</li>
+<li>BOOT / FoE 下载状态切换不完整。</li>
+</ul>
+<h3 id="37-cia402-应用映射层">3.7 CiA402 应用映射层 </h3>
+<p>CiA402 映射层是 EtherCAT 从站和电机控制之间的桥。它既要符合 CiA402 标准，又要反映真实电机状态。</p>
+<p>关键文件：</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SSC/Src/cia402appl.h</code></td>
+<td>CiA402 对象结构体、对象描述、PDO mapping、默认值。</td>
+</tr>
+<tr>
+<td><code>SSC/Src/cia402appl.c</code></td>
+<td>CiA402 初始化、状态机、输入输出 PDO 映射、对象读写回调。</td>
+</tr>
+<tr>
+<td><code>User/s02_app/motor_Ecat2Ctrl.c</code></td>
+<td>将 CiA402 对象值转换为底层控制目标。</td>
+</tr>
+<tr>
+<td><code>User/h02_app/motor_Ecat2Ctrl.h</code></td>
+<td>反馈值和故障映射宏定义。</td>
+</tr>
+</tbody>
+</table>
+<p>新人修改 CiA402 相关功能时应注意：</p>
+<ul>
+<li><code>0x6040</code> / <code>0x6041</code> 是主站控制和状态反馈的核心。</li>
+<li><code>0x6060</code> / <code>0x6061</code> 是模式设定和模式反馈的核心。</li>
+<li><code>0x607A</code>、<code>0x60FF</code>、<code>0x6071</code> 分别对应目标位置、目标速度、目标转矩。</li>
+<li><code>0x6064</code>、<code>0x606C</code>、<code>0x6077</code> 等实际值需要从真实电机状态回填。</li>
+<li>修改对象字典后，应同步 C 代码、PDO mapping、默认值、ESI XML 和主站配置。</li>
+</ul>
+<h3 id="38-foe--bootloader-相关目录">3.8 FoE / Bootloader 相关目录 </h3>
+<p>FoE / Bootloader 功能分为两部分：协议侧在 <code>SSC/Src</code>，应用侧固件写入在 <code>SSC/Bootloader</code>。</p>
+<p>关键文件：</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SSC/Src/ecatfoe.c</code></td>
+<td>FoE 协议状态机。</td>
+</tr>
+<tr>
+<td><code>SSC/Src/foeappl.c</code></td>
+<td>FoE 写请求、数据块接收和应用层回调。</td>
+</tr>
+<tr>
+<td><code>SSC/Src/bootmode.c</code></td>
+<td>BOOT 状态相关回调。</td>
+</tr>
+<tr>
+<td><code>SSC/Bootloader/firmwareupdate_SSC.c</code></td>
+<td>接收 FoE 数据、写 backup、CRC 校验、设置下载完成标志。</td>
+</tr>
+<tr>
+<td><code>SSC/Bootloader/flashprog.c</code></td>
+<td>Flash 擦写、写入、关闭和 CRC32 工具。</td>
+</tr>
+<tr>
+<td><code>SSC/Bootloader/FoE/GenerateFoEImage.ps1</code></td>
+<td>生成带 CRC32 的 FoE 下载文件。</td>
+</tr>
+</tbody>
+</table>
+<p>这一块后续会在第 10 章单独展开。新人这里只需要先记住：FoE 下载不是直接覆盖正在运行的应用，而是先写 backup 分区，再复位进入 Bootloader，由 Bootloader 校验并搬运到 Application 分区。</p>
+<h3 id="39-新增功能时的改动边界">3.9 新增功能时的改动边界 </h3>
+<p>不同类型需求应优先改不同层：</p>
+<table>
+<thead>
+<tr>
+<th>需求</th>
+<th>优先修改位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>调整电流环、速度环、位置环</td>
+<td><code>User/s02_app/motor_ctrl.c</code>、<code>User/s01_module/pid.c</code></td>
+</tr>
+<tr>
+<td>修改运行模式目标值</td>
+<td><code>User/s02_app/motor_SetRunMode.c</code>、<code>motor_Ecat2Ctrl.c</code></td>
+</tr>
+<tr>
+<td>新增保护逻辑</td>
+<td><code>User/s02_app/protect.c</code></td>
+</tr>
+<tr>
+<td>新增 SDO 对象</td>
+<td><code>SSC/Src/cia402appl.h/c</code>，并同步 ESI XML</td>
+</tr>
+<tr>
+<td>修改 PDO 映射</td>
+<td><code>SSC/Src/cia402appl.h/c</code>、ESI XML、TwinCAT 配置</td>
+</tr>
+<tr>
+<td>修改 FoE 升级逻辑</td>
+<td><code>SSC/Src/foeappl.c</code>、<code>SSC/Bootloader/firmwareupdate_SSC.c</code></td>
+</tr>
+<tr>
+<td>修改底层外设配置</td>
+<td>DAVE APP、<code>Dave/Generated</code>、<code>User/s03_user/chip_init.c</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-系统启动与主循环">4. 系统启动与主循环 </h2>
+<p>本章用于说明固件从上电到进入主循环，再到周期性执行 EtherCAT 和电机控制任务的过程。新人调试“程序有没有跑起来”“为什么 EtherCAT 状态不变”“为什么电机控制不执行”时，应优先阅读本章。</p>
+<h3 id="41-启动入口">4.1 启动入口 </h3>
+<p>系统入口文件是：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>User/s03_user/main.c
+</code></pre><p>典型启动顺序如下：</p>
+<ol>
+<li>芯片复位后进入启动文件，完成运行环境初始化。</li>
+<li>跳转到 <code>main()</code>。</li>
+<li><code>main()</code> 调用 <code>DAVE_Init()</code> 初始化 DAVE APP 和底层外设。</li>
+<li>初始化 EtherCAT / CiA402 相关对象。</li>
+<li>初始化 PWM、FOC 参数、角度传感器、系统定时器和中断。</li>
+<li>启动 CCU8 PWM 定时器。</li>
+<li>进入 <code>while(1)</code> 主循环。</li>
+</ol>
+<h3 id="42-dave_init-的作用">4.2 <code>DAVE_Init()</code> 的作用 </h3>
+<p><code>DAVE_Init()</code> 是 DAVE 生成代码的总初始化入口，位于 <code>Dave/Generated/DAVE.c</code>。它会按 DAVE APP 配置初始化本工程使用的外设和中间件。</p>
+<p>本项目中与 <code>DAVE_Init()</code> 相关的主要能力包括：</p>
+<ul>
+<li>时钟和 CPU 控制相关配置。</li>
+<li>GPIO / DIGITAL_IO 初始化。</li>
+<li>VADC / ADC 相关配置。</li>
+<li>PWM_CCU8 相关配置。</li>
+<li>TIMER / SYSTIMER 相关配置。</li>
+<li>SPI_MASTER 相关配置。</li>
+<li>ECAT_SSC EtherCAT 从站底层配置。</li>
+<li>E_EEPROM_XMC4 等 DAVE APP 配置。</li>
+</ul>
+<p>如果 <code>DAVE_Init()</code> 返回失败，程序会停在错误处理路径，不会继续进入正常主循环。因此新人遇到“程序没有跑起来”时，要先确认 <code>DAVE_Init()</code> 返回值。</p>
+<h3 id="43-启动阶段关键初始化">4.3 启动阶段关键初始化 </h3>
+<p><code>DAVE_Init()</code> 成功后，主程序还会继续做应用层初始化。当前工程中需要重点关注以下动作：</p>
+<table>
+<thead>
+<tr>
+<th>初始化动作</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CiA402_Init()</code></td>
+<td>初始化 CiA402 轴对象和对象字典相关状态。</td>
+</tr>
+<tr>
+<td><code>APPL_GenerateMapping()</code></td>
+<td>生成当前 PDO 输入 / 输出长度。</td>
+</tr>
+<tr>
+<td><code>PWM_M0_TimerInit()</code></td>
+<td>初始化电机 PWM 定时器相关参数。</td>
+</tr>
+<tr>
+<td><code>Motor0_InitPar()</code></td>
+<td>初始化电机控制参数、运行状态和控制环参数。</td>
+</tr>
+<tr>
+<td>中断配置</td>
+<td>使能 PWM 控制中断、Trap / 过流中断等。</td>
+</tr>
+<tr>
+<td><code>SYSTIMER_StartTimer()</code></td>
+<td>启动 1 ms 系统节拍。</td>
+</tr>
+<tr>
+<td><code>PWM_M0_Start()</code></td>
+<td>启动 CCU8 PWM 计数器。</td>
+</tr>
+<tr>
+<td>编码器初始化</td>
+<td>初始化 MU200 / MU128 等角度传感器接口。</td>
+</tr>
+</tbody>
+</table>
+<p>这里要区分两件事：</p>
+<ul>
+<li>PWM 定时器启动不等于功率级一定发波，实际输出还受运行状态、保护状态、启动流程和 PWM 输出使能控制。</li>
+<li>CiA402 初始化完成不等于 EtherCAT 已经进入 OP，主站状态切换仍由 EtherCAT SSC 状态机和主站配置决定。</li>
+</ul>
+<h3 id="44-主循环结构">4.4 主循环结构 </h3>
+<p>主循环是一个永久 <code>while(1)</code>。它同时承担 EtherCAT 协议栈运行、FoE 下载完成检测、1 ms 低优先级任务调度和电机启停状态机处理。</p>
+<p>主循环核心任务如下：</p>
+<ol>
+<li>调用 <code>MainLoop()</code> 处理 EtherCAT SSC 协议栈。</li>
+<li>检查 FoE 固件下载是否完成。</li>
+<li>根据 1 ms 标志执行低优先级周期任务。</li>
+<li>下发位置 / 速度命令。</li>
+<li>执行运行模式任务。</li>
+<li>根据电机状态调用 <code>Motor0_Start()</code> 或 <code>Motor0_Stop()</code>。</li>
+</ol>
+<p>可以把主循环简化理解为：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>while (1)
+{
+    MainLoop();                         // EtherCAT SSC
+    check FoE download finished;         // FoE / Bootloader
+
+    if (1ms flag)
+    {
+        background ADC;
+        Timer0_Event();
+        Motor0_PosSetCmd();
+        Motor0_SpdSetCmd();
+        Motor0_SetRunMode();
+        Motor0_Start() / Motor0_Stop();
+    }
+}
+</code></pre><h3 id="45-ethercat-主循环-mainloop">4.5 EtherCAT 主循环 <code>MainLoop()</code> </h3>
+<p><code>MainLoop()</code> 是 EtherCAT SSC 的核心循环入口。主循环每轮都会先调用它，用于处理：</p>
+<ul>
+<li>EtherCAT 状态机。</li>
+<li>Mailbox 通信。</li>
+<li>CoE / SDO 请求。</li>
+<li>PDO 输入输出数据交换。</li>
+<li>FoE 数据分发。</li>
+<li>主站状态切换请求。</li>
+</ul>
+<p>因此，如果 <code>MainLoop()</code> 长时间不被调用，EtherCAT 主站可能无法正常完成状态切换或周期通信。</p>
+<p>调试建议：</p>
+<ul>
+<li>若 TwinCAT 扫描不到从站，先看底层 ESC 和硬件链路。</li>
+<li>若能扫描但无法进 PREOP / SAFEOP / OP，重点看 <code>MainLoop()</code>、<code>ecatslv.c</code>、<code>mailbox.c</code>、PDO 长度和 ESI 配置。</li>
+<li>若 SDO 能读写但 PDO 不对，重点看 <code>APPL_GenerateMapping()</code>、<code>APPL_InputMapping()</code>、<code>APPL_OutputMapping()</code> 和 ESI XML。</li>
+</ul>
+<h3 id="46-foe-下载完成后的复位流程">4.6 FoE 下载完成后的复位流程 </h3>
+<p>当前工程已接入 FoE / Bootloader 升级流程。主循环中会检查：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>FWUPDATE_GetDownloadFinished()
+</code></pre><p>如果 FoE 固件下载完成，主循环会调用：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>FirmwareUpdate_ResetToBootloader()
+</code></pre><p>该流程的作用是复位 MCU，让 Bootloader 在下一次启动时检查 backup 分区，并在 CRC 校验通过后把新固件搬运到 Application 分区。</p>
+<p>需要注意：</p>
+<ul>
+<li>FoE 下载完成标志来自 <code>SSC/Bootloader/firmwareupdate_SSC.c</code>。</li>
+<li>下载完成后的状态切换触发点与 <code>APPL_StopMailboxHandler()</code> 相关。</li>
+<li>Application 复位后不是自己搬运固件，而是由 Bootloader 完成搬运。</li>
+<li>如果下载后不复位，要检查下载完成标志是否置位、<code>APPL_StopMailboxHandler()</code> 是否被调用、主循环是否还在运行。</li>
+</ul>
+<h3 id="47-1-ms-系统节拍">4.7 1 ms 系统节拍 </h3>
+<p>系统通过 SYSTIMER 产生 1 ms 节拍。节拍中断会置位：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>Systick1msFlag
+</code></pre><p>主循环检测到该标志后清零，并执行一组低优先级周期任务。这些任务不在 FOC PWM 中断里执行，主要用于慢速监控、保护、命令更新和状态机处理。</p>
+<p>1 ms 周期中主要执行：</p>
+<ul>
+<li>后台 ADC 读取。</li>
+<li><code>Timer0_Event()</code>。</li>
+<li><code>Motor0_PosSetCmd()</code>。</li>
+<li><code>Motor0_SpdSetCmd()</code>。</li>
+<li><code>Motor0_SetRunMode()</code>。</li>
+<li><code>Motor0_Start()</code> / <code>Motor0_Stop()</code> 状态处理。</li>
+</ul>
+<h3 id="48-timer0_event-的作用">4.8 <code>Timer0_Event()</code> 的作用 </h3>
+<p><code>Timer0_Event()</code> 位于：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>User/s02_app/timer_event.c
+</code></pre><p>它负责低优先级周期任务调度，内部会按 1 ms、5 ms、50 ms 等节拍执行不同任务。</p>
+<p>典型任务包括：</p>
+<ul>
+<li>速度环 1 ms 任务。</li>
+<li>速度滤波。</li>
+<li>停机计时。</li>
+<li>母线电压保护。</li>
+<li>上电校零相关处理。</li>
+<li>软件过流 / 缺相状态清除。</li>
+<li>功率故障清除。</li>
+<li>LED 告警。</li>
+<li>温度保护。</li>
+</ul>
+<p>调试时要注意：<code>Timer0_Event()</code> 不是 FOC 主中断。它适合放低频任务，不适合放必须在 PWM 周期内精确执行的电流环计算。</p>
+<h3 id="49-电机启停状态机">4.9 电机启停状态机 </h3>
+<p>当前主循环会根据 <code>Motor0_stcRunPar.u8Status</code> 判断是否调用启动或停机流程：</p>
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>主循环动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MOTOR_INIT</code></td>
+<td>调用 <code>Motor0_Start()</code></td>
+</tr>
+<tr>
+<td><code>MOTOR_STOPPING</code></td>
+<td>调用 <code>Motor0_Stop()</code></td>
+</tr>
+<tr>
+<td>其他状态</td>
+<td>保持当前状态</td>
+</tr>
+</tbody>
+</table>
+<p>这套状态机是原电机控制框架的一部分。后续把 CiA402 状态机与真实电机状态绑定时，应优先确认这套原有状态机已经做了哪些初始化和清理，避免在 CiA402 状态切换中重复初始化或漏掉必要清理。</p>
+<h3 id="410-foc-中断与主循环的关系">4.10 FOC 中断与主循环的关系 </h3>
+<p>FOC 控制主流程不在主循环中直接执行，而是在 PWM 控制中断中执行。入口是：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>User/s03_user/isr.c
+ISR_Motor0MainCtrlHandler()
+</code></pre><p>FOC 中断中主要执行：</p>
+<ul>
+<li>按当前扇区读取相电流。</li>
+<li>更新当前控制模式。</li>
+<li>调用 <code>Motor0_CtrlProcess()</code> 执行 FOC 主流程。</li>
+<li>可选执行 ClassB 检查。</li>
+<li>记录 FOC 耗时估计值。</li>
+<li>可选执行 ProbeScope 采样。</li>
+</ul>
+<p>主循环和 FOC 中断的关系可以理解为：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>主循环 / 1ms 任务：更新目标值、模式、保护和状态
+FOC PWM 中断：按高频周期执行采样、闭环控制和 PWM 更新
+</code></pre><p>不要把耗时较长的通信、Flash 写入、复杂字符串处理或低频监控任务放到 FOC 中断中。FOC 中断应尽量保持确定性和短耗时。</p>
+<h3 id="411-当前未启用或弱启用的功能">4.11 当前未启用或弱启用的功能 </h3>
+<p>当前工程中有些功能保留了代码，但不是当前主要启用路径：</p>
+<table>
+<thead>
+<tr>
+<th>功能</th>
+<th>当前状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>软件看门狗</td>
+<td><code>WATCHDOG_Start()</code> 和 <code>Watchdog_Handler()</code> 相关逻辑处于注释或未启用状态。</td>
+</tr>
+<tr>
+<td>ClassB / IEC60730</td>
+<td>总开关当前为关闭状态，相关代码路径保留。</td>
+</tr>
+<tr>
+<td>ProbeScope / VOFA</td>
+<td>代码保留，但当前主要调试方式更偏向 TwinCAT 和实机测量。</td>
+</tr>
+<tr>
+<td>部分 SPI 角度读取路径</td>
+<td>代码中存在历史注释和调试痕迹，调试前应确认当前实际使用的角度读取路径。</td>
+</tr>
+</tbody>
+</table>
+<p>新人不要看到代码存在就默认功能已启用。判断一个功能是否启用，应同时看宏定义、初始化流程、工程文件是否编译、运行时是否被调用。</p>
+<h3 id="412-启动与主循环排查清单">4.12 启动与主循环排查清单 </h3>
+<p>遇到系统不运行、EtherCAT 不通信或电机不响应时，可以按以下顺序排查：</p>
+<ol>
+<li><code>DAVE_Init()</code> 是否返回成功。</li>
+<li>程序是否进入 <code>while(1)</code> 主循环。</li>
+<li><code>MainLoop()</code> 是否持续执行。</li>
+<li><code>Systick1msFlag</code> 是否每 1 ms 置位。</li>
+<li><code>Timer0_Event()</code> 是否被调用。</li>
+<li><code>ISR_Motor0MainCtrlHandler()</code> 是否进入。</li>
+<li><code>Motor0_CtrlProcess()</code> 是否执行。</li>
+<li><code>Motor0_stcRunPar.u8Status</code> 当前处于什么状态。</li>
+<li>是否存在 <code>Motor0_stcRunPar.u32ErrorType</code> 故障。</li>
+<li>EtherCAT 是否进入 OP，PDO 是否在周期更新。</li>
+<li>CiA402 目标值是否进入 <code>CiA402_RealMotionControl()</code>。</li>
+<li><code>motor_Ecat2Ctrl.c</code> 是否把目标值传给底层控制接口。</li>
+</ol>
+<h3 id="413-本章关键结论">4.13 本章关键结论 </h3>
+<ul>
+<li><code>main.c</code> 负责系统初始化、EtherCAT 主循环、FoE 完成检测和 1 ms 低优先级任务。</li>
+<li><code>MainLoop()</code> 必须持续运行，否则 EtherCAT 状态机和邮箱通信会异常。</li>
+<li>FOC 高频控制在 <code>ISR_Motor0MainCtrlHandler()</code> 中，不在主循环中。</li>
+<li>1 ms 任务负责慢速命令、保护、状态机和模式处理。</li>
+<li>FoE 下载完成后，Application 复位进入 Bootloader，由 Bootloader 搬运固件。</li>
+<li>判断功能是否启用时，要同时看宏定义、初始化、工程编译项和实际调用路径。</li>
+</ul>
+<h2 id="5-foc-电机控制链路">5. FOC 电机控制链路 </h2>
+<p>本章用于说明电机控制从采样到发波的完整链路。新人后续要调电流环、速度环、位置环、SVPWM、编码器或保护逻辑时，应先理解本章。</p>
+<h3 id="51-foc-控制入口">5.1 FOC 控制入口 </h3>
+<p>当前 FOC 高频控制入口位于：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>User/s03_user/isr.c
+ISR_Motor0MainCtrlHandler()
+</code></pre><p>该中断由 PWM 控制节拍触发，是电机控制最核心的实时入口。它主要执行：</p>
+<ol>
+<li>读取相电流采样值。</li>
+<li>更新当前控制模式。</li>
+<li>调用 <code>Motor0_CtrlProcess()</code> 执行 FOC 主流程。</li>
+<li>记录 FOC 耗时估计值。</li>
+<li>在宏启用时执行 ClassB 检查和 ProbeScope 采样。</li>
+</ol>
+<p>新人调试“电机为什么不动”时，第一步应确认这个中断是否持续进入；如果中断不进，后续电流环、速度环、位置环都不会执行。</p>
+<h3 id="52-foc-主流程">5.2 FOC 主流程 </h3>
+<p>FOC 主流程位于：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>User/s02_app/motor_ctrl.c
+Motor0_CtrlProcess()
+</code></pre><p>从代码结构看，可以把一次 FOC 控制周期理解为：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>PWM 中断触发
+    ↓
+读取当前相电流
+    ↓
+读取 / 更新角度传感器数据
+    ↓
+计算速度和电角度
+    ↓
+执行位置环、速度环、电流环相关处理
+    ↓
+坐标变换
+    ↓
+SVPWM / PWM 比较值更新
+    ↓
+等待下一个 PWM 周期
+</code></pre><p>其中，电流环是最高实时性路径，必须跟随 PWM 控制周期执行；速度环和位置环虽然也在控制链路内，但其更新频率和限幅逻辑需要结合当前代码实际调用位置理解。</p>
+<h3 id="53-采样链路">5.3 采样链路 </h3>
+<p>采样链路主要涉及以下内容：</p>
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ADC_M0_ReadCurrentAd()</code></td>
+<td>在 PWM 中断中按当前扇区读取相电流。</td>
+</tr>
+<tr>
+<td><code>Adc_M0_CurrentCalculate()</code></td>
+<td>根据 ADC 结果计算当前电流量。</td>
+</tr>
+<tr>
+<td>后台 ADC 读取</td>
+<td>在 1 ms 主循环任务中读取母线电压等慢速量。</td>
+</tr>
+<tr>
+<td><code>protect.c</code></td>
+<td>使用电压、电流、温度等量进行保护判断。</td>
+</tr>
+</tbody>
+</table>
+<p>电流采样和母线电压采样的实时性要求不同：</p>
+<ul>
+<li>相电流采样与 FOC 强相关，应跟随 PWM 周期。</li>
+<li>母线电压、温度等慢速量通常放在 1 ms、5 ms 或 50 ms 任务中处理。</li>
+</ul>
+<p>调试建议：</p>
+<ul>
+<li>如果电流环异常，先确认 ADC offset、采样窗口、扇区选择和电流方向。</li>
+<li>如果保护误触发，先确认采样值是否真实反映硬件电压 / 电流。</li>
+<li>不要在不确认采样方向和电流比例系数前提高电流限幅。</li>
+</ul>
+<h3 id="54-角度与速度链路">5.4 角度与速度链路 </h3>
+<p>角度和速度是 FOC 闭环运行的基础。当前工程中角度传感器数据会进入 <code>Motor0_stcAngleSensor</code> 相关结构体，并用于电角度、机械角度和速度计算。</p>
+<p>典型路径如下：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>编码器 / 角度传感器
+    ↓
+读取原始角度
+    ↓
+机械角度 / 多圈角度处理
+    ↓
+速度计算
+    ↓
+电角度线性化 / 校正
+    ↓
+FOC 坐标变换和位置反馈
+</code></pre><p>常见关键变量：</p>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Motor0_stcAngleSensor.i32MechAngleValue</code></td>
+<td>机械位置反馈，常用于位置实际值。</td>
+</tr>
+<tr>
+<td><code>Motor0_stcAngleSensor.i32Q8_SpeedCalculateHz</code></td>
+<td>角度传感器计算得到的速度。</td>
+</tr>
+<tr>
+<td><code>Motor0_stcRunPar.i32Q8_EstimWmHz</code></td>
+<td>FOC 内部使用的速度估计值。</td>
+</tr>
+<tr>
+<td><code>Motor0_stcRunPar.i32Q22_ElecAngle</code></td>
+<td>FOC 使用的电角度。</td>
+</tr>
+</tbody>
+</table>
+<p>调试角度问题时，建议依次确认：</p>
+<ol>
+<li>原始角度是否随电机转动连续变化。</li>
+<li>机械角度方向是否符合控制方向。</li>
+<li>电角度与相序是否匹配。</li>
+<li>速度反馈是否抖动或符号错误。</li>
+<li>上电校零是否成功。</li>
+</ol>
+<h3 id="55-坐标变换与-svpwm">5.5 坐标变换与 SVPWM </h3>
+<p>FOC 依赖坐标变换和 SVPWM 生成最终 PWM 输出。</p>
+<p>相关文件：</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>User/s01_module/coordinate_transform.c</code></td>
+<td>Clarke / Park 等坐标变换相关实现。</td>
+</tr>
+<tr>
+<td><code>User/s01_module/svpwm.c</code></td>
+<td>SVPWM 占空比计算。</td>
+</tr>
+<tr>
+<td><code>User/s02_app/motor_ctrl.c</code></td>
+<td>调用坐标变换、电流环和 PWM 更新的主流程。</td>
+</tr>
+</tbody>
+</table>
+<p>控制链路可以简化为：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>三相电流 Iu/Iv/Iw
+    ↓
+Clarke / Park
+    ↓
+Id / Iq
+    ↓
+电流 PI
+    ↓
+Vd / Vq
+    ↓
+反 Park / SVPWM
+    ↓
+PWM 比较值 U/V/W
+</code></pre><p>SVPWM 或坐标变换相关问题常见表现：</p>
+<ul>
+<li>电机抖动或无力。</li>
+<li>电流波形畸变。</li>
+<li>某一相占空比异常。</li>
+<li>方向与目标相反。</li>
+<li>低速不稳定或高负载下失稳。</li>
+</ul>
+<p>修改这部分前应优先保留可回退版本，并用低压、限流、小速度验证。</p>
+<h3 id="56-电流环">5.6 电流环 </h3>
+<p>电流环是 FOC 最内层闭环，主要控制 <code>Id</code> 和 <code>Iq</code>。</p>
+<p>常见变量：</p>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Motor0_stcIdqRef.i32Q8_Xd</code></td>
+<td>d 轴电流目标。</td>
+</tr>
+<tr>
+<td><code>Motor0_stcIdqRef.i32Q8_Xq</code></td>
+<td>q 轴电流目标。</td>
+</tr>
+<tr>
+<td><code>Motor0_stcPidQ12_IdReg</code></td>
+<td>d 轴电流 PI 参数和状态。</td>
+</tr>
+<tr>
+<td><code>Motor0_stcPidQ12_IqReg</code></td>
+<td>q 轴电流 PI 参数和状态。</td>
+</tr>
+</tbody>
+</table>
+<p>转矩控制最终通常会转换为 <code>Iq</code> 目标，因此 CST 模式、电流限幅、转矩限幅都与 q 轴电流链路相关。</p>
+<p>调试建议：</p>
+<ul>
+<li>先确认电流采样 offset 正确。</li>
+<li>再确认电流方向和坐标变换方向。</li>
+<li>然后调电流环 PI。</li>
+<li>最后再开放速度环或位置环。</li>
+</ul>
+<h3 id="57-速度环">5.7 速度环 </h3>
+<p>速度环主要位于：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>User/s02_app/motor_ctrl.c
+Motor0_SpdReg()
+Motor0_SpdReg1ms()
+</code></pre><p>当前工程中速度环相关处理包含：</p>
+<ul>
+<li>速度反馈滤波。</li>
+<li>速度 PI 参数更新。</li>
+<li>多段 PID / 参数线性插值相关逻辑。</li>
+<li>速度输出限幅。</li>
+<li>速度环输出作为电流环 <code>Iq</code> 目标的一部分。</li>
+</ul>
+<p>速度环典型链路：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>目标速度
+    ↓
+速度误差
+    ↓
+速度 PI
+    ↓
+限幅 / 功率限制
+    ↓
+Iq 目标
+    ↓
+电流环
+</code></pre><p>调试速度环时应优先确认：</p>
+<ul>
+<li>目标速度单位是否和内部单位一致。</li>
+<li>速度反馈方向是否正确。</li>
+<li>速度反馈滤波是否过慢或过快。</li>
+<li>速度 PI 输出是否被限幅。</li>
+<li>是否存在位置环或 EtherCAT 模式覆盖速度目标。</li>
+</ul>
+<h3 id="58-位置环">5.8 位置环 </h3>
+<p>位置环主要位于：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>User/s02_app/motor_ctrl.c
+Motor0_PosReg()
+</code></pre><p>位置环典型链路：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>目标位置
+    ↓
+位置反馈
+    ↓
+位置误差
+    ↓
+位置环输出速度目标
+    ↓
+速度环
+    ↓
+电流环
+</code></pre><p>当前 PP / CSP 等位置类模式会最终影响位置目标。需要特别注意的是：</p>
+<ul>
+<li>位置环输出一般会进入速度链路。</li>
+<li>如果目标位置在模式切换时突然变化，电机可能出现猛转。</li>
+<li>因此模式切换时通常需要把目标值初始化为当前实际位置。</li>
+<li>PP 模式还需要轨迹规划，不能只把最终目标直接塞给位置环。</li>
+</ul>
+<p>当前代码中已经存在 <code>Motor_SetPpTarget0()</code>、<code>Motor_SetPpTarget1()</code> 等 PP 轨迹规划实验函数，用于和旧 <code>Motor_SetPpTarget()</code> 做对比验证。新人接手时不要直接认为实验函数已经是最终产品路径，应先确认当前 <code>motor_Ecat2Ctrl.c</code> 实际调用的是哪个接口。</p>
+<h3 id="59-限幅与保护">5.9 限幅与保护 </h3>
+<p>FOC 控制不是只靠环路输出，还必须经过限幅和保护约束。</p>
+<p>相关文件：</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>User/s02_app/limitation.c</code></td>
+<td>电流、速度、功率等限幅相关逻辑。</td>
+</tr>
+<tr>
+<td><code>User/s02_app/power_speed_limitation.c</code></td>
+<td>功率和速度限制相关处理。</td>
+</tr>
+<tr>
+<td><code>User/s02_app/protect.c</code></td>
+<td>过压、欠压、过流、堵转、缺相、温度等保护。</td>
+</tr>
+</tbody>
+</table>
+<p>常见保护方向：</p>
+<ul>
+<li>DC 母线过压 / 欠压。</li>
+<li>软件过流。</li>
+<li>硬件过流 / Trap。</li>
+<li>堵转、失步、缺相。</li>
+<li>IPM 或功率级温度异常。</li>
+</ul>
+<p>调试控制效果时，不要只看 PI 输出，也要同时看限幅和保护状态。如果环路输出一直达不到目标，可能不是 PID 问题，而是限幅、保护或状态机没有允许输出。</p>
+<h3 id="510-foc-调试建议">5.10 FOC 调试建议 </h3>
+<p>建议按以下顺序调试：</p>
+<ol>
+<li>确认 PWM 输出频率和死区正确。</li>
+<li>确认 ADC 电流采样值和方向正确。</li>
+<li>确认编码器角度、机械角度、电角度正确。</li>
+<li>低电压低电流验证电流环。</li>
+<li>再验证速度环。</li>
+<li>再验证位置环。</li>
+<li>最后接入 EtherCAT 模式下的目标值下发。</li>
+</ol>
+<p>遇到异常时，优先判断问题属于哪一类：</p>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>优先怀疑方向</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>电流波形异常</td>
+<td>ADC、相序、坐标变换、SVPWM。</td>
+</tr>
+<tr>
+<td>电机抖动</td>
+<td>角度方向、电角度、相序、电流环参数。</td>
+</tr>
+<tr>
+<td>速度反向</td>
+<td>编码器方向、速度反馈符号、目标单位。</td>
+</tr>
+<tr>
+<td>位置猛转</td>
+<td>目标位置初始化、模式切换、位置单位。</td>
+</tr>
+<tr>
+<td>无输出</td>
+<td>状态机、保护、PWM 使能、控制模式。</td>
+</tr>
+<tr>
+<td>EtherCAT 目标无效</td>
+<td>CiA402 模式、PDO 映射、<code>motor_Ecat2Ctrl.c</code> 调用路径。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-运行模式与控制命令">6. 运行模式与控制命令 </h2>
+<p>本章说明 EtherCAT / CiA402 目标值如何进入底层电机控制。新人要修改 PP、PV、CSP、CSV、CST 等模式时，应重点阅读本章。</p>
+<h3 id="61-控制命令入口">6.1 控制命令入口 </h3>
+<p>EtherCAT 主站下发的控制命令通常先进入 CiA402 对象字典，然后由应用层映射到底层电机控制接口。</p>
+<p>典型链路如下：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>EtherCAT Master
+    ↓
+PDO / SDO 写入 CiA402 对象
+    ↓
+CiA402_StateMachine()
+    ↓
+CiA402_RealMotionControl()
+    ↓
+Motor_SetXxxTarget()
+    ↓
+Motor0_SetRunMode() / FOC 控制链路
+</code></pre><p>核心文件：</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SSC/Src/cia402appl.c</code></td>
+<td>CiA402 状态机和对象映射。</td>
+</tr>
+<tr>
+<td><code>User/s02_app/motor_Ecat2Ctrl.c</code></td>
+<td>根据 CiA402 模式调用不同底层控制接口。</td>
+</tr>
+<tr>
+<td><code>User/s02_app/motor_SetRunMode.c</code></td>
+<td>实现 PP/PV/CSP/CSV/CST 等模式的底层目标设置。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="62-当前支持的-cia402-模式">6.2 当前支持的 CiA402 模式 </h3>
+<p>当前主要支持或已建立映射关系的模式如下：</p>
+<table>
+<thead>
+<tr>
+<th>CiA402 模式</th>
+<th>宏定义</th>
+<th>底层接口</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PP</td>
+<td><code>PROFILE_POSITION_MODE</code></td>
+<td><code>Motor_SetPpTarget()</code></td>
+<td>位置规划模式。</td>
+</tr>
+<tr>
+<td>PV</td>
+<td><code>PROFILE_VELOCITY_MODE</code></td>
+<td><code>Motor_SetPvTarget()</code></td>
+<td>速度规划模式。</td>
+</tr>
+<tr>
+<td>CSP</td>
+<td><code>CYCLIC_SYNC_POSITION_MODE</code></td>
+<td><code>Motor_SetCspTarget()</code></td>
+<td>周期同步位置模式。</td>
+</tr>
+<tr>
+<td>CSV</td>
+<td><code>CYCLIC_SYNC_VELOCITY_MODE</code></td>
+<td><code>Motor_SetCsvTarget()</code></td>
+<td>周期同步速度模式。</td>
+</tr>
+<tr>
+<td>CST</td>
+<td><code>CYCLIC_SYNC_TORQUE_MODE</code></td>
+<td><code>Motor_SetCstTarget()</code></td>
+<td>周期同步转矩模式。</td>
+</tr>
+</tbody>
+</table>
+<p>注意：代码中可能还保留 VL、TQ、HM 等 CiA402 标准模式定义或注释，但新人应以当前 <code>CiA402_RealMotionControl()</code> 和 <code>0x6502 Supported Drive Modes</code> 的实际支持情况为准。</p>
+<h3 id="63-关键-cia402-对象">6.3 关键 CiA402 对象 </h3>
+<p>运行模式和控制命令主要依赖以下对象：</p>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>名称</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0x6040</code></td>
+<td>Controlword</td>
+<td>主站控制字，用于状态切换、使能、故障复位等。</td>
+</tr>
+<tr>
+<td><code>0x6041</code></td>
+<td>Statusword</td>
+<td>从站状态字，用于反馈 CiA402 状态和运行标志。</td>
+</tr>
+<tr>
+<td><code>0x6060</code></td>
+<td>Modes of Operation</td>
+<td>主站设定运行模式。</td>
+</tr>
+<tr>
+<td><code>0x6061</code></td>
+<td>Modes of Operation Display</td>
+<td>从站反馈当前实际运行模式。</td>
+</tr>
+<tr>
+<td><code>0x607A</code></td>
+<td>Target Position</td>
+<td>目标位置。</td>
+</tr>
+<tr>
+<td><code>0x60FF</code></td>
+<td>Target Velocity</td>
+<td>目标速度。</td>
+</tr>
+<tr>
+<td><code>0x6071</code></td>
+<td>Target Torque</td>
+<td>目标转矩。</td>
+</tr>
+<tr>
+<td><code>0x6064</code></td>
+<td>Position Actual Value</td>
+<td>实际位置。</td>
+</tr>
+<tr>
+<td><code>0x606C</code></td>
+<td>Velocity Actual Value</td>
+<td>实际速度。</td>
+</tr>
+<tr>
+<td><code>0x6077</code></td>
+<td>Torque Actual Value</td>
+<td>实际转矩。</td>
+</tr>
+<tr>
+<td><code>0x6078</code></td>
+<td>Current Actual Value</td>
+<td>实际电流。</td>
+</tr>
+<tr>
+<td><code>0x607F</code></td>
+<td>Max Profile Velocity</td>
+<td>最大速度限制。</td>
+</tr>
+<tr>
+<td><code>0x6081</code></td>
+<td>Profile Velocity</td>
+<td>PP/PV 规划速度。</td>
+</tr>
+<tr>
+<td><code>0x6083</code></td>
+<td>Profile Acceleration</td>
+<td>加速度。</td>
+</tr>
+<tr>
+<td><code>0x6084</code></td>
+<td>Profile Deceleration</td>
+<td>减速度。</td>
+</tr>
+<tr>
+<td><code>0x6502</code></td>
+<td>Supported Drive Modes</td>
+<td>当前支持的驱动模式位图。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="64-模式切换逻辑">6.4 模式切换逻辑 </h3>
+<p>模式切换主要由 <code>0x6060</code> 触发。当前工程中，<code>motor_Ecat2Ctrl.c</code> 会比较：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>objModesOfOperationDisplay
+objModesOfOperation
+</code></pre><p>当两者不一致时，说明主站请求了新的运行模式。当前逻辑会尝试先停机或完成必要处理，再更新 <code>objModesOfOperationDisplay</code>，并把目标位置、目标速度等初始化为当前实际值，减少模式切换瞬间目标突变。</p>
+<p>模式切换时必须注意：</p>
+<ul>
+<li>不要直接把新模式目标值立刻下发到控制环。</li>
+<li>位置模式切换时应避免目标位置和实际位置差距过大。</li>
+<li>速度模式切换时应避免速度目标突变。</li>
+<li>转矩模式切换时应确认电流限幅和速度保护。</li>
+<li>模式切换应与 CiA402 状态机一致，不要绕过 <code>0x6040/0x6041</code> 的控制流程。</li>
+</ul>
+<h3 id="65-pp-模式">6.5 PP 模式 </h3>
+<p>PP 模式使用对象：</p>
+<ul>
+<li><code>0x607A</code>：目标位置。</li>
+<li><code>0x6081</code>：规划速度。</li>
+<li><code>0x6083</code>：加速度。</li>
+<li><code>0x6084</code>：减速度。</li>
+</ul>
+<p>当前默认路径为：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>PROFILE_POSITION_MODE
+    ↓
+Motor_SetPpTarget()
+    ↓
+位置目标 / 位置环
+</code></pre><p>当前代码中还存在：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>Motor_SetPpTarget0()
+Motor_SetPpTarget1()
+</code></pre><p>这些是 PP 轨迹规划实验接口，用于和旧 <code>Motor_SetPpTarget()</code> 做实机对比。接手时需要确认当前实际调用路径，不要在未验证前直接替换产品路径。</p>
+<p>PP 模式后续重点：</p>
+<ul>
+<li>建立稳定的梯形 / 三角速度轨迹规划。</li>
+<li>让位置环追踪规划中的中间目标，而不是只追最终目标。</li>
+<li>正确使用 <code>0x6081/0x6083/0x6084</code>。</li>
+<li>做好末端减速和目标到达判断。</li>
+</ul>
+<h3 id="66-pv-模式">6.6 PV 模式 </h3>
+<p>PV 模式使用对象：</p>
+<ul>
+<li><code>0x60FF</code> 或相关速度目标对象。</li>
+<li><code>0x6083</code>：加速度。</li>
+<li><code>0x6084</code>：减速度。</li>
+</ul>
+<p>当前路径为：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>PROFILE_VELOCITY_MODE
+    ↓
+Motor_SetPvTarget()
+    ↓
+速度目标 / 速度环
+</code></pre><p>PV 模式重点是速度单位、速度限幅、加减速斜坡和实际速度反馈。调试时应确认主站速度单位和内部速度单位是否一致。</p>
+<h3 id="67-csp-模式">6.7 CSP 模式 </h3>
+<p>CSP 模式使用周期同步位置目标，主站周期性下发目标位置。</p>
+<p>当前路径为：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>CYCLIC_SYNC_POSITION_MODE
+    ↓
+Motor_SetCspTarget()
+    ↓
+位置目标 / 位置环
+</code></pre><p>CSP 模式重点：</p>
+<ul>
+<li>主站周期必须稳定。</li>
+<li>PDO 映射必须正确。</li>
+<li>目标位置单位必须和内部位置单位一致。</li>
+<li>从站状态字中 <code>Drive follows command</code> 等标志应与实际状态匹配。</li>
+<li>若使用 DC 同步，应确认 Sync0 / SyncManager / OP 状态切换稳定。</li>
+</ul>
+<h3 id="68-csv-模式">6.8 CSV 模式 </h3>
+<p>CSV 模式使用周期同步速度目标，主站周期性下发目标速度。</p>
+<p>当前路径为：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>CYCLIC_SYNC_VELOCITY_MODE
+    ↓
+Motor_SetCsvTarget()
+    ↓
+速度目标 / 速度环
+</code></pre><p>CSV 模式重点：</p>
+<ul>
+<li>速度单位和方向。</li>
+<li>主站周期抖动对速度目标的影响。</li>
+<li>速度环参数和限幅。</li>
+<li>实际速度 <code>0x606C</code> 是否按主站期望单位反馈。</li>
+</ul>
+<h3 id="69-cst-模式">6.9 CST 模式 </h3>
+<p>CST 模式使用周期同步转矩目标。当前工程中转矩目标会换算为 <code>Iq</code> 相关目标，并会结合最大转矩、电流限幅等处理。</p>
+<p>当前路径为：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>CYCLIC_SYNC_TORQUE_MODE
+    ↓
+Target Torque / Torque Offset / Max Torque
+    ↓
+Iq 目标换算
+    ↓
+Motor_SetCstTarget()
+    ↓
+电流环
+</code></pre><p>CST 模式风险更高，调试时必须注意：</p>
+<ul>
+<li>转矩到电流的换算系数。</li>
+<li><code>Iq</code> 限幅。</li>
+<li>速度保护。</li>
+<li>过流保护。</li>
+<li>电机空载和带载表现差异。</li>
+</ul>
+<p>不要在未确认限幅和保护有效前直接提高 CST 目标。</p>
+<h3 id="610-目标值和实际值反馈">6.10 目标值和实际值反馈 </h3>
+<p><code>CiA402_RealMotionControl()</code> 会将底层反馈写回 CiA402 对象，例如：</p>
+<ul>
+<li>实际位置。</li>
+<li>实际速度。</li>
+<li>实际转矩。</li>
+<li>实际电流。</li>
+<li>故障状态。</li>
+<li>目标到达标志。</li>
+</ul>
+<p>反馈路径大致为：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>底层电机状态
+    ↓
+Motor_GetPosition()
+Motor_GetVelocity()
+Motor_GetTorque()
+Motor_GetCurrent()
+    ↓
+CiA402 对象
+    ↓
+PDO / SDO 反馈给主站
+</code></pre><p>调试时若 TwinCAT 显示实际值不变，需要判断：</p>
+<ul>
+<li>底层变量是否变化。</li>
+<li><code>CiA402_RealMotionControl()</code> 是否被调用。</li>
+<li>对象是否被映射进 TxPDO。</li>
+<li>主站是否周期读取该 PDO。</li>
+</ul>
+<h3 id="611-运行模式开发注意事项">6.11 运行模式开发注意事项 </h3>
+<p>新增或修改运行模式时，建议按以下步骤：</p>
+<ol>
+<li>确认 CiA402 标准对象和模式定义。</li>
+<li>在 <code>0x6502</code> 中确认该模式是否声明支持。</li>
+<li>在 <code>CiA402_RealMotionControl()</code> 中添加或修改模式分支。</li>
+<li>在 <code>motor_SetRunMode.c</code> 中实现底层目标设置接口。</li>
+<li>确认目标值、实际值和单位换算。</li>
+<li>同步 PDO mapping 和 ESI XML。</li>
+<li>用 TwinCAT 先 SDO 验证，再 PDO 周期验证。</li>
+<li>最后上电机做低风险实机验证。</li>
+</ol>
+<h3 id="612-本章关键结论">6.12 本章关键结论 </h3>
+<ul>
+<li><code>motor_Ecat2Ctrl.c</code> 是 EtherCAT 目标值进入电机控制层的关键桥梁。</li>
+<li><code>0x6060</code> 决定运行模式，<code>0x6061</code> 反馈实际模式。</li>
+<li>PP、PV、CSP、CSV、CST 各自对应不同底层接口。</li>
+<li>修改模式时必须同时考虑对象字典、PDO、ESI、单位换算和状态机。</li>
+<li>转矩模式风险最高，必须确认电流限幅和保护有效。</li>
+</ul>
+<h2 id="7-ethercat-从站架构">7. EtherCAT 从站架构 </h2>
+<p>本章说明 EtherCAT 从站协议栈在当前工程中的结构。新人开发 EtherCAT 功能时，要同时看 SSC 代码、CiA402 应用层、ESI XML 和主站配置，不能只改其中一处。</p>
+<h3 id="71-总体结构">7.1 总体结构 </h3>
+<p>当前 EtherCAT 从站由以下部分组成：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>EtherCAT Master
+    ↓
+EtherCAT ESC / DAVE ECAT_SSC
+    ↓
+SSC 从站协议栈
+    ↓
+Mailbox / CoE / FoE
+    ↓
+对象字典 / PDO / SDO
+    ↓
+CiA402 应用层
+    ↓
+电机控制应用层
+</code></pre><p>关键目录：</p>
+<table>
+<thead>
+<tr>
+<th>目录</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Dave/Generated/ECAT_SSC</code></td>
+<td>DAVE 生成的 XMC EtherCAT 底层适配。</td>
+</tr>
+<tr>
+<td><code>SSC/Src</code></td>
+<td>Beckhoff SSC 源码、CoE、FoE、CiA402 应用层。</td>
+</tr>
+<tr>
+<td><code>SSC/*.xml</code></td>
+<td>ESI XML 文件，用于主站识别从站能力。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="72-ethercat-状态机">7.2 EtherCAT 状态机 </h3>
+<p>EtherCAT 从站状态主要包括：</p>
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>INIT</td>
+<td>初始化状态，通常不能进行邮箱通信。</td>
+</tr>
+<tr>
+<td>PREOP</td>
+<td>预运行状态，Mailbox / SDO 可用，PDO 通常未运行。</td>
+</tr>
+<tr>
+<td>SAFEOP</td>
+<td>安全运行状态，输入 PDO 可用，输出仍受限制。</td>
+</tr>
+<tr>
+<td>OP</td>
+<td>运行状态，周期 PDO 正常交换。</td>
+</tr>
+<tr>
+<td>BOOT</td>
+<td>Boot / FoE 下载状态，用于固件升级。</td>
+</tr>
+</tbody>
+</table>
+<p>状态切换主要在 <code>SSC/Src/ecatslv.c</code> 中处理，应用层会通过 <code>APPL_StartMailboxHandler()</code>、<code>APPL_StopMailboxHandler()</code>、<code>APPL_StartInputHandler()</code>、<code>APPL_StartOutputHandler()</code> 等函数参与状态转换。</p>
+<p>调试状态切换时，要重点关注：</p>
+<ul>
+<li>AL Status Code。</li>
+<li>SyncManager 配置。</li>
+<li>PDO 输入 / 输出长度。</li>
+<li>DC 同步状态。</li>
+<li>应用层 start / stop handler 返回值。</li>
+</ul>
+<h3 id="73-mainloop-的职责">7.3 <code>MainLoop()</code> 的职责 </h3>
+<p><code>MainLoop()</code> 是 EtherCAT SSC 的主循环入口，主程序每轮循环都调用它。</p>
+<p>它负责：</p>
+<ul>
+<li>处理 ESC 事件。</li>
+<li>处理状态机切换。</li>
+<li>处理 Mailbox 请求。</li>
+<li>分发 CoE / FoE 服务。</li>
+<li>处理 PDO 输入输出同步。</li>
+<li>调用应用层输入输出映射函数。</li>
+</ul>
+<p>如果 EtherCAT 状态机不动，首先确认 <code>MainLoop()</code> 是否被持续执行。</p>
+<h3 id="74-mailbox-coe-sdo">7.4 Mailbox、CoE、SDO </h3>
+<p>Mailbox 用于非周期通信，CoE / SDO 基于 Mailbox 实现对象字典访问。</p>
+<p>相关文件：</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SSC/Src/mailbox.c</code></td>
+<td>Mailbox 服务分发。</td>
+</tr>
+<tr>
+<td><code>SSC/Src/ecatcoe.c</code></td>
+<td>CoE 协议处理。</td>
+</tr>
+<tr>
+<td><code>SSC/Src/sdoserv.c</code></td>
+<td>SDO 上传、下载、Info 服务处理。</td>
+</tr>
+<tr>
+<td><code>SSC/Src/objdef.c</code></td>
+<td>对象字典访问。</td>
+</tr>
+</tbody>
+</table>
+<p>SDO 主要用于：</p>
+<ul>
+<li>读取对象字典。</li>
+<li>修改参数。</li>
+<li>读取或修改 PDO mapping。</li>
+<li>验证固件实际暴露的对象是否和 ESI 一致。</li>
+</ul>
+<p>调试建议：</p>
+<ul>
+<li>TwinCAT 对象树不一定等于固件真实对象，必要时用在线 SDO 读取确认。</li>
+<li>若 SDO 返回 <code>Subindex does not exist</code>，说明固件当前对象字典没有暴露该 subindex。</li>
+<li>若 SDO 返回 PDO mapping 相关 abort，优先检查对象访问权限、subindex 0 写入流程和映射项数量。</li>
+</ul>
+<h3 id="75-pdo-与周期数据">7.5 PDO 与周期数据 </h3>
+<p>PDO 是 EtherCAT 周期通信的核心。当前工程中 CiA402 相关 PDO mapping 主要在：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>SSC/Src/cia402appl.h
+SSC/Src/cia402appl.c
+</code></pre><p>常见 PDO mapping 对象：</p>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0x1600</code>、<code>0x1601</code>、<code>0x1602</code></td>
+<td>RxPDO mapping，主站到从站。</td>
+</tr>
+<tr>
+<td><code>0x1A00</code>、<code>0x1A01</code>、<code>0x1A02</code></td>
+<td>TxPDO mapping，从站到主站。</td>
+</tr>
+<tr>
+<td><code>0x1C12</code></td>
+<td>RxPDO Assign。</td>
+</tr>
+<tr>
+<td><code>0x1C13</code></td>
+<td>TxPDO Assign。</td>
+</tr>
+</tbody>
+</table>
+<p>核心函数：</p>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>APPL_GenerateMapping()</code></td>
+<td>计算当前 PDO 输入 / 输出长度。</td>
+</tr>
+<tr>
+<td><code>APPL_InputMapping()</code></td>
+<td>将从站数据打包到输入 PDO，发送给主站。</td>
+</tr>
+<tr>
+<td><code>APPL_OutputMapping()</code></td>
+<td>从输出 PDO 中解析主站下发的数据。</td>
+</tr>
+</tbody>
+</table>
+<p>如果主站配置的 PDO 长度和从站 <code>APPL_GenerateMapping()</code> 计算长度不一致，就可能无法进入 SAFEOP 或 OP。</p>
+<h3 id="76-syncmanager-与-op-问题">7.6 SyncManager 与 OP 问题 </h3>
+<p>EtherCAT 从站进入 OP 前，主站和从站必须在 SyncManager、PDO 长度、过程数据方向等方面达成一致。</p>
+<p>常见错误：</p>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>可能原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0x001E Invalid input configuration</code></td>
+<td>主站 PDO / SM 配置和从站实际对象字典不一致。</td>
+</tr>
+<tr>
+<td>SAFEOP 到 OP timeout</td>
+<td>DC 同步、首帧输出、SM 事件、应用层状态条件未满足。</td>
+</tr>
+<tr>
+<td>OP 后 PDO 数据不更新</td>
+<td>PDO 映射错误、主站周期未运行、WKC 异常。</td>
+</tr>
+<tr>
+<td>SDO 能读但 PDO 不对</td>
+<td>对象存在，但未正确映射到 PDO 或 ESI 不一致。</td>
+</tr>
+</tbody>
+</table>
+<p>当前项目中，客户现场曾出现主站退出后再次进入 OP 异常的现象。后续排查时，应重点抓：</p>
+<ul>
+<li><code>bDcRunning</code></li>
+<li><code>bEcatFirstOutputsReceived</code></li>
+<li><code>bSmSyncSequenceValid</code></li>
+<li><code>i16WaitForPllRunningCnt</code></li>
+<li>首帧输出 PDO</li>
+<li>WKC 变化</li>
+<li>DC Sync0 时序</li>
+</ul>
+<h3 id="77-esi-xml-的作用">7.7 ESI XML 的作用 </h3>
+<p>ESI XML 是主站识别从站对象、PDO、默认配置和模块信息的重要依据。当前主要文件包括：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>SSC/UNIONT_ECT_Cia402.xml
+SSC/UNIONT_ECT_Cia402_V26052200_FoE_Open.xml
+</code></pre><p>具体使用哪个 ESI，应以当前测试固件和主站配置为准。</p>
+<p>修改对象字典或 PDO 后，通常需要同步：</p>
+<ul>
+<li>C 侧对象结构体。</li>
+<li>C 侧对象描述。</li>
+<li>默认值。</li>
+<li>PDO mapping。</li>
+<li><code>0x1C12/0x1C13</code> assign。</li>
+<li>ESI XML 中对象、PDO、模块、RevisionNo 等信息。</li>
+</ul>
+<p>不要只修改固件或只修改 XML。两者不一致时，最常见的问题是 TwinCAT 显示正常但在线写入失败，或者在线对象存在但主站按 ESI 配置后无法进入 OP。</p>
+<h3 id="78-foe--boot-状态">7.8 FoE / BOOT 状态 </h3>
+<p>当前工程已打开 FoE / BOOT 支持，相关文件包括：</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SSC/Src/ecatfoe.c</code></td>
+<td>FoE 协议处理。</td>
+</tr>
+<tr>
+<td><code>SSC/Src/foeappl.c</code></td>
+<td>FoE 应用层下载回调。</td>
+</tr>
+<tr>
+<td><code>SSC/Src/bootmode.c</code></td>
+<td>BOOT 状态相关接口。</td>
+</tr>
+<tr>
+<td><code>SSC/Bootloader/firmwareupdate_SSC.c</code></td>
+<td>固件数据写入和 CRC 校验。</td>
+</tr>
+</tbody>
+</table>
+<p>FoE 只在 BOOT 相关状态下进行固件下载。下载完成后，应用侧设置完成标志，主循环复位进入 Bootloader，由 Bootloader 处理固件迁移。</p>
+<h3 id="79-ethercat-调试建议">7.9 EtherCAT 调试建议 </h3>
+<p>建议按以下顺序排查 EtherCAT 问题：</p>
+<ol>
+<li>确认主站能扫描到从站。</li>
+<li>确认加载的是与当前固件匹配的 ESI。</li>
+<li>用 SDO 读取基础对象，如 <code>0x1000</code>、<code>0x1018</code>、<code>0x6040</code>、<code>0x6041</code>、<code>0x6060</code>。</li>
+<li>读取 PDO mapping 对象，确认 subindex 数量和映射项。</li>
+<li>确认 <code>0x1C12/0x1C13</code> assign 对象。</li>
+<li>检查主站配置的 SM2 / SM3 长度。</li>
+<li>再尝试进入 SAFEOP 和 OP。</li>
+<li>若失败，记录 AL Status Code 和主站日志。</li>
+</ol>
+<h3 id="710-本章关键结论">7.10 本章关键结论 </h3>
+<ul>
+<li>EtherCAT 通信是否稳定，不只取决于代码，也取决于 ESI 和主站配置。</li>
+<li><code>MainLoop()</code> 是 SSC 的生命线，必须持续执行。</li>
+<li>PDO 长度、SyncManager 和 ESI 不一致会直接影响 SAFEOP / OP。</li>
+<li>修改对象字典后必须同步 ESI XML。</li>
+<li>在线 SDO 读取结果比离线 XML 更能反映当前固件真实状态。</li>
+</ul>
+<h2 id="8-cia402-设备模型">8. CiA402 设备模型 </h2>
+<p>本章说明当前工程中的 CiA402 设备模型。新人要理解 EtherCAT 伺服控制，必须先理解 <code>0x6040</code>、<code>0x6041</code>、<code>0x6060</code>、<code>0x6061</code> 这几个核心对象。</p>
+<h3 id="81-cia402-在本项目中的位置">8.1 CiA402 在本项目中的位置 </h3>
+<p>CiA402 位于 EtherCAT 通信层和电机控制层之间。它负责把通用伺服驱动标准对象转换为本项目内部控制接口。</p>
+<p>典型链路：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>EtherCAT PDO / SDO
+    ↓
+CiA402 对象字典
+    ↓
+CiA402_StateMachine()
+    ↓
+CiA402_RealMotionControl()
+    ↓
+Motor_SetXxxTarget()
+    ↓
+FOC 控制
+</code></pre><p>关键文件：</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SSC/Src/cia402appl.h</code></td>
+<td>对象定义、状态字宏、控制字宏、模式宏、PDO mapping。</td>
+</tr>
+<tr>
+<td><code>SSC/Src/cia402appl.c</code></td>
+<td>状态机、对象映射、PDO 输入输出、应用回调。</td>
+</tr>
+<tr>
+<td><code>User/s02_app/motor_Ecat2Ctrl.c</code></td>
+<td>CiA402 到实际电机控制的映射。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-控制字-0x6040">8.2 控制字 <code>0x6040</code> </h3>
+<p><code>0x6040 Controlword</code> 是主站控制驱动器状态的核心对象。主站通过它发出：</p>
+<ul>
+<li>Shutdown</li>
+<li>Switch on</li>
+<li>Enable operation</li>
+<li>Disable operation</li>
+<li>Disable voltage</li>
+<li>Quick stop</li>
+<li>Fault reset</li>
+</ul>
+<p>当前相关宏定义在：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>SSC/Src/cia402appl.h
+</code></pre><p>调试时要确认：</p>
+<ul>
+<li>主站写入的控制字是否进入对象字典。</li>
+<li><code>CiA402_StateMachine()</code> 是否处理该控制字。</li>
+<li>状态字 <code>0x6041</code> 是否按预期变化。</li>
+<li>底层电机状态是否真的执行了对应动作。</li>
+</ul>
+<h3 id="83-状态字-0x6041">8.3 状态字 <code>0x6041</code> </h3>
+<p><code>0x6041 Statusword</code> 是从站反馈当前驱动器状态的核心对象。它用于告诉主站当前是否：</p>
+<ul>
+<li>Not ready to switch on</li>
+<li>Switched on disabled</li>
+<li>Ready to switch on</li>
+<li>Switched on</li>
+<li>Operation enabled</li>
+<li>Quick stop active</li>
+<li>Fault reaction active</li>
+<li>Fault</li>
+<li>Voltage enabled</li>
+<li>Target reached</li>
+<li>Drive follows command</li>
+<li>Internal limit active</li>
+</ul>
+<p>新人应特别注意：状态字不能只“按主站期望返回”，最终应逐步和真实电机状态绑定。例如真实功率级未使能时，不应轻易反馈为完全 Operation enabled。</p>
+<h3 id="84-运行模式-0x6060--0x6061">8.4 运行模式 <code>0x6060 / 0x6061</code> </h3>
+<p><code>0x6060 Modes of Operation</code> 是主站请求的运行模式，<code>0x6061 Modes of Operation Display</code> 是从站实际确认的运行模式。</p>
+<p>当前常用模式：</p>
+<table>
+<thead>
+<tr>
+<th>值</th>
+<th>模式</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1</code></td>
+<td>PP</td>
+<td>Profile Position。</td>
+</tr>
+<tr>
+<td><code>3</code></td>
+<td>PV</td>
+<td>Profile Velocity。</td>
+</tr>
+<tr>
+<td><code>8</code></td>
+<td>CSP</td>
+<td>Cyclic Synchronous Position。</td>
+</tr>
+<tr>
+<td><code>9</code></td>
+<td>CSV</td>
+<td>Cyclic Synchronous Velocity。</td>
+</tr>
+<tr>
+<td><code>10</code></td>
+<td>CST</td>
+<td>Cyclic Synchronous Torque。</td>
+</tr>
+</tbody>
+</table>
+<p>当前工程在 <code>CiA402_RealMotionControl()</code> 中处理模式切换。当 <code>0x6060</code> 和 <code>0x6061</code> 不一致时，代码会执行模式切换处理，并在合适时更新 <code>0x6061</code>。</p>
+<h3 id="85-supported-drive-modes-0x6502">8.5 Supported Drive Modes <code>0x6502</code> </h3>
+<p><code>0x6502 Supported Drive Modes</code> 用于告诉主站当前驱动器支持哪些 CiA402 模式。当前代码中有默认支持模式宏：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>CIA402_SUPPORTED_DRIVE_MODES_DEFAULT
+</code></pre><p>新增或关闭某个模式时，除了改 <code>CiA402_RealMotionControl()</code> 分支，还要同步 <code>0x6502</code>，否则主站可能认为该模式不可用，或固件声明支持但实际没有实现。</p>
+<h3 id="86-cia402-状态机">8.6 CiA402 状态机 </h3>
+<p>状态机入口：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>SSC/Src/cia402appl.c
+CiA402_StateMachine()
+</code></pre><p>它根据当前状态字、控制字和内部状态执行 CiA402 状态转换。</p>
+<p>典型状态流：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>Not ready to switch on
+    ↓
+Switched on disabled
+    ↓
+Ready to switch on
+    ↓
+Switched on
+    ↓
+Operation enabled
+</code></pre><p>异常状态流：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>Fault reaction active
+    ↓
+Fault
+    ↓
+Fault reset
+    ↓
+Switched on disabled
+</code></pre><p>后续需要继续完善的是：把这些 CiA402 状态与真实电机状态绑定。例如：</p>
+<ul>
+<li>上电初始化完成后才能进入合适状态。</li>
+<li>校零未完成时不能随意使能运行。</li>
+<li>保护触发后应进入故障状态。</li>
+<li>故障复位应清理底层错误并重新进入可控状态。</li>
+</ul>
+<h3 id="87-cia402-应用控制-cia402_realmotioncontrol">8.7 CiA402 应用控制 <code>CiA402_RealMotionControl()</code> </h3>
+<p>函数位置：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>User/s02_app/motor_Ecat2Ctrl.c
+CiA402_RealMotionControl()
+</code></pre><p>该函数主要负责：</p>
+<ul>
+<li>更新实际位置、实际速度、实际转矩、实际电流。</li>
+<li>检查底层电机故障，并映射到 CiA402 错误。</li>
+<li>处理运行模式切换。</li>
+<li>根据当前模式调用对应底层目标接口。</li>
+<li>更新目标到达、Drive follows command 等状态位。</li>
+</ul>
+<p>这是新人理解“EtherCAT 命令怎么变成电机动作”的第一入口。</p>
+<h3 id="88-实际值反馈">8.8 实际值反馈 </h3>
+<p>当前实际值反馈主要通过 <code>motor_Ecat2Ctrl.h</code> 中的宏或函数接口获取：</p>
+<table>
+<thead>
+<tr>
+<th>反馈</th>
+<th>来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>实际位置</td>
+<td><code>Motor_GetPosition()</code></td>
+</tr>
+<tr>
+<td>实际速度</td>
+<td><code>Motor_GetVelocity()</code></td>
+</tr>
+<tr>
+<td>实际转矩</td>
+<td><code>Motor_GetTorque()</code></td>
+</tr>
+<tr>
+<td>实际电流</td>
+<td><code>Motor_GetCurrent()</code></td>
+</tr>
+<tr>
+<td>故障状态</td>
+<td><code>Motor_HasFault()</code></td>
+</tr>
+</tbody>
+</table>
+<p>这些值会写入 CiA402 对象，并通过 TxPDO 或 SDO 被主站读取。</p>
+<p>调试建议：</p>
+<ul>
+<li>如果主站看到实际位置不变，先看 <code>Motor_GetPosition()</code> 的底层变量是否变化。</li>
+<li>如果实际速度符号不对，先确认编码器方向和单位换算。</li>
+<li>如果实际转矩不合理，先确认 <code>Iq</code> 到转矩的换算系数。</li>
+<li>如果故障不反馈，检查 <code>Motor_HasFault()</code> 和 <code>Motor_MapFaultToCia402()</code>。</li>
+</ul>
+<h3 id="89-故障与错误映射">8.9 故障与错误映射 </h3>
+<p>底层故障主要来自：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>Motor0_stcRunPar.u32ErrorType
+</code></pre><p>CiA402 错误映射入口：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>Motor_MapFaultToCia402()
+CiA402_LocalError()
+</code></pre><p>后续应继续完善故障映射表，让常见硬件和控制故障能被主站明确识别，例如：</p>
+<ul>
+<li>过压。</li>
+<li>欠压。</li>
+<li>软件过流。</li>
+<li>硬件过流。</li>
+<li>编码器异常。</li>
+<li>堵转 / 失步。</li>
+<li>缺相。</li>
+<li>温度异常。</li>
+</ul>
+<h3 id="810-对象字典-pdo-与状态机的一致性">8.10 对象字典、PDO 与状态机的一致性 </h3>
+<p>CiA402 开发最容易出错的地方是只改一处。正确做法是同时确认：</p>
+<table>
+<thead>
+<tr>
+<th>内容</th>
+<th>需要确认</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>对象结构体</td>
+<td><code>CiA402Objects</code> 是否有对应字段。</td>
+</tr>
+<tr>
+<td>对象描述</td>
+<td><code>TSDOINFOENTRYDESC</code> 类型、位宽、访问权限是否正确。</td>
+</tr>
+<tr>
+<td>对象字典表</td>
+<td><code>ApplicationObjDic</code> 是否包含该对象。</td>
+</tr>
+<tr>
+<td>默认值</td>
+<td><code>DefCiA402ObjectValues</code> 是否初始化合理。</td>
+</tr>
+<tr>
+<td>PDO mapping</td>
+<td>是否需要映射进 RxPDO 或 TxPDO。</td>
+</tr>
+<tr>
+<td>ESI XML</td>
+<td>主站侧对象、PDO、默认值是否同步。</td>
+</tr>
+<tr>
+<td>应用逻辑</td>
+<td>是否真正参与状态机或控制映射。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="811-cia402-调试建议">8.11 CiA402 调试建议 </h3>
+<p>建议用以下顺序调试 CiA402：</p>
+<ol>
+<li>用 SDO 读取 <code>0x6040/0x6041/0x6060/0x6061</code>。</li>
+<li>手动写 <code>0x6040</code>，观察 <code>0x6041</code> 是否按状态机变化。</li>
+<li>写 <code>0x6060</code> 切换模式，观察 <code>0x6061</code> 是否更新。</li>
+<li>写目标位置 / 速度 / 转矩，观察 <code>CiA402_RealMotionControl()</code> 是否进入对应分支。</li>
+<li>确认底层 <code>Motor_SetXxxTarget()</code> 是否被调用。</li>
+<li>确认实际值对象是否反馈。</li>
+<li>再映射到 PDO 做周期控制。</li>
+</ol>
+<p>不要一开始就直接用复杂 PLC 程序调试。先用 SDO 和简单 PDO 验证基本链路，会少走很多弯路。</p>
+<h3 id="812-本章关键结论">8.12 本章关键结论 </h3>
+<ul>
+<li>CiA402 是 EtherCAT 主站和电机控制之间的标准接口层。</li>
+<li><code>0x6040/0x6041</code> 负责状态控制和状态反馈。</li>
+<li><code>0x6060/0x6061</code> 负责运行模式设定和确认。</li>
+<li><code>CiA402_RealMotionControl()</code> 是目标值进入电机控制的关键函数。</li>
+<li>状态字应逐步绑定真实电机状态，不能长期停留在“主站发什么就回什么”的假状态。</li>
+<li>修改 CiA402 对象时必须同步对象字典、PDO、ESI 和应用逻辑。</li>
+</ul>
+<h2 id="9-对象字典-pdo-与-esi">9. 对象字典、PDO 与 ESI </h2>
+<p>本章说明对象字典、PDO 和 ESI XML 的维护方法。EtherCAT 从站开发中，最容易出现的问题不是某一处代码写错，而是固件对象字典、PDO 映射、ESI XML 和主站配置四者不一致。</p>
+<h3 id="91-三者关系">9.1 三者关系 </h3>
+<p>可以把三者理解为：</p>
+<table>
+<thead>
+<tr>
+<th>内容</th>
+<th>位置</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>对象字典</td>
+<td><code>SSC/Src/cia402appl.h/c</code></td>
+<td>固件真实支持的 SDO/PDO 对象。</td>
+</tr>
+<tr>
+<td>PDO mapping</td>
+<td><code>0x1600/0x1601/0x1602</code>、<code>0x1A00/0x1A01/0x1A02</code></td>
+<td>周期数据中传输哪些对象。</td>
+</tr>
+<tr>
+<td>ESI XML</td>
+<td><code>SSC/*.xml</code></td>
+<td>主站离线识别从站能力、对象、PDO 和默认配置。</td>
+</tr>
+</tbody>
+</table>
+<p>主站最终是否能进入 OP，取决于它配置的 PDO/SyncManager 是否与从站实际对象字典一致。ESI 显示正常，不代表在线固件真的支持；在线 SDO 能读到，才代表当前运行固件真实暴露了该对象。</p>
+<h3 id="92-对象字典关键文件">9.2 对象字典关键文件 </h3>
+<p>对象字典主要位于：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>SSC/Src/cia402appl.h
+SSC/Src/cia402appl.c
+SSC/Src/union402appl.h
+</code></pre><p>其中：</p>
+<ul>
+<li><code>cia402appl.h</code>：定义 CiA402 对象结构体、entry description、对象名、PDO mapping 默认值和对象字典表。</li>
+<li><code>cia402appl.c</code>：实现对象绑定、PDO 输入输出映射、状态机和应用回调。</li>
+<li><code>union402appl.h</code>：当前厂家自定义对象相关定义。</li>
+</ul>
+<p>新增对象时，通常至少要检查：</p>
+<ol>
+<li>对象结构体是否新增字段。</li>
+<li>entry description 类型、位宽、访问权限是否正确。</li>
+<li>对象名是否定义。</li>
+<li><code>ApplicationObjDic[]</code> 是否加入对象。</li>
+<li>默认值是否初始化。</li>
+<li>是否需要 SDO 写回调或读回调。</li>
+<li>是否需要映射进 PDO。</li>
+<li>ESI XML 是否同步。</li>
+</ol>
+<h3 id="93-常用-cia402-对象">9.3 常用 CiA402 对象 </h3>
+<p>当前项目中最常用的 CiA402 对象如下：</p>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>名称</th>
+<th>方向</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0x6040</code></td>
+<td>Controlword</td>
+<td>Rx</td>
+<td>主站控制字。</td>
+</tr>
+<tr>
+<td><code>0x6041</code></td>
+<td>Statusword</td>
+<td>Tx</td>
+<td>从站状态字。</td>
+</tr>
+<tr>
+<td><code>0x6060</code></td>
+<td>Modes of Operation</td>
+<td>Rx</td>
+<td>主站设定模式。</td>
+</tr>
+<tr>
+<td><code>0x6061</code></td>
+<td>Modes of Operation Display</td>
+<td>Tx</td>
+<td>从站反馈实际模式。</td>
+</tr>
+<tr>
+<td><code>0x607A</code></td>
+<td>Target Position</td>
+<td>Rx</td>
+<td>目标位置。</td>
+</tr>
+<tr>
+<td><code>0x60FF</code></td>
+<td>Target Velocity</td>
+<td>Rx</td>
+<td>目标速度。</td>
+</tr>
+<tr>
+<td><code>0x6071</code></td>
+<td>Target Torque</td>
+<td>Rx</td>
+<td>目标转矩。</td>
+</tr>
+<tr>
+<td><code>0x6064</code></td>
+<td>Position Actual Value</td>
+<td>Tx</td>
+<td>实际位置。</td>
+</tr>
+<tr>
+<td><code>0x606C</code></td>
+<td>Velocity Actual Value</td>
+<td>Tx</td>
+<td>实际速度。</td>
+</tr>
+<tr>
+<td><code>0x6077</code></td>
+<td>Torque Actual Value</td>
+<td>Tx</td>
+<td>实际转矩。</td>
+</tr>
+<tr>
+<td><code>0x6078</code></td>
+<td>Current Actual Value</td>
+<td>Tx</td>
+<td>实际电流。</td>
+</tr>
+<tr>
+<td><code>0x607F</code></td>
+<td>Max Profile Velocity</td>
+<td>Rx/SDO</td>
+<td>最大速度。</td>
+</tr>
+<tr>
+<td><code>0x6081</code></td>
+<td>Profile Velocity</td>
+<td>Rx/SDO</td>
+<td>PP/PV 规划速度。</td>
+</tr>
+<tr>
+<td><code>0x6083</code></td>
+<td>Profile Acceleration</td>
+<td>Rx/SDO</td>
+<td>加速度。</td>
+</tr>
+<tr>
+<td><code>0x6084</code></td>
+<td>Profile Deceleration</td>
+<td>Rx/SDO</td>
+<td>减速度。</td>
+</tr>
+<tr>
+<td><code>0x6502</code></td>
+<td>Supported Drive Modes</td>
+<td>Tx/SDO</td>
+<td>支持模式位图。</td>
+</tr>
+</tbody>
+</table>
+<p>对象方向不是绝对的，具体取决于对象访问权限和 PDO 映射。判断实际方向时，应查看 <code>TSDOINFOENTRYDESC</code>、PDO mapping 和 ESI XML。</p>
+<h3 id="94-pdo-mapping-对象">9.4 PDO mapping 对象 </h3>
+<p>当前主要 PDO mapping 对象如下：</p>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0x1600</code></td>
+<td>RxPDO mapping</td>
+<td>主站到从站，常用于组合位置/速度/模式等目标对象。</td>
+</tr>
+<tr>
+<td><code>0x1601</code></td>
+<td>RxPDO mapping</td>
+<td>CSP 相关 RxPDO。</td>
+</tr>
+<tr>
+<td><code>0x1602</code></td>
+<td>RxPDO mapping</td>
+<td>CSV 相关 RxPDO。</td>
+</tr>
+<tr>
+<td><code>0x1A00</code></td>
+<td>TxPDO mapping</td>
+<td>从站到主站，常用于组合状态字、实际位置、实际速度等。</td>
+</tr>
+<tr>
+<td><code>0x1A01</code></td>
+<td>TxPDO mapping</td>
+<td>CSP 相关 TxPDO。</td>
+</tr>
+<tr>
+<td><code>0x1A02</code></td>
+<td>TxPDO mapping</td>
+<td>CSV 相关 TxPDO。</td>
+</tr>
+<tr>
+<td><code>0x1C12</code></td>
+<td>RxPDO Assign</td>
+<td>当前启用哪些 RxPDO。</td>
+</tr>
+<tr>
+<td><code>0x1C13</code></td>
+<td>TxPDO Assign</td>
+<td>当前启用哪些 TxPDO。</td>
+</tr>
+</tbody>
+</table>
+<p>每个 PDO mapping entry 通常是 32 bit，格式为：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>Index:SubIndex:BitLength
+</code></pre><p>例如：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>0x60400010
+</code></pre><p>表示 <code>0x6040:00</code>，长度 16 bit。</p>
+<h3 id="95-修改-pdo-的基本步骤">9.5 修改 PDO 的基本步骤 </h3>
+<p>修改 PDO 时建议按以下步骤：</p>
+<ol>
+<li>在固件中修改 <code>0x160x</code> 或 <code>0x1A0x</code> 默认 mapping。</li>
+<li>确认 <code>MAX_PDO_ENTRIES</code> 是否足够。</li>
+<li>修改 <code>APPL_GenerateMapping()</code>，确保输入 / 输出长度计算正确。</li>
+<li>修改 <code>APPL_InputMapping()</code> 和 <code>APPL_OutputMapping()</code>，确保数据打包和解析顺序正确。</li>
+<li>修改 <code>0x1C12/0x1C13</code> 默认 assign。</li>
+<li>同步 ESI XML 中的 PDO、默认 mapping、bit length 和模块信息。</li>
+<li>编译并烧录固件。</li>
+<li>用在线 SDO 读取 <code>0x160x/0x1A0x</code> 的 subindex，确认当前实物固件已生效。</li>
+<li>再让主站按同样 mapping 进入 SAFEOP / OP。</li>
+</ol>
+<p>不要只修改 XML 后就在 TwinCAT 中测试；如果固件没有暴露对应 subindex，主站仍会失败。</p>
+<h3 id="96-esi-xml-维护原则">9.6 ESI XML 维护原则 </h3>
+<p>ESI XML 主要放在 <code>SSC/</code> 目录。TwinCAT 或 IgH 主站都可能依赖它确定从站对象和 PDO 配置。</p>
+<p>修改 ESI 时至少同步：</p>
+<ul>
+<li>VendorId、ProductCode、RevisionNo。</li>
+<li>对象字典中对象名称、类型、位宽、默认值。</li>
+<li>对象访问权限。</li>
+<li>PDO 可映射标志。</li>
+<li>RxPDO / TxPDO 列表。</li>
+<li><code>0x1C12/0x1C13</code> 默认 PDO assign。</li>
+<li>模块 ID、F030/F050 等模块化设备信息。</li>
+</ul>
+<p>如果只是临时调试，可以复制一个新的 XML 文件，文件名中带上调试目的，例如 <code>*_OLD_PDOMAPPING.xml</code> 或 <code>*_FoE_Open.xml</code>，避免覆盖当前主线 XML。</p>
+<h3 id="97-在线-sdo-验证">9.7 在线 SDO 验证 </h3>
+<p>在线验证比看 XML 更可靠。常用验证方式：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>读取 0x1600:00，确认 subindex 数量
+读取 0x1600:01~N，确认每个 mapping entry
+读取 0x1A00:00，确认 subindex 数量
+读取 0x1A00:01~N，确认每个 mapping entry
+读取 0x1C12 / 0x1C13，确认当前 assign
+读取 0x6502，确认支持模式
+</code></pre><p>如果读取高 subindex 返回：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>0x06090011: Subindex does not exist
+</code></pre><p>说明当前在线固件没有暴露该 subindex。此时应优先确认是否烧录了正确固件，而不是继续怀疑主站配置。</p>
+<h3 id="98-当前-pdo-相关风险">9.8 当前 PDO 相关风险 </h3>
+<p>当前项目历史测试中出现过以下情况：</p>
+<ul>
+<li>本地代码已将 PDO mapping 容量扩展到 10 项。</li>
+<li>但某次在线实物读取 <code>0x1600/0x1A00</code> 时，高 subindex 仍返回不存在。</li>
+<li>说明当时实物运行的不是包含 10 项 PDO mapping 的固件，或在线设备不是预期版本。</li>
+<li>使用比当前在线固件更长的 PDO 配置时，主站可能在 <code>PREOP -&gt; SAFEOP</code> 报 <code>0x001E Invalid input configuration</code>。</li>
+</ul>
+<p>因此后续验证长 PDO 或动态 PDO 时，必须先完成：</p>
+<ol>
+<li>烧录确认版本的新固件。</li>
+<li>在线读取对象字典确认 subindex 已存在。</li>
+<li>再让主站按新 PDO 配置进入 OP。</li>
+</ol>
+<h3 id="99-本章关键结论">9.9 本章关键结论 </h3>
+<ul>
+<li>对象字典、PDO、ESI XML 和主站配置必须一致。</li>
+<li>在线 SDO 读取结果比离线 XML 更能代表当前固件真实状态。</li>
+<li>修改 PDO 后必须同步 <code>APPL_GenerateMapping()</code>、输入输出映射和 ESI。</li>
+<li><code>0x001E Invalid input configuration</code> 优先查 PDO/SM 尺寸和对象字典一致性。</li>
+<li>新增对象不能只加对象字典条目，还要考虑默认值、访问权限、PDO、ESI 和应用逻辑。</li>
+</ul>
+<h2 id="10-foe-bootloader--远程升级">10. FoE Bootloader / 远程升级 </h2>
+<p>本章说明当前 FoE / Bootloader 远程升级链路。新人接手固件升级功能时，应先理解 Flash 分区和双工程关系，再进行 FoE 下载测试。</p>
+<h3 id="101-总体架构">10.1 总体架构 </h3>
+<p>当前升级方案是 Bootloader + Application 双阶段架构：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>Bootloader
+    ↓ 上电先运行
+检查 backup 区是否有新固件
+    ↓
+有新固件且 CRC 正确 -&gt; 搬运到 Application 区
+    ↓
+跳转 Application
+    ↓
+Application 运行 EtherCAT / CiA402 / FOC
+    ↓
+主站通过 FoE 下载新固件到 backup 区
+    ↓
+Application 复位回 Bootloader
+</code></pre><p>FoE 下载不会直接覆盖正在运行的 Application。它先写 backup 分区，再由 Bootloader 在复位后完成搬运。</p>
+<h3 id="102-关键文件">10.2 关键文件 </h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SSC/Src/ecatfoe.c</code></td>
+<td>FoE 协议状态机。</td>
+</tr>
+<tr>
+<td><code>SSC/Src/foeappl.c</code></td>
+<td>FoE 写请求和数据块回调。</td>
+</tr>
+<tr>
+<td><code>SSC/Src/bootmode.c</code></td>
+<td>BOOT 状态接口。</td>
+</tr>
+<tr>
+<td><code>SSC/Bootloader/firmwareupdate_SSC.c</code></td>
+<td>应用侧固件下载、写 backup、CRC 校验、下载完成标志。</td>
+</tr>
+<tr>
+<td><code>SSC/Bootloader/flashprog.c</code></td>
+<td>Flash 擦写、写入、关闭、CRC32。</td>
+</tr>
+<tr>
+<td><code>SSC/Bootloader/FoE/GenerateFoEImage.ps1</code></td>
+<td>根据 raw bin 生成末尾带 CRC32 的 FoE 镜像。</td>
+</tr>
+<tr>
+<td><code>XMC4800xxxxx2048_IAP.icf</code></td>
+<td>IAR IAP Application 链接配置。</td>
+</tr>
+</tbody>
+</table>
+<p>相关测试记录：</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SSC/Bootloader/Test_log_FoE.md</code></td>
+<td>FoE / Bootloader 测试记录。</td>
+</tr>
+<tr>
+<td><code>SSC/Bootloader/Test_log_PreOP.md</code></td>
+<td>EtherCAT PREOP/OP 相关测试记录。</td>
+</tr>
+<tr>
+<td><code>SSC/Bootloader/IgH_SSH_Test_Manual.md</code></td>
+<td>IgH 命令行测试手册。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="103-flash-分区概念">10.3 Flash 分区概念 </h3>
+<p>远程升级必须区分以下区域：</p>
+<table>
+<thead>
+<tr>
+<th>区域</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bootloader 区</td>
+<td>上电先运行，负责检查和搬运新固件。</td>
+</tr>
+<tr>
+<td>EEPROM emulation 区</td>
+<td>EtherCAT EEPROM / SII 或参数模拟 EEPROM 相关区域。</td>
+</tr>
+<tr>
+<td>Application 区</td>
+<td>当前伺服应用固件运行区域。</td>
+</tr>
+<tr>
+<td>Backup 区</td>
+<td>FoE 下载时临时存放新固件。</td>
+</tr>
+<tr>
+<td>Metadata 页</td>
+<td>记录新固件长度等信息，供 Bootloader 判断是否需要搬运。</td>
+</tr>
+</tbody>
+</table>
+<p>具体地址以当前 Bootloader 工程和 IAP 链接脚本为准。新人不要凭印象手改地址，应同时核对 Bootloader、Application linker 和 Flash 写入模块。</p>
+<h3 id="104-普通烧录与-iap-烧录区别">10.4 普通烧录与 IAP 烧录区别 </h3>
+<p>普通烧录：</p>
+<ul>
+<li>适合本地调试。</li>
+<li>可能从普通应用起始地址运行。</li>
+<li>可能覆盖 Bootloader。</li>
+</ul>
+<p>IAP 烧录：</p>
+<ul>
+<li>Application 必须链接到 IAP 应用区。</li>
+<li>Bootloader 保留在起始区。</li>
+<li>烧录 Application 时不能全片擦除 Bootloader。</li>
+<li>用于 FoE 远程升级验证。</li>
+</ul>
+<p>如果 IAP Application 地址错误，常见现象包括：</p>
+<ul>
+<li>Bootloader 跳转后不运行。</li>
+<li>中断向量表异常。</li>
+<li>IAR debug 时出现栈指针异常。</li>
+<li>FoE 下载看似成功但重启后应用不工作。</li>
+</ul>
+<h3 id="105-foe-镜像生成">10.5 FoE 镜像生成 </h3>
+<p>FoE 下载文件需要末尾追加官方流程一致的 CRC32。当前脚本位于：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>SSC/Bootloader/FoE/GenerateFoEImage.ps1
+</code></pre><p>典型流程：</p>
+<ol>
+<li>编译 IAP Application，生成 raw binary。</li>
+<li>使用 <code>GenerateFoEImage.ps1</code> 生成 FoE 镜像。</li>
+<li>确认输出文件大小、payload 大小和 CRC32。</li>
+<li>用 TwinCAT 或 IgH FoE 工具写入从站。</li>
+</ol>
+<p>不要直接把普通 bin 当作 FoE 文件下载，Bootloader 侧 CRC 校验可能失败。</p>
+<h3 id="106-foe-下载流程">10.6 FoE 下载流程 </h3>
+<p>典型下载流程：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>主站切入 BOOT / FoE 状态
+    ↓
+FoE Write 请求
+    ↓
+foeappl.c 调用 FWUPDATE_StartDownload()
+    ↓
+连续接收 FoE 数据块
+    ↓
+FWUPDATE_Data() 写 backup 分区
+    ↓
+最后一包到达
+    ↓
+FLASHPROG_Close() + CRC32 校验
+    ↓
+写 metadata
+    ↓
+切回 INIT / 停止 mailbox
+    ↓
+FWUPDATE_StateTransitionInit() 置位下载完成标志
+    ↓
+主循环检测到完成标志并复位
+    ↓
+Bootloader 搬运新固件
+</code></pre><h3 id="107-已验证情况">10.7 已验证情况 </h3>
+<p>历史测试中，FoE / Bootloader 主流程曾通过全擦 Flash 后复测验证：</p>
+<ul>
+<li>全擦内部 Flash。</li>
+<li>重新烧入 Bootloader。</li>
+<li>烧入 IAP Application。</li>
+<li>通过 FoE 写入新镜像。</li>
+<li>读取 <code>0x6502</code> 从 <code>0x385</code> 变化到 <code>0x3A5</code>。</li>
+<li>说明 Bootloader 已完成固件迁移，新 Application 生效。</li>
+</ul>
+<p>但也出现过反向写入失败、设备下载后重新枚举异常、FoE protocol error 等现象。因此当前判断是：主链路已打通，但仍需要多轮上电、断电、不同版本和异常流程回归。</p>
+<h3 id="108-常见问题">10.8 常见问题 </h3>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>可能原因</th>
+<th>排查方向</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FoE 下载 CRC 错误</td>
+<td>FoE bin 未按官方 CRC 流程生成</td>
+<td>重新运行 <code>GenerateFoEImage.ps1</code>。</td>
+</tr>
+<tr>
+<td>下载后不复位</td>
+<td>下载完成标志未置位</td>
+<td>查 <code>FWUPDATE_StateTransitionInit()</code>、<code>APPL_StopMailboxHandler()</code>。</td>
+</tr>
+<tr>
+<td>重启后应用不运行</td>
+<td>IAP 地址、Bootloader 跳转、向量表异常</td>
+<td>查 linker、map、启动地址。</td>
+</tr>
+<tr>
+<td>下载后设备消失</td>
+<td>应用未启动、卡在 Bootloader、链路未恢复</td>
+<td>断电重上电、读 <code>0x6502</code>、检查枚举。</td>
+</tr>
+<tr>
+<td>FoE 写入返回 protocol error</td>
+<td>状态、文件名、密码、数据块或 mailbox 处理异常</td>
+<td>查 FoE 状态机和主站日志。</td>
+</tr>
+<tr>
+<td>新固件未生效</td>
+<td>backup 未写入、metadata 未写、Bootloader 未搬运</td>
+<td>查 backup、metadata、Bootloader 日志或标志。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="109-foe-测试建议">10.9 FoE 测试建议 </h3>
+<p>推荐测试顺序：</p>
+<ol>
+<li>先用 J-Link / IAR 确认 Bootloader + IAP Application 能正常启动。</li>
+<li>读取 <code>0x6502</code> 或版本对象，记录当前应用版本。</li>
+<li>生成带不同 <code>0x6502</code> 或版本标记的 FoE 镜像。</li>
+<li>用 FoE 写入。</li>
+<li>等待复位和重新枚举。</li>
+<li>重新读取 <code>0x6502</code> 或版本对象。</li>
+<li>断电重上电后再次确认版本。</li>
+<li>反向写入旧版本，验证回退能力。</li>
+</ol>
+<h3 id="1010-本章关键结论">10.10 本章关键结论 </h3>
+<ul>
+<li>FoE 下载写 backup，Bootloader 负责搬运，不是在线覆盖当前 Application。</li>
+<li>Application 必须使用 IAP 链接地址。</li>
+<li>FoE bin 必须追加正确 CRC32。</li>
+<li>验证 FoE 是否成功，最好用 <code>0x6502</code> 或版本对象做可观察标记。</li>
+<li>当前主链路已打通，但仍需要异常断电、反向升级和多版本回归。</li>
+</ul>
+<h2 id="11-保护与故障处理">11. 保护与故障处理 </h2>
+<p>本章说明保护和故障处理路径。新人调试电机不发波、突然停机、状态字进入 Fault 时，应重点阅读本章。</p>
+<h3 id="111-保护模块位置">11.1 保护模块位置 </h3>
+<p>主要保护逻辑位于：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>User/s02_app/protect.c
+User/h02_app/protect.h
+</code></pre><p>相关辅助模块：</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>limitation.c</code></td>
+<td>限幅相关逻辑。</td>
+</tr>
+<tr>
+<td><code>power_speed_limitation.c</code></td>
+<td>功率和速度限制。</td>
+</tr>
+<tr>
+<td><code>adc_sample.c</code></td>
+<td>ADC 采样和电压电流计算。</td>
+</tr>
+<tr>
+<td><code>motor_ctrl.c</code></td>
+<td>FOC 中调用部分实时保护和限幅。</td>
+</tr>
+<tr>
+<td><code>timer_event.c</code></td>
+<td>低频保护任务调度。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="112-当前保护类型">11.2 当前保护类型 </h3>
+<p>当前工程涉及的保护方向包括：</p>
+<ul>
+<li>DC 母线过压。</li>
+<li>DC 母线欠压。</li>
+<li>软件过流。</li>
+<li>硬件过流 / Trap / Kill。</li>
+<li>堵转 / 失步。</li>
+<li>缺相。</li>
+<li>IPM / 功率级温度异常。</li>
+<li>功率限制 / 速度限制。</li>
+<li>通信断联后的控制状态处理仍需进一步完善。</li>
+</ul>
+<p>不同保护的实时性不同。过流、Trap 等需要高实时性；温度、母线电压等可以放在低频周期中处理。</p>
+<h3 id="113-故障变量">11.3 故障变量 </h3>
+<p>底层故障常用变量：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>Motor0_stcRunPar.u32ErrorType
+Motor0_stcRunPar.u32ErrorTypeBack
+</code></pre><p>这些变量会影响：</p>
+<ul>
+<li>电机状态机。</li>
+<li>PWM 输出使能。</li>
+<li>停机逻辑。</li>
+<li>CiA402 错误反馈。</li>
+<li>主站是否看到 Fault。</li>
+</ul>
+<p>如果电机不响应，应优先检查当前是否已有故障位。</p>
+<h3 id="114-硬件过流--trap">11.4 硬件过流 / Trap </h3>
+<p>硬件过流通常通过 PWM Kill / Trap 链路快速关断输出。相关入口在：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>User/s03_user/isr.c
+ISR_Motor0OverCurrentHandler()
+</code></pre><p>调试时要确认：</p>
+<ul>
+<li>硬件过流输入引脚电平是否正确。</li>
+<li>Trap / Kill 模式是否配置正确。</li>
+<li>过流触发后 PWM 是否真正关断。</li>
+<li>错误位是否置位。</li>
+<li>故障复位流程是否能清除错误并重新启动。</li>
+</ul>
+<h3 id="115-cia402-故障映射">11.5 CiA402 故障映射 </h3>
+<p>CiA402 故障映射入口：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>Motor_HasFault()
+Motor_MapFaultToCia402()
+CiA402_LocalError()
+</code></pre><p>当前仍需继续完善底层错误到 CiA402 标准错误码的映射关系。理想状态下，主站不仅看到 Fault，还能通过错误码判断故障类型。</p>
+<p>建议后续建立一张故障映射表：</p>
+<table>
+<thead>
+<tr>
+<th>底层错误</th>
+<th>CiA402 错误码</th>
+<th>处理方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>过压</td>
+<td>待定义</td>
+<td>停机、禁止使能。</td>
+</tr>
+<tr>
+<td>欠压</td>
+<td>待定义</td>
+<td>停机或禁止使能。</td>
+</tr>
+<tr>
+<td>软件过流</td>
+<td>待定义</td>
+<td>快速停机。</td>
+</tr>
+<tr>
+<td>硬件过流</td>
+<td>待定义</td>
+<td>立即关断 PWM。</td>
+</tr>
+<tr>
+<td>编码器异常</td>
+<td>待定义</td>
+<td>禁止闭环运行。</td>
+</tr>
+<tr>
+<td>温度异常</td>
+<td>待定义</td>
+<td>降额或停机。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="116-故障复位">11.6 故障复位 </h3>
+<p>CiA402 中故障复位通过 <code>0x6040</code> 的 Fault reset 位触发。但底层故障是否真正清除，还取决于：</p>
+<ul>
+<li>保护源是否已经恢复正常。</li>
+<li>底层错误位是否清除。</li>
+<li>电机状态机是否允许重新启动。</li>
+<li>PWM 是否允许重新使能。</li>
+<li>校零或传感器状态是否正常。</li>
+</ul>
+<p>不要只清 <code>0x6041</code> 的 Fault 状态位。如果底层错误仍存在，状态字清了也会再次进入 Fault。</p>
+<h3 id="117-通信断联保护">11.7 通信断联保护 </h3>
+<p>当前风险项中仍需重点处理 EtherCAT 通信断联后的控制状态。建议后续明确以下策略：</p>
+<ul>
+<li>OP 退出时是否立即停止输出。</li>
+<li>SM watchdog 触发时是否清目标值。</li>
+<li>Link down 时是否进入安全停机。</li>
+<li>主站重新进入 OP 时是否要求重新使能。</li>
+<li>断联后位置/速度/转矩目标是否保持、清零或按斜坡停机。</li>
+</ul>
+<p>这部分关系到现场安全，建议在 CiA402 状态机、EtherCAT 状态回退和电机状态机之间建立明确约束。</p>
+<h3 id="118-保护调试建议">11.8 保护调试建议 </h3>
+<p>排查保护问题时建议按顺序：</p>
+<ol>
+<li>读取 <code>u32ErrorType</code>。</li>
+<li>判断是实时保护还是低频保护触发。</li>
+<li>查看对应采样量是否真实异常。</li>
+<li>确认保护阈值来自哪里。</li>
+<li>确认故障触发后 PWM 是否按预期关断。</li>
+<li>确认 CiA402 状态是否进入 Fault。</li>
+<li>测试 Fault reset 后是否可以恢复。</li>
+</ol>
+<h3 id="119-本章关键结论">11.9 本章关键结论 </h3>
+<ul>
+<li>保护状态会直接影响电机是否发波和 CiA402 是否进入 Fault。</li>
+<li>过流 / Trap 属于高实时性保护，必须确认硬件关断链路可靠。</li>
+<li>故障复位不能只改状态字，还要清底层真实故障。</li>
+<li>通信断联后的安全停机策略仍是后续重要风险项。</li>
+</ul>
+<h2 id="12-调试方法">12. 调试方法 </h2>
+<p>本章整理当前项目常用调试方法。新人接手时，建议先学会用 TwinCAT/IgH 看协议状态，再用 IAR 和示波器看控制链路。</p>
+<h3 id="121-调试工具分工">12.1 调试工具分工 </h3>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IAR Debugger</td>
+<td>单步调试、观察变量、烧录本地固件。</td>
+</tr>
+<tr>
+<td>TwinCAT</td>
+<td>扫描从站、加载 ESI、看对象字典、调试 PDO/SDO/CiA402。</td>
+</tr>
+<tr>
+<td>IgH EtherCAT Master</td>
+<td>命令行复现、在线 SDO 读取、日志抓取。</td>
+</tr>
+<tr>
+<td>示波器</td>
+<td>PWM、相电流、编码器 SPI、故障输入、Sync 信号。</td>
+</tr>
+<tr>
+<td>电流探头 / 功率分析仪</td>
+<td>电流波形、纹波、效率和响应。</td>
+</tr>
+<tr>
+<td>ProbeScope / VOFA</td>
+<td>历史变量观察接口，当前不是主调试方式。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="122-ethercat-调试">12.2 EtherCAT 调试 </h3>
+<p>建议顺序：</p>
+<ol>
+<li>扫描从站。</li>
+<li>确认 ESI 与固件版本匹配。</li>
+<li>读取基础对象。</li>
+<li>读取 PDO mapping。</li>
+<li>检查 <code>0x1C12/0x1C13</code>。</li>
+<li>尝试进入 PREOP、SAFEOP、OP。</li>
+<li>若失败，记录 AL Status Code 和主站日志。</li>
+</ol>
+<p>常用判断：</p>
+<ul>
+<li>扫描不到：先查硬件链路、PHY、ESC。</li>
+<li>PREOP 失败：查 mailbox、EEPROM、基础配置。</li>
+<li>SAFEOP 失败：查 PDO/SM 输入输出配置。</li>
+<li>OP 失败：查 DC、first output、SM watchdog、应用状态条件。</li>
+</ul>
+<h3 id="123-cia402-调试">12.3 CiA402 调试 </h3>
+<p>建议先用 SDO 单步验证：</p>
+<ol>
+<li>读 <code>0x6041</code> 看初始状态。</li>
+<li>写 <code>0x6040</code> 做状态切换。</li>
+<li>写 <code>0x6060</code> 切模式。</li>
+<li>读 <code>0x6061</code> 确认模式生效。</li>
+<li>写目标位置 / 速度 / 转矩。</li>
+<li>看 <code>CiA402_RealMotionControl()</code> 是否进入对应分支。</li>
+<li>看实际值对象是否更新。</li>
+</ol>
+<p>不要一开始就用复杂 PLC 程序直接跑全流程。先用简单对象读写验证链路更快。</p>
+<h3 id="124-foc-调试">12.4 FOC 调试 </h3>
+<p>FOC 调试建议从低风险项开始：</p>
+<ol>
+<li>PWM 频率、死区、互补输出。</li>
+<li>ADC offset 和电流方向。</li>
+<li>编码器角度和电角度。</li>
+<li>电流环。</li>
+<li>速度环。</li>
+<li>位置环。</li>
+<li>EtherCAT 模式控制。</li>
+</ol>
+<p>调试时应同时观察：</p>
+<ul>
+<li>目标值。</li>
+<li>反馈值。</li>
+<li>环路误差。</li>
+<li>PI 输出。</li>
+<li>限幅状态。</li>
+<li>故障状态。</li>
+<li>PWM 输出。</li>
+</ul>
+<h3 id="125-foc-耗时-foctimecost">12.5 FOC 耗时 <code>FocTimeCost</code> </h3>
+<p>当前代码中 <code>FocTimeCost</code> 用于粗略观察 FOC 中断耗时。它读取的是 CCU8 触发定时器当前计数值，更接近“从该 CCU8 周期起点到当前代码位置”的估算，不一定严格等于 ISR 入口到出口耗时。</p>
+<p>如果需要精确测量 FOC ISR 耗时，建议：</p>
+<ul>
+<li>在 ISR 入口和出口分别读取计数做差。</li>
+<li>或用 GPIO 翻转后通过示波器测量脉宽。</li>
+</ul>
+<p>不要简单把 <code>FocTimeCost</code> 当作绝对 ISR 执行时间，除非已确认计数起点和时钟频率。</p>
+<h3 id="126-foe-调试">12.6 FoE 调试 </h3>
+<p>FoE 调试建议：</p>
+<ol>
+<li>先确认 Bootloader + IAP Application 本地烧录可启动。</li>
+<li>读版本标志，例如 <code>0x6502</code>。</li>
+<li>生成不同版本 FoE bin。</li>
+<li>执行 FoE 写入。</li>
+<li>等待复位和重新枚举。</li>
+<li>再读版本标志。</li>
+<li>查看 <code>SSC/Bootloader/Test_log_FoE.md</code> 对照历史现象。</li>
+</ol>
+<h3 id="127-调试记录规范">12.7 调试记录规范 </h3>
+<p>建议每次实机调试记录：</p>
+<ul>
+<li>日期。</li>
+<li>分支 / commit。</li>
+<li>烧录方式。</li>
+<li>ESI 文件。</li>
+<li>主站类型和版本。</li>
+<li>拓扑连接。</li>
+<li>从站位置。</li>
+<li>关键对象读取结果。</li>
+<li>复现步骤。</li>
+<li>日志和结论。</li>
+</ul>
+<p>当前工程中已有 <code>Test_log_PreOP.md</code>、<code>Test_log_FoE.md</code> 等记录，后续应继续沿用这种方式。</p>
+<h2 id="13-典型开发任务指南">13. 典型开发任务指南 </h2>
+<p>本章给出常见开发任务的操作路径。新人开发前应先判断任务属于电机控制、CiA402、EtherCAT、FoE 还是文档/配置类。</p>
+<h3 id="131-新增-sdo-对象">13.1 新增 SDO 对象 </h3>
+<p>步骤：</p>
+<ol>
+<li>在对象结构体中新增字段。</li>
+<li>定义 entry description。</li>
+<li>定义对象名。</li>
+<li>加入对象字典表。</li>
+<li>设置默认值。</li>
+<li>如需特殊处理，添加读写回调。</li>
+<li>若需要主站显示，同步 ESI XML。</li>
+<li>用在线 SDO 读取验证。</li>
+</ol>
+<p>注意：只读诊断对象和可写参数对象要区分。可写且需要掉电保存的对象，还要接入 Flash / EEPROM 保存机制。</p>
+<h3 id="132-修改-pdo-映射">13.2 修改 PDO 映射 </h3>
+<p>步骤：</p>
+<ol>
+<li>修改 <code>0x160x/0x1A0x</code> mapping。</li>
+<li>修改 <code>APPL_GenerateMapping()</code>。</li>
+<li>修改 <code>APPL_InputMapping()</code> / <code>APPL_OutputMapping()</code>。</li>
+<li>修改 ESI XML。</li>
+<li>烧录固件。</li>
+<li>在线读取 PDO mapping。</li>
+<li>主站按相同 mapping 进入 OP。</li>
+</ol>
+<p>常见错误是 XML 已经改长，但在线固件仍是短 PDO，导致主站配置和从站对象字典不一致。</p>
+<h3 id="133-新增或修改运行模式">13.3 新增或修改运行模式 </h3>
+<p>步骤：</p>
+<ol>
+<li>确认 CiA402 模式值。</li>
+<li>更新 <code>0x6502</code> 支持模式。</li>
+<li>在 <code>CiA402_RealMotionControl()</code> 添加分支。</li>
+<li>在 <code>motor_SetRunMode.c</code> 实现底层接口。</li>
+<li>确认目标值和实际值单位。</li>
+<li>确认状态字标志。</li>
+<li>同步 PDO 和 ESI。</li>
+<li>用 SDO 验证，再用 PDO 周期验证。</li>
+</ol>
+<h3 id="134-调整-pid-参数">13.4 调整 PID 参数 </h3>
+<p>步骤：</p>
+<ol>
+<li>确认是电流环、速度环还是位置环。</li>
+<li>找到参数来源。</li>
+<li>确认 Q 格式。</li>
+<li>低风险条件下调试。</li>
+<li>观察输出是否被限幅。</li>
+<li>记录调参结果。</li>
+</ol>
+<p>不要在速度环或位置环不稳定时盲目改电流环，先确定异常属于哪一级环路。</p>
+<h3 id="135-添加保护逻辑">13.5 添加保护逻辑 </h3>
+<p>步骤：</p>
+<ol>
+<li>确认保护源来自 ADC、GPIO、状态变量还是通信状态。</li>
+<li>判断实时性要求。</li>
+<li>高实时性保护放中断或高频路径，低实时性保护放周期任务。</li>
+<li>设置错误位。</li>
+<li>处理 PWM 输出和停机方式。</li>
+<li>映射到 CiA402 Fault。</li>
+<li>设计故障复位条件。</li>
+</ol>
+<h3 id="136-修改-foe-升级流程">13.6 修改 FoE 升级流程 </h3>
+<p>步骤：</p>
+<ol>
+<li>确认 Bootloader 和 Application linker。</li>
+<li>修改 FoE 接收或 Flash 写入逻辑。</li>
+<li>重新生成 FoE bin。</li>
+<li>做本地烧录验证。</li>
+<li>做 FoE 写入验证。</li>
+<li>做断电重启验证。</li>
+<li>做回退版本验证。</li>
+</ol>
+<p>不要直接在客户现场测试未验证过的 FoE 流程。</p>
+<h3 id="137-修改-esi">13.7 修改 ESI </h3>
+<p>步骤：</p>
+<ol>
+<li>复制当前 XML 做备份。</li>
+<li>修改对象、PDO、RevisionNo 或模块信息。</li>
+<li>在 TwinCAT 中重新加载 ESI。</li>
+<li>删除旧设备缓存或重新扫描。</li>
+<li>在线 SDO 对照固件真实对象。</li>
+<li>进入 OP 验证。</li>
+</ol>
+<h3 id="138-文档更新">13.8 文档更新 </h3>
+<p>任何涉及以下内容的代码改动，都应同步文档：</p>
+<ul>
+<li>对象字典。</li>
+<li>PDO mapping。</li>
+<li>ESI XML。</li>
+<li>FoE / Bootloader 流程。</li>
+<li>Flash 分区。</li>
+<li>运行模式。</li>
+<li>故障和保护。</li>
+<li>已知风险和测试结论。</li>
+</ul>
+<h2 id="14-当前遗留问题与优先级">14. 当前遗留问题与优先级 </h2>
+<p>本章汇总当前仍需关注的开发事项。具体进度以根目录 <code>README.md</code> 风险评估表和各测试日志为准。</p>
+<h3 id="141-高优先级">14.1 高优先级 </h3>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>当前判断</th>
+<th>建议动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EtherCAT 主站 warm restart 后恢复</td>
+<td>客户现场仍有 OP timeout / SAFEOP ERROR 风险</td>
+<td>继续做拓扑、DC、PHY/link、first output、SM watchdog 复现和诊断。</td>
+</tr>
+<tr>
+<td>CiA402 状态机真实绑定</td>
+<td>当前仍需和真实电机状态进一步对应</td>
+<td>绑定上电、校准、使能、运行、停机、故障和复位。</td>
+</tr>
+<tr>
+<td>通信断联安全处理</td>
+<td>OP 退出、link down、SM watchdog 后策略需明确</td>
+<td>设计断联停机、目标清理和重新使能流程。</td>
+</tr>
+<tr>
+<td>速度单位和低速精度</td>
+<td>客户端速度单位和内部 Q 格式仍需统一</td>
+<td>将速度链路梳理为更高精度单位，例如 Q8 Hz。</td>
+</tr>
+<tr>
+<td>掉电数据保存</td>
+<td>参数、校准、版本信息需要持久化</td>
+<td>设计 Flash 模拟 EEPROM 数据结构、CRC、版本和异常断电策略。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="142-中优先级">14.2 中优先级 </h3>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>当前判断</th>
+<th>建议动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PP 轨迹规划</td>
+<td>已有实验函数，仍需实机闭环确认</td>
+<td>完善梯形/三角规划、末端减速、到位判断。</td>
+</tr>
+<tr>
+<td>Vendor 对象调参</td>
+<td><code>0x2000~0x3FFF</code> 仍需系统化</td>
+<td>区分只读诊断、实时参数、持久化参数。</td>
+</tr>
+<tr>
+<td>故障映射表</td>
+<td>当前只完成部分映射</td>
+<td>建立底层故障到 CiA402 错误码表。</td>
+</tr>
+<tr>
+<td>FoE 回归</td>
+<td>主链路通过，但异常流程仍需测</td>
+<td>多版本、反向升级、异常断电、重复下载回归。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="143-低优先级或长期优化">14.3 低优先级或长期优化 </h3>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>当前判断</th>
+<th>建议动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SPI 中断 / DMA</td>
+<td>当前可先使用现有读取路径</td>
+<td>后续优化采样实时性和 CPU 占用。</td>
+</tr>
+<tr>
+<td>ProbeScope / VOFA</td>
+<td>当前不是主要调试方式</td>
+<td>如需要再整理使用说明。</td>
+</tr>
+<tr>
+<td>ClassB / 看门狗</td>
+<td>当前未启用</td>
+<td>量产前再按安全需求评估开启。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="144-优先级建议">14.4 优先级建议 </h3>
+<p>建议后续按以下顺序推进：</p>
+<ol>
+<li>先解决 EtherCAT OP 恢复和对象/PDO/ESI 一致性。</li>
+<li>再完善 CiA402 状态机和通信断联安全策略。</li>
+<li>然后统一速度/位置单位和低速控制精度。</li>
+<li>接着做掉电保存和 Vendor 参数闭环。</li>
+<li>最后优化 PP 轨迹、FoE 回归和控制性能。</li>
+</ol>
+<h2 id="15-附录">15. 附录 </h2>
+<p>本章收集新人常查的信息。后续可继续补充为表格化协议手册。</p>
+<h3 id="151-常用文件索引">15.1 常用文件索引 </h3>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>文件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主函数</td>
+<td><code>User/s03_user/main.c</code></td>
+</tr>
+<tr>
+<td>中断</td>
+<td><code>User/s03_user/isr.c</code></td>
+</tr>
+<tr>
+<td>FOC 主流程</td>
+<td><code>User/s02_app/motor_ctrl.c</code></td>
+</tr>
+<tr>
+<td>运行模式</td>
+<td><code>User/s02_app/motor_SetRunMode.c</code></td>
+</tr>
+<tr>
+<td>EtherCAT 到控制映射</td>
+<td><code>User/s02_app/motor_Ecat2Ctrl.c</code></td>
+</tr>
+<tr>
+<td>保护</td>
+<td><code>User/s02_app/protect.c</code></td>
+</tr>
+<tr>
+<td>CiA402</td>
+<td><code>SSC/Src/cia402appl.c</code>、<code>SSC/Src/cia402appl.h</code></td>
+</tr>
+<tr>
+<td>EtherCAT 配置</td>
+<td><code>SSC/Src/ecat_def.h</code></td>
+</tr>
+<tr>
+<td>FoE</td>
+<td><code>SSC/Src/foeappl.c</code>、<code>SSC/Src/ecatfoe.c</code></td>
+</tr>
+<tr>
+<td>Bootloader 应用侧</td>
+<td><code>SSC/Bootloader/firmwareupdate_SSC.c</code>、<code>SSC/Bootloader/flashprog.c</code></td>
+</tr>
+<tr>
+<td>ESI</td>
+<td><code>SSC/UNIONT_ECT_Cia402.xml</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="152-常用对象速查">15.2 常用对象速查 </h3>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0x6040</code></td>
+<td>Controlword</td>
+</tr>
+<tr>
+<td><code>0x6041</code></td>
+<td>Statusword</td>
+</tr>
+<tr>
+<td><code>0x6060</code></td>
+<td>Modes of Operation</td>
+</tr>
+<tr>
+<td><code>0x6061</code></td>
+<td>Modes of Operation Display</td>
+</tr>
+<tr>
+<td><code>0x6064</code></td>
+<td>Position Actual Value</td>
+</tr>
+<tr>
+<td><code>0x606C</code></td>
+<td>Velocity Actual Value</td>
+</tr>
+<tr>
+<td><code>0x6071</code></td>
+<td>Target Torque</td>
+</tr>
+<tr>
+<td><code>0x6077</code></td>
+<td>Torque Actual Value</td>
+</tr>
+<tr>
+<td><code>0x6078</code></td>
+<td>Current Actual Value</td>
+</tr>
+<tr>
+<td><code>0x607A</code></td>
+<td>Target Position</td>
+</tr>
+<tr>
+<td><code>0x607F</code></td>
+<td>Max Profile Velocity</td>
+</tr>
+<tr>
+<td><code>0x6081</code></td>
+<td>Profile Velocity</td>
+</tr>
+<tr>
+<td><code>0x6083</code></td>
+<td>Profile Acceleration</td>
+</tr>
+<tr>
+<td><code>0x6084</code></td>
+<td>Profile Deceleration</td>
+</tr>
+<tr>
+<td><code>0x60FF</code></td>
+<td>Target Velocity</td>
+</tr>
+<tr>
+<td><code>0x6502</code></td>
+<td>Supported Drive Modes</td>
+</tr>
+</tbody>
+</table>
+<h3 id="153-常用-pdo-对象">15.3 常用 PDO 对象 </h3>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0x1600</code></td>
+<td>RxPDO mapping</td>
+</tr>
+<tr>
+<td><code>0x1601</code></td>
+<td>CSP RxPDO mapping</td>
+</tr>
+<tr>
+<td><code>0x1602</code></td>
+<td>CSV RxPDO mapping</td>
+</tr>
+<tr>
+<td><code>0x1A00</code></td>
+<td>TxPDO mapping</td>
+</tr>
+<tr>
+<td><code>0x1A01</code></td>
+<td>CSP TxPDO mapping</td>
+</tr>
+<tr>
+<td><code>0x1A02</code></td>
+<td>CSV TxPDO mapping</td>
+</tr>
+<tr>
+<td><code>0x1C12</code></td>
+<td>RxPDO Assign</td>
+</tr>
+<tr>
+<td><code>0x1C13</code></td>
+<td>TxPDO Assign</td>
+</tr>
+</tbody>
+</table>
+<h3 id="154-常见错误码和现象">15.4 常见错误码和现象 </h3>
+<table>
+<thead>
+<tr>
+<th>现象 / 错误</th>
+<th>优先排查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0x06090011 Subindex does not exist</code></td>
+<td>当前在线固件没有该 subindex，确认是否烧录新固件。</td>
+</tr>
+<tr>
+<td><code>0x001E Invalid input configuration</code></td>
+<td>PDO/SM 尺寸、ESI、对象字典不一致。</td>
+</tr>
+<tr>
+<td><code>0x001A Synchronization error</code></td>
+<td>区分主站退出阶段还是下一次进 OP 阶段，检查 DC / Sync。</td>
+</tr>
+<tr>
+<td>SAFEOP -&gt; OP timeout</td>
+<td>DC、first output、SM watchdog、应用层输出条件。</td>
+</tr>
+<tr>
+<td>FoE CRC 错误</td>
+<td>FoE bin 未按正确 CRC 流程生成。</td>
+</tr>
+<tr>
+<td>FoE 后版本不变</td>
+<td>backup、metadata、Bootloader 搬运或复位流程异常。</td>
+</tr>
+<tr>
+<td>电机不发波</td>
+<td>状态机、保护、PWM 使能、运行模式、目标值。</td>
+</tr>
+<tr>
+<td>电机猛转</td>
+<td>位置目标初始化、模式切换、编码器方向、单位换算。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="155-常用-q-格式和单位">15.5 常用 Q 格式和单位 </h3>
+<p>当前工程存在多种定点格式，修改前必须确认单位：</p>
+<table>
+<thead>
+<tr>
+<th>格式 / 单位</th>
+<th>常见用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q8</td>
+<td>电流、转矩、部分速度内部量。</td>
+</tr>
+<tr>
+<td>Q12</td>
+<td>部分 PID、滤波或角度表相关量。</td>
+</tr>
+<tr>
+<td>Q15</td>
+<td>速度 PI 参数等。</td>
+</tr>
+<tr>
+<td>Q19</td>
+<td>机械位置 / 编码器位置相关量。</td>
+</tr>
+<tr>
+<td>Q22</td>
+<td>电角度相关量。</td>
+</tr>
+<tr>
+<td>rpm</td>
+<td>部分速度命令和反馈仍使用。</td>
+</tr>
+<tr>
+<td>Hz / Q8 Hz</td>
+<td>后续计划统一和提高精度的速度单位方向。</td>
+</tr>
+</tbody>
+</table>
+<p>不要只看变量名判断单位，应回到赋值和换算位置确认。</p>
+<h3 id="156-建议保留的测试记录">15.6 建议保留的测试记录 </h3>
+<p>每次交付或重要改动后建议记录：</p>
+<ul>
+<li>当前分支和 commit。</li>
+<li>固件版本或 <code>0x6502</code> 标志。</li>
+<li>使用的 ESI XML。</li>
+<li>主站类型和版本。</li>
+<li>拓扑。</li>
+<li>PDO mapping 在线读取结果。</li>
+<li>是否能进入 OP。</li>
+<li>电机运行模式测试结果。</li>
+<li>FoE 升级测试结果。</li>
+<li>异常现象和日志。</li>
+</ul>
+<h3 id="157-新人接手后的建议路线">15.7 新人接手后的建议路线 </h3>
+<p>建议新人按以下节奏接手：</p>
+<ol>
+<li>第一天：编译、烧录、TwinCAT 扫描、SDO 读取。</li>
+<li>第二天：看主循环、FOC 中断、速度/位置反馈。</li>
+<li>第三天：验证 PP/PV/CSP/CSV/CST 中至少一个简单模式。</li>
+<li>第四天：读对象字典、PDO、ESI，并用在线 SDO 对照。</li>
+<li>第五天：理解 FoE / Bootloader，并做一次受控升级验证。</li>
+<li>之后再进入具体开发任务，例如状态机、PDO、速度单位或 PP 轨迹优化。</li>
+</ol>
+
+      </div>
+      
+      
+    
+    
+    
+    
+    
+    
+  
+    </body></html>
