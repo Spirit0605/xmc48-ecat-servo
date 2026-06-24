@@ -1,5 +1,5 @@
 <!DOCTYPE html><html><head>
-      <title>交接文档</title>
+      <title>YQY030035-XMC-Ethercat关节电机工程交接文档</title>
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       
@@ -46,7 +46,9 @@
 </tr>
 </tbody>
 </table>
-<h2 id="目录">目录 </h2>
+<p>工程文件位于：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>https://192.168.1.19/svn/软件专用/01 研发项目/01 具身智能产品线/HRS13 项目/02 开发库/02 性能软件/02 性能软件/Prj_8550_ecat
+</code></pre><h2 id="目录">目录 </h2>
 <ul>
 <li><a href="#1-%E9%A1%B9%E7%9B%AE%E6%A6%82%E8%A7%88">1. 项目概览</a></li>
 <li><a href="#2-%E5%BF%AB%E9%80%9F%E4%B8%8A%E6%89%8B">2. 快速上手</a></li>
@@ -1835,6 +1837,9 @@ CiA402 应用层
 </tr>
 </tbody>
 </table>
+<p>外部参考资料目录：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>https://192.168.1.19/svn/研发部/01 研发项目/01 具身智能产品线/HRS11项目/01 项目文档/06_手册与资料开发/ECAT_相关文档
+</code></pre><p>其中 <code>自拟pdo协议参数说明\ECAT驱动器通讯协议及参数说明+226ca756-dbb5-4123-99ac-4c40f63a40cc.md</code> 是后续 EtherCAT 自定义协议开发的主要参考资料。该文档更偏“对外通讯协议说明”，包含自定义 PDO、Vendor SDO、参数缩放、错误码和启动流程；本交接文档更偏“当前固件工程如何实现和如何排查”。开发时应两者对照，不能只看协议文档或只看代码。</p>
 <h3 id="72-ethercat-状态机">7.2 EtherCAT 状态机 </h3>
 <p>EtherCAT 从站状态主要包括：</p>
 <table>
@@ -1924,6 +1929,38 @@ CiA402 应用层
 <li>读取或修改 PDO mapping。</li>
 <li>验证固件实际暴露的对象是否和 ESI 一致。</li>
 </ul>
+<p>如果要开发或核对厂家自定义 SDO，可参考外部资料 <code>ECAT驱动器通讯协议及参数说明...md</code> 的第 2 章：</p>
+<table>
+<thead>
+<tr>
+<th>资料章节</th>
+<th>可查信息</th>
+<th>适用开发场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>2.1 对象字典8001</code></td>
+<td>关节参数、PID、编码器、保护阈值、减速比、扭矩系数等可读写并可保存到 Flash 的参数。</td>
+<td>设计掉电保存参数、参数标定、客户侧参数表。</td>
+</tr>
+<tr>
+<td><code>2.2 对象字典8003</code></td>
+<td>可执行命令，如设置模式、启动、停止、保存参数、清错、校准、跳转 boot。</td>
+<td>开发 SDO 命令接口、调试 app 跳 boot、做产测命令。</td>
+</tr>
+<tr>
+<td><code>2.3 对象字典8005</code></td>
+<td>运行状态、母线电压、温度、电流、软件状态字、版本号、诊断计数等。</td>
+<td>开发只读诊断对象、主站监控页面、故障定位。</td>
+</tr>
+<tr>
+<td><code>2.4 对象字典8007</code></td>
+<td>字符串类参数，如 SN 等。</td>
+<td>开发设备身份信息、序列号写入和读取。</td>
+</tr>
+</tbody>
+</table>
 <p>调试建议：</p>
 <ul>
 <li>TwinCAT 对象树不一定等于固件真实对象，必要时用在线 SDO 读取确认。</li>
@@ -1985,6 +2022,43 @@ SSC/Src/cia402appl.c
 </tbody>
 </table>
 <p>如果主站配置的 PDO 长度和从站 <code>APPL_GenerateMapping()</code> 计算长度不一致，就可能无法进入 SAFEOP 或 OP。</p>
+<p>如果要开发自定义 PDO 或核对客户协议中的 PD/CSV/CSP 周期数据，可参考外部资料 <code>ECAT驱动器通讯协议及参数说明...md</code> 的第 1 章：</p>
+<table>
+<thead>
+<tr>
+<th>资料章节</th>
+<th>可查信息</th>
+<th>适用开发场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1.1 PDO映射</code></td>
+<td>自定义 RxPDO / TxPDO mapping 索引，如 <code>0x1601/0x1602/0x1603/0x1622</code>、<code>0x1A00/0x1A01/0x1A02/0x1A20/0x1A21/0x1A22</code>。</td>
+<td>设计或核对 ESI 中的 PDO 列表、主站 PDO 配置。</td>
+</tr>
+<tr>
+<td><code>1.2 PD模式PDO定义</code></td>
+<td><code>0x6001/0x7001</code> 中 PD 模式反馈和目标参数的位宽、缩放关系。</td>
+<td>开发 PD 模式紧凑 PDO、核对打包/解包、做主站协议适配。</td>
+</tr>
+<tr>
+<td><code>1.3 CSV模式PDO定义</code></td>
+<td><code>0x6002/0x7002</code> 的速度模式周期数据。</td>
+<td>开发 CSV 模式 PDO 或排查速度目标/反馈异常。</td>
+</tr>
+<tr>
+<td><code>1.4 CSP模式PDO定义</code></td>
+<td><code>0x6003/0x7003</code> 的位置模式周期数据。</td>
+<td>开发 CSP 模式 PDO 或排查位置目标/反馈异常。</td>
+</tr>
+<tr>
+<td><code>1.5 其他PDO定义</code></td>
+<td><code>0x6022/0x7022</code> 通讯延迟测试对象。</td>
+<td>做 EtherCAT 通讯延迟测试和主站周期性能验证。</td>
+</tr>
+</tbody>
+</table>
 <h3 id="76-syncmanager-与-op-问题">7.6 SyncManager 与 OP 问题 </h3>
 <p>EtherCAT 从站进入 OP 前，主站和从站必须在 SyncManager、PDO 长度、过程数据方向等方面达成一致。</p>
 <p>常见错误：</p>
@@ -2238,7 +2312,98 @@ Switched on disabled
 <li>保护触发后应进入故障状态。</li>
 <li>故障复位应清理底层错误并重新进入可控状态。</li>
 </ul>
-<h3 id="87-cia402-应用控制-cia402_realmotioncontrol">8.7 CiA402 应用控制 <code>CiA402_RealMotionControl()</code> </h3>
+<h3 id="87-cia402_statemachine-机制与实机状态匹配">8.7 <code>CiA402_StateMachine()</code> 机制与实机状态匹配 </h3>
+<p><code>CiA402_StateMachine()</code> 当前由 EtherCAT 应用循环周期调用，核心职责是根据主站写入的 <code>0x6040 Controlword</code>、当前内部状态 <code>i16State</code> 和部分 option code，更新 CiA402 状态并最终写回 <code>0x6041 Statusword</code>。</p>
+<p>当前代码的主要机制可以按以下顺序理解：</p>
+<ol>
+<li>遍历 <code>LocalAxes[]</code> 中已激活的轴。</li>
+<li>读取当前 <code>objStatusWord</code> 和 <code>objControlWord</code>。</li>
+<li>清除旧的 CiA402 状态位和 <code>remote</code> 位。</li>
+<li>如果存在 <code>u16PendingOptionCode</code>，说明 Quick stop、Shutdown、Disable operation、Fault reaction 等动作还没完成，本轮先不继续普通状态切换。</li>
+<li>在 EtherCAT 已进入 OP 且状态低于 <code>Ready to switch on</code> 时，代码会跳到 <code>STATE_READY_TO_SWITCH_ON</code> 附近。</li>
+<li>根据 <code>i16State</code> 和 <code>0x6040</code> 的命令位判断是否执行状态跃迁，例如 Shutdown、Switch on、Enable operation、Disable voltage、Quick stop、Fault reset。</li>
+<li>根据新的 <code>i16State</code> 设置 <code>bBrakeApplied</code>、<code>bHighLevelPowerApplied</code>、<code>bAxisFunctionEnabled</code>、<code>bConfigurationAllowed</code> 等内部标志。</li>
+<li>根据这些内部标志组合 <code>0x6041</code> 状态字，并写回 <code>objStatusWord</code>。</li>
+</ol>
+<p>简化后的链路如下：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>0x6040 Controlword
+    ↓
+CiA402_StateMachine()
+    ↓
+i16State 状态跃迁
+    ↓
+bBrakeApplied / bHighLevelPowerApplied / bAxisFunctionEnabled
+    ↓
+0x6041 Statusword
+    ↓
+CiA402_RealMotionControl() 再根据这些标志决定是否下发电机目标
+</code></pre><p>这套逻辑目前能让主站看到一个基本符合 CiA402 的状态变化，但它还没有完整等价于真实伺服系统状态。也就是说，目前 <code>0x6041</code> 更像“协议状态机计算出的状态”，还不是“真实硬件、电机状态机、抱闸和保护链路全部确认后的状态”。</p>
+<p>当前主要差距如下：</p>
+<table>
+<thead>
+<tr>
+<th>差距</th>
+<th>当前现象</th>
+<th>应达到的状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>上电条件未充分参与状态判断</td>
+<td>EtherCAT 到 OP 后，状态机可能较快进入 <code>Ready to switch on</code>。</td>
+<td>应确认系统初始化、母线电压、编码器、参数加载、FOC 基础条件满足后，才允许进入可使能状态。</td>
+</tr>
+<tr>
+<td><code>0x6040</code> 触发的动作多为协议变量切换</td>
+<td>代码中 <code>motor_enable()</code>、<code>motor_disable()</code> 等真实动作仍是注释或未接入。</td>
+<td>主站给 Shutdown / Switch on / Enable operation 后，从站应先请求真实电机状态机执行上电、预充、PWM 准备、闭环准备等动作，再确认状态。</td>
+</tr>
+<tr>
+<td><code>bBrakeApplied</code> 还没有接到真实抱闸输出</td>
+<td><code>motor_Ecat2Ctrl.c</code> 中仍有“还没有抱闸，先放着”的注释，<code>Motor_SetBrake(axis-&gt;bBrakeApplied)</code> 未真正启用。</td>
+<td><code>bBrakeApplied</code> 应驱动真实抱闸控制或至少和抱闸状态机同步，抱闸未释放时不能直接报告可运行。</td>
+</tr>
+<tr>
+<td><code>bHighLevelPowerApplied</code> 不等于真实功率级状态</td>
+<td>目前主要由 CiA402 状态直接赋值。</td>
+<td>应由真实功率级/PWM/驱动芯片状态反向确认，例如母线正常、PWM 允许、驱动无故障。</td>
+</tr>
+<tr>
+<td><code>bAxisFunctionEnabled</code> 不等于真实闭环已使能</td>
+<td><code>Operation enabled</code> 时直接置位。</td>
+<td>应在电机状态机确认已进入可控运行、目标初始化完成、模式切换完成后再置位。</td>
+</tr>
+<tr>
+<td>停机、Quick stop、Disable operation 斜坡动作未真正实现</td>
+<td><code>CiA402_TransitionAction()</code> 中多处仍是 warning / stub，实际返回很快。</td>
+<td>应根据 <code>0x605A/0x605B/0x605C/0x605E</code> 选择停机方式，调用真实减速停机、自由停机、动态制动或抱闸流程，完成后再切状态。</td>
+</tr>
+<tr>
+<td>Fault reset 还未完整闭环到底层故障清除</td>
+<td>收到 <code>0x6040</code> Fault reset 后可切到 <code>Switch on disabled</code>，但底层错误是否清除仍需额外确认。</td>
+<td>应先执行底层清错，确认 <code>u32ErrorType</code>、驱动故障、编码器故障、保护条件均恢复，再退出 Fault。</td>
+</tr>
+<tr>
+<td>模式切换与 CiA402 状态机还未完全统一</td>
+<td><code>CiA402_RealMotionControl()</code> 里已做“切模式前先停机”的处理，但它在状态机之后执行，和 <code>0x6041</code> 状态确认还没有形成完整握手。</td>
+<td>状态机、模式切换、停机完成、目标值锁存和 <code>0x6061</code> 更新应形成明确顺序。</td>
+</tr>
+</tbody>
+</table>
+<p>后续要实现的目标是：主站写入 <code>0x6040</code> 后，从站不能只按控制字“立刻改状态字”，而应先判断当前系统是否真实满足该状态需要的条件。例如主站请求 Enable operation 时，从站应检查是否已上电、无故障、编码器正常、抱闸释放、PWM 允许、FOC 闭环准备完成；如果还没满足，就执行对应任务并保持在合理的中间状态；只有真实状态到位后，才上报正确的 <code>0x6041</code>。</p>
+<p>建议新人按以下步骤完善：</p>
+<ol>
+<li>先整理一张“CiA402 状态”和“本项目电机状态”的对应表，例如 <code>Switch on disabled</code> 对应 PWM 关闭/抱闸抱住，<code>Switched on</code> 对应功率级准备但轴功能未运行，<code>Operation enabled</code> 对应闭环可接受目标。</li>
+<li>在 <code>motor_Ecat2Ctrl.h/c</code> 或独立适配文件中增加一层 CiA402 到电机状态机的适配接口，不要让 <code>CiA402_StateMachine()</code> 直接散落调用大量底层变量。建议接口包括 <code>Motor_Cia402CanReady()</code>、<code>Motor_Cia402RequestPowerOn()</code>、<code>Motor_Cia402IsPowerOn()</code>、<code>Motor_Cia402RequestEnable()</code>、<code>Motor_Cia402IsEnabled()</code>、<code>Motor_Cia402RequestStop()</code>、<code>Motor_Cia402IsStopped()</code>、<code>Motor_Cia402RequestFaultReset()</code> 等。</li>
+<li>修改 <code>CiA402_StateMachine()</code> 的状态跃迁条件：不要只看 <code>0x6040</code> 命令位，还要看上述适配接口返回的真实状态。动作未完成时保持当前状态或设置 pending，不要提前上报下一状态。</li>
+<li>把 <code>bBrakeApplied</code>、<code>bHighLevelPowerApplied</code>、<code>bAxisFunctionEnabled</code> 改成由真实动作结果驱动，至少要和 PWM 使能、停机完成、抱闸释放/抱住、故障状态建立一致关系。</li>
+<li>实现 <code>CiA402_TransitionAction()</code> 中 Quick stop、Shutdown、Disable operation、Fault reaction 的真实停机动作，不同 option code 对应不同停机策略，动作完成后再清 <code>u16PendingOptionCode</code>。</li>
+<li>完善 Fault reset：收到 Fault reset 后先调用底层清错流程，确认保护源消失、错误位清零、电机状态机可重新启动，再让 CiA402 从 Fault 退回 <code>Switch on disabled</code>。</li>
+<li>增加调试观测量：同时记录 <code>0x6040</code>、<code>0x6041</code>、<code>i16State</code>、<code>u16PendingOptionCode</code>、<code>Motor0_stcRunPar.u8Status</code>、<code>u32ErrorType</code>、PWM 使能、抱闸状态、模式 <code>0x6060/0x6061</code>，这样能判断是协议状态没动，还是实机动作没完成。</li>
+<li>用 TwinCAT 按标准控制字序列逐步验证：Shutdown、Switch on、Enable operation、Disable operation、Quick stop、Disable voltage、Fault reset，每一步都对照真实 PWM、抱闸、电机状态和 <code>0x6041</code>。</li>
+</ol>
+<p>完成这部分后，<code>0x6041</code> 才能从“协议模拟状态”升级为“真实驱动器状态反馈”。这是后续客户主站稳定控制、故障处理和现场安全策略的关键工作。</p>
+<h3 id="88-cia402-应用控制-cia402_realmotioncontrol">8.8 CiA402 应用控制 <code>CiA402_RealMotionControl()</code> </h3>
 <p>函数位置：</p>
 <pre data-role="codeBlock" data-info="text" class="language-text text"><code>User/s02_app/motor_Ecat2Ctrl.c
 CiA402_RealMotionControl()
@@ -2251,7 +2416,7 @@ CiA402_RealMotionControl()
 <li>更新目标到达、Drive follows command 等状态位。</li>
 </ul>
 <p>这是新人理解“EtherCAT 命令怎么变成电机动作”的第一入口。</p>
-<h3 id="88-实际值反馈">8.8 实际值反馈 </h3>
+<h3 id="89-实际值反馈">8.9 实际值反馈 </h3>
 <p>当前实际值反馈主要通过 <code>motor_Ecat2Ctrl.h</code> 中的宏或函数接口获取：</p>
 <table>
 <thead>
@@ -2291,7 +2456,7 @@ CiA402_RealMotionControl()
 <li>如果实际转矩不合理，先确认 <code>Iq</code> 到转矩的换算系数。</li>
 <li>如果故障不反馈，检查 <code>Motor_HasFault()</code> 和 <code>Motor_MapFaultToCia402()</code>。</li>
 </ul>
-<h3 id="89-故障与错误映射">8.9 故障与错误映射 </h3>
+<h3 id="810-故障与错误映射">8.10 故障与错误映射 </h3>
 <p>底层故障主要来自：</p>
 <pre data-role="codeBlock" data-info="text" class="language-text text"><code>Motor0_stcRunPar.u32ErrorType
 </code></pre><p>CiA402 错误映射入口：</p>
@@ -2308,7 +2473,7 @@ CiA402_LocalError()
 <li>缺相。</li>
 <li>温度异常。</li>
 </ul>
-<h3 id="810-对象字典-pdo-与状态机的一致性">8.10 对象字典、PDO 与状态机的一致性 </h3>
+<h3 id="811-对象字典-pdo-与状态机的一致性">8.11 对象字典、PDO 与状态机的一致性 </h3>
 <p>CiA402 开发最容易出错的地方是只改一处。正确做法是同时确认：</p>
 <table>
 <thead>
@@ -2348,7 +2513,7 @@ CiA402_LocalError()
 </tr>
 </tbody>
 </table>
-<h3 id="811-cia402-调试建议">8.11 CiA402 调试建议 </h3>
+<h3 id="812-cia402-调试建议">8.12 CiA402 调试建议 </h3>
 <p>建议用以下顺序调试 CiA402：</p>
 <ol>
 <li>用 SDO 读取 <code>0x6040/0x6041/0x6060/0x6061</code>。</li>
@@ -2360,7 +2525,7 @@ CiA402_LocalError()
 <li>再映射到 PDO 做周期控制。</li>
 </ol>
 <p>不要一开始就直接用复杂 PLC 程序调试。先用 SDO 和简单 PDO 验证基本链路，会少走很多弯路。</p>
-<h3 id="812-本章关键结论">8.12 本章关键结论 </h3>
+<h3 id="813-本章关键结论">8.13 本章关键结论 </h3>
 <ul>
 <li>CiA402 是 EtherCAT 主站和电机控制之间的标准接口层。</li>
 <li><code>0x6040/0x6041</code> 负责状态控制和状态反馈。</li>
@@ -2422,6 +2587,7 @@ SSC/Src/union402appl.h
 <li>是否需要映射进 PDO。</li>
 <li>ESI XML 是否同步。</li>
 </ol>
+<p>厂家自定义对象开发时，建议先查外部资料 <code>ECAT驱动器通讯协议及参数说明...md</code> 第 2 章，再回到 <code>union402appl.h</code>、<code>cia402appl.h/c</code> 和 ESI 中落地。尤其是 <code>0x8001</code>、<code>0x8003</code>、<code>0x8005</code>、<code>0x8007</code> 这几类对象，应先确认协议文档中的 subindex、数据类型、缩放因子、单位、读写属性和保存策略，再写固件对象字典。</p>
 <h3 id="93-常用-cia402-对象">9.3 常用 CiA402 对象 </h3>
 <p>当前项目中最常用的 CiA402 对象如下：</p>
 <table>
@@ -2591,6 +2757,7 @@ SSC/Src/union402appl.h
 </code></pre><p>例如：</p>
 <pre data-role="codeBlock" data-info="text" class="language-text text"><code>0x60400010
 </code></pre><p>表示 <code>0x6040:00</code>，长度 16 bit。</p>
+<p>如果任务涉及 <code>0x6001/0x7001</code>、<code>0x6002/0x7002</code>、<code>0x6003/0x7003</code> 等自定义紧凑 PDO，不要直接套用 CiA402 标准对象位宽，应先参考外部资料第 1.2~1.4 节确认每个 subindex 的位宽、缩放和打包顺序，再同步修改 <code>APPL_InputMapping()</code>、<code>APPL_OutputMapping()</code> 和 ESI。</p>
 <h3 id="95-修改-pdo-的基本步骤">9.5 修改 PDO 的基本步骤 </h3>
 <p>修改 PDO 时建议按以下步骤：</p>
 <ol>
@@ -3018,6 +3185,7 @@ CiA402_LocalError()
 </tr>
 </tbody>
 </table>
+<p>外部资料 <code>ECAT驱动器通讯协议及参数说明...md</code> 第 3.3 节列出了当前自定义错误码定义，包括 <code>MC_OVER_VOLT</code>、<code>MC_UNDER_VOLT</code>、<code>MC_DRIVE_OVER_TEMP</code>、<code>MC_MOTOR_OVER_TEMP</code>、<code>MC_ENC_ERROR</code>、<code>MC_ECAT_ERROR</code>、<code>MC_STEP_ERROR</code> 以及关节/编码器初始化类错误。后续完善 CiA402 fault 映射时，应优先用该表作为底层错误码来源，再决定映射到哪个 CiA402 标准错误码和 <code>0x603F Error Code</code>。</p>
 <h3 id="116-故障复位">11.6 故障复位 </h3>
 <p>CiA402 中故障复位通过 <code>0x6040</code> 的 Fault reset 位触发。但底层故障是否真正清除，还取决于：</p>
 <ul>
@@ -3193,6 +3361,13 @@ CiA402_LocalError()
 <li>用在线 SDO 读取验证。</li>
 </ol>
 <p>注意：只读诊断对象和可写参数对象要区分。可写且需要掉电保存的对象，还要接入 Flash / EEPROM 保存机制。</p>
+<p>参考资料：</p>
+<ul>
+<li>新增 <code>0x8001</code> 参数对象时，参考外部资料第 2.1 节，重点核对缩放因子、单位、是否保存到 Flash。</li>
+<li>新增 <code>0x8003</code> 命令对象时，参考外部资料第 2.2 节，重点核对命令执行前置条件，例如停机、无故障、参数口令等。</li>
+<li>新增 <code>0x8005</code> 诊断对象时，参考外部资料第 2.3 节，重点核对只读/读写属性、实时数据来源和数据宽度。</li>
+<li>新增 <code>0x8007</code> 字符串对象时，参考外部资料第 2.4 节，重点核对长度、编码和掉电保存策略。</li>
+</ul>
 <h3 id="132-修改-pdo-映射">13.2 修改 PDO 映射 </h3>
 <p>步骤：</p>
 <ol>
@@ -3205,6 +3380,7 @@ CiA402_LocalError()
 <li>主站按相同 mapping 进入 OP。</li>
 </ol>
 <p>常见错误是 XML 已经改长，但在线固件仍是短 PDO，导致主站配置和从站对象字典不一致。</p>
+<p>参考资料：修改 PD/CSV/CSP 自定义 PDO 时，先看外部资料第 1 章，确认 <code>0x160x/0x1Axx</code> 索引、<code>0x600x/0x700x</code> 数据对象、subindex 顺序、位宽和比例系数；再修改固件 mapping、ESI XML 和主站配置。若是通讯延迟测试相关 PDO，参考第 1.5 节的 <code>0x6022/0x7022</code>。</p>
 <h3 id="133-新增或修改运行模式">13.3 新增或修改运行模式 </h3>
 <p>步骤：</p>
 <ol>
@@ -3217,6 +3393,7 @@ CiA402_LocalError()
 <li>同步 PDO 和 ESI。</li>
 <li>用 SDO 验证，再用 PDO 周期验证。</li>
 </ol>
+<p>参考资料：如果新增或调整 PD、CSV、CSP、自定义开环速度等客户协议模式，参考外部资料第 2.2 节 <code>0x8003:01 设置模式</code> 中的模式编号说明，并结合第 1.2~1.4 节核对对应模式的 PDO 数据定义。CiA402 标准模式值和客户自定义模式编号不要混用，代码中需要明确转换边界。</p>
 <h3 id="134-调整-pid-参数">13.4 调整 PID 参数 </h3>
 <p>步骤：</p>
 <ol>
@@ -3228,6 +3405,7 @@ CiA402_LocalError()
 <li>记录调参结果。</li>
 </ol>
 <p>不要在速度环或位置环不稳定时盲目改电流环，先确定异常属于哪一级环路。</p>
+<p>参考资料：需要把 PID 参数开放给主站或做参数保存时，参考外部资料第 2.1 节 <code>0x8001</code> 中的电流环、速度环、位置环参数定义，并核对当前固件内部参数类型和缩放关系。</p>
 <h3 id="135-添加保护逻辑">13.5 添加保护逻辑 </h3>
 <p>步骤：</p>
 <ol>
@@ -3239,6 +3417,7 @@ CiA402_LocalError()
 <li>映射到 CiA402 Fault。</li>
 <li>设计故障复位条件。</li>
 </ol>
+<p>参考资料：保护阈值和故障码可参考外部资料第 2.1 节的过压、欠压、过温等阈值参数，以及第 3.3 节的错误码定义。开发时需要把“阈值来源”“底层错误位”“CiA402 Fault/错误码”“主站可读诊断对象”四者同时闭环。</p>
 <h3 id="136-修改-foe-升级流程">13.6 修改 FoE 升级流程 </h3>
 <p>步骤：</p>
 <ol>
@@ -3663,6 +3842,90 @@ CiA402_LocalError()
 <li>第五天：理解 FoE / Bootloader，并做一次受控升级验证。</li>
 <li>之后再进入具体开发任务，例如状态机、PDO、速度单位或 PP 轨迹优化。</li>
 </ol>
+<h3 id="158-外部-ethercat-参考资料索引">15.8 外部 EtherCAT 参考资料索引 </h3>
+<p>参考资料根目录：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>https://192.168.1.19/svn/研发部/01 研发项目/01 具身智能产品线/HRS11项目/01 项目文档/06_手册与资料开发/ECAT_相关文档
+</code></pre><p>当前可重点参考：</p>
+<pre data-role="codeBlock" data-info="text" class="language-text text"><code>https://192.168.1.19/svn/研发部/01 研发项目/01 具身智能产品线/HRS11项目/01 项目文档/06_手册与资料开发/ECAT_相关文档/自拟pdo协议参数说明/ECAT驱动器通讯协议及参数说明+226ca756-dbb5-4123-99ac-4c40f63a40cc.md
+</code></pre><table>
+<thead>
+<tr>
+<th>开发内容</th>
+<th>建议参考章节</th>
+<th>可获得的信息</th>
+<th>应同步核对的工程位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>自定义 PDO 映射</td>
+<td>第 1.1 节</td>
+<td>RxPDO / TxPDO 索引、PD/CSV/CSP/延迟测试 mapping。</td>
+<td><code>SSC/Src/cia402appl.h/c</code>、ESI XML、TwinCAT PDO 配置。</td>
+</tr>
+<tr>
+<td>PD 模式周期数据</td>
+<td>第 1.2 节</td>
+<td><code>0x6001/0x7001</code> 的参数、位宽、比例系数。</td>
+<td><code>APPL_InputMapping()</code>、<code>APPL_OutputMapping()</code>、电机控制目标接口。</td>
+</tr>
+<tr>
+<td>CSV 模式周期数据</td>
+<td>第 1.3 节</td>
+<td><code>0x6002/0x7002</code> 的速度目标和反馈定义。</td>
+<td>CSV 模式分支、速度单位换算、ESI。</td>
+</tr>
+<tr>
+<td>CSP 模式周期数据</td>
+<td>第 1.4 节</td>
+<td><code>0x6003/0x7003</code> 的位置目标和反馈定义。</td>
+<td>CSP 模式分支、位置单位换算、ESI。</td>
+</tr>
+<tr>
+<td>通讯延迟测试</td>
+<td>第 1.5 节</td>
+<td><code>0x6022/0x7022</code> 当前时间读写对象。</td>
+<td>延迟测试对象、主站测试脚本、PDO 周期验证。</td>
+</tr>
+<tr>
+<td>可保存参数</td>
+<td>第 2.1 节</td>
+<td><code>0x8001</code> 参数表、缩放、单位、保护阈值、PID、编码器参数。</td>
+<td><code>union402appl.h</code>、参数保存模块、Flash / EEPROM 设计。</td>
+</tr>
+<tr>
+<td>SDO 命令接口</td>
+<td>第 2.2 节</td>
+<td><code>0x8003</code> 设置模式、启动、停止、保存、清错、校准、app 跳 boot。</td>
+<td>SDO 写回调、状态机、Bootloader 跳转保护条件。</td>
+</tr>
+<tr>
+<td>诊断与状态对象</td>
+<td>第 2.3 节</td>
+<td><code>0x8005</code> 运行状态、电压、温度、电流、软件状态字、版本号、错误计数。</td>
+<td>诊断对象、状态回填、主站监控界面。</td>
+</tr>
+<tr>
+<td>字符串/身份信息</td>
+<td>第 2.4 节</td>
+<td><code>0x8007</code> 字符串类参数和 SN。</td>
+<td>设备身份对象、SN 写入、掉电保存。</td>
+</tr>
+<tr>
+<td>参数和错误码</td>
+<td>第 3 章</td>
+<td>PD 参数范围、扭矩限值、底层错误码和编码器错误码。</td>
+<td>保护模块、CiA402 fault 映射、错误码文档。</td>
+</tr>
+<tr>
+<td>PD 启动流程</td>
+<td>第 4 章</td>
+<td>PreOP、PDO 映射、通过 <code>0x8003:02</code> 启动电机的流程。</td>
+<td>TwinCAT 调试步骤、产测脚本、上位机控制流程。</td>
+</tr>
+</tbody>
+</table>
+<p>使用这些资料时要注意：外部协议文档描述的是期望对外接口，工程代码和在线 SDO 读取结果代表当前固件真实实现。若三者不一致，应先记录差异，再决定是修代码、修 ESI，还是更新协议文档。</p>
 
       </div>
       
