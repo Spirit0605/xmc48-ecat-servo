@@ -486,8 +486,8 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
         
 //get angle from MU200&MU128
           if(Motor0_stcRunPar.i32Q0_Vbus > 20){          //交叉相线200反相（客户那侧旧电机），未交叉则128反向（目前为临时的权宜之计，正常应通过配置编码器寄存器实现反向，且通过电子相序反向来使控制的旋转方向向编码器方向对齐）  
-            MU200 = /*524287-*/ AngleSensorMU200_Read();    //yqy 编码器方向与电机方向对齐，此乃权宜之计
-            MU128 = 524287- AngleSensorMU128_Read();          
+            MU200 = 524287- /*524287-*/ AngleSensorMU200_Read();    //yqy 编码器方向与电机方向对齐，此乃权宜之计
+            MU128 = AngleSensorMU128_Read();          
           }
 
         Motor0_stcAngleSensor.i32AngleSensorValue = MU200>>4; //原19BIT转15BIT

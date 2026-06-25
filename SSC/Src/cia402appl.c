@@ -917,6 +917,8 @@ void CiA402_Application(TCiA402Axis *pCiA402Axis)
         if(CIA402_Debug_Close)//替换掉例程中对应的 YQY.030035_260407
         CiA402_RealMotionControl(pCiA402Axis);
     }
+    
+    CiA402_RealMotionFeedBack(pCiA402Axis);
 
     //防止切换模式后模式没有正确归零 YQYQ.030035_260414
     if(pCiA402Axis->i16State != STATE_OPERATION_ENABLED && CIA402_Debug_Close)
