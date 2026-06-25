@@ -2,7 +2,7 @@
 
 | 项目 | 内容 | 日期 | 作者 |
 | --- | --- | --- | --- |
-| ECAT_MOTOR | V1.3 | 2026-06-24 |YQY.030035 && True_editor"Codex" |
+| ECAT_MOTOR | V1.5 | 2026-06-25 |YQY.030035 && True_editor"Codex" |
 
 工程文件位于：
 
@@ -992,6 +992,84 @@ Iq 目标
 - 速度 PI 输出是否被限幅。
 - 是否存在位置环或 EtherCAT 模式覆盖速度目标。
 
+#### 5.7.1 速度指令输入与加减速斜坡
+
+速度命令进入速度 PI 前，并不是直接使用主站或位置环给出的瞬时命令，而是经过 `Motor0_SpdReg1ms()` 做 1 ms 周期的目标速度斜坡处理。该设计的目的，是限制速度目标变化率，避免目标速度阶跃直接进入速度 PI，造成电流冲击、机械冲击或位置模式下的突变。
+
+当前速度斜坡相关入口和变量：
+
+| 环节 | 变量 / 函数 | 格式 / 单位 | 说明 |
+| --- | --- | --- | --- |
+| 原始速度命令 | `Motor0_stcRunPar.i32CmdSpdRpm` | Q0 rpm | 有符号速度命令。速度模式下来自 `Set_Spd`，位置模式下来自位置环输出。 |
+| 速度命令限幅 | `i32CmdSpdRpmMax` / `i32CmdSpdRpmMin` | Q0 rpm | 在 `speed_set.c` 中对 `i32CmdSpdRpm` 做绝对值限幅。 |
+| 速度命令换算 | `Motor0_stcRunPar.i32Q8_CmdSpdHz` | Q8 Hz | `i32CmdSpdRpm * 256 / 60`，rpm 转 Hz 后放大 256 倍。 |
+| 斜坡使能 | `Motor0_stcRunPar.u8ChangeSpeedEn` | bool | 为 1 时按加减速斜坡更新目标；为 0 时目标速度直接跟随命令。 |
+| 斜坡内部状态 | `Motor0_stcRunPar.i32Q22_TargetSpeedWmHz` | Q22 Hz | 用更高精度保存斜坡累加目标。 |
+| 速度环目标 | `Motor0_stcRunPar.i32Q8_TargetSpeedWmHz` | Q8 Hz | 速度 PI 实际使用的目标速度。 |
+| 加速步进 | `Motor0_stcRunPar.i32Q22_TargetWmIncTs` | Q22 Hz / ms | 每 1 ms 允许增加的速度目标量。 |
+| 减速步进 | `Motor0_stcRunPar.i32Q22_TargetWmDecTs` | Q22 Hz / ms | 每 1 ms 允许减小的速度目标量。 |
+| 目标转速镜像 | `Motor0_stcRunPar.i32TargetSpdRpm` | Q0 rpm | `i32Q8_TargetSpeedWmHz * 60 >> 8`，供 rpm 侧逻辑观察或限幅使用。 |
+
+正常未触发功率/速度限速时，斜坡逻辑如下：
+
+```text
+i32CmdSpdRpm
+    ↓  rpm * 256 / 60
+i32Q8_CmdSpdHz
+    ↓  与 i32Q8_TargetSpeedWmHz 比较
+如果命令目标更高：i32Q22_TargetSpeedWmHz += i32Q22_TargetWmIncTs
+如果命令目标更低：i32Q22_TargetSpeedWmHz -= i32Q22_TargetWmDecTs
+如果差值小于一个步进：直接贴合 i32Q8_CmdSpdHz
+    ↓  Q22 >> 14
+i32Q8_TargetSpeedWmHz
+    ↓
+Motor0_SpdReg() 速度 PI
+```
+
+这里的 `>> 14` 来自 Q 格式差异：斜坡内部使用 Q22 Hz，速度 PI 目标使用 Q8 Hz，`22 - 8 = 14`。因此：
+
+```text
+i32Q8_TargetSpeedWmHz = i32Q22_TargetSpeedWmHz >> 14
+i32Q22_TargetSpeedWmHz = i32Q8_CmdSpdHz << 14
+```
+
+加减速参数的来源和含义：
+
+| 变量 | 设置位置 | 量纲说明 |
+| --- | --- | --- |
+| `ui_M0_f32SpdAccHz` / `ui_M0_f32SpdDecHz` | 初始化参数 | Hz/s，即每秒允许变化的机械转速频率。 |
+| `i32Q22_TargetWmIncTs = Q22(ui_M0_f32SpdAccHz / 1000)` | `motor_ctrlInit.c` | 1 ms 周期下的加速步进，单位 Q22 Hz/ms。 |
+| `i32Q22_TargetWmDecTs = Q22(ui_M0_f32SpdDecHz / 1000)` | `motor_ctrlInit.c` | 1 ms 周期下的减速步进，单位 Q22 Hz/ms。 |
+| PP 模式 `acc / dec` | `Motor_SetPpTarget*()` | 外部传入通常按 rpm/s，代码中先 `/60` 转为 Hz/s，再 `/1000` 得到每 ms 步进。 |
+
+功率/速度限速参与时，`Motor0_SpdReg1ms()` 会先调用：
+
+```text
+Motor_PowerSpdLimt(...)
+```
+
+然后根据限速模式选择目标来源：
+
+| 场景 | 目标来源 | 说明 |
+| --- | --- | --- |
+| `u8PowerSpdLimitEn == 0` | `i32Q8_CmdSpdHz` | 未启用功率限速，按命令速度做加减速斜坡。 |
+| `u8PowerSpdLimitMode == POWER_LIMIT_BY_CURRENT_DOWN` | `i32Q8_CmdSpdHz` | 功率限制通过降低电流上限处理，速度目标仍按命令斜坡跟随。 |
+| 速度下降限速模式 | `Motor0_stcPowerSpdLimit.i32Q8_TargetSpdHz` | 功率限制器输出新的 Q8 Hz 目标速度，斜坡会向该限速目标靠近。 |
+| `u8ChangeSpeedEn == 0` | `i32Q8_CmdSpdHz` | 不做斜坡，`i32Q8_TargetSpeedWmHz` 直接等于命令速度。 |
+
+当前代码里有一个需要重点验证的风险点：功率限速分支中存在 `u32CmdSpdRpm` 和 `i32TargetSpdRpm` 的比较。`u32CmdSpdRpm` 是 `ABS(i32CmdSpdRpm)`，负转速时符号信息已经丢失，因此反向运行或负转速限速切换时可能出现目标突变。后续调试反向转动、CSV/CSP 反向运动或 PP 反向轨迹时，应重点观察：
+
+- `i32CmdSpdRpm`
+- `u32CmdSpdRpm`
+- `i32Q8_CmdSpdHz`
+- `i32Q22_TargetSpeedWmHz`
+- `i32Q8_TargetSpeedWmHz`
+- `i32TargetSpdRpm`
+- `Motor0_stcPowerSpdLimit.i32Q8_TargetSpdHz`
+- `u8Mode1TargetSpdLimitFlg`
+
+验证斜坡是否正确时，不要只看 `i32CmdSpdRpm`。真正进入速度 PI 的目标是 `i32Q8_TargetSpeedWmHz`，它才是和 `i32Q8_EstimWmHzf` 做差得到 `TempSpeedError` 的变量。
+
 ### 5.8 位置环
 
 位置环主要位于：
@@ -1023,6 +1101,67 @@ Motor0_PosReg()
 - 如果目标位置在模式切换时突然变化，电机可能出现猛转。
 - 因此模式切换时通常需要把目标值初始化为当前实际位置。
 - PP 模式还需要轨迹规划，不能只把最终目标直接塞给位置环。
+
+#### 5.8.1 位置环到速度环的量纲传递
+
+当前位置类控制的有效路径可以按“位置对象 -> Q19 机械位置 -> Q15 位置误差 -> rpm 速度命令 -> Q8 Hz 速度目标 -> Q8 电流目标”理解。
+
+典型数据路径如下：
+
+```text
+EtherCAT 0x607A Target Position
+    ↓
+Motor_SetPpTarget() / Motor_SetCspTarget()
+    ↓
+Set_MechPos
+    ↓
+FOC_POS 分支
+    ↓
+Motor0_stcPosSet.i32PosAngleTargetValue
+    ↓
+Motor0_PosReg()
+    ↓
+Motor0_stcPidQ15_PosReg.i32_Out
+    ↓
+Motor0_stcRunPar.i32CmdSpdRpm
+    ↓
+speed_set.c 速度命令限幅与换算
+    ↓
+Motor0_stcRunPar.i32Q8_CmdSpdHz
+    ↓
+Motor0_SpdReg1ms()
+    ↓
+Motor0_stcRunPar.i32Q8_TargetSpeedWmHz
+    ↓
+Motor0_SpdReg()
+    ↓
+Motor0_stcIdqRef.i32Q8_Xq
+```
+
+关键变量、单位和格式：
+
+| 环节 | 变量 / 对象 | 当前格式 | 量纲说明 |
+| --- | --- | --- | --- |
+| EtherCAT 目标位置 | `0x607A Target Position` / `axis->Objects.objTargetPosition` | `INT32`，当前代码按 Q19 机械位置使用 | 1 圈 = `524288` = `2^19`。 |
+| PP/CSP 入口 | `Set_MechPos` | `float` | `TargetPosition / 524288.0f`，单位为机械圈数，`1.0` 表示 1 圈。 |
+| 位置环目标 | `Motor0_stcPosSet.i32PosAngleTargetValue` | Q19 | 由 `Q19(Set_MechPos)` 得到，单位为机械位置。 |
+| 位置反馈 | `Motor0_stcAngleSensor.i32MechAngleValue` | Q19 | 机械实际位置，需和目标位置使用同一零点、方向和圈数定义。 |
+| 位置误差 | `TempPosError` | Q15 机械圈 | 当前代码为 `(target_q19 - actual_q19) / Q4(1)`，即 Q19 右移 4 位得到 Q15。注意代码旁注里“Q19→Q8”的说法不应作为当前量纲依据。 |
+| 位置 PI 参数 | `Motor0_stcPidQ15_PosReg.i32QN_Kp/Ki` | Q15 | 初始化位于 `motor_ctrlInit.c`，`Pid_Pos(..., 15)` 按 Q15 参数计算。 |
+| 位置环输出 | `Motor0_stcPidQ15_PosReg.i32_Out` | Q0 rpm | 当前有效代码把该输出赋给 `Motor0_stcRunPar.i32CmdSpdRpm`，因此后级按有符号 rpm 速度命令解释。 |
+| 速度命令 | `Motor0_stcRunPar.i32CmdSpdRpm` | Q0 rpm | 有符号转速命令，正负号表示方向；随后会做最大/最小转速限幅。 |
+| 无符号速度命令 | `Motor0_stcRunPar.u32CmdSpdRpm` | Q0 rpm | `ABS(i32CmdSpdRpm)`，用于部分限幅/状态逻辑。负转速场景要注意符号信息已经丢失。 |
+| 速度命令 Hz | `Motor0_stcRunPar.i32Q8_CmdSpdHz` | Q8 Hz | `i32CmdSpdRpm * 256 / 60`，即 rpm 转 rps/Hz 后左移 8 位。 |
+| 斜坡内部目标 | `Motor0_stcRunPar.i32Q22_TargetSpeedWmHz` | Q22 Hz | 速度斜坡内部累加量；转换到 Q8 时使用 `>> 14`，因为 Q22 到 Q8 相差 14 bit。 |
+| 速度环目标 | `Motor0_stcRunPar.i32Q8_TargetSpeedWmHz` | Q8 Hz | 速度 PI 的闭环目标。 |
+| 速度反馈 | `Motor0_stcRunPar.i32Q8_EstimWmHzf` | Q8 Hz | 由 `i32Q8_SpeedCalculateHz` 滤波得到，和速度目标同量纲。 |
+| 速度误差 | `TempSpeedError` | Q8 Hz | `i32Q8_TargetSpeedWmHz - i32Q8_EstimWmHzf`。 |
+| 速度 PI 输出 | `Motor0_stcPidQ15_SpdReg.i32_Out` | Q8 电流 / Iq 目标 | 赋给 `Motor0_stcIdqRef.i32Q8_Xq`，进入电流环。 |
+
+需要特别注意两点：
+
+1. `Motor0_PosReg()` 中有一行被注释掉的替代路径：`i32Q8_CmdSpdHz = -Motor0_stcPidQ15_PosReg.i32_Out`。这表示历史上曾考虑让位置环直接输出 Q8 Hz，并因为编码器方向差异取反；但当前生效路径是写 `i32CmdSpdRpm`，再由 `speed_set.c` 统一换算到 Q8 Hz。
+2. 因为位置环输出当前被解释为 rpm，所以位置 PI 输出限幅 `i32_OutMax/i32_OutMin` 也应按 rpm 配置。`Motor_SetPpTarget()`、`Motor_PpApplySpeedLimit()` 中对 `Motor0_stcPidQ15_PosReg` 输出限幅的设置，应和 `ProfileVelocity`、`ui_M0_i32SpdRpmMax` 的单位保持一致。
 
 当前代码中已经存在 `Motor_SetPpTarget0()`、`Motor_SetPpTarget1()` 等 PP 轨迹规划实验函数，用于和旧 `Motor_SetPpTarget()` 做对比验证。新人接手时不要直接认为实验函数已经是最终产品路径，应先确认当前 `motor_Ecat2Ctrl.c` 实际调用的是哪个接口。
 
@@ -2793,11 +2932,12 @@ FoE 调试建议：
 | --- | --- |
 | Q8 | 电流、转矩、部分速度内部量。 |
 | Q12 | 部分 PID、滤波或角度表相关量。 |
-| Q15 | 速度 PI 参数等。 |
-| Q19 | 机械位置 / 编码器位置相关量。 |
+| Q15 | 速度 PI 参数、位置 PI 参数，以及位置环中的位置误差中间量。位置误差当前由 Q19 位置差除以 `Q4(1)` 得到。 |
+| Q19 | 机械位置 / 编码器位置相关量，1 圈 = `2^19` = `524288`。EtherCAT `0x607A` 当前也按该格式进入 PP/CSP 位置链路。 |
 | Q22 | 电角度相关量。 |
-| rpm | 部分速度命令和反馈仍使用。 |
-| Hz / Q8 Hz | 后续计划统一和提高精度的速度单位方向。 |
+| Q22 Hz | 速度斜坡内部累加量，例如 `i32Q22_TargetSpeedWmHz`、`i32Q22_TargetWmIncTs`、`i32Q22_TargetWmDecTs`。`TargetWmIncTs/DecTs` 是 1 ms 步进量，转换到 Q8 Hz 时右移 14 位。 |
+| rpm | 部分速度命令和反馈仍使用，位置环当前输出到 `i32CmdSpdRpm` 时按 Q0 rpm 解释。 |
+| Hz / Q8 Hz | 速度环内部目标和反馈的主要单位，`rpm -> Q8 Hz` 的换算为 `rpm * 256 / 60`。 |
 
 不要只看变量名判断单位，应回到赋值和换算位置确认。
 
