@@ -1534,6 +1534,10 @@ SSC/UNIONT_ECT_Cia402_V26052200_FoE_Open.xml
 
 不要只修改固件或只修改 XML。两者不一致时，最常见的问题是 TwinCAT 显示正常但在线写入失败，或者在线对象存在但主站按 ESI 配置后无法进入 OP。
 
+还要注意 EEPROM / SII 与 ESI 的一致性。TwinCAT 通常更依赖本地安装的 ESI XML 来识别设备，而 IgH EtherCAT Master 更常通过从站 EEPROM / SII 读取设备身份、Mailbox、CoE/FoE 能力和部分配置。如果 `SSC/Src/ecat_def.h`、`SSC/Src/eeprom.h` 和 `SSC/UNIONT_ECT_Cia402.xml` 中的 VendorId、ProductCode、RevisionNo、Mailbox 协议、FoE/BOOT、EEPROM Size 等字段不一致，就可能出现 TwinCAT 读取到的 ESI 信息和 IgH 从 EEPROM 读取到的信息不一致，进而导致扫描结果、对象能力、FoE 能力或进入 OP 的表现不同。
+
+当前工程提供了 `SSC/Tools/Sync-EepromWithEcatDef.ps1` 用于对齐这些字段。该脚本的目的不是修改业务对象或 PDO 内容，而是让 `eeprom.h` 和 ESI XML 中与 `ecat_def.h` 强相关的基础配置保持一致，避免 IgH 从 EEPROM 读取的 ESI/SII 信息与 TwinCAT 基于 XML 看到的信息不一致。
+
 ### 7.8 FoE / BOOT 状态
 
 当前工程已打开 FoE / BOOT 支持，相关文件包括：
@@ -2011,7 +2015,67 @@ ESI XML 主要放在 `SSC/` 目录。TwinCAT 或 IgH 主站都可能依赖它确
 
 如果只是临时调试，可以复制一个新的 XML 文件，文件名中带上调试目的，例如 `*_OLD_PDOMAPPING.xml` 或 `*_FoE_Open.xml`，避免覆盖当前主线 XML。
 
-### 9.7 在线 SDO 验证
+### 9.7 EEPROM / SII 与 `ecat_def.h` 对齐脚本
+
+当前工程有一个专门的对齐脚本：
+
+```text
+SSC/Tools/Sync-EepromWithEcatDef.ps1
+```
+
+配套文件：
+
+| 文件 | 说明 |
+| --- | --- |
+| `SSC/Tools/Sync-EepromWithEcatDef.ps1` | PowerShell 脚本入口，推荐日常使用。 |
+| `SSC/Tools/Sync-EepromWithEcatDef.c` | 对齐逻辑的 C 源码参考。 |
+| `SSC/Tools/Sync-EepromWithEcatDef.exe` | 已编译工具。 |
+| `SSC/Src/ecat_def.h` | 基准配置来源。 |
+| `SSC/Src/eeprom.h` | 从站 EEPROM / SII 数据数组。 |
+| `SSC/UNIONT_ECT_Cia402.xml` | 默认同步的 ESI XML。 |
+
+该脚本的核心目的是：以 `ecat_def.h` 为基准，同步 `eeprom.h` 和 ESI XML 中的基础 EtherCAT 设备信息，避免 IgH 从 EEPROM 读取到的 SII/ESI 信息与 TwinCAT 根据 XML 读取到的信息不一致。
+
+脚本当前会重点对齐：
+
+- `VENDOR_ID`
+- `PRODUCT_CODE`
+- `REVISION_NUMBER`
+- `SERIAL_NUMBER`
+- Mailbox protocol 位，如 CoE、FoE、EoE、SoE。
+- CoE details，如 SDO Info、PDO Assign、PDO Config、Complete Access。
+- BootStrap mailbox 配置。
+- `ESC_EEPROM_SIZE`
+- `PREOPTIMEOUT`
+- `SAFEOP2OPTIMEOUT`
+- ESI 中的 `ConfigData`、`BootStrap`、`Mailbox`、`0x1018 Identity` 默认值等相关字段。
+
+推荐用法：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\SSC\Tools\Sync-EepromWithEcatDef.ps1 -WhatIf
+```
+
+先使用 `-WhatIf` 查看将要修改哪些字段，确认无误后再正式执行：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\SSC\Tools\Sync-EepromWithEcatDef.ps1
+```
+
+如果当前使用的不是默认 ESI，可以显式指定路径：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\SSC\Tools\Sync-EepromWithEcatDef.ps1 -EsiPath .\SSC\UNIONT_ECT_Cia402_V26052200_FoE_Open.xml
+```
+
+注意事项：
+
+- 该脚本只负责对齐基础 EtherCAT 设备信息，不负责自动生成或校验全部对象字典、PDO mapping 和应用层对象逻辑。
+- 修改 `ecat_def.h` 中 Vendor/Product/Revision、FoE/BOOT、Mailbox、EEPROM size、状态切换超时等配置后，应运行该脚本。
+- 修改 ESI 中对象字典或 PDO 后，仍需人工核对 `cia402appl.h/c`、ESI、在线 SDO 和主站配置。
+- 运行脚本后要检查 `eeprom.h` 和 XML diff，确认改动符合预期，再重新编译、烧录并分别用 TwinCAT 和 IgH 验证。
+
+### 9.8 在线 SDO 验证
 
 在线验证比看 XML 更可靠。常用验证方式：
 
@@ -2032,7 +2096,7 @@ ESI XML 主要放在 `SSC/` 目录。TwinCAT 或 IgH 主站都可能依赖它确
 
 说明当前在线固件没有暴露该 subindex。此时应优先确认是否烧录了正确固件，而不是继续怀疑主站配置。
 
-### 9.8 当前 PDO 相关风险
+### 9.9 当前 PDO 相关风险
 
 当前项目历史测试中出现过以下情况：
 
@@ -2047,7 +2111,7 @@ ESI XML 主要放在 `SSC/` 目录。TwinCAT 或 IgH 主站都可能依赖它确
 2. 在线读取对象字典确认 subindex 已存在。
 3. 再让主站按新 PDO 配置进入 OP。
 
-### 9.9 本章关键结论
+### 9.10 本章关键结论
 
 - 对象字典、PDO、ESI XML 和主站配置必须一致。
 - 在线 SDO 读取结果比离线 XML 更能代表当前固件真实状态。
@@ -2588,10 +2652,16 @@ FoE 调试建议：
 
 1. 复制当前 XML 做备份。
 2. 修改对象、PDO、RevisionNo 或模块信息。
-3. 在 TwinCAT 中重新加载 ESI。
-4. 删除旧设备缓存或重新扫描。
-5. 在线 SDO 对照固件真实对象。
-6. 进入 OP 验证。
+3. 如果修改了 `ecat_def.h` 相关基础配置，先运行 `SSC/Tools/Sync-EepromWithEcatDef.ps1 -WhatIf` 查看 EEPROM/ESI 对齐结果。
+4. 确认无误后运行 `SSC/Tools/Sync-EepromWithEcatDef.ps1`，同步 `eeprom.h` 和 ESI 中的基础设备信息。
+5. 检查 XML 和 `eeprom.h` diff，确认 Vendor/Product/Revision、Mailbox、FoE/BOOT、BootStrap、EEPROM size 等字段符合预期。
+6. 在 TwinCAT 中重新加载 ESI。
+7. 删除旧设备缓存或重新扫描。
+8. 用 IgH 从 EEPROM 读取 SII/ESI 信息，对照 TwinCAT 看到的 XML 信息。
+9. 在线 SDO 对照固件真实对象。
+10. 进入 OP 验证。
+
+注意：`Sync-EepromWithEcatDef.ps1` 的目的，是避免 IgH 从 EEPROM 读取的 ESI/SII 信息与 TwinCAT 读取的 ESI XML 信息不一致。它不是对象字典和 PDO 的完整生成器，修改 PDO 或对象后仍要按第 9 章的步骤人工核对。
 
 ### 13.8 文档更新
 
@@ -2666,6 +2736,7 @@ FoE 调试建议：
 | FoE | `SSC/Src/foeappl.c`、`SSC/Src/ecatfoe.c` |
 | Bootloader 应用侧 | `SSC/Bootloader/firmwareupdate_SSC.c`、`SSC/Bootloader/flashprog.c` |
 | ESI | `SSC/UNIONT_ECT_Cia402.xml` |
+| EEPROM / ESI 对齐工具 | `SSC/Tools/Sync-EepromWithEcatDef.ps1` |
 
 ### 15.2 常用对象速查
 
