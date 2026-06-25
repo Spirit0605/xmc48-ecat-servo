@@ -588,6 +588,7 @@ typedef struct OBJ_STRUCT_PACKED_START
     TOBJ1A01 sTxPDOMap1; /**< \brief csp TxPDO (0x1A01)*/
     TOBJ1A02 sTxPDOMap2; /**< \brief csv TxPDO (0x1A02)*/
 
+    TOBJ2000 VendorSpecificObject0; /**< \brief Vendor specific object 0 (0x2000)*/
     UINT16 objErrorCode; /**< \brief Error Code (0x603F)*/
     UINT16 objControlWord; /**< \brief Control Word (0x6040)*/
     UINT16 objStatusWord; /**< \brief Status Word (0x6041)*/

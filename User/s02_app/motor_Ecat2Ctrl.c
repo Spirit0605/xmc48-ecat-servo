@@ -8,17 +8,7 @@
 *////////////////////////////////////////////////////////////////////////////////////////
 void CiA402_RealMotionControl(TCiA402Axis *axis)
 {
-    axis->Objects.objPositionActualValue = Motor_GetPosition();
-    axis->Objects.objVelocityActualValue = Motor_GetVelocity();
-    axis->Objects.objTorqueActualValue   = Motor_GetTorque();
-    axis->Objects.objCurrentActualValue  = Motor_GetCurrent();
-  
-  
-    if (Motor_HasFault())
-    {
-        CiA402_LocalError(Motor_MapFaultToCia402());
-    }
-    
+
     
     if (axis->Objects.objModesOfOperationDisplay != axis->Objects.objModesOfOperation)
     {
@@ -135,6 +125,22 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
             axis->Objects.objStatusWord &= ~STATUSWORD_TARGET_REACHED;
     }
 
+}
+
+
+void CiA402_RealMotionFeedBack(TCiA402Axis *axis)
+{
+      axis->Objects.objPositionActualValue = Motor_GetPosition();
+    axis->Objects.objVelocityActualValue = Motor_GetVelocity();
+    axis->Objects.objTorqueActualValue   = Motor_GetTorque();
+    axis->Objects.objCurrentActualValue  = Motor_GetCurrent();
+  
+  
+    if (Motor_HasFault())
+    {
+        CiA402_LocalError(Motor_MapFaultToCia402());
+    }
+    
 }
 
 // typedef struct OBJ_STRUCT_PACKED_START

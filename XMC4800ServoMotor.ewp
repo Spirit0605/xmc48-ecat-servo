@@ -1608,6 +1608,13 @@
                     <state>C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3.3</state>
                     <state>C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3.3\Dave\Generated</state>
                     <state>C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3.3\Libraries</state>
+                    <state>D:\ZHUOMIAN\sensorTest\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Libraries\XMCLib\inc</state>
+                    <state>D:\ZHUOMIAN\sensorTest\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\User</state>
+                    <state>D:\ZHUOMIAN\sensorTest\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Libraries\CMSIS\Include</state>
+                    <state>D:\ZHUOMIAN\sensorTest\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
+                    <state>D:\ZHUOMIAN\sensorTest\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3</state>
+                    <state>D:\ZHUOMIAN\sensorTest\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Dave\Generated</state>
+                    <state>D:\ZHUOMIAN\sensorTest\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Libraries</state>
                 </option>
                 <option>
                     <name>CCStdIncCheck</name>

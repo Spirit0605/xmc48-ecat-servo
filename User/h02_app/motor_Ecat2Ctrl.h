@@ -51,4 +51,6 @@ UINT16 Motor_MapFaultToCia402(); //需要根据实际错误类型进行映射
 
 void CiA402_RealMotionControl(TCiA402Axis *axis);
 
+void CiA402_RealMotionFeedBack(TCiA402Axis *axis);
+
 #endif // _MOTOR_ECAT2CTRL_H_
