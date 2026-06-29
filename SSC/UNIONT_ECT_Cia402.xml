@@ -3490,6 +3490,21 @@
 						<BitLen>8</BitLen>
 						<Comment>Padding8</Comment>
 					</Entry> -->
+					<!-- QXZ.030079: Manufacturer debug objects, optional in TxPDO -->
+					<Entry>
+						<Index>#x2021</Index>
+						<SubIndex>0</SubIndex>
+						<BitLen>32</BitLen>
+						<Name>Iq Reference</Name>
+						<DataType>DINT</DataType>
+					</Entry>
+					<Entry>
+						<Index>#x2022</Index>
+						<SubIndex>0</SubIndex>
+						<BitLen>32</BitLen>
+						<Name>Id Reference</Name>
+						<DataType>DINT</DataType>
+					</Entry>
 				</TxPdo>
 				<Profile>
 					<ProfileNo>402</ProfileNo>
@@ -3896,6 +3911,20 @@
 						<SubIndex>0</SubIndex>
 						<BitLen>16</BitLen>
 						<Comment>16bit padding</Comment>
+					</Entry>
+					<Entry>
+						<Index>#x2021</Index>
+						<SubIndex>0</SubIndex>
+						<BitLen>32</BitLen>
+						<Name>Iq Reference</Name>
+						<DataType>DINT</DataType>
+					</Entry>
+					<Entry>
+						<Index>#x2022</Index>
+						<SubIndex>0</SubIndex>
+						<BitLen>32</BitLen>
+						<Name>Id Reference</Name>
+						<DataType>DINT</DataType>
 					</Entry>
 				</TxPdo>
 				<Mailbox>
@@ -4313,6 +4342,20 @@
 						<SubIndex>0</SubIndex>
 						<BitLen>16</BitLen>
 						<Comment>16bit padding</Comment>
+					</Entry>
+					<Entry>
+						<Index>#x2021</Index>
+						<SubIndex>0</SubIndex>
+						<BitLen>32</BitLen>
+						<Name>Iq Reference</Name>
+						<DataType>DINT</DataType>
+					</Entry>
+					<Entry>
+						<Index>#x2022</Index>
+						<SubIndex>0</SubIndex>
+						<BitLen>32</BitLen>
+						<Name>Id Reference</Name>
+						<DataType>DINT</DataType>
 					</Entry>
 				</TxPdo>
 				<Mailbox>

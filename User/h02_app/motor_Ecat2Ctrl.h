@@ -53,6 +53,6 @@ void CiA402_RealMotionControl(TCiA402Axis *axis);
 
 void CiA402_RealMotionFeedBack(TCiA402Axis *axis);
 
-void ManufacturerObj_Update(void);
+void ManufacturerObj_Update(void);  // QXZ.030079, 2026-06-29
 
 #endif // _MOTOR_ECAT2CTRL_H_

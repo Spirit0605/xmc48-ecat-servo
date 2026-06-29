@@ -1,5 +1,8 @@
 /*
 * UNIONTEC manufacturer specific CiA402 objects.
+*
+* Modified: QXZ.030079, 2026-06-29
+*   Added 0x2001~0x2023 manufacturer custom SDO objects.
 */
 
 #ifndef _UNION402APPL_H_

@@ -1273,7 +1273,7 @@ PROTO TOBJECT    OBJMEM ApplicationObjDic[]
    {NULL,NULL, 0x1C13, {DEFTYPE_UNSIGNED16, MAX_AXES | (OBJCODE_ARR << 8)}, asPDOAssignEntryDesc, aName0x1C13, &sTxPDOassign, NULL, NULL, 0x0000 },
    /* Object 0x2000 */
    {NULL,NULL, 0x2000, {DEFTYPE_RECORD, 11 | (OBJCODE_REC << 8)}, asEntryDesc0x2000, aName0x2000, &sVendorDeviceInfo, NULL, NULL, 0x0000 },
-   /* ---- Manufacturer Custom Objects (0x2001~0x2023) ---- */
+   /* ---- Manufacturer Custom Objects (0x2001~0x2023) [QXZ.030079, 2026-06-29] ---- */
    /* SelfCheck: 0x2001~0x2004 */
    {NULL,NULL, 0x2001, {DEFTYPE_UNSIGNED16, 0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2001, aName0x2001, &sSelfCheckStatus, NULL, NULL, 0x0000 },
    {NULL,NULL, 0x2002, {DEFTYPE_UNSIGNED32, 0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2002, aName0x2002, &sSelfCheckResult, NULL, NULL, 0x0000 },

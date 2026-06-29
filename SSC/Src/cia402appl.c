@@ -1521,6 +1521,16 @@ void APPL_InputMapping(UINT16* pData)
             baseIndex = objIndex - (AxisIndex * 0x800);
             pObjVar = GetObjectVarPtr(&LocalAxes[AxisIndex], baseIndex);
 
+            /* QXZ.030079: 轴对象没找到时, 尝试从全局厂商字典查找 (0x2000+) */
+            if(pObjVar == NULL && objIndex >= 0x2000 && objIndex < 0x5FFF)
+            {
+                OBJCONST TOBJECT OBJMEM *pGlobalObj = OBJ_GetObjectHandle(objIndex);
+                if(pGlobalObj != NULL)
+                {
+                    pObjVar = (UINT8 *)pGlobalObj->pVarPtr;
+                }
+            }
+
             if(pObjVar != NULL)
             {
                 HMEMCPY(pTmpData, pObjVar, byteSize);
