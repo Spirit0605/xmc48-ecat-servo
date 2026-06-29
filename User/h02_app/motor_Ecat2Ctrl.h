@@ -53,4 +53,6 @@ void CiA402_RealMotionControl(TCiA402Axis *axis);
 
 void CiA402_RealMotionFeedBack(TCiA402Axis *axis);
 
+void ManufacturerObj_Update(void);
+
 #endif // _MOTOR_ECAT2CTRL_H_

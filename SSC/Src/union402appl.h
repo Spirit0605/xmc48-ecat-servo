@@ -99,6 +99,209 @@ UNION402_PROTO TOBJ2000 sVendorDeviceInfo
 #endif
 ;
 
+/******************************************************************************/
+/* 0x2001~0x2004: SelfCheck Objects                                           */
+/******************************************************************************/
+
+#ifdef _CiA402_
+OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x2001[] = {
+   {DEFTYPE_UNSIGNED16, 16, ACCESS_READ}};
+OBJCONST UCHAR OBJMEM aName0x2001[] = "SelfCheck Status\000\377";
+#endif
+UNION402_PROTO UINT16 sSelfCheckStatus
+#ifdef _CiA402_
+= 0
+#endif
+;
+
+#ifdef _CiA402_
+OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x2002[] = {
+   {DEFTYPE_UNSIGNED32, 32, ACCESS_READ}};
+OBJCONST UCHAR OBJMEM aName0x2002[] = "SelfCheck Result\000\377";
+#endif
+UNION402_PROTO UINT32 sSelfCheckResult
+#ifdef _CiA402_
+= 0
+#endif
+;
+
+#ifdef _CiA402_
+OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x2003[] = {
+   {DEFTYPE_UNSIGNED8, 8, ACCESS_READ}};
+OBJCONST UCHAR OBJMEM aName0x2003[] = "SelfCheck Progress\000\377";
+#endif
+UNION402_PROTO UINT8 sSelfCheckProgress
+#ifdef _CiA402_
+= 0
+#endif
+;
+
+#ifdef _CiA402_
+OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x2004[] = {
+   {DEFTYPE_UNSIGNED32, 32, ACCESS_READ}};
+OBJCONST UCHAR OBJMEM aName0x2004[] = "SelfCheck Detail\000\377";
+#endif
+UNION402_PROTO UINT32 sSelfCheckDetail
+#ifdef _CiA402_
+= 0
+#endif
+;
+
+/******************************************************************************/
+/* 0x2008~0x200D: Manufacturer Diagnostic Objects (PDO-mappable)              */
+/******************************************************************************/
+
+#ifdef _CiA402_
+OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x2008[] = {
+   {DEFTYPE_UNSIGNED32, 32, ACCESS_READ}};
+OBJCONST UCHAR OBJMEM aName0x2008[] = "Encoder Raw Value\000\377";
+#endif
+UNION402_PROTO UINT32 sEncoderRaw
+#ifdef _CiA402_
+= 0
+#endif
+;
+
+#ifdef _CiA402_
+OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x2009[] = {
+   {DEFTYPE_INTEGER32, 32, ACCESS_READ}};
+OBJCONST UCHAR OBJMEM aName0x2009[] = "MultiTurn Rounds\000\377";
+#endif
+UNION402_PROTO INT32 sMultiTurnRounds
+#ifdef _CiA402_
+= 0
+#endif
+;
+
+#ifdef _CiA402_
+OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x200A[] = {
+   {DEFTYPE_INTEGER16, 16, ACCESS_READ}};
+OBJCONST UCHAR OBJMEM aName0x200A[] = "Motor Temperature\000\377";
+#endif
+UNION402_PROTO INT16 sMotorTemp
+#ifdef _CiA402_
+= 0
+#endif
+;
+
+#ifdef _CiA402_
+OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x200B[] = {
+   {DEFTYPE_INTEGER16, 16, ACCESS_READ}};
+OBJCONST UCHAR OBJMEM aName0x200B[] = "Board Temperature\000\377";
+#endif
+UNION402_PROTO INT16 sBoardTemp
+#ifdef _CiA402_
+= 0
+#endif
+;
+
+#ifdef _CiA402_
+OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x200C[] = {
+   {DEFTYPE_UNSIGNED16, 16, ACCESS_READ}};
+OBJCONST UCHAR OBJMEM aName0x200C[] = "DC Bus Voltage\000\377";
+#endif
+UNION402_PROTO UINT16 sDCBusVoltage
+#ifdef _CiA402_
+= 0
+#endif
+;
+
+#ifdef _CiA402_
+OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x200D[] = {
+   {DEFTYPE_INTEGER32, 32, ACCESS_READ}};
+OBJCONST UCHAR OBJMEM aName0x200D[] = "Motor Power\000\377";
+#endif
+UNION402_PROTO INT32 sMotorPower
+#ifdef _CiA402_
+= 0
+#endif
+;
+
+/******************************************************************************/
+/* 0x2010~0x2012: Configuration Objects (RW)                                  */
+/******************************************************************************/
+
+#ifdef _CiA402_
+OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x2010[] = {
+   {DEFTYPE_INTEGER32, 32, ACCESS_READ | ACCESS_WRITE}};
+OBJCONST UCHAR OBJMEM aName0x2010[] = "Zero Point Offset\000\377";
+#endif
+UNION402_PROTO INT32 sZeroPointOffset
+#ifdef _CiA402_
+= 0
+#endif
+;
+
+#ifdef _CiA402_
+OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x2011[] = {
+   {DEFTYPE_UNSIGNED8, 8, ACCESS_READ | ACCESS_WRITE}};
+OBJCONST UCHAR OBJMEM aName0x2011[] = "Position Control Mode\000\377";
+#endif
+UNION402_PROTO UINT8 sPosCtrlMode
+#ifdef _CiA402_
+= 0
+#endif
+;
+
+#ifdef _CiA402_
+OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x2012[] = {
+   {DEFTYPE_UNSIGNED8, 8, ACCESS_READ | ACCESS_WRITE}};
+OBJCONST UCHAR OBJMEM aName0x2012[] = "Phase Sequence Dir\000\377";
+#endif
+UNION402_PROTO UINT8 sPhaseSeqDir
+#ifdef _CiA402_
+= 0
+#endif
+;
+
+/******************************************************************************/
+/* 0x2020~0x2023: FOC Debug Objects (PDO-mappable, RO)                        */
+/******************************************************************************/
+
+#ifdef _CiA402_
+OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x2020[] = {
+   {DEFTYPE_INTEGER32, 32, ACCESS_READ}};
+OBJCONST UCHAR OBJMEM aName0x2020[] = "Electrical Angle\000\377";
+#endif
+UNION402_PROTO INT32 sElecAngle
+#ifdef _CiA402_
+= 0
+#endif
+;
+
+#ifdef _CiA402_
+OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x2021[] = {
+   {DEFTYPE_INTEGER32, 32, ACCESS_READ}};
+OBJCONST UCHAR OBJMEM aName0x2021[] = "Iq Reference\000\377";
+#endif
+UNION402_PROTO INT32 sIqRef
+#ifdef _CiA402_
+= 0
+#endif
+;
+
+#ifdef _CiA402_
+OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x2022[] = {
+   {DEFTYPE_INTEGER32, 32, ACCESS_READ}};
+OBJCONST UCHAR OBJMEM aName0x2022[] = "Id Reference\000\377";
+#endif
+UNION402_PROTO INT32 sIdRef
+#ifdef _CiA402_
+= 0
+#endif
+;
+
+#ifdef _CiA402_
+OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x2023[] = {
+   {DEFTYPE_INTEGER32, 32, ACCESS_READ}};
+OBJCONST UCHAR OBJMEM aName0x2023[] = "Speed Hz\000\377";
+#endif
+UNION402_PROTO INT32 sSpeedHz
+#ifdef _CiA402_
+= 0
+#endif
+;
+
 #undef UNION402_PROTO
 
 #endif //_UNION402APPL_H_

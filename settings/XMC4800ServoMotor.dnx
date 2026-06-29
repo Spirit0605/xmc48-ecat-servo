@@ -16,7 +16,7 @@
         <LeaveTargetRunning>_ 0</LeaveTargetRunning>
     </JLinkDriver>
     <DebugChecksum>
-        <Checksum>3761896022</Checksum>
+        <Checksum>979084313</Checksum>
     </DebugChecksum>
     <Exceptions>
         <StopOnUncaught>_ 0</StopOnUncaught>
@@ -127,11 +127,24 @@
         <ShowTimeSum>1</ShowTimeSum>
         <SumSortOrder>0</SumSortOrder>
     </EventLog>
+    <DisassembleMode>
+        <mode>0</mode>
+    </DisassembleMode>
+    <Breakpoints2>
+        <Count>0</Count>
+    </Breakpoints2>
     <LogFile>
         <LoggingEnabled>_ 0</LoggingEnabled>
         <LogFile>_ ""</LogFile>
         <Category>_ 0</Category>
     </LogFile>
+    <Aliases>
+        <A0>_ "C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\forSend\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2Lib\User\s01_module\deadTimeCompensation.c" ""</A0>
+        <A1>_ "C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\forSend\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2Lib\User\s02_app\angle_sensor.c" ""</A1>
+        <A2>_ "C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\forSend\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2Lib\User\s02_app\motor_startup.c" ""</A2>
+        <Count>3</Count>
+        <SuppressDialog>0</SuppressDialog>
+    </Aliases>
     <PowerProbe>
         <Frequency>10000</Frequency>
         <Probe0>I0</Probe0>
@@ -141,17 +154,4 @@
         <LoggingEnabled>_ 0</LoggingEnabled>
         <LogFile>_ ""</LogFile>
     </TermIOLog>
-    <DisassembleMode>
-        <mode>0</mode>
-    </DisassembleMode>
-    <Breakpoints2>
-        <Count>0</Count>
-    </Breakpoints2>
-    <Aliases>
-        <A0>_ "C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\forSend\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2Lib\User\s01_module\deadTimeCompensation.c" ""</A0>
-        <A1>_ "C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\forSend\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2Lib\User\s02_app\angle_sensor.c" ""</A1>
-        <A2>_ "C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\forSend\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2Lib\User\s02_app\motor_startup.c" ""</A2>
-        <Count>3</Count>
-        <SuppressDialog>0</SuppressDialog>
-    </Aliases>
 </settings>

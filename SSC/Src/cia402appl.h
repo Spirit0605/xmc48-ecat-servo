@@ -1273,6 +1273,29 @@ PROTO TOBJECT    OBJMEM ApplicationObjDic[]
    {NULL,NULL, 0x1C13, {DEFTYPE_UNSIGNED16, MAX_AXES | (OBJCODE_ARR << 8)}, asPDOAssignEntryDesc, aName0x1C13, &sTxPDOassign, NULL, NULL, 0x0000 },
    /* Object 0x2000 */
    {NULL,NULL, 0x2000, {DEFTYPE_RECORD, 11 | (OBJCODE_REC << 8)}, asEntryDesc0x2000, aName0x2000, &sVendorDeviceInfo, NULL, NULL, 0x0000 },
+   /* ---- Manufacturer Custom Objects (0x2001~0x2023) ---- */
+   /* SelfCheck: 0x2001~0x2004 */
+   {NULL,NULL, 0x2001, {DEFTYPE_UNSIGNED16, 0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2001, aName0x2001, &sSelfCheckStatus, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x2002, {DEFTYPE_UNSIGNED32, 0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2002, aName0x2002, &sSelfCheckResult, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x2003, {DEFTYPE_UNSIGNED8,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2003, aName0x2003, &sSelfCheckProgress, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x2004, {DEFTYPE_UNSIGNED32, 0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2004, aName0x2004, &sSelfCheckDetail, NULL, NULL, 0x0000 },
+   /* Diagnostic: 0x2008~0x200D (PDO-mappable) */
+   {NULL,NULL, 0x2008, {DEFTYPE_UNSIGNED32, 0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2008, aName0x2008, &sEncoderRaw, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x2009, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2009, aName0x2009, &sMultiTurnRounds, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x200A, {DEFTYPE_INTEGER16,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x200A, aName0x200A, &sMotorTemp, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x200B, {DEFTYPE_INTEGER16,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x200B, aName0x200B, &sBoardTemp, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x200C, {DEFTYPE_UNSIGNED16, 0 | (OBJCODE_VAR << 8)}, asEntryDesc0x200C, aName0x200C, &sDCBusVoltage, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x200D, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x200D, aName0x200D, &sMotorPower, NULL, NULL, 0x0000 },
+   /* Configuration: 0x2010~0x2012 (RW) */
+   {NULL,NULL, 0x2010, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2010, aName0x2010, &sZeroPointOffset, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x2011, {DEFTYPE_UNSIGNED8,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2011, aName0x2011, &sPosCtrlMode, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x2012, {DEFTYPE_UNSIGNED8,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2012, aName0x2012, &sPhaseSeqDir, NULL, NULL, 0x0000 },
+   /* FOC Debug: 0x2020~0x2023 (PDO-mappable) */
+   {NULL,NULL, 0x2020, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2020, aName0x2020, &sElecAngle, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x2021, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2021, aName0x2021, &sIqRef, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x2022, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2022, aName0x2022, &sIdRef, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x2023, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2023, aName0x2023, &sSpeedHz, NULL, NULL, 0x0000 },
+   /* ---- End Manufacturer Custom Objects ---- */
     /* Object 0xF000 */
    {NULL,NULL,   0xF000, {DEFTYPE_RECORD, 2 | (OBJCODE_REC << 8)}, asEntryDesc0xF000, aName0xF000, &sModulardeviceprofile, NULL, NULL, 0x0000 },
     /* Object 0xF010 */

@@ -1,5 +1,6 @@
 #include "h02_app\motor_Ecat2Ctrl.h"
 #include "SSC\Src\cia402appl.h"
+#include "SSC\Src\union402appl.h"
 
 /////////////////////////////////////////////////////////////////////////////////////////
 /**YQY.030035——260403
@@ -135,7 +136,9 @@ void CiA402_RealMotionFeedBack(TCiA402Axis *axis)
     axis->Objects.objTorqueActualValue   = Motor_GetTorque();
     axis->Objects.objCurrentActualValue  = Motor_GetCurrent();
   
-  
+    /* 同步更新厂商自定义诊断对象 */
+    ManufacturerObj_Update();
+
     if (Motor_HasFault())
     {
         CiA402_LocalError(Motor_MapFaultToCia402());
@@ -267,5 +270,31 @@ UINT16 Motor_MapFaultToCia402(){
     }
 
     return cia402ErrorCode;
+}
+
+/////////////////////////////////////////////////////////////////////////////////////////
+/**YQY.030035——260629
+ \brief    将电机实时数据同步到厂商自定义 SDO 对象 (0x2001~0x2023)
+ \note     当前仅填充诊断类和 FOC 调试类对象。
+           自检类对象 (0x2001~0x2004) 由 Motor0_SelfCheck() 状态机负责更新。
+           配置类对象 (0x2010~0x2012) 由 SDO 写入自动更新（RW 权限已配）。
+*////////////////////////////////////////////////////////////////////////////////////////
+void ManufacturerObj_Update(void)
+{
+    /* ---- 诊断数据 (0x2008~0x200D) ---- */
+    sEncoderRaw      = (UINT32)Motor0_stcAngleSensor.i32PosAngleValue;
+    sMultiTurnRounds = Motor0_stcAngleSensor.i32PosRound;
+    sBoardTemp       = Motor0_stcProtectIpmTemp.i16Temperature;
+    sDCBusVoltage    = (UINT16)Motor0_stcRunPar.i32Q0_Vbus;
+    sMotorPower      = Motor0_stcPowerPar.i32PowerLpf;
+
+    /* motorTemp: 当前无电机温度传感器, 保留为 0 */
+    /* sMotorTemp = 0;  (默认即 0) */
+
+    /* ---- FOC 调试数据 (0x2020~0x2023) ---- */
+    sElecAngle = Motor0_stcRunPar.i32Q22_ElecAngle;
+    sIqRef     = Motor0_stcIdqRef.i32Q8_Xq;
+    sIdRef     = Motor0_stcIdqRef.i32Q8_Xd;
+    sSpeedHz   = Motor0_stcRunPar.i32Q8_EstimWmHzf;
 }
 
