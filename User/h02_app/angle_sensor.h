@@ -133,6 +133,27 @@ extern void AngleSensor_SpeedCalculate(stc_AngleSensor_t* pstc);
 extern void AngleSensor_ElecAngleLinear(stc_AngleSensor_Linear_t* pstc, stc_AngleSensor_t* pstcAngle);
 extern uint8_t AngleSensor_Position(stc_AngleSensor_t* pstc,stc_AngleSensor_Linear_t* pstcFactor);
 extern void AngleSensor_Init(stc_AngleSensor_Linear_t* pstc, stc_AngleSensor_t* pstcAngle, stc_AngleSensor_Cfig_t cfg);
+typedef struct
+{
+    int16_t  i16RawAdc;        // ADC 原始值 (12-bit)
+    float    fTorqueNm;        // 扭矩物理值 (Nm)
+    float    fVoltage;         // 传感器电压 (V)
+
+    /* 校准参数 */
+    float    fZeroOffset;      // 零点偏置 (ADC 值对应 0 Nm)
+    float    fScaleFactor;     // 比例因子 (ADC 值 → Nm)
+    float    fLowpassCoeff;    // 低通滤波系数
+
+    /* 状态 */
+    uint8_t  u8Valid;          // 数据有效标志
+} stc_TorqueSensor_t;
+
+/* ---- 公开变量 ---- */
+extern stc_TorqueSensor_t TorqueSensor;
+
+/* ---- 公开接口 ---- */
+extern void TorqueSensor_Init(void);
+extern void TorqueSensor_Read(void);
 
 
 #endif 

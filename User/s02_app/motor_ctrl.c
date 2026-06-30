@@ -606,3 +606,51 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 
 	}
 }
+stc_TorqueSensor_t TorqueSensor;
+#define TORQUE_ADC_GROUP     (2U)         // 根据 DAVE 配置确定
+#define TORQUE_ADC_CHANNEL      (2U)        // 根据 DAVE 配置确定
+#define TORQUE_FILTER_ALPHA  0.05f        // 低通滤波系数
+
+void TorqueSensor_Init(void)
+{
+    TorqueSensor.i16RawAdc    = 2048;    // 初始值 = 中点
+    TorqueSensor.fTorqueNm    = 0.0f;
+    TorqueSensor.fVoltage     = 0.0f;
+    TorqueSensor.fZeroOffset  = 2048.0f; // 零点 ADC 值
+    TorqueSensor.fScaleFactor = 0.0f;  // Nm/LSB 根据实际来改
+    TorqueSensor.fLowpassCoeff = TORQUE_FILTER_ALPHA;
+    TorqueSensor.u8Valid      = 0;
+}
+
+/*
+ * 读取 ADC 并转换为扭矩值
+ * 应在 PWM ISR 或低速任务中周期调用
+ * 调用频率：建议 1kHz（可低于 PWM 频率 20kHz）
+ */
+void TorqueSensor_Read(void)
+{
+    int16_t raw;
+    float voltage;
+    float torque_raw;
+    static float torque_filtered = 0.0f;
+    Adc_i16RsltOfAdc[TORQUE_ADC_GROUP][TORQUE_ADC_CHANNEL] = XMC_VADC_GROUP_GetResult(ADC_M0_GRP_W,2);
+    /* 读取 ADCAdc_i16RsltOfAdc 结果寄存器（DAVE 生成的宏） */
+    raw = Adc_i16RsltOfAdc[TORQUE_ADC_GROUP][TORQUE_ADC_CHANNEL];
+    //raw = 0;  // 替换为实际 ADC 读取
+
+    TorqueSensor.i16RawAdc = raw;
+
+    /* ADC → 电压 */
+    voltage = (float)raw * 3.3f / 4095.0f;
+    TorqueSensor.fVoltage = voltage;
+
+    /* ADC → 扭矩 */
+    torque_raw = ((float)raw - TorqueSensor.fZeroOffset) * TorqueSensor.fScaleFactor;
+
+    /* 一阶低通滤波 */
+    torque_filtered = torque_filtered * (1.0f - TorqueSensor.fLowpassCoeff)
+                    + torque_raw * TorqueSensor.fLowpassCoeff;
+
+    TorqueSensor.fTorqueNm = torque_filtered;
+    TorqueSensor.u8Valid = 1;
+}

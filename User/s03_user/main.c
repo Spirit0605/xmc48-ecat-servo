@@ -277,7 +277,7 @@ int main(void) // XMC4800-2048
 			/* user 100ms cycle event end */
 		}
 	}
-	
+	TorqueSensor_Init();
 	/* uart communication */
 	//Uart_Communicate();
 	

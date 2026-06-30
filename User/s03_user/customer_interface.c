@@ -46,8 +46,8 @@ float   ui_M0_f32StartupIsMaxA    = 68.0f; //20.0 (A) motor startup run max curr
 /*
  * motor accelerate and dec speed
  */
-float    ui_M0_f32SpdAccHz  = 1600.70f*2;      // (hz/s) max acceleration hz spd. eg. 1.67hz/s = 1.67*60 = 100rpm/s
-float    ui_M0_f32SpdDecHz  = 1600.70f*2;      // (hz/s) min deceleration hz spd. eg. 1.67hz/s = 1.67*60 = 100rpm/s
+float    ui_M0_f32SpdAccHz  = 16000.70f*2;      // (hz/s) max acceleration hz spd. eg. 1.67hz/s = 1.67*60 = 100rpm/s
+float    ui_M0_f32SpdDecHz  = 16000.70f*2;      // (hz/s) min deceleration hz spd. eg. 1.67hz/s = 1.67*60 = 100rpm/s
 /*
  * motor default run direction
  */
@@ -110,8 +110,8 @@ float ui_M0_f32qKp           = 0.9/4;//0.9/2;//0.3f;    // q PI Kp
 #if (MOTOR_TYPE == 1)
 	float ui_M0_f32spdKi         = 0.0005;//0.016;//0.00025f*8;  // spd PI ki
 	float ui_M0_f32spdKp         = 0.8;//0.72;//0.06f*4;    // spd PI Kp
-	float ui_M0_f32spdKi_start   = 0.00005;   // spd Ki when motor in startup process
-	float ui_M0_f32spdKp_start   = 0.25;     // spd Kp when motor in startup process
+	float ui_M0_f32spdKi_start   = 0.0005; // QXZ.030079: 原0.00005→0.0005, 消除高低速增益切换导致的逼近超调
+	float ui_M0_f32spdKp_start   = 0.8;   // QXZ.030079: 原0.25→0.8, 定位保持时速度环与高速段同刚度
 #elif (MOTOR_TYPE == 2)
 	float ui_M0_f32spdKi         = 0.0005;//0.016;//0.00025f*8;  // spd PI ki
 	float ui_M0_f32spdKp         = 0.4;//0.72;//0.06f*4;    // spd PI Kp
@@ -327,4 +327,4 @@ uint16_t  ui_M0_u16LoseClearRetryTime5Ms  = 30000/5;   // (ms) time delay to cle
 /* IPM temperature error */
 uint8_t  ui_M0_u8IpmTempProtectEn         = 0;    // enable or disable IPM temperature protect
 uint8_t  ui_M0_u8IpmTempMax               = 100;  // (celsius degree) max protect temperature 
-uint8_t  ui_M0_u8IpmTempExtHigh           = 90;   // (celsius degree) max protect temperature 
+uint8_t  ui_M0_u8IpmTempExtHigh           = 90;   // (celsius degree) max protect temperature

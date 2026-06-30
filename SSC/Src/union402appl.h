@@ -305,6 +305,120 @@ UNION402_PROTO INT32 sSpeedHz
 #endif
 ;
 
+/******************************************************************************/
+/* 0x2030~0x2039: PID Monitor Objects (RO, reads live PI registers)          */
+/******************************************************************************/
+
+#ifdef _CiA402_
+OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x2030[] = {
+   {DEFTYPE_INTEGER32, 32, ACCESS_READ}};
+OBJCONST UCHAR OBJMEM aName0x2030[] = "Speed Loop Kp\000\377";
+#endif
+UNION402_PROTO INT32 sSpdKpMon
+#ifdef _CiA402_
+= 0
+#endif
+;
+
+#ifdef _CiA402_
+OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x2031[] = {
+   {DEFTYPE_INTEGER32, 32, ACCESS_READ}};
+OBJCONST UCHAR OBJMEM aName0x2031[] = "Speed Loop Ki\000\377";
+#endif
+UNION402_PROTO INT32 sSpdKiMon
+#ifdef _CiA402_
+= 0
+#endif
+;
+
+#ifdef _CiA402_
+OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x2032[] = {
+   {DEFTYPE_INTEGER32, 32, ACCESS_READ}};
+OBJCONST UCHAR OBJMEM aName0x2032[] = "Speed Loop Kp Startup\000\377";
+#endif
+UNION402_PROTO INT32 sSpdKpStartMon
+#ifdef _CiA402_
+= 0
+#endif
+;
+
+#ifdef _CiA402_
+OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x2033[] = {
+   {DEFTYPE_INTEGER32, 32, ACCESS_READ}};
+OBJCONST UCHAR OBJMEM aName0x2033[] = "Speed Loop Ki Startup\000\377";
+#endif
+UNION402_PROTO INT32 sSpdKiStartMon
+#ifdef _CiA402_
+= 0
+#endif
+;
+
+#ifdef _CiA402_
+OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x2034[] = {
+   {DEFTYPE_INTEGER32, 32, ACCESS_READ}};
+OBJCONST UCHAR OBJMEM aName0x2034[] = "Position Loop Kp\000\377";
+#endif
+UNION402_PROTO INT32 sPosKpMon
+#ifdef _CiA402_
+= 0
+#endif
+;
+
+#ifdef _CiA402_
+OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x2035[] = {
+   {DEFTYPE_INTEGER32, 32, ACCESS_READ}};
+OBJCONST UCHAR OBJMEM aName0x2035[] = "Position Loop Ki\000\377";
+#endif
+UNION402_PROTO INT32 sPosKiMon
+#ifdef _CiA402_
+= 0
+#endif
+;
+
+#ifdef _CiA402_
+OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x2036[] = {
+   {DEFTYPE_INTEGER32, 32, ACCESS_READ}};
+OBJCONST UCHAR OBJMEM aName0x2036[] = "Position Loop Kp2\000\377";
+#endif
+UNION402_PROTO INT32 sPosKp2Mon
+#ifdef _CiA402_
+= 0
+#endif
+;
+
+#ifdef _CiA402_
+OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x2037[] = {
+   {DEFTYPE_INTEGER32, 32, ACCESS_READ}};
+OBJCONST UCHAR OBJMEM aName0x2037[] = "Position Loop Ki2\000\377";
+#endif
+UNION402_PROTO INT32 sPosKi2Mon
+#ifdef _CiA402_
+= 0
+#endif
+;
+
+#ifdef _CiA402_
+OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x2038[] = {
+   {DEFTYPE_INTEGER32, 32, ACCESS_READ}};
+OBJCONST UCHAR OBJMEM aName0x2038[] = "Current Loop Q Kp\000\377";
+#endif
+UNION402_PROTO INT32 sIqKpMon
+#ifdef _CiA402_
+= 0
+#endif
+;
+
+#ifdef _CiA402_
+OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x2039[] = {
+   {DEFTYPE_INTEGER32, 32, ACCESS_READ}};
+OBJCONST UCHAR OBJMEM aName0x2039[] = "Current Loop Q Ki\000\377";
+#endif
+UNION402_PROTO INT32 sIqKiMon
+#ifdef _CiA402_
+= 0
+#endif
+;
+
 #undef UNION402_PROTO
 
 #endif //_UNION402APPL_H_

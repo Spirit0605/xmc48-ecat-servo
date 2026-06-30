@@ -1295,6 +1295,17 @@ PROTO TOBJECT    OBJMEM ApplicationObjDic[]
    {NULL,NULL, 0x2021, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2021, aName0x2021, &sIqRef, NULL, NULL, 0x0000 },
    {NULL,NULL, 0x2022, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2022, aName0x2022, &sIdRef, NULL, NULL, 0x0000 },
    {NULL,NULL, 0x2023, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2023, aName0x2023, &sSpeedHz, NULL, NULL, 0x0000 },
+   /* PID Monitor: 0x2030~0x2039 (RO, reads live PI registers in Q15/Q12 format) */
+   {NULL,NULL, 0x2030, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2030, aName0x2030, &sSpdKpMon, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x2031, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2031, aName0x2031, &sSpdKiMon, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x2032, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2032, aName0x2032, &sSpdKpStartMon, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x2033, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2033, aName0x2033, &sSpdKiStartMon, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x2034, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2034, aName0x2034, &sPosKpMon, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x2035, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2035, aName0x2035, &sPosKiMon, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x2036, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2036, aName0x2036, &sPosKp2Mon, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x2037, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2037, aName0x2037, &sPosKi2Mon, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x2038, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2038, aName0x2038, &sIqKpMon, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x2039, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2039, aName0x2039, &sIqKiMon, NULL, NULL, 0x0000 },
    /* ---- End Manufacturer Custom Objects ---- */
     /* Object 0xF000 */
    {NULL,NULL,   0xF000, {DEFTYPE_RECORD, 2 | (OBJCODE_REC << 8)}, asEntryDesc0xF000, aName0xF000, &sModulardeviceprofile, NULL, NULL, 0x0000 },

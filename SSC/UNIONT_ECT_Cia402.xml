@@ -2080,6 +2080,86 @@
 								</Flags>
 							</Object>
 							<Object>
+								<Index>#x2030</Index>
+								<Name>Speed Loop Kp</Name>
+								<Type>DINT</Type>
+								<BitSize>32</BitSize>
+								<Info><DefaultData>00000000</DefaultData></Info>
+								<Flags><Access>ro</Access><Category>o</Category></Flags>
+							</Object>
+							<Object>
+								<Index>#x2031</Index>
+								<Name>Speed Loop Ki</Name>
+								<Type>DINT</Type>
+								<BitSize>32</BitSize>
+								<Info><DefaultData>00000000</DefaultData></Info>
+								<Flags><Access>ro</Access><Category>o</Category></Flags>
+							</Object>
+							<Object>
+								<Index>#x2032</Index>
+								<Name>Speed Loop Kp Startup</Name>
+								<Type>DINT</Type>
+								<BitSize>32</BitSize>
+								<Info><DefaultData>00000000</DefaultData></Info>
+								<Flags><Access>ro</Access><Category>o</Category></Flags>
+							</Object>
+							<Object>
+								<Index>#x2033</Index>
+								<Name>Speed Loop Ki Startup</Name>
+								<Type>DINT</Type>
+								<BitSize>32</BitSize>
+								<Info><DefaultData>00000000</DefaultData></Info>
+								<Flags><Access>ro</Access><Category>o</Category></Flags>
+							</Object>
+							<Object>
+								<Index>#x2034</Index>
+								<Name>Position Loop Kp</Name>
+								<Type>DINT</Type>
+								<BitSize>32</BitSize>
+								<Info><DefaultData>00000000</DefaultData></Info>
+								<Flags><Access>ro</Access><Category>o</Category></Flags>
+							</Object>
+							<Object>
+								<Index>#x2035</Index>
+								<Name>Position Loop Ki</Name>
+								<Type>DINT</Type>
+								<BitSize>32</BitSize>
+								<Info><DefaultData>00000000</DefaultData></Info>
+								<Flags><Access>ro</Access><Category>o</Category></Flags>
+							</Object>
+							<Object>
+								<Index>#x2036</Index>
+								<Name>Position Loop Kp2</Name>
+								<Type>DINT</Type>
+								<BitSize>32</BitSize>
+								<Info><DefaultData>00000000</DefaultData></Info>
+								<Flags><Access>ro</Access><Category>o</Category></Flags>
+							</Object>
+							<Object>
+								<Index>#x2037</Index>
+								<Name>Position Loop Ki2</Name>
+								<Type>DINT</Type>
+								<BitSize>32</BitSize>
+								<Info><DefaultData>00000000</DefaultData></Info>
+								<Flags><Access>ro</Access><Category>o</Category></Flags>
+							</Object>
+							<Object>
+								<Index>#x2038</Index>
+								<Name>Current Loop Q Kp</Name>
+								<Type>DINT</Type>
+								<BitSize>32</BitSize>
+								<Info><DefaultData>00000000</DefaultData></Info>
+								<Flags><Access>ro</Access><Category>o</Category></Flags>
+							</Object>
+							<Object>
+								<Index>#x2039</Index>
+								<Name>Current Loop Q Ki</Name>
+								<Type>DINT</Type>
+								<BitSize>32</BitSize>
+								<Info><DefaultData>00000000</DefaultData></Info>
+								<Flags><Access>ro</Access><Category>o</Category></Flags>
+							</Object>
+							<Object>
 								<Index>#x1C00</Index>
 								<Name>Sync manager type</Name>
 								<Type>DT1C00</Type>

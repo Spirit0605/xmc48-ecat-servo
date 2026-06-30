@@ -296,5 +296,17 @@ void ManufacturerObj_Update(void)
     sIqRef     = Motor0_stcIdqRef.i32Q8_Xq;
     sIdRef     = Motor0_stcIdqRef.i32Q8_Xd;
     sSpeedHz   = Motor0_stcRunPar.i32Q8_EstimWmHzf;
+
+    /* ---- PID 监控 (0x2030~0x2039) Q15/Q12 原始值 ---- */
+    sSpdKpMon      = Motor0_stcPidQ15_SpdReg.i32QN_Kp;
+    sSpdKiMon      = Motor0_stcPidQ15_SpdReg.i32QN_Ki;
+    sSpdKpStartMon = Q15(ui_M0_f32spdKp_start);
+    sSpdKiStartMon = Q15(ui_M0_f32spdKi_start);
+    sPosKpMon      = Motor0_stcPidQ15_PosReg.i32QN_Kp;
+    sPosKiMon      = Motor0_stcPidQ15_PosReg.i32QN_Ki;
+    sPosKp2Mon     = Q15(ui_M0_f32PosKp2);
+    sPosKi2Mon     = Q15(ui_M0_f32PosKi2);
+    sIqKpMon       = Motor0_stcPidQ12_IqReg.i32QN_Kp;
+    sIqKiMon       = Motor0_stcPidQ12_IqReg.i32QN_Ki;
 }
 
