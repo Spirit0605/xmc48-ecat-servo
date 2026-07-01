@@ -634,7 +634,8 @@ void TorqueSensor_Read(void)
     float torque_raw;
     static float torque_filtered = 0.0f;
     Adc_i16RsltOfAdc[TORQUE_ADC_GROUP][TORQUE_ADC_CHANNEL] = XMC_VADC_GROUP_GetResult(VADC3_GROUP_PTR,4);
-    /* 读取 ADCAdc_i16RsltOfAdc 结果寄存器（DAVE 生成的宏） */
+    Adc_i16RsltOfAdc[TORQUE_ADC_GROUP][5] = XMC_VADC_GROUP_GetResult(VADC3_GROUP_PTR,5);    
+/* 读取 ADCAdc_i16RsltOfAdc 结果寄存器（DAVE 生成的宏） */
     raw = Adc_i16RsltOfAdc[TORQUE_ADC_GROUP][TORQUE_ADC_CHANNEL];
     //raw = 0;  // 替换为实际 ADC 读取
 

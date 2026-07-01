@@ -269,8 +269,7 @@
       <value variableName="sv1" solverValue="3"/>
     </solverVarMap>
   </hwResources>
-  <hwResources name="Channel 5 Result Register0" URI="http://resources/4.0.12/app/VADC_GROUP_CONFIG/3/rarray_hwres_vadc_group_config_result_registers#0" resourceGroupUri="resources/48.0.0/peripheral/vadc/0/group/3/result_adv/0" solverVariable="true" mResGrpUri="peripheral/vadc/sv0/group/sv1/sv2/0">
-    <downwardMapList xsi:type="ResourceModel:ResourceGroup" href="../../../HW_RESOURCES/vadc/vadc_0.dd#//@provided.225"/>
+  <hwResources name="Channel -1 Result Register0" URI="http://resources/4.0.12/app/VADC_GROUP_CONFIG/3/rarray_hwres_vadc_group_config_result_registers#0" resourceGroupUri="" required="false" solverVariable="true" mResGrpUri="peripheral/vadc/sv0/group/sv1/sv2/0">
     <solverVarMap index="2">
       <value variableName="sv0" solverValue="0"/>
     </solverVarMap>
@@ -359,7 +358,7 @@
       <value variableName="sv5" solverValue=""/>
     </solverVarMap>
   </hwResources>
-  <hwResources name="Channel 4 Result Register4" URI="http://resources/4.0.12/app/VADC_GROUP_CONFIG/3/rarray_hwres_vadc_group_config_result_registers#4" resourceGroupUri="peripheral/vadc/sv0/group/sv1/sv6/4" solverVariable="true" mResGrpUri="peripheral/vadc/sv0/group/sv1/sv6/4">
+  <hwResources name="Channel 4 Result Register4" URI="http://resources/4.0.12/app/VADC_GROUP_CONFIG/3/rarray_hwres_vadc_group_config_result_registers#4" resourceGroupUri="resources/48.0.0/peripheral/vadc/0/group/3/result/4" solverVariable="true" mResGrpUri="peripheral/vadc/sv0/group/sv1/sv6/4">
     <downwardMapList xsi:type="ResourceModel:ResourceGroup" href="../../../HW_RESOURCES/vadc/vadc_0.dd#//@provided.232"/>
     <solverVarMap index="2">
       <value variableName="sv0" solverValue="0"/>
@@ -389,24 +388,43 @@
       <value variableName="sv6" solverValue="result"/>
     </solverVarMap>
   </hwResources>
-  <hwResources name="Channel -1 Result Register5" URI="http://resources/4.0.12/app/VADC_GROUP_CONFIG/3/rarray_hwres_vadc_group_config_result_registers#5" resourceGroupUri="" required="false" solverVariable="true" mResGrpUri="peripheral/vadc/sv0/group/sv1/sv7/5">
+  <hwResources name="Channel 5 Result Register5" URI="http://resources/4.0.12/app/VADC_GROUP_CONFIG/3/rarray_hwres_vadc_group_config_result_registers#5" resourceGroupUri="resources/48.0.0/peripheral/vadc/0/group/3/result/5" solverVariable="true" mResGrpUri="peripheral/vadc/sv0/group/sv1/sv7/5">
+    <downwardMapList xsi:type="ResourceModel:ResourceGroup" href="../../../HW_RESOURCES/vadc/vadc_0.dd#//@provided.234"/>
     <solverVarMap index="2">
-      <value variableName="sv0" solverValue=""/>
+      <value variableName="sv0" solverValue="0"/>
     </solverVarMap>
     <solverVarMap index="4">
-      <value variableName="sv1" solverValue=""/>
+      <value variableName="sv1" solverValue="3"/>
     </solverVarMap>
     <solverVarMap index="5">
-      <value variableName="sv7" solverValue=""/>
+      <value variableName="sv7" solverValue="result"/>
     </solverVarMap>
     <solverVarMap index="2">
-      <value variableName="sv0" solverValue=""/>
+      <value variableName="sv0" solverValue="0"/>
     </solverVarMap>
     <solverVarMap index="4">
-      <value variableName="sv1" solverValue=""/>
+      <value variableName="sv1" solverValue="3"/>
     </solverVarMap>
     <solverVarMap index="5">
-      <value variableName="sv7" solverValue=""/>
+      <value variableName="sv7" solverValue="result"/>
+    </solverVarMap>
+    <solverVarMap index="2">
+      <value variableName="sv0" solverValue="0"/>
+    </solverVarMap>
+    <solverVarMap index="4">
+      <value variableName="sv1" solverValue="3"/>
+    </solverVarMap>
+    <solverVarMap index="5">
+      <value variableName="sv7" solverValue="result"/>
+    </solverVarMap>
+    <solverVarMap index="2">
+      <value variableName="sv0" solverValue="0"/>
+    </solverVarMap>
+    <solverVarMap index="4">
+      <value variableName="sv1" solverValue="3"/>
+    </solverVarMap>
+    <solverVarMap index="5">
+      <value variableName="sv7" solverValue="result"/>
     </solverVarMap>
   </hwResources>
   <hwResources name="Channel -1 Result Register6" URI="http://resources/4.0.12/app/VADC_GROUP_CONFIG/3/rarray_hwres_vadc_group_config_result_registers#6" resourceGroupUri="" required="false" solverVariable="true" mResGrpUri="peripheral/vadc/sv0/group/sv1/sv8/6">

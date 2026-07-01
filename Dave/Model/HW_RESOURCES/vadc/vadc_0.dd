@@ -3225,7 +3225,6 @@
     <enumValues xsi:type="ResourceModel:RegEnumValue" value="#11" description="Use global class 1"/>
   </provided>
   <provided xsi:type="ResourceModel:ResourceGroup" name="0" URI="http://resources/48.0.0/peripheral/vadc/0/group/3/result_adv/0">
-    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/VADC_GROUP_CONFIG/v4_0_12/VADC_GROUP_CONFIG_3.app#//@hwResources.13"/>
     <resourcesList name="gbfl_bfa" requiredResourceUri="http://resources/48.0.0/peripheral/vadc/0/g3_bfl/bfa0"/>
     <resourcesList name="gbfl_bfi" requiredResourceUri="http://resources/48.0.0/peripheral/vadc/0/g3_bfl/bfi0"/>
     <resourcesList name="gbfl_bfl" requiredResourceUri="http://resources/48.0.0/peripheral/vadc/0/g3_bfl/bfl0"/>
@@ -3348,6 +3347,24 @@
     <resourcesList name="rev" requiredResourceUri="http://resources/48.0.0/peripheral/vadc/0/group3_result4_rev"/>
   </provided>
   <provided xsi:type="ResourceModel:BitField" name="REV4NP" URI="http://resources/48.0.0/peripheral/vadc/0/g3_revnp0/rev4np" value="0x00000000" toolTipHelpDescription="Service Request Node Pointer Result Event i" defaultValue="0x00000000" startPos="16" stopPos="19" accessPermission="rw" maxValue="15" minValue="0">
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0000" description="Select service request line 0 of group x"/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0011" description="Select service request line 3 of group x"/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0100" description="Select shared service request line 0"/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0111" description="Select shared service request line 3"/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="5" URI="http://resources/48.0.0/peripheral/vadc/0/group/3/result/5">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/VADC_GROUP_CONFIG/v4_0_12/VADC_GROUP_CONFIG_3.app#//@hwResources.18"/>
+    <resourcesList name="grcr" requiredResourceUri="http://resources/48.0.0/peripheral/vadc/0/g3_rcr5"/>
+    <resourcesList name="grefclr_rev" requiredResourceUri="http://resources/48.0.0/peripheral/vadc/0/g3_refclr/rev5"/>
+    <resourcesList name="greflag_rev" requiredResourceUri="http://resources/48.0.0/peripheral/vadc/0/g3_reflag/rev5"/>
+    <resourcesList name="gres" requiredResourceUri="http://resources/48.0.0/peripheral/vadc/0/g3_res5"/>
+    <resourcesList name="gresd" requiredResourceUri="http://resources/48.0.0/peripheral/vadc/0/g3_resd5"/>
+    <resourcesList name="grevnp_revnp" requiredResourceUri="http://resources/48.0.0/peripheral/vadc/0/g3_revnp0/rev5np"/>
+    <resourcesList name="gvfr_vf" requiredResourceUri="http://resources/48.0.0/peripheral/vadc/0/g3_vfr/vf5"/>
+    <resourcesList name="res_sel" requiredResourceUri="http://resources/48.0.0/peripheral/vadc/0/group3_result5_res_sel"/>
+    <resourcesList name="rev" requiredResourceUri="http://resources/48.0.0/peripheral/vadc/0/group3_result5_rev"/>
+  </provided>
+  <provided xsi:type="ResourceModel:BitField" name="REV5NP" URI="http://resources/48.0.0/peripheral/vadc/0/g3_revnp0/rev5np" value="0x00000000" toolTipHelpDescription="Service Request Node Pointer Result Event i" defaultValue="0x00000000" startPos="20" stopPos="23" accessPermission="rw" maxValue="15" minValue="0">
     <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0000" description="Select service request line 0 of group x"/>
     <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0011" description="Select service request line 3 of group x"/>
     <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0100" description="Select shared service request line 0"/>

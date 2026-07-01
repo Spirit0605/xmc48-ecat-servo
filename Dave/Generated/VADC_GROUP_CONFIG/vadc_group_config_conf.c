@@ -915,7 +915,7 @@ static const XMC_VADC_CHANNEL_CONFIG_t  VADC3_channel_5_ch_config =
   .event_gen_criteria         = (uint32_t) XMC_VADC_CHANNEL_EVGEN_NEVER,
   .sync_conversion            = (uint32_t) false,                            /* Sync feature disabled*/
   .alternate_reference        = (uint32_t) XMC_VADC_CHANNEL_REF_INTREF,
-  .result_reg_number          = (uint32_t) 0,                           /* GxRES[{result_reg_num}] selected */
+  .result_reg_number          = (uint32_t) 5,                           /* GxRES[{result_reg_num}] selected */
   .use_global_result          = (uint32_t) 0,
   .result_alignment           = (uint32_t) XMC_VADC_RESULT_ALIGN_LEFT,   /* Result alignment - Left Aligned*/
   .broken_wire_detect_channel = (uint32_t) XMC_VADC_CHANNEL_BWDCH_VAGND, /* No Broken wire mode select*/
@@ -965,8 +965,8 @@ static const VADC_GROUP_CONFIG_CHANNEL_t VADC3_channel_config[] =
 };
 /*********************************************************************************************************************/
 
-/* Channel_5 Result configuration structure*/
-static const XMC_VADC_RESULT_CONFIG_t VADC3_result0_config =
+/* Channel_4 Result configuration structure*/
+static const XMC_VADC_RESULT_CONFIG_t VADC3_result4_config =
 {
   .data_reduction_control  = (uint32_t) 0,
   .post_processing_mode    = (uint32_t) XMC_VADC_DMM_REDUCTION_MODE,
@@ -976,8 +976,8 @@ static const XMC_VADC_RESULT_CONFIG_t VADC3_result0_config =
 };
 
 
-/* Channel_4 Result configuration structure*/
-static const XMC_VADC_RESULT_CONFIG_t VADC3_result4_config =
+/* Channel_5 Result configuration structure*/
+static const XMC_VADC_RESULT_CONFIG_t VADC3_result5_config =
 {
   .data_reduction_control  = (uint32_t) 0,
   .post_processing_mode    = (uint32_t) XMC_VADC_DMM_REDUCTION_MODE,
@@ -1001,12 +1001,12 @@ static const XMC_VADC_RESULT_CONFIG_t VADC3_result7_config =
 static const VADC_GROUP_CONFIG_RESULT_REGISTER_t VADC3_result_config[] =
 {
   {
-    .res_reg_num = (uint8_t) 0,
-    .res_handle = &VADC3_result0_config
-  },
-  {
     .res_reg_num = (uint8_t) 4,
     .res_handle = &VADC3_result4_config
+  },
+  {
+    .res_reg_num = (uint8_t) 5,
+    .res_handle = &VADC3_result5_config
   },
   {
     .res_reg_num = (uint8_t) 7,
