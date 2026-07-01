@@ -6031,12 +6031,12 @@
       <properties key="uri" value="http://resources/4.0.12/app/VADC_GROUP_CONFIG/3/vs_group_vadc_ch3_gch"/>
       <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.2" lineStyle="UNSPECIFIED" width="20" height="10" x="-20" y="290"/>
     </anchors>
-    <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.26/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
+    <anchors xsi:type="pi:BoxRelativeAnchor" visible="true" active="true" referencedGraphicsAlgorithm="//@children.26/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
       <properties key="SignalName" value="ch4_input"/>
       <properties key="uri" value="http://resources/4.0.12/app/VADC_GROUP_CONFIG/3/vs_group_vadc_ch4_gch"/>
       <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.2" lineStyle="UNSPECIFIED" width="20" height="10" x="-20" y="310"/>
     </anchors>
-    <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.26/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
+    <anchors xsi:type="pi:BoxRelativeAnchor" visible="true" active="true" referencedGraphicsAlgorithm="//@children.26/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
       <properties key="SignalName" value="ch5_input"/>
       <properties key="uri" value="http://resources/4.0.12/app/VADC_GROUP_CONFIG/3/vs_group_vadc_ch5_gch"/>
       <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.2" lineStyle="UNSPECIFIED" width="20" height="10" x="-20" y="330"/>
@@ -6452,18 +6452,18 @@
       <properties key="uri" value="http://resources/4.0.12/app/VADC_GROUP_CONFIG/3/vs_group_vadc_ch4_gch"/>
       <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="20" height="10" x="-20" y="290"/>
     </children>
-    <children>
+    <children visible="true">
       <properties key="uri" value="http://resources/4.0.12/app/VADC_GROUP_CONFIG/3/vs_group_vadc_ch4_gch"/>
-      <graphicsAlgorithm xsi:type="al:Text" lineStyle="UNSPECIFIED" width="116" height="20" x="25" y="305" value="ch4_input"/>
+      <graphicsAlgorithm xsi:type="al:Text" foreground="//@colors.2" lineStyle="UNSPECIFIED" width="116" height="20" x="25" y="305" style="//@styles.0/@styles.2" value="ch4_input"/>
     </children>
     <children visible="true" active="true">
       <properties key="SignalName" value="ch5_input"/>
       <properties key="uri" value="http://resources/4.0.12/app/VADC_GROUP_CONFIG/3/vs_group_vadc_ch5_gch"/>
       <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="20" height="10" x="-20" y="310"/>
     </children>
-    <children>
+    <children visible="true">
       <properties key="uri" value="http://resources/4.0.12/app/VADC_GROUP_CONFIG/3/vs_group_vadc_ch5_gch"/>
-      <graphicsAlgorithm xsi:type="al:Text" lineStyle="UNSPECIFIED" width="116" height="20" x="25" y="325" value="ch5_input"/>
+      <graphicsAlgorithm xsi:type="al:Text" foreground="//@colors.2" lineStyle="UNSPECIFIED" width="116" height="20" x="25" y="325" style="//@styles.0/@styles.2" value="ch5_input"/>
     </children>
     <children visible="true" active="true">
       <properties key="SignalName" value="ch6_input"/>

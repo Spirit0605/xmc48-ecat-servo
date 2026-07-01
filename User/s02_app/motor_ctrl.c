@@ -607,8 +607,8 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 	}
 }
 stc_TorqueSensor_t TorqueSensor;
-#define TORQUE_ADC_GROUP     (2U)         // 根据 DAVE 配置确定
-#define TORQUE_ADC_CHANNEL      (2U)        // 根据 DAVE 配置确定
+#define TORQUE_ADC_GROUP     (3U)         // 根据 DAVE 配置确定
+#define TORQUE_ADC_CHANNEL      (4U)        // 根据 DAVE 配置确定
 #define TORQUE_FILTER_ALPHA  0.05f        // 低通滤波系数
 
 void TorqueSensor_Init(void)
@@ -633,7 +633,7 @@ void TorqueSensor_Read(void)
     float voltage;
     float torque_raw;
     static float torque_filtered = 0.0f;
-    Adc_i16RsltOfAdc[TORQUE_ADC_GROUP][TORQUE_ADC_CHANNEL] = XMC_VADC_GROUP_GetResult(ADC_M0_GRP_W,2);
+    Adc_i16RsltOfAdc[TORQUE_ADC_GROUP][TORQUE_ADC_CHANNEL] = XMC_VADC_GROUP_GetResult(VADC3_GROUP_PTR,4);
     /* 读取 ADCAdc_i16RsltOfAdc 结果寄存器（DAVE 生成的宏） */
     raw = Adc_i16RsltOfAdc[TORQUE_ADC_GROUP][TORQUE_ADC_CHANNEL];
     //raw = 0;  // 替换为实际 ADC 读取
