@@ -57,20 +57,39 @@ stc_posSet_t Motor0_stcPosSet;
 
 
 //读取bit_num bit多圈角度，输出22bit机械角度
+static int32_t s_i32MultiRoundLastValue = 0;
+static uint8_t s_u8MultiRoundInited = 0;
+
+void Read_MultiRound_Angle_Reset(void)
+{
+    s_i32MultiRoundLastValue = 0;
+    s_u8MultiRoundInited = 0;
+}
+
 int32_t Read_MultiRound_Angle(int32_t value,int32_t *pos_round)
-{   int32_t mult_round_angle ;
-    static int32_t last_value ;//上次调用该函数时读到的角度
+{
+    int32_t mult_round_angle;
 
-    if(value> Q_ROUND - ROUND_THRESHOLD && last_value<ROUND_THRESHOLD)         //两个周期间隔角度跳变判断累减一圈（下溢）
-    *pos_round-=1;
-    else if(value<ROUND_THRESHOLD && last_value>Q_ROUND - ROUND_THRESHOLD)   //跳变判断累加一圈，（上溢）
-    *pos_round+=1;
+    if(s_u8MultiRoundInited == 0)
+    {
+        s_i32MultiRoundLastValue = value;
+        s_u8MultiRoundInited = 1;
+        return value + Q19(*pos_round);
+    }
 
-    mult_round_angle = value + Q19(*pos_round); //多圈角度=单圈角度+圈数*每圈bit数
+    if(value > Q_ROUND - ROUND_THRESHOLD && s_i32MultiRoundLastValue < ROUND_THRESHOLD)
+    {
+        *pos_round -= 1;
+    }
+    else if(value < ROUND_THRESHOLD && s_i32MultiRoundLastValue > Q_ROUND - ROUND_THRESHOLD)
+    {
+        *pos_round += 1;
+    }
 
-    last_value = value ; //更新上次角度值
+    mult_round_angle = value + Q19(*pos_round);
+    s_i32MultiRoundLastValue = value;
 
-    return mult_round_angle ;//* Qn_Qm(1,0,22 - 19); //将value转换为Q22格式，方便后续位置环计算
+    return mult_round_angle;
 }
 
 

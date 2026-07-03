@@ -174,6 +174,8 @@ int main(void) // XMC4800-2048
   
   PWM_M0_TimerInit();
   Motor0_InitPar();
+  AngleSensorMU200_Init();
+  AngleSensorMU128_Init();
   
   INTERRUPT_Enable(&INTERRUPT_M0_Ctrl); //enable PWM interrupt
   #if(MOTOR0_TRAP_EN == TRUE)
@@ -204,10 +206,6 @@ int main(void) // XMC4800-2048
   PWM_M0_TimerStart(); // start CCU8 PWM timer slice
   /* Placeholder for user application code. The while loop below can be replaced with user application code. */
   //MU150_WriteCommd_Act
-  
-  AngleSensorMU200_Init();
-  AngleSensorMU128_Init();
-  
   
 #if(uCPROBE_GUI_OSCILLOSCOPE == TRUE)
   ProbeScope_Init(ui_M0_i32CurrentCarryFreq);

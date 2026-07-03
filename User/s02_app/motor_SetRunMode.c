@@ -32,8 +32,29 @@ int32_t Set_Id = 0,Set_Iq = 0;//Q8格式1A为256
 
 int32_t Set_Spd = 0;//RPM
 
+static uint8_t Motor0_u8PosModeTargetValid = 0;
+static uint8_t Motor0_u8PosModeEnabledLast = 0;
+
 float Set_MechPos = 0;//Q19格式一圈为2^19 = 524288
 
+static void Motor0_ResetPositionPidState(void)
+{
+  Motor0_stcPidQ15_PosReg.i32_Pout = 0;
+  Motor0_stcPidQ15_PosReg.i32_Iout = 0;
+  Motor0_stcPidQ15_PosReg.i32_Out = 0;
+  Motor0_stcPidQ15_PosReg.i32_OutPre = 0;
+  Motor0_stcPidQ15_PosReg.i32QN_Iout = 0;
+  Motor0_stcRunPar.i32CmdSpdRpm = 0;
+}
+
+void Motor_ResetPositionModeState(void)
+{
+  Motor0_u8PosModeTargetValid = 0;
+  Motor0_u8PosModeEnabledLast = 0;
+  Motor0_stcPosSet.i32PosCtrlEn = 0;
+  Motor0_stcPosSet.i32PosAngleTargetValue = 0;
+  Motor0_ResetPositionPidState();
+}
 /******************************************************************************/
 /* Global variable definitions (declared in header file with ('extern')       */
 /* definitions                                                                */
@@ -83,6 +104,12 @@ void Motor0_SetCtrlMode()
 //     ||(LocalAxes[0].i16State != STATE_OPERATION_ENABLED))
     Set_CtrlMode = NONE_MODE;
   
+  if(Set_CtrlMode != FOC_POS)
+  {
+    Motor0_stcPosSet.i32PosCtrlEn = 0;
+    Motor0_u8PosModeEnabledLast = 0;
+  }
+
   if(Set_CtrlMode != NONE_MODE )
   {	
     if(Motor0_stcRunPar.u8Status == MOTOR_STOP)
@@ -149,12 +176,26 @@ void Motor0_SetCtrlMode()
 
       break;
     case FOC_POS:
-      Motor0_stcStartup.u8IpdDoingFlag = 0; //开电流环
-      Motor0_stcRunPar.u8CloseLoopFlag = 1; //电角度取自传感器
-      Motor0_stcRunPar.u8SpeedPiEn = 1;     //开速度环
-      Motor0_stcPosSet.i32PosCtrlEn = 1;//位置环开
+      Motor0_stcStartup.u8IpdDoingFlag = 0;
+      Motor0_stcRunPar.u8CloseLoopFlag = 1;
+      Motor0_stcRunPar.u8SpeedPiEn = 1;
 
-      Motor0_stcPosSet.i32PosAngleTargetValue = Q19(Set_MechPos);//机械位置目标值=设定值*机械位置基准即20Khz/2pi(约等于Q22(1) )*Set_MechPos
+      if(Motor0_u8PosModeEnabledLast == 0)
+      {
+        Motor0_ResetPositionPidState();
+        if(Motor0_u8PosModeTargetValid == 0)
+        {
+          Motor0_stcPosSet.i32PosAngleTargetValue = Motor0_stcAngleSensor.i32MechAngleValue;
+        }
+      }
+
+      if(Motor0_u8PosModeTargetValid != 0)
+      {
+        Motor0_stcPosSet.i32PosAngleTargetValue = Q19(Set_MechPos);
+      }
+
+      Motor0_stcPosSet.i32PosCtrlEn = 1;
+      Motor0_u8PosModeEnabledLast = 1;
 
       break;
     default:
@@ -300,7 +341,8 @@ void Motor_SetPpTarget(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_
 {
   Set_CtrlMode = FOC_POS;
   Motor0_stcRunPar.u8ChangeSpeedEn = 1;
-  Set_MechPos =  (float)(TargetPosition)/524288.0f;//Q19转float，即0~1为0~2pi或0~360的物理位置
+  Set_MechPos =  (float)(TargetPosition)/524288.0f;
+  Motor0_u8PosModeTargetValid = 1;//Q19转float，即0~1为0~2pi或0~360的物理位置
 
   // 下面三项要按你底层 position_set / speed_set 的真实变量名替换
   // 目标：让位置环输出速度时，受 6081/6083/6084 限制
@@ -586,6 +628,7 @@ void Motor_SetPpTarget0(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
   Set_CtrlMode = FOC_POS;
   Motor0_stcRunPar.u8ChangeSpeedEn = 1;
   Set_MechPos = (float)TargetPosition / 524288.0f;
+  Motor0_u8PosModeTargetValid = 1;
 
   if(new_plan)
   {
@@ -634,6 +677,7 @@ void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
     (Motor0_stcPpPlan1.profile_dec != dec);
 
   Set_CtrlMode = FOC_POS;
+  Motor0_u8PosModeTargetValid = 1;
   Set_Spd = 0;
   Motor0_stcRunPar.u8ChangeSpeedEn = 0;
   Motor0_stcRunPar.i32Q22_TargetWmIncTs = Q22(((float)acc / 60.0f) / 1000.0f);
@@ -661,6 +705,7 @@ void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
   {
     Motor0_stcPpPlan1.plan_speed_rpm = 0.0f;
     Set_MechPos = (float)TargetPosition / 524288.0f;
+    Motor0_u8PosModeTargetValid = 1;
     Motor_PpApplySpeedLimit(0);
     return;
   }
@@ -695,7 +740,8 @@ void Motor_SetPtTarget(int32_t TargetTorque)
 void Motor_SetCspTarget(int32_t TargetPosition)
 {
   Set_CtrlMode = FOC_POS;
-  Set_MechPos =  (float)(TargetPosition)/524288.0f;//Q19转float，即0~1为0~2pi或0~360的物理位置
+  Set_MechPos =  (float)(TargetPosition)/524288.0f;
+  Motor0_u8PosModeTargetValid = 1;//Q19转float，即0~1为0~2pi或0~360的物理位置
 }
 void Motor_SetCsvTarget(int32_t TargetVelocity)
 {

@@ -67,6 +67,7 @@ extern RUN_MOTOR_TYPE_ENUM Set_RunMode;
 extern void Motor0_SetCtrlMode(void);
 
 extern void Motor0_SetRunMode(void);
+extern void Motor_ResetPositionModeState(void);
 
 //ethercat_mode_of_operation(0x6060):pp/vl/pv/tq/./hm/./csp/csv/cst
 void Motor_SetPpTarget(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_t acc, uint32_t dec);

@@ -45,6 +45,7 @@ extern stc_posSet_t Motor0_stcPosSet;
 /* Global function prototypes ('extern', definition in C source)             */
 /*****************************************************************************/
 extern int32_t Read_MultiRound_Angle(int32_t value,int32_t *pos_round);
+extern void Read_MultiRound_Angle_Reset(void);
 
 extern void Motor0_PosSetCmd(void);
 

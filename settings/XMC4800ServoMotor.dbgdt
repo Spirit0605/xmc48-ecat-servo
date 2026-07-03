@@ -1004,7 +1004,7 @@
                     <item>sVendorDeviceInfo</item>
                     <item>BK</item>
                     <item>Adc_i16RsltOfAdc</item>
-                    <item></item>
+                    <item />
                 </expressions>
                 <col-names>
                     <item>Expression</item>

@@ -24,6 +24,8 @@
 #include "h02_app\Motor_startup.h"
 #include "h02_app\protect.h"
 #include "h02_app\angle_sensor.h"
+#include "h02_app\position_set.h"
+#include "h02_app\motor_SetRunMode.h"
 
 
 /*****************************************************************************/
@@ -624,6 +626,9 @@ void Motor0_InitPar(void)
 
 	/* pid init */
 	Motor0_PidInit();
+	Motor_ResetPositionModeState();
+	Read_MultiRound_Angle_Reset();
+	Motor0_stcAngleSensor.i32PosRound = 0;
 
 	
 	/* FOC dq voltage and current limit control init */
