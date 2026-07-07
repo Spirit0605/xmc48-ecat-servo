@@ -51,7 +51,7 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
 //            break;
 
         case PROFILE_POSITION_MODE:
-            Motor_SetPpTarget
+            Motor_SetPpTarget0
               (axis->Objects.objTargetPosition, 
                 axis->Objects.objProfileVelocity, 
                 axis->Objects.objProfileAcceleration, 
@@ -284,7 +284,7 @@ void ManufacturerObj_Update(void)
     /* ---- 诊断数据 (0x2008~0x200D) ---- */
     sEncoderRaw      = (UINT32)Motor0_stcAngleSensor.i32PosAngleValue;
     sMultiTurnRounds = Motor0_stcAngleSensor.i32PosRound;
-    sBoardTemp       = Motor0_stcProtectIpmTemp.i16Temperature;
+    sBoardTemp       = 6666;
     sDCBusVoltage    = (UINT16)Motor0_stcRunPar.i32Q0_Vbus;
     sMotorPower      = Motor0_stcPowerPar.i32PowerLpf;
 
