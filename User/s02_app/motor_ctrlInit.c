@@ -292,12 +292,12 @@ void Motor0_PidInit(void)
     Motor0_stcPidQ15_PosReg.i32_Pout = 0;
     Motor0_stcPidQ15_PosReg.i32_Iout = 0;
     Motor0_stcPidQ15_PosReg.i32_Out = 0;
-    Motor0_stcPidQ15_PosReg.i32_OutPre = Motor0_stcRunPar.i32CmdSpdRpm;//0;
+    Motor0_stcPidQ15_PosReg.i32_OutPre = Motor0_stcRunPar.i32CmdSpdRpm >> 8; // Q8→Q0 for PID
     Motor0_stcPidQ15_PosReg.i32QN_Iout = 0;
-    Motor0_stcPidQ15_PosReg.i32_OutMax = ui_M0_i32SpdRpmMax;
-    Motor0_stcPidQ15_PosReg.i32_OutMin = -ui_M0_i32SpdRpmMax;
-    Motor0_stcPidQ15_PosReg.i32_IOutMax = ui_M0_i32SpdRpmMax;
-    Motor0_stcPidQ15_PosReg.i32_IOutMin = -ui_M0_i32SpdRpmMax;
+    Motor0_stcPidQ15_PosReg.i32_OutMax = ui_M0_i32SpdRpmMax >> 8;   // Q8→Q0
+    Motor0_stcPidQ15_PosReg.i32_OutMin = -(ui_M0_i32SpdRpmMax >> 8);
+    Motor0_stcPidQ15_PosReg.i32_IOutMax = ui_M0_i32SpdRpmMax >> 8;
+    Motor0_stcPidQ15_PosReg.i32_IOutMin = -(ui_M0_i32SpdRpmMax >> 8);
     Motor0_stcPidQ15_PosReg.i32_E0 = 0;
     Motor0_stcPidQ15_PosReg.i32_E1 = 0;
     Motor0_stcPidQ15_PosReg.i32_E0Max = 52429;////Q19(0.1) = 52429//误差超过0.1圈时输出最大值

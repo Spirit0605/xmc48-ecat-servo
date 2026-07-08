@@ -44,9 +44,9 @@
 /*****************************************************************************/
 typedef struct
 {
-	int32_t  i32CmdSpdRpm;     // (rpm) user set motor command speed. > 0: CW, < 0: CCW; 0: stop
-	int32_t  u32CmdSpdRpm;     // (rpm) the absolute of i32CmdSpdRpm
-	int32_t  i32TargetSpdRpm;  // (rpm) speed PI reference speed 用于显示值和判断转速指令下发
+	int32_t  i32CmdSpdRpm;     // (rpm Q8) user set motor command speed. > 0: CW, < 0: CCW; 0: stop
+	int32_t  u32CmdSpdRpm;     // (rpm Q8) the absolute of i32CmdSpdRpm
+	int32_t  i32TargetSpdRpm;  // (rpm Q8) speed PI reference speed 用于显示值和判断转速指令下发
 	int32_t  i32Q8_EstimWmHzf; // (hz) estimated motor run speed Q8 hz
 	int32_t  i32SpdRpmLpf;     // (rpm) motor rpm speed lpf for user
 	uint8_t  u8Status;         // motor run status: MOTOR_STOP, MOTOR_RUNNING, MOTOR_INIT, MOTOR_STOPPING
@@ -54,8 +54,8 @@ typedef struct
 	uint32_t u32ErrorType;      // system error type
 	uint32_t u32ErrorTypeBack; // system error type backup
 	int32_t  i32Q8_CmdSpdHz;   // (hz) motor Q8 command speed
-	int32_t  i32CmdSpdRpmMax;  // (rpm) motor max cmd speed
-    int32_t  i32CmdSpdRpmMin;  // (rpm) motor min cmd speed
+	int32_t  i32CmdSpdRpmMax;  // (rpm Q8) motor max cmd speed
+    int32_t  i32CmdSpdRpmMin;  // (rpm Q8) motor min cmd speed
 	int32_t  i32Q8_EstimWmHz;  // (hz) estimated motor real time speed 
 	int32_t  i32Q8_Vbus;        // (v) motor dc link bus, Q8 
 	int32_t  i32Q0_Vbus;        // (v) motor dc link bus, Q0

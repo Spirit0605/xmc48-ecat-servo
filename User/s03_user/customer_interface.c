@@ -34,8 +34,8 @@ float    ui_M0_f32Ke          = 54.5;        // (Vrms/Krpm) inductive voltage be
 /*
  * motor max and min speed
  */
-int32_t  ui_M0_i32SpdRpmMax = 4400;    // (rpm) motor max spd rpm
-int32_t  ui_M0_i32SpdRpmMin = 0;     // (rpm) motor min spd rpm
+int32_t  ui_M0_i32SpdRpmMax = 4400*256;    // (rpm Q8) motor max spd rpm
+int32_t  ui_M0_i32SpdRpmMin = 0;     // (rpm Q8) motor min spd rpm
 /*
  * motor run max current
  */

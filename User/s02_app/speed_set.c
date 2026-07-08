@@ -138,7 +138,7 @@ void Motor0_SpdSetCmd(void)
 	//Motor0_stcSpdSet.i32CmdSpd = Motor0_stcRunPar.i32CmdSpdRpm;
 	Motor0_stcSpdSet.i32CommandNotZeroSpdPre = Motor0_stcRunPar.i32CmdSpdRpm;
 
-	Motor0_stcRunPar.i32Q8_CmdSpdHz = (Motor0_stcRunPar.i32CmdSpdRpm*256)/60; //YQY RPM(Q0)->Hz(带Q8)//环路目标值直接给
+	Motor0_stcRunPar.i32Q8_CmdSpdHz = Motor0_stcRunPar.i32CmdSpdRpm/60; // Q8_RPM/60 = Q8_Hz
 
 
 	Motor0_stcSpdSet.i32CmdSpd = Motor0_stcRunPar.i32CmdSpdRpm;//这个是不是多余的

@@ -172,7 +172,7 @@ void Motor0_SetCtrlMode()
       Motor0_stcRunPar.u8SpeedPiEn = 1;     //开速度环
       Motor0_stcAngleSensor.i32PosCtrlEn = 0;//位置环禁止
 
-      Motor0_stcRunPar.i32CmdSpdRpm = Set_Spd;
+      Motor0_stcRunPar.i32CmdSpdRpm = Set_Spd << 8; // Q0→Q8 rpm
 
       break;
     case FOC_POS:
@@ -348,9 +348,9 @@ void Motor_SetPpTarget(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_
   // 目标：让位置环输出速度时，受 6081/6083/6084 限制
 
   // 2.1 位置模式最大轮廓速度（rpm）设置
-  Motor0_stcRunPar.i32CmdSpdRpmMax = ProfileVelocity ;
-  Motor0_stcPidQ15_PosReg.i32_OutMax = ui_M0_i32SpdRpmMax;
-  Motor0_stcPidQ15_PosReg.i32_OutMin = -ui_M0_i32SpdRpmMax;
+  Motor0_stcRunPar.i32CmdSpdRpmMax = ProfileVelocity << 8; // Q0→Q8
+  Motor0_stcPidQ15_PosReg.i32_OutMax = ProfileVelocity;    // PID 保持 Q0
+  Motor0_stcPidQ15_PosReg.i32_OutMin = -ProfileVelocity;
 
   // 2.2 加速度（rpm/s -> r/s²）
        // rpm/s -> Hz/s(rps/s)
@@ -474,8 +474,8 @@ static float Motor_PpCalcPeakSpeedRpm(int32_t distance_q19, int32_t profile_limi
 
 static void Motor_PpApplySpeedLimit(int32_t speed_limit_rpm)
 {
-  Motor0_stcRunPar.i32CmdSpdRpmMax = speed_limit_rpm;
-  Motor0_stcPidQ15_PosReg.i32_OutMax = speed_limit_rpm;
+  Motor0_stcRunPar.i32CmdSpdRpmMax = speed_limit_rpm << 8; // Q0→Q8
+  Motor0_stcPidQ15_PosReg.i32_OutMax = speed_limit_rpm;     // PID 保持 Q0
   Motor0_stcPidQ15_PosReg.i32_OutMin = -speed_limit_rpm;
   Motor0_stcPidQ15_PosReg.i32_IOutMax = speed_limit_rpm;
   Motor0_stcPidQ15_PosReg.i32_IOutMin = -speed_limit_rpm;

@@ -73,7 +73,7 @@ void Motor_PowerSpdLimt(int32_t MotorPower, int32_t MotorSpdRpm, int32_t MotorCm
 		else
 		{
 			// 速度下降模式：用功率差驱动 PI，获得目标速度限制
-			pstc->stcPiPower.i32_OutMax = abs(MotorCmdSpdRpm);
+			pstc->stcPiPower.i32_OutMax = abs(MotorCmdSpdRpm); // MotorCmdSpdRpm is Q0 from caller
 			Pid_Inc(pstc->i32PowerRefMaxW - MotorPower, &pstc->stcPiPower, 15);
 			// 状态量判断，用于防止抖动：
 			if(pstc->stcPiPower.i32_E0 > 0) 

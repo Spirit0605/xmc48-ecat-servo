@@ -248,10 +248,10 @@ void Motor0_SpdReg1ms(void)
 	{
 		/* 1）调用功率/速度限制模块，输出组织目标限速结构 */
 		Motor_PowerSpdLimt(Motor0_stcPowerPar.i32PowerLpf,
-					 Motor0_stcRunPar.i32SpdRpmLpf,
-					 Motor0_stcRunPar.i32CmdSpdRpm,
-					 CV0_stcLimit.i32Q8_IqMax,
-					 &Motor0_stcPowerSpdLimit);
+				 Motor0_stcRunPar.i32SpdRpmLpf,
+				 Motor0_stcRunPar.i32CmdSpdRpm >> 8, // Q8→Q0 for power limit
+				 CV0_stcLimit.i32Q8_IqMax,
+				 &Motor0_stcPowerSpdLimit);
 
 		/* 2）判断限速模块是否生效：
 		   - 0: 不限速或仅电流下降模式（可按命令斜坡跟随）
@@ -465,8 +465,8 @@ __RAM_FUNC void Motor0_PosReg(void)
 
 			Pid_Pos(TempPosError, &Motor0_stcPidQ15_PosReg, 15);
 
-			// Motor0_stcRunPar.i32Q8_CmdSpdHz = -Motor0_stcPidQ15_PosReg.i32_Out;//电机侧编码器方向与末端编码器方向相反环路极性要反一下
-			Motor0_stcRunPar.i32CmdSpdRpm = Motor0_stcPidQ15_PosReg.i32_Out;//HZ(Q8)换算rpm(Q0)
+			// Motor0_stcRunPar.i32Q8_CmdSpdHz = -Motor0_stcPidQ15_PosReg.i32_Out;
+			Motor0_stcRunPar.i32CmdSpdRpm = Motor0_stcPidQ15_PosReg.i32_Out << 8;// PID Q0→i32CmdSpdRpm Q8
 		}
 	}
 }
