@@ -1196,7 +1196,7 @@ UINT16 StartInputHandler(void)
             }
             else
             {
-                Sync0WdValue = (UINT16)(Sync0Cycle*2)/10;
+                Sync0WdValue = (UINT16)(Sync0Cycle*5)/10;
             }
         }
 
