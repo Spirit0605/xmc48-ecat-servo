@@ -15,7 +15,7 @@
 		</Groups>
 		<Devices>
 			<Device Physics="YY">
-				<Type ProductCode="#x00000000" RevisionNo="#x26052200">UNIONT_Cia402</Type>
+				<Type ProductCode="#x00000000" RevisionNo="#x26071300">UNIONT_Cia402</Type>
 				<Name>UNIONT_Cia402</Name>
 				<Info>
 					<StateMachine>
@@ -1681,7 +1681,7 @@
 								<Type>STRING(4)</Type>
 								<BitSize>32</BitSize>
 								<Info>
-									<DefaultData>352E3131</DefaultData>
+									<DefaultData>372E3133</DefaultData>
 								</Info>
 								<Flags>
 									<Access>ro</Access>
@@ -1714,7 +1714,7 @@
 									<SubItem>
 										<Name>Revision Number</Name>
 										<Info>
-											<DefaultData>00220526</DefaultData>
+											<DefaultData>00130726</DefaultData>
 										</Info>
 									</SubItem>
 									<SubItem>
@@ -1803,7 +1803,7 @@
 									<SubItem>
 										<Name>Firmware version 1</Name>
 										<Info>
-											<DefaultData>307832363035323230300000</DefaultData>
+											<DefaultData>307832363037313330300000</DefaultData>
 										</Info>
 									</SubItem>
 									<SubItem>
@@ -2068,6 +2068,20 @@
 							<Object>
 								<Index>#x2023</Index>
 								<Name>Speed Hz</Name>
+								<Type>DINT</Type>
+								<BitSize>32</BitSize>
+								<Info>
+									<DefaultData>00000000</DefaultData>
+								</Info>
+								<Flags>
+									<Access>ro</Access>
+									<Category>o</Category>
+									<PdoMapping>t</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
+								<Index>#x2024</Index>
+								<Name>Position Loop Out RPM</Name>
 								<Type>DINT</Type>
 								<BitSize>32</BitSize>
 								<Info>

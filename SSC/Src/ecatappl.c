@@ -153,8 +153,10 @@ V4.00 APPL 6: The main function was split in MainInit and MainLoop
 /*ECATCHANGE_END(V5.13) CIA402 3*/
 #include "cia402appl.h"
 
-#include "eeprom.h"
-#undef SET_EEPROM_PTR
+#include "eeprom.h"
+
+#undef SET_EEPROM_PTR
+
 #define SET_EEPROM_PTR pEEPROM = aEepromData;
 
 
@@ -597,7 +599,10 @@ void PDI_Isr(void)
 
 void Sync0_Isr(void)
 {
-     Sync0WdCounter = 0;
+    /* QXZ.030079: 临界区保护，防止定时器中断DC_CheckWatchdog()并发访问Sync0WdCounter */
+    __disable_irq();
+    Sync0WdCounter = 0;
+    __enable_irq();
 
     if(bDcSyncActive)
     {

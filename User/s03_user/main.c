@@ -147,7 +147,7 @@ static void FirmwareUpdate_ResetToBootloader(void)
  * code.
  */ 
 
-int main(void) // XMC4800-2048   
+  int main(void) // XMC4800-2048   
 {
   DAVE_STATUS_t status;
 
@@ -176,7 +176,7 @@ int main(void) // XMC4800-2048
   Motor0_InitPar();
   AngleSensorMU200_Init();
   AngleSensorMU128_Init();
-  
+  	TorqueSensor_Init();
   INTERRUPT_Enable(&INTERRUPT_M0_Ctrl); //enable PWM interrupt
   #if(MOTOR0_TRAP_EN == TRUE)
   	INTERRUPT_Enable(&INTERRUPT_M0_Trap); //enable Trap interrupt
@@ -275,7 +275,7 @@ int main(void) // XMC4800-2048
 			/* user 100ms cycle event end */
 		}
 	}
-	TorqueSensor_Init();
+
 	/* uart communication */
 	//Uart_Communicate();
 	

@@ -1,4 +1,4 @@
-/*
+﻿/*
 * This source file is part of the EtherCAT Slave Stack Code licensed by Beckhoff Automation GmbH & Co KG, 33415 Verl, Germany.
 * The corresponding license agreement applies. This hint shall not be removed.
 * https://www.beckhoff.com/media/downloads/slave-stack-code/ethercat_ssc_license.pdf
@@ -904,7 +904,7 @@ PRODUCT_CODE: Object 0x1018 SI2 (EtherCAT product code) */
 /** 
 REVISION_NUMBER: Object 0x1018 SI3 (EtherCAT product revision number) */
 #ifndef REVISION_NUMBER
-#define REVISION_NUMBER                           0x26070700
+#define REVISION_NUMBER                           0x26071300
 #endif
 
 /** 
@@ -946,7 +946,7 @@ DEVICE_HW_VERSION_LEN: Length of 'DEVICE_HW_VERSION' without '\0' */
 /** 
 DEVICE_SW_VERSION: Software version of the slave device (Object 0x100A) */
 #ifndef DEVICE_SW_VERSION
-#define DEVICE_SW_VERSION                         "7.08"
+#define DEVICE_SW_VERSION                         "7.13"
 #endif
 
 /** 

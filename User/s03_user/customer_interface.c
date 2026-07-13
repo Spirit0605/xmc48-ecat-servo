@@ -115,8 +115,8 @@ float ui_M0_f32qKp           = 0.9/4;//0.9/2;//0.3f;    // q PI Kp
 #elif (MOTOR_TYPE == 2)
 	float ui_M0_f32spdKi         = 0.0005;//0.016;//0.00025f*8;  // spd PI ki
 	float ui_M0_f32spdKp         = 0.4;//0.72;//0.06f*4;    // spd PI Kp
-	float ui_M0_f32spdKi_start   = 0.00005;   // spd Ki when motor in startup process
-	float ui_M0_f32spdKp_start   = 0.1;     // spd Kp when motor in startup process
+	float ui_M0_f32spdKi_start   = 0.0005;   // spd Ki when motor in startup process
+	float ui_M0_f32spdKp_start   = 0.8;     // spd Kp when motor in startup process
 #endif
 
 int32_t ui_M0_i32Q8SpdLow    = Q8(7.5f);    // speed threshold 1,when 7.5hz(450rpm), Q8 Hz_of_machanic_spd
@@ -131,7 +131,7 @@ int32_t ui_M0_i32PosPISwitchPoint  = 20000;//if current angle - set angle> the v
 
 int32_t ui_M0_i32PosPISwitchPoint2 = 1000;//if current angle - set angle< the value will use ui_M1_f32PosKi2,Kp=0
 
-float ui_M0_f32PosKi         = 0.00;//3125;//0.00025f*8;  // position loop PI ki
+float ui_M0_f32PosKi         = 0.003;//3125;//0.00025f*8;  // position loop PI ki
 float ui_M0_f32PosKp         = 0.146073;//0.06f*4;    // position loop PI Kp
 
 float ui_M0_f32PosKi2         = 0.000031;//0.00025f*8;  // position loop PI ki

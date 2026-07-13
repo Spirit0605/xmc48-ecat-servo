@@ -305,6 +305,18 @@ UNION402_PROTO INT32 sSpeedHz
 #endif
 ;
 
+/* QXZ.030079: 0x2024 位置环输出转速(rpm)，PDO可映射 */
+#ifdef _CiA402_
+OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x2024[] = {
+   {DEFTYPE_INTEGER32, 32, ACCESS_READ}};
+OBJCONST UCHAR OBJMEM aName0x2024[] = "Position Loop Out RPM\000\377";
+#endif
+UNION402_PROTO INT32 sPosOutRpm
+#ifdef _CiA402_
+= 0
+#endif
+;
+
 /******************************************************************************/
 /* 0x2030~0x2039: PID Monitor Objects (RO, reads live PI registers)          */
 /******************************************************************************/

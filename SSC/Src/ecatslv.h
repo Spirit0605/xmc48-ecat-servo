@@ -385,7 +385,7 @@ PROTO    BOOL                           bDcSyncActive; /**< \brief Indicates tha
 PROTO    INT16                          EsmTimeoutCounter; /**< \brief Counter used to detect an ESM timeout.
                                                            -1 indicates a deactivated counter and 0 is expired*/
 
-#define MAX_SM_EVENT_MISSED             4 /**< \brief threshold of max missed counter value (0x1C32.11 / 0x1C33.11)*/
+#define MAX_SM_EVENT_MISSED             16 /**< \brief threshold of max missed counter value (0x1C32.11 / 0x1C33.11)*/
 
 PROTO BOOL                              bDcRunning; /**< \brief Indicates if Sync0 events are received*/
 

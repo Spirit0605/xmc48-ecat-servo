@@ -51,7 +51,7 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
 //            break;
 
         case PROFILE_POSITION_MODE:
-            Motor_SetPpTarget0
+            Motor_SetPpTarget1
               (axis->Objects.objTargetPosition, 
                 axis->Objects.objProfileVelocity, 
                 axis->Objects.objProfileAcceleration, 
@@ -111,20 +111,11 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
     }
 
 
-    if(axis->Objects.objModesOfOperationDisplay == PROFILE_POSITION_MODE)
-    {
-        if(Motor_PpTargetReached0())
-            axis->Objects.objStatusWord |= STATUSWORD_TARGET_REACHED;
-        else
-            axis->Objects.objStatusWord &= ~STATUSWORD_TARGET_REACHED;
-    }
+    // QXZ.030079: PP1无独立target_reached, 统一用通用判断
+    if (Motor_IsTargetReached())
+        axis->Objects.objStatusWord |= STATUSWORD_TARGET_REACHED;
     else
-    {
-        if (Motor_IsTargetReached())
-            axis->Objects.objStatusWord |= STATUSWORD_TARGET_REACHED;
-        else
-            axis->Objects.objStatusWord &= ~STATUSWORD_TARGET_REACHED;
-    }
+        axis->Objects.objStatusWord &= ~STATUSWORD_TARGET_REACHED;
 
 }
 
@@ -308,5 +299,8 @@ void ManufacturerObj_Update(void)
     sPosKi2Mon     = Q15(ui_M0_f32PosKi2);
     sIqKpMon       = Motor0_stcPidQ12_IqReg.i32QN_Kp;
     sIqKiMon       = Motor0_stcPidQ12_IqReg.i32QN_Ki;
+
+    /* 位置环输出 (Q0 rpm) */
+    sPosOutRpm     = Motor0_stcPidQ15_PosReg.i32_Out;
 }
 
