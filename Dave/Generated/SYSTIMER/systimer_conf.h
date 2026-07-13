@@ -86,7 +86,7 @@
 /**< Maximum No of timer */
 #define SYSTIMER_CFG_MAX_TMR  (8U)
 
-#define SYSTIMER_PRIORITY  (63U)
+#define SYSTIMER_PRIORITY  (15U)
 #define SYSTIMER_SUBPRIORITY  (0U)
  
 /**

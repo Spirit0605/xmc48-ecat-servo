@@ -452,6 +452,7 @@ __RAM_FUNC void Motor0_PosReg(void)
 	/* 位置 PI 控制器函数
 	   - 由 1ms 任务以 PosLoopCyl 周期调用（PosLoopCyl 设定位置采样周期倍数）
 	   - 仅当 u8PosPiEn 开启时执行 PI 计算，提高系统灵活性
+	   - 引入梯形轨迹规划器 Motor0_PosSetCmd() 平滑位置过渡
 	*/
 	if(Motor0_stcPosSet.i32PosCtrlEn == 1)
 	{ 
@@ -460,14 +461,22 @@ __RAM_FUNC void Motor0_PosReg(void)
 		{
 			Motor0_PosLoopCtrl.LoopCnt = 0;
 
+			/* 轨迹规划器步进：生成当前参考位置 i32PosRef */
+			Motor0_PosSetCmd();
+
 			int32_t TempPosError = 
-			(Motor0_stcPosSet.i32PosAngleTargetValue - Motor0_stcAngleSensor.i32MechAngleValue)/Q4(1);///Qn_Qm(1,0 ,11);//Q19→Q8 = /Q(1,0,11) = >>3
+			(Motor0_stcPosSet.i32PosRef - Motor0_stcAngleSensor.i32MechAngleValue)/Q4(1);///Qn_Qm(1,0 ,11);//Q19→Q8 = /Q(1,0,11) = >>3
 
 			Pid_Pos(TempPosError, &Motor0_stcPidQ15_PosReg, 15);
 
 			// Motor0_stcRunPar.i32Q8_CmdSpdHz = -Motor0_stcPidQ15_PosReg.i32_Out;
 			Motor0_stcRunPar.i32CmdSpdRpm = Motor0_stcPidQ15_PosReg.i32_Out << 8;// PID Q0→i32CmdSpdRpm Q8
 		}
+	}
+	else
+	{
+		/* 位置环未使能时复位轨迹规划器 */
+		Motor0_PosTrajInit();
 	}
 }
 

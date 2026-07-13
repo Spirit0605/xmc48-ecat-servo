@@ -287,7 +287,7 @@ UINT16 HW_Init(void)
 
   /* ECAT interrupt priority settings */
   NVIC_SetPriority(ECAT0_0_IRQn, NVIC_EncodePriority(NVIC_GetPriorityGrouping(),
-                                                     63U,
+                                                     15U,
                                                      0U));
 
   /* EtherCAT slave interrupt enable */

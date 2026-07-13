@@ -85,7 +85,7 @@ void SystemCoreSetup(void)
 {
   uint32_t temp;
 
-  NVIC_SetPriorityGrouping(1U);
+  NVIC_SetPriorityGrouping(3U);
 	
   /* relocate vector table */
   __disable_irq();
