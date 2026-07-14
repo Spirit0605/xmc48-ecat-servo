@@ -54,7 +54,6 @@ void Motor_ResetPositionModeState(void)
   Motor0_stcPosSet.i32PosCtrlEn = 0;
   Motor0_stcPosSet.i32PosAngleTargetValue = 0;
   Motor0_ResetPositionPidState();
-  Motor0_PosTrajInit();
 }
 /******************************************************************************/
 /* Global variable definitions (declared in header file with ('extern')       */
@@ -184,7 +183,6 @@ void Motor0_SetCtrlMode()
       if(Motor0_u8PosModeEnabledLast == 0)
       {
         Motor0_ResetPositionPidState();
-        Motor0_PosTrajInit();
         if(Motor0_u8PosModeTargetValid == 0)
         {
           Motor0_stcPosSet.i32PosAngleTargetValue = Motor0_stcAngleSensor.i32MechAngleValue;
@@ -345,7 +343,6 @@ void Motor_SetPpTarget(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_
   Motor0_stcRunPar.u8ChangeSpeedEn = 1;
   Set_MechPos =  (float)(TargetPosition)/524288.0f;
   Motor0_u8PosModeTargetValid = 1;//Q19转float，即0~1为0~2pi或0~360的物理位置
-  Motor0_stcPosSet.u8TrajEn = 1;       // PP: 从站自己做梯形轨迹
 
   // 下面三项要按你底层 position_set / speed_set 的真实变量名替换
   // 目标：让位置环输出速度时，受 6081/6083/6084 限制
@@ -745,7 +742,6 @@ void Motor_SetCspTarget(int32_t TargetPosition)
   Set_CtrlMode = FOC_POS;
   Set_MechPos =  (float)(TargetPosition)/524288.0f;
   Motor0_u8PosModeTargetValid = 1;//Q19转float，即0~1为0~2pi或0~360的物理位置
-  Motor0_stcPosSet.u8TrajEn = 0;       // CSP: Master已做轨迹，从站直跟
 }
 void Motor_SetCsvTarget(int32_t TargetVelocity)
 {

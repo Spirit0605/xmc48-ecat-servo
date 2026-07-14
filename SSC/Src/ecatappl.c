@@ -512,7 +512,14 @@ void PDI_Isr(void)
             }
             if(sSyncManOutPar.u16SmEventMissedCounter > 0)
             {
-                sSyncManOutPar.u16SmEventMissedCounter--;
+                if(sSyncManOutPar.u16SmEventMissedCounter >= 3)
+                {
+                    sSyncManOutPar.u16SmEventMissedCounter -= 3;
+                }
+                else
+                {
+                    sSyncManOutPar.u16SmEventMissedCounter = 0;
+                }
             }
 
             sSyncManInPar.u16SmEventMissedCounter = sSyncManOutPar.u16SmEventMissedCounter;

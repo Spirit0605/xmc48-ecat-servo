@@ -1196,7 +1196,7 @@ UINT16 StartInputHandler(void)
             }
             else
             {
-                Sync0WdValue = (UINT16)(Sync0Cycle*5)/10;
+                Sync0WdValue = (UINT16)(Sync0Cycle*2)/10;
             }
         }
 
@@ -2286,10 +2286,7 @@ void DC_CheckWatchdog(void)
         {
             if(Sync0WdCounter < Sync0WdValue)
             {
-                /* QXZ.030079: 临界区保护Sync0WdCounter自增，防止Sync0_Isr()抢占导致清零丢失 */
-                __disable_irq();
                 Sync0WdCounter ++;
-                __enable_irq();
             }
 
             bDcRunning = TRUE;
