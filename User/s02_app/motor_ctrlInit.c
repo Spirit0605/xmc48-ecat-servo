@@ -300,8 +300,8 @@ void Motor0_PidInit(void)
     Motor0_stcPidQ15_PosReg.i32_IOutMin = -(ui_M0_i32SpdRpmMax >> 8);
     Motor0_stcPidQ15_PosReg.i32_E0 = 0;
     Motor0_stcPidQ15_PosReg.i32_E1 = 0;
-    Motor0_stcPidQ15_PosReg.i32_E0Max = 52429;////Q19(0.1) = 52429//误差超过0.1圈时输出最大值
-    Motor0_stcPidQ15_PosReg.i32_E0Min = -52429;//0;
+    Motor0_stcPidQ15_PosReg.i32_E0Max = 209716;////Q19(0.4) = 209716// /Q2后放大4倍，保持相近的有效限幅
+    Motor0_stcPidQ15_PosReg.i32_E0Min = -209716;//0;
 }
 
 /**

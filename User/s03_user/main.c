@@ -147,7 +147,7 @@ static void FirmwareUpdate_ResetToBootloader(void)
  * code.
  */ 
 
-  int main(void) // XMC4800-2048   
+ int main(void) // XMC4800-2048   
 {
   DAVE_STATUS_t status;
 

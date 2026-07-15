@@ -461,7 +461,7 @@ __RAM_FUNC void Motor0_PosReg(void)
 			Motor0_PosLoopCtrl.LoopCnt = 0;
 
 			int32_t TempPosError = 
-			(Motor0_stcPosSet.i32PosAngleTargetValue - Motor0_stcAngleSensor.i32MechAngleValue)/Q4(1);///Qn_Qm(1,0 ,11);//Q19→Q8 = /Q(1,0,11) = >>3
+			(Motor0_stcPosSet.i32PosAngleTargetValue - Motor0_stcAngleSensor.i32MechAngleValue)/Q2(1);///Qn_Qm(1,0 ,11);//Q19→Q8 = /Q(1,0,11) = >>3
 
 			Pid_Pos(TempPosError, &Motor0_stcPidQ15_PosReg, 15);
 
