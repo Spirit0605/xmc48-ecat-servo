@@ -148,8 +148,8 @@ DAVE_STATUS_t DAVE_Init(void)
    } 
   if (init_status == DAVE_STATUS_SUCCESS)
   {
-	 /**  Initialization of DIGITAL_IO APP instance TEST_IO */
-	 init_status = (DAVE_STATUS_t)DIGITAL_IO_Init(&TEST_IO); 
+	 /**  Initialization of DIGITAL_IO APP instance BK_IO */
+	 init_status = (DAVE_STATUS_t)DIGITAL_IO_Init(&BK_IO); 
    } 
   if (init_status == DAVE_STATUS_SUCCESS)
   {

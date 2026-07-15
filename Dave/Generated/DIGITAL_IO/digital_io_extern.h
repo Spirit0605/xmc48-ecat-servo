@@ -65,7 +65,7 @@
 #ifndef DIGITAL_IO_EXTERN_H
 #define DIGITAL_IO_EXTERN_H
 
-extern const DIGITAL_IO_t TEST_IO; 
+extern const DIGITAL_IO_t BK_IO; 
 	
 extern const DIGITAL_IO_t Trap_IO; 
 	

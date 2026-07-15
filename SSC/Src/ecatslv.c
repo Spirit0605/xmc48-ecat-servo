@@ -1196,7 +1196,7 @@ UINT16 StartInputHandler(void)
             }
             else
             {
-                Sync0WdValue = (UINT16)(Sync0Cycle*2)/10;
+                Sync0WdValue = (UINT16)(Sync0Cycle*5)/10;
             }
         }
 
@@ -2286,7 +2286,9 @@ void DC_CheckWatchdog(void)
         {
             if(Sync0WdCounter < Sync0WdValue)
             {
+                __disable_irq();
                 Sync0WdCounter ++;
+                __enable_irq();
             }
 
             bDcRunning = TRUE;

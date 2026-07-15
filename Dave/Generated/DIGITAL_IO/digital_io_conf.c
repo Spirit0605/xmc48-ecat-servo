@@ -54,13 +54,13 @@
  **********************************************************************************************************************/
 #include "digital_io.h"
 
-const DIGITAL_IO_t TEST_IO =
+const DIGITAL_IO_t BK_IO =
 {
-  .gpio_port = XMC_GPIO_PORT0,
-  .gpio_pin = 6U,
+  .gpio_port = XMC_GPIO_PORT2,
+  .gpio_pin = 5U,
   .gpio_config = {
     .mode = XMC_GPIO_MODE_OUTPUT_PUSH_PULL,
-    .output_level = XMC_GPIO_OUTPUT_LEVEL_LOW,
+    .output_level = XMC_GPIO_OUTPUT_LEVEL_HIGH,
     .output_strength = XMC_GPIO_OUTPUT_STRENGTH_MEDIUM,
 
   },

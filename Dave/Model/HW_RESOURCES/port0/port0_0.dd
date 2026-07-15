@@ -397,7 +397,6 @@
   <provided xsi:type="ResourceModel:BitField" name="PC5_2_0" URI="http://resources/48.2.0/port/p/0/iocr4/pc5_2_0" value="0x00000000" toolTipHelpDescription="Port Control for Port n Pin 4 to 7" defaultValue="0x00000000" startPos="11" stopPos="13" accessPermission="rw" maxValue="7" minValue="0"/>
   <provided xsi:type="ResourceModel:BitField" name="PC5_4" URI="http://resources/48.2.0/port/p/0/iocr4/pc5_4" value="0x00000000" toolTipHelpDescription="Port Control for Port n Pin 4 to 7" defaultValue="0x00000000" startPos="15" stopPos="15" accessPermission="rw" maxValue="1" minValue="0"/>
   <provided xsi:type="ResourceModel:ResourceGroup" name="P0.6 / #C6" URI="http://resources/48.2.0/port/p/0/pad/6">
-    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/DIGITAL_IO/v4_0_18/DIGITAL_IO_5.app#//@hwResources.0"/>
     <resourcesList name="hwsel_hw" requiredResourceUri="http://resources/48.2.0/port/p/0/hwsel/hw6"/>
     <resourcesList name="in_p" requiredResourceUri="http://resources/48.2.0/port/p/0/in/p6"/>
     <resourcesList name="iocr_oe" requiredResourceUri="http://resources/48.2.0/port/p/0/iocr4/pc6_4"/>

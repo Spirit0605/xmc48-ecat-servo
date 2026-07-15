@@ -402,7 +402,7 @@ EXPLICIT_DEVICE_ID: If this switch is set Explicit device ID requests are handle
 /** 
 ESC_SM_WD_SUPPORTED: This switch should be set if the SyncManger watchdog provided by the ESC should be used. If reset the process data watchdog is triggered by a local timer */
 #ifndef ESC_SM_WD_SUPPORTED
-#define ESC_SM_WD_SUPPORTED                       1 //This define was already evaluated by ET9300 Project Handler(V. 1.5.3.0)!
+#define ESC_SM_WD_SUPPORTED                       0 // IGH: disable ESC SM watchdog, use local timer instead
 #endif
 
 /** 
@@ -904,7 +904,7 @@ PRODUCT_CODE: Object 0x1018 SI2 (EtherCAT product code) */
 /** 
 REVISION_NUMBER: Object 0x1018 SI3 (EtherCAT product revision number) */
 #ifndef REVISION_NUMBER
-#define REVISION_NUMBER                           0x26071400
+#define REVISION_NUMBER                           0x2607140C
 #endif
 
 /** 
@@ -946,7 +946,7 @@ DEVICE_HW_VERSION_LEN: Length of 'DEVICE_HW_VERSION' without '\0' */
 /** 
 DEVICE_SW_VERSION: Software version of the slave device (Object 0x100A) */
 #ifndef DEVICE_SW_VERSION
-#define DEVICE_SW_VERSION                         "7.14g"
+#define DEVICE_SW_VERSION                         "7.14d"
 #endif
 
 /** 

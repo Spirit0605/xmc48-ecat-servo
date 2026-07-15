@@ -631,7 +631,7 @@ void Sync0_Isr(void)
             }
         }
 /*ECATCHANGE_END(V5.13) ECAT 6*/
-
+        u16SmSync0Value = 0;
         if(u16SmSync0Value > 0)
         {
            /* Check if Sm-Sync sequence is invalid */
