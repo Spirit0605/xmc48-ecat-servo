@@ -275,7 +275,7 @@ void ManufacturerObj_Update(void)
     /* ---- 诊断数据 (0x2008~0x200D) ---- */
     sEncoderRaw      = (UINT32)Motor0_stcAngleSensor.i32PosAngleValue;
     sMultiTurnRounds = Motor0_stcAngleSensor.i32PosRound;
-    sBoardTemp       = 6666;
+    sBoardTemp       = Motor0_stcProtectIpmTemp.i16Temperature;
     sDCBusVoltage    = (UINT16)Motor0_stcRunPar.i32Q0_Vbus;
     sMotorPower      = Motor0_stcPowerPar.i32PowerLpf;
 
