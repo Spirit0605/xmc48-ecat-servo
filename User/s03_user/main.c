@@ -178,7 +178,7 @@ static void FirmwareUpdate_ResetToBootloader(void)
   AngleSensorMU128_Init();
   	TorqueSensor_Init();
   INTERRUPT_Enable(&INTERRUPT_M0_Ctrl); //enable PWM interrupt
-  #if(MOTOR0_TRAP_EN == TRUE)
+  #if(MOTOR0_TRAP_EN == TRUE)   
   	INTERRUPT_Enable(&INTERRUPT_M0_Trap); //enable Trap interrupt
   #endif
   //INTERRUPT_Enable(&INTERRUPT_UART);

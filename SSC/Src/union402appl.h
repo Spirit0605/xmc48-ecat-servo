@@ -257,6 +257,18 @@ UNION402_PROTO UINT8 sPhaseSeqDir
 #endif
 ;
 
+/* QXZ.030079: 0x2013 抱闸控制 (RW, UINT8). 1=抱闸锁紧(BK_IO高), 0=抱闸释放(BK_IO低) */
+#ifdef _CiA402_
+OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x2013[] = {
+   {DEFTYPE_UNSIGNED8, 8, ACCESS_READ | ACCESS_WRITE}};
+OBJCONST UCHAR OBJMEM aName0x2013[] = "Brake Control\000\377";
+#endif
+UNION402_PROTO UINT8 sBrakeCtrl
+#ifdef _CiA402_
+= 0
+#endif
+;
+
 /******************************************************************************/
 /* 0x2020~0x2023: FOC Debug Objects (PDO-mappable, RO)                        */
 /******************************************************************************/

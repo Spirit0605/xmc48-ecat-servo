@@ -2024,6 +2024,19 @@
 								</Flags>
 							</Object>
 							<Object>
+								<Index>#x2013</Index>
+								<Name>Brake Control</Name>
+								<Type>USINT</Type>
+								<BitSize>8</BitSize>
+								<Info>
+									<DefaultData>00</DefaultData>
+								</Info>
+								<Flags>
+									<Access>rw</Access>
+									<Category>o</Category>
+								</Flags>
+							</Object>
+							<Object>
 								<Index>#x2020</Index>
 								<Name>Electrical Angle</Name>
 								<Type>DINT</Type>

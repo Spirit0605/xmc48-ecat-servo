@@ -1290,6 +1290,7 @@ PROTO TOBJECT    OBJMEM ApplicationObjDic[]
    {NULL,NULL, 0x2010, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2010, aName0x2010, &sZeroPointOffset, NULL, NULL, 0x0000 },
    {NULL,NULL, 0x2011, {DEFTYPE_UNSIGNED8,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2011, aName0x2011, &sPosCtrlMode, NULL, NULL, 0x0000 },
    {NULL,NULL, 0x2012, {DEFTYPE_UNSIGNED8,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2012, aName0x2012, &sPhaseSeqDir, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x2013, {DEFTYPE_UNSIGNED8,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2013, aName0x2013, &sBrakeCtrl, NULL, NULL, 0x0000 },
    /* FOC Debug: 0x2020~0x2023 (PDO-mappable) */
    {NULL,NULL, 0x2020, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2020, aName0x2020, &sElecAngle, NULL, NULL, 0x0000 },
    {NULL,NULL, 0x2021, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2021, aName0x2021, &sIqRef, NULL, NULL, 0x0000 },

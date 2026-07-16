@@ -268,9 +268,13 @@ typedef void                (*func_ptr_arg1_t)(uint8_t);
 #define BRAKE_MODE_Observer		1
 #define BRAKE_MODE_HW		    2
 
-/* Debug brake control: IAR watch window set g_u8BkCtrl=1/0 */
-extern uint8_t g_u8BkCtrl;
-#define BK_CTRL()               do { if(g_u8BkCtrl) DIGITAL_IO_SetOutputHigh(&BK_IO); else DIGITAL_IO_SetOutputLow(&BK_IO); } while(0)
+/* 抱闸控制: SDO 0x2013 (sBrakeCtrl) 写入 1=锁紧 / 0=释放 */
+extern uint8_t sBrakeCtrl;
+extern uint8_t g_u8BkCtrl;  /* 保留兼容: IAR watch 窗口调试用 */
+#define BK_CTRL()               do { \
+    if(sBrakeCtrl || g_u8BkCtrl) DIGITAL_IO_SetOutputHigh(&BK_IO); \
+    else DIGITAL_IO_SetOutputLow(&BK_IO); \
+} while(0)
 
 #if !defined(__RAM_FUNC)
 #if defined ( __CC_ARM )
