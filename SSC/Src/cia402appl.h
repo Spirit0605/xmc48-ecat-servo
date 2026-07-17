@@ -304,6 +304,7 @@ V5.01 : Start file change log
 #define ERROR_STROKE_OPERATION                              0xF003 /**< \brief Stroke operation error*/
 //#define ERROR_CONTROL                                     0xF004
 //0xFF00_TO_0xFFFF        MANUFACTURER_SPECIFIC                   
+#define ERROR_FAULT_RETRY_LIMIT                             0xFF01 /**< \brief Consecutive fault retry limit exceeded, need power-cycle */                   
 
 
 /*---------------------------------------------
@@ -1294,6 +1295,9 @@ PROTO TOBJECT    OBJMEM ApplicationObjDic[]
    /* Protection Thresholds: 0x2014~0x2015 (RW) */
    {NULL,NULL, 0x2014, {DEFTYPE_UNSIGNED16, 0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2014, aName0x2014, &sOverVoltageThr, NULL, NULL, 0x0000 },
    {NULL,NULL, 0x2015, {DEFTYPE_UNSIGNED16, 0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2015, aName0x2015, &sUnderVoltageThr, NULL, NULL, 0x0000 },
+   /* Fault Management: 0x2016~0x2017 (RO/RW) */
+   {NULL,NULL, 0x2016, {DEFTYPE_UNSIGNED16, 0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2016, aName0x2016, &sFaultCount, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x2017, {DEFTYPE_UNSIGNED16, 0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2017, aName0x2017, &sFaultRetryLimit, NULL, NULL, 0x0000 },
    /* FOC Debug: 0x2020~0x2023 (PDO-mappable) */
    {NULL,NULL, 0x2020, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2020, aName0x2020, &sElecAngle, NULL, NULL, 0x0000 },
    {NULL,NULL, 0x2021, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2021, aName0x2021, &sIqRef, NULL, NULL, 0x0000 },
