@@ -268,10 +268,15 @@ UINT16 Motor_MapFaultToCia402(){
  \brief    将电机实时数据同步到厂商自定义 SDO 对象 (0x2001~0x2023)
  \note     当前仅填充诊断类和 FOC 调试类对象。
            自检类对象 (0x2001~0x2004) 由 Motor0_SelfCheck() 状态机负责更新。
-           配置类对象 (0x2010~0x2012) 由 SDO 写入自动更新（RW 权限已配）。
+           配置类对象 (0x2010~0x2015) 由 SDO 写入自动更新（RW 权限已配）。
+           0x2014/0x2015 电压阈值在下方的同步逻辑中实时更新到保护结构体。
 *////////////////////////////////////////////////////////////////////////////////////////
 void ManufacturerObj_Update(void)
 {
+    /* ---- 配置类 SDO → 保护结构体同步 (0x2014~0x2015) ---- */
+    Motor0_stcProtectDc.u16MaxV = sOverVoltageThr;
+    Motor0_stcProtectDc.u16MinV = sUnderVoltageThr;
+
     /* ---- 诊断数据 (0x2008~0x200D) ---- */
     sEncoderRaw      = (UINT32)Motor0_stcAngleSensor.i32PosAngleValue;
     sMultiTurnRounds = Motor0_stcAngleSensor.i32PosRound;

@@ -51,7 +51,7 @@ typedef void                (*func_ptr_arg1_t)(uint8_t);
 /* Global pre-processor symbols/macros ('#define')                            */
 /******************************************************************************/
 #define MCU_IDCHIP 0x0090C000
-#define MOTOR_TYPE 1//1:75Nm 2:30Nm
+#define MOTOR_TYPE 2//1:75Nm 2:30Nm
 /** basic motor type *****************************************/
 #define MOTOR_FAN           0x00
 #define MOTOR_BLDC          0x01
@@ -268,7 +268,7 @@ typedef void                (*func_ptr_arg1_t)(uint8_t);
 #define BRAKE_MODE_Observer		1
 #define BRAKE_MODE_HW		    2
 
-/* 抱闸控制: SDO 0x2013 (sBrakeCtrl) 写入 1=锁紧 / 0=释放 */
+/* 抱闸控制: SDO 0x2013 (sBrakeCtrl) 写入 1=释放 / 0=锁紧(上电默认) */
 extern uint8_t sBrakeCtrl;
 extern uint8_t g_u8BkCtrl;  /* 保留兼容: IAR watch 窗口调试用 */
 #define BK_CTRL()               do { \

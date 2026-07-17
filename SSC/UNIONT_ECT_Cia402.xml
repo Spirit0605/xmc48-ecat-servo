@@ -15,7 +15,7 @@
 		</Groups>
 		<Devices>
 			<Device Physics="YY">
-				<Type ProductCode="#x00000000" RevisionNo="#x26052200">UNIONT_Cia402</Type>
+				<Type ProductCode="#x00000000" RevisionNo="#x2607160A">UNIONT_Cia402</Type>
 				<Name>UNIONT_Cia402</Name>
 				<Info>
 					<StateMachine>
@@ -1714,7 +1714,7 @@
 									<SubItem>
 										<Name>Revision Number</Name>
 										<Info>
-											<DefaultData>00220526</DefaultData>
+											<DefaultData>0A160726</DefaultData>
 										</Info>
 									</SubItem>
 									<SubItem>
@@ -1803,7 +1803,7 @@
 									<SubItem>
 										<Name>Firmware version 1</Name>
 										<Info>
-											<DefaultData>307832363035323230300000</DefaultData>
+											<DefaultData>307832363037313630410000</DefaultData>
 										</Info>
 									</SubItem>
 									<SubItem>
@@ -2030,6 +2030,32 @@
 								<BitSize>8</BitSize>
 								<Info>
 									<DefaultData>00</DefaultData>
+								</Info>
+								<Flags>
+									<Access>rw</Access>
+									<Category>o</Category>
+								</Flags>
+							</Object>
+							<Object>
+								<Index>#x2014</Index>
+								<Name>Over Voltage Threshold</Name>
+								<Type>UINT</Type>
+								<BitSize>16</BitSize>
+								<Info>
+									<DefaultData>5000</DefaultData>
+								</Info>
+								<Flags>
+									<Access>rw</Access>
+									<Category>o</Category>
+								</Flags>
+							</Object>
+							<Object>
+								<Index>#x2015</Index>
+								<Name>Under Voltage Threshold</Name>
+								<Type>UINT</Type>
+								<BitSize>16</BitSize>
+								<Info>
+									<DefaultData>1E00</DefaultData>
 								</Info>
 								<Flags>
 									<Access>rw</Access>

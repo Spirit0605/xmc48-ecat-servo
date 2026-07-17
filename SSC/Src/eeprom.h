@@ -20,7 +20,7 @@ unsigned char aEepromData[] = {
     /* Identity area 0010h-001Fh */
     0x55,0x15,0x00,0x00, /* 0010h Vendor ID = 00001555h */
     0x00,0x00,0x00,0x00, /* 0014h Product code = 00000000h */
-    0x0C,0x14,0x07,0x26, /* 0018h Revision number = 2607140Ch */
+    0x0A,0x16,0x07,0x26, /* 0018h Revision number = 2607160Ah */
     0x00,0x00,0x00,0x00, /* 001Ch Serial number = 00000000h */
 
     /* Mailbox area 0020h-003Fh */

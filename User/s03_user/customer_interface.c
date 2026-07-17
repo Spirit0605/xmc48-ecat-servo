@@ -118,8 +118,8 @@ float ui_M0_f32qKp           = 0.9/4;//0.9/2;//0.3f;    // q PI Kp
 #elif (MOTOR_TYPE == 2)
 	float ui_M0_f32spdKi         = 0.0004;//0.016;//0.00025f*8;  // spd PI ki
 	float ui_M0_f32spdKp         = 0.8;//0.72;//0.06f*4;    // spd PI Kp
-	float ui_M0_f32spdKi_start   = 0.00015;   // spd Ki when motor in startup process
-	float ui_M0_f32spdKp_start   = 0.85;     // spd Kp when motor in startup process
+	float ui_M0_f32spdKi_start   = 0.0004;   // spd Ki when motor in startup process
+	float ui_M0_f32spdKp_start   = 0.2;     // spd Kp when motor in startup process
 #endif
 
 int32_t ui_M0_i32Q8SpdLow    = Q8(7.5f);    // speed threshold 1,when 7.5hz(450rpm), Q8 Hz_of_machanic_spd
@@ -290,8 +290,8 @@ uint8_t   ui_M0_u8UartLoseTimeS          = 10;       // uart lost detect time
 uint8_t   ui_M0_u8VbusProtectEn          = 1;         // enable or disable DC voltage protect
 uint16_t  ui_M0_u16VbusEmgMaxV           = 65;       // (v) DC > 420V: direct report over error without time delay check
 uint16_t  ui_M0_u16VbusEmgMinV           = 18;       // (v) DC < 100V: direct report under error without time delay check
-uint16_t  ui_M0_u16VbusMaxV              = 62;       // (v) DC > 400V: report error after a time delay check
-uint16_t  ui_M0_u16VbusMinV              = 18;       // (v) DC < 140V: report error after a time delay check
+uint16_t  ui_M0_u16VbusMaxV              = 80;       // (v) 过压阈值: 上电默认80V, 运行时可经SDO(0x2014)修改
+uint16_t  ui_M0_u16VbusMinV              = 30;       // (v) 欠压阈值: 上电默认30V, 运行时可经SDO(0x2015)修改
 uint16_t  ui_M0_u16VbusExitHighV         = 60;       // (v) DC < 380V: clear over voltage error after atime delay check
 uint16_t  ui_M0_u16VbusExitLowV          = 20;       // (v) DC > 160V: clear under voltage error after atime delay check
 uint16_t  ui_M0_u16VbusOverTimeMs        = 50;        // (ms) over voltage detect time delay
