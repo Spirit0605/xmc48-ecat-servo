@@ -255,10 +255,6 @@ UINT16 Motor_MapFaultToCia402(){
           cia402ErrorCode = ERROR_SENSOR_ERROR;
           break;
 
-      case ERROR_FAULT_OVER_LIMIT:
-          cia402ErrorCode = ERROR_FAULT_RETRY_LIMIT;
-          break;
-
       default:
           cia402ErrorCode = ERROR_POWER_ERROR;
           break;
@@ -280,19 +276,6 @@ void ManufacturerObj_Update(void)
     /* ---- 配置类 SDO → 保护结构体同步 (0x2014~0x2015) ---- */
     Motor0_stcProtectDc.u16MaxV = sOverVoltageThr;
     Motor0_stcProtectDc.u16MinV = sUnderVoltageThr;
-
-    /* ---- 连续故障计数与超限检测 ---- */
-    if (Motor0_stcRunPar.u32ErrorType != 0)
-    {
-        Motor0_stcRunPar.u16FaultCount++;
-        if (Motor0_stcRunPar.u16FaultCount >= sFaultRetryLimit
-            && !(Motor0_stcRunPar.u32ErrorType & ERROR_FAULT_OVER_LIMIT))
-        {
-            Motor0_stcRunPar.u32ErrorType |= ERROR_FAULT_OVER_LIMIT;
-            Motor0_stcRunPar.u32ErrorTypeBack = ERROR_FAULT_OVER_LIMIT;
-        }
-    }
-    sFaultCount = Motor0_stcRunPar.u16FaultCount;
 
     /* ---- 诊断数据 (0x2008~0x200D) ---- */
     sEncoderRaw      = (UINT32)Motor0_stcAngleSensor.i32PosAngleValue;

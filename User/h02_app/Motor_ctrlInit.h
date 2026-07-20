@@ -53,7 +53,6 @@ typedef struct
 	uint8_t  u8StopFlag;	   // motor stop flag, set 1 to make PWM shutdown
 	uint32_t u32ErrorType;      // system error type
 	uint32_t u32ErrorTypeBack; // system error type backup
-	uint16_t u16FaultCount;    // consecutive fault counter, reset on power-up
 	int32_t  i32Q8_CmdSpdHz;   // (hz) motor Q8 command speed
 	int32_t  i32CmdSpdRpmMax;  // (rpm Q8) motor max cmd speed
     int32_t  i32CmdSpdRpmMin;  // (rpm Q8) motor min cmd speed

@@ -199,7 +199,6 @@
 #define ERROR_AVER_SWOC            0x2000 /** motor software over aver current*/
 #define ERROR_OVER_SPEED           0x4000 /** motor over speed protection     */
 #define ERROR_ANGLE_SENSOR         0x8000 /** angle sensor protection         */
-#define ERROR_FAULT_OVER_LIMIT    0x10000 /** consecutive fault over limit, need power-cycle */
 
 /*******************************************************************************
 ** System error warning led flick

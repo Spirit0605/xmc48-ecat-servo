@@ -2063,32 +2063,6 @@
 								</Flags>
 							</Object>
 							<Object>
-								<Index>#x2016</Index>
-								<Name>Fault Count</Name>
-								<Type>UINT</Type>
-								<BitSize>16</BitSize>
-								<Info>
-									<DefaultData>0000</DefaultData>
-								</Info>
-								<Flags>
-									<Access>ro</Access>
-									<Category>o</Category>
-								</Flags>
-							</Object>
-							<Object>
-								<Index>#x2017</Index>
-								<Name>Fault Retry Limit</Name>
-								<Type>UINT</Type>
-								<BitSize>16</BitSize>
-								<Info>
-									<DefaultData>0A00</DefaultData>
-								</Info>
-								<Flags>
-									<Access>rw</Access>
-									<Category>o</Category>
-								</Flags>
-							</Object>
-							<Object>
 								<Index>#x2020</Index>
 								<Name>Electrical Angle</Name>
 								<Type>DINT</Type>
