@@ -345,7 +345,7 @@ V5.01 : Start file change log
 #define CSP_MODULE_ID           0x00219800 /**< \brief Module Id for cyclic synchronous position mode*/
 #define CSV_MODULE_ID           0x00319800 /**< \brief Module Id for cyclic synchronous velocity mode*/
 
-#define MAX_PDO_ENTRIES    8 /**< \brief Maximum number of entries in a PDO mapping object*/
+#define MAX_PDO_ENTRIES    16 /**< \brief Maximum number of entries in a PDO mapping object*/
 
 #define CIA402_DEFAULT_MAX_TORQUE             0xFFFFU
 #define CIA402_DEFAULT_MAX_PROFILE_VELOCITY   4400UL
