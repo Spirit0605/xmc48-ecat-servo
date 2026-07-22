@@ -149,7 +149,8 @@ __RAM_FUNC void Protect_DcVoltage0(uint16_t u16DCVoltageV, stc_ProtectDcVoltage_
 	else 
 	{
 		/* clear DC error when DC in setting safety range */
-		if((ui_M0_u8FaultClearEn == TRUE) && (Motor0_stcRunPar.u8Status == MOTOR_STOP))
+		/* QXZ.030079: DC过欠压恢复不依赖电机STOP状态,电压恢复即可自恢复 */
+		if(ui_M0_u8FaultClearEn == TRUE)
 		{
 			if((u16DCVoltageV < pstc->u16MaxClearV) && (u16DCVoltageV > pstc->u16MinClearV)) 
 			{

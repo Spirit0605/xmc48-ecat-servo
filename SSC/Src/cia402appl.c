@@ -599,7 +599,19 @@ void CiA402_StateMachine(void)
                 // #if defined(CONFIG_CIA402_USING_ACTUAL_MOTOR) && CONFIG_CIA402_USING_ACTUAL_MOTOR
                 // motor_disable();
                 // #endif
+                /* QXZ.030079: Fault Reset 时同步清除底层电机故障标志和DC保护状态，
+                   否则 CiA402_RealMotionFeedBack 会在下一周期重新触发 FAULT */
+                Motor0_stcRunPar.u32ErrorType = ERROR_NONE;
+                Motor0_stcProtectDc.cDCError = FALSE;
+                Motor0_stcProtectDc.cDCOver = FALSE;
+                Motor0_stcProtectDc.cDCUnder = FALSE;
                 pCiA402Axis->i16State = STATE_SWITCH_ON_DISABLED;// Transition 15
+            }
+            /* QXZ.030079: 底层故障已自恢复(如DC过/欠压)时，自动退出 FAULT 并回到 Operation Enabled */
+            else if (!Motor_HasFault())
+            {
+                Motor0_stcRunPar.u8StopFlag = 0;  // 清除停机标志，否则速度命令被持续清零
+                pCiA402Axis->i16State = STATE_OPERATION_ENABLED;// 直接恢复到运行状态
             }
             break;
 

@@ -134,6 +134,11 @@ void CiA402_RealMotionFeedBack(TCiA402Axis *axis)
     {
         CiA402_LocalError(Motor_MapFaultToCia402());
     }
+    else
+    {
+        /* QXZ.030079: 故障恢复后清零 0x603F */
+        axis->Objects.objErrorCode = 0;
+    }
     
 }
 
