@@ -32,12 +32,12 @@
 | `0x1000` Device Type | `ecat_def.h` | `0x00000402` | CiA 402 驱动 |
 | `0x1008` Device Name | `ecat_def.h` | `"UNION_DRIVE"` | 设备名称 |
 | `0x1009` Hardware Version | `ecat_def.h` | `"1.0"` | 硬件版本 |
-| **`0x100A` Software Version** | `ecat_def.h` → `DEVICE_SW_VERSION` | **`"7.20"`** | 固件版本（日期格式 MM.DD） |
+| **`0x100A` Software Version** | `ecat_def.h` → `DEVICE_SW_VERSION` | **`"7.22D"`** | 固件版本（日期格式 MM.DD）+ 字母迭代 |
 | `0x1018:01` Vendor ID | `ecat_def.h` | `0x00001555` | 不可修改 |
 | `0x1018:02` Product Code | `ecat_def.h` | `0x00004800` | 英飞凌 0x4800 |
 | `0x1018:03` Revision Number | `ecat_def.h` | `0x0` | EtherCAT 接口修订号 |
 | `0x1018:04` Serial Number | `ecat_def.h` | `0x0` | 量产时逐台写入 |
-| Manufacturer SW Version (SSC internal) | `ecat_def.h` → `DEVICE_SW_VERSION` | `"7.20"` | 同上 0x100A |
+| Manufacturer SW Version (SSC internal) | `ecat_def.h` → `DEVICE_SW_VERSION` | `"7.22D"` | 同上 0x100A |
 
 ### 2.2 版本递增规则（何金辉提供）
 
@@ -190,13 +190,17 @@ sPosOutRpm = Motor0_stcPidQ15_PosReg.i32_Out;
 |---|------|:--:|------|
 | 1 | 主站退出后重新 OP timeout | ✅ 已解决 | 屏蔽处理 |
 | 2 | 位置环定位后周期性晃动 (~2s) | ✅ 已解决 | 见 `位置环改动说明.md` |
-| 3 | 编码器校零 0 边界溢出 | ⚠️ 待处理 | 见 `问题分析与解决方案_v2.md` #1 |
-| 4 | 校零失败报错机制 | ⚠️ 待处理 | 见 `问题分析与解决方案_v2.md` #2 |
-| 5 | 相序自动检测 | ⚠️ 待处理 | 见 `问题分析与解决方案_v2.md` #3 |
-| 6 | PDO 布局与客户 IGH 主站对齐 | ⚠️ 待处理 | 见本文第 5 节 |
-| 7 | `CIA402_Debug_Close=0` 手动开关 | ⚠️ 待处理 | 应改为根据 EtherCAT OP 状态自动使能 |
-| 8 | PDO mapping 容量 8→10 项 | ⚠️ 待部署 | 代码已改，在线固件未更新 |
-| 9 | `bDcSyncActive=0` 时无法运行 | ✅ 保持现状 | 当前只跑 DC 模式，不兼容 FreeRun |
+| 3 | DC 过/欠压自恢复（3层死锁） | ✅ 已解决 | 见 §13 故障自恢复机制 |
+| 4 | Fault Reset 被 RealMotionFeedBack 重新推入 FAULT | ✅ 已解决 | Fault Reset 时同步清 u32ErrorType |
+| 5 | 欠压恢复后 u8StopFlag 不归零，电机无法再控制 | ✅ 已解决 | 自恢复时清 u8StopFlag |
+| 6 | 编码器校零 0 边界溢出 | ⚠️ 待处理 | 见 `问题分析与解决方案_v2.md` #1 |
+| 7 | 校零失败报错机制 | ⚠️ 待处理 | 见 `问题分析与解决方案_v2.md` #2 |
+| 8 | 相序自动检测 | ⚠️ 待处理 | 见 `问题分析与解决方案_v2.md` #3 |
+| 9 | PDO 布局与客户 IGH 主站对齐 | ⚠️ 待处理 | 见本文第 5 节 |
+| 10 | `CIA402_Debug_Close=0` 手动开关 | ⚠️ 待处理 | 应改为根据 EtherCAT OP 状态自动使能 |
+| 11 | PDO mapping 容量 8→10 项 | ⚠️ 待部署 | 代码已改，在线固件未更新 |
+| 12 | `bDcSyncActive=0` 时无法运行 | ✅ 保持现状 | 当前只跑 DC 模式，不兼容 FreeRun |
+| 13 | 板子温度 (0x200B) 读数 25°C 不变 | ⚠️ 待排查 | ADC (P15.4) 读数为 0，可能 NTC 未接 |
 
 ---
 
@@ -298,6 +302,90 @@ SSC/
 3. **[中优先]** 编码器校零边界保护 + 校零成功验证
 4. **[中优先]** 部署 PDO mapping 10 项容量到在线固件
 5. **[低优先]** 相序自动检测
+6. **[低优先]** 排查板子温度 ADC 读数（P15.4 NTC）
+
+---
+
+## 13. DC 过/欠压故障自恢复机制（7.22D 修复）
+
+### 13.1 问题背景
+
+原代码 DC 过/欠压触发后存在 **3 层死锁**，导致无法自恢复：
+
+| 层级 | 死锁原因 | 涉及文件 |
+|------|----------|----------|
+| ① DC保护层 | 恢复要求 `MOTOR_STOP`，但故障处理 `return` 阻断了停机流程 | `protect.c`, `speed_set.c` |
+| ② CiA402层 | Fault Reset (0x0080) 清状态机 FAULT，但 `u32ErrorType` 未清，下一周期 `CiA402_RealMotionFeedBack` 重新推入 FAULT | `cia402appl.c`, `motor_Ecat2Ctrl.c` |
+| ③ 停机标志 | 故障恢复后 `u8StopFlag` 保持 1，`Motor0_SpdSetCmd` 持续清零速度命令 | `speed_set.c` |
+
+### 13.2 修复方案
+
+**① `protect.c` — DC 恢复不依赖 MOTOR_STOP**
+```c
+// 去掉 && Motor0_stcRunPar.u8Status == MOTOR_STOP 条件
+if(ui_M0_u8FaultClearEn == TRUE)  // 电压在安全窗口 + 2s 即可恢复
+```
+
+**② `cia402appl.c` — 三层联动**
+- Fault Reset (0x0080): 同步清 `u32ErrorType` + DC 标志
+- 自恢复: `!Motor_HasFault()` → 自动退出 FAULT → `OPERATION_ENABLED` + 清 `u8StopFlag`
+
+**③ `motor_Ecat2Ctrl.c` — 故障消失后清 0x603F**
+```c
+if (!Motor_HasFault())  axis->Objects.objErrorCode = 0;
+```
+
+### 13.3 恢复阈值（可通过 SDO 实时修改）
+
+| 参数 | 触发 | 恢复 | 延迟 | SDO |
+|------|------|------|:--:|------|
+| 过压 | > 80V | < 60V | 50ms / 2000ms | `0x2014` |
+| 欠压 | < 30V | > 20V | 200ms / 2000ms | `0x2015` |
+| 紧急过压 | > 65V | < 60V | 立即 | — |
+| 紧急欠压 | < 18V | > 20V | 立即 | — |
+
+### 13.4 自恢复完整流程
+
+```
+欠压触发 (V < 30V)
+  → protect.c: u32ErrorType = 0x0040
+  → motor_Ecat2Ctrl: CiA402_LocalError → FAULT, 0x603F = 0x3220
+  → 电机自动停机
+  → 电压恢复 (V > 20V)
+  → 稳定 2s 后 protect.c: u32ErrorType = 0
+  → motor_Ecat2Ctrl: 0x603F = 0
+  → cia402appl: !Motor_HasFault() → 清 u8StopFlag → OPERATION_ENABLED
+  → STATUS word = 5687, 电机可正常控制 ✅
+```
+
+---
+
+## 14. TwinCAT 调试速查
+
+### 14.1 故障诊断三件套
+
+| SDO | 说明 | 正常值 |
+|-----|------|--------|
+| `0x6041` | STATUS word | 5687 (0x1637) |
+| `0x6061` | Mode of Operation Display | 1 (PP) / 8 (CSP) … |
+| `0x603F` | Error Code | 0 |
+
+### 14.2 故障码对照
+
+| 0x603F | 含义 | 内部故障码 |
+|--------|------|-----------|
+| `0x0000` | 无故障 | ERROR_NONE |
+| `0x3210` | DC 过压 | ERROR_DCOVER (0x0020) |
+| `0x3220` | DC 欠压 | ERROR_DCUNDER (0x0040) |
+| `0x2310` | 过流 | ERROR_SWOC (0x0004) |
+| `0xFF01` | HW 过流/短路 | ERROR_HWOC (0x0008) |
+
+### 14.3 控制不了电机的排查顺序
+
+1. 看 `0x6041` → 不是 5687 → CiA 402 状态异常
+2. 看 `0x603F` → 非 0 → 有故障未恢复
+3. 看 `0x6061` → 是 0 → 模式没切过去（`CIA402_Debug_Close=0`？）
+4. 都正常 → 电机层问题（看 `Motor0_stcRunPar.u8Status`）
 6. **[低优先]** 自检窗口 SDO 接口
 
 ---

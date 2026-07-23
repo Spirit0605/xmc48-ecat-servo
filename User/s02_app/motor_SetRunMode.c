@@ -706,14 +706,16 @@ void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
     Motor0_stcPpPlan1.plan_speed_rpm = 0.0f;
     Set_MechPos = (float)TargetPosition / 524288.0f;
     Motor0_u8PosModeTargetValid = 1;
-    Motor_PpApplySpeedLimit(0);
+    /* 不清速度限幅: 让位置环继续微调消除残差, 0限幅=掐死位置环 */
+    if(profile_velocity_limit == 0)
+      Motor_PpApplySpeedLimit(ui_M0_i32SpdRpmMax >> 8);
     return;
   }
 
   Motor_Pp1UpdateSpeed(actual_position);
   virtual_target = Motor_Pp1CalcVirtualTarget(actual_position);
   Set_MechPos = (float)virtual_target / 524288.0f;
-  Motor_PpClearPositionIntegral();
+  /* 不清积分: 让I项自然累积消除稳态误差, CSP模式准就是因为没清 */
 }
 
 //PV模式下输入目标速度，单位rpm，正反转由正负号控制,输入加速度和减速度，单位rpm/s
