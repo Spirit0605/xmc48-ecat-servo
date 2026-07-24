@@ -344,19 +344,40 @@ if (!Motor_HasFault())  axis->Objects.objErrorCode = 0;
 | 紧急过压 | > 65V | < 60V | 立即 | — |
 | 紧急欠压 | < 18V | > 20V | 立即 | — |
 
-### 13.4 自恢复完整流程
+### 13.4 自恢复完整流程（两阶段）
 
 ```
-欠压触发 (V < 30V)
-  → protect.c: u32ErrorType = 0x0040
+欠压触发 (V < u16MinV)
+  → protect.c: u32ErrorType = 0x0040, cDCUnder = TRUE
   → motor_Ecat2Ctrl: CiA402_LocalError → FAULT, 0x603F = 0x3220
-  → 电机自动停机
-  → 电压恢复 (V > 20V)
-  → 稳定 2s 后 protect.c: u32ErrorType = 0
+  → Motor0_SpdSetCmd 看到 Error → 设 STOPPING
+  → Motor0_Stop stage 3: Error≠0 → PWM封波 ✓
+  → Motor0_Stop stage 4: → MOTOR_STOP
+  → 电压恢复 (V > u16MinV) 且稳定
+  → 【阶段①】protect.c: 清 DC 标志 (cDCError=0), 但保留 u32ErrorType
+  → 【阶段②】protect.c: 检测到 MOTOR_STOP → 清 u32ErrorType
   → motor_Ecat2Ctrl: 0x603F = 0
   → cia402appl: !Motor_HasFault() → 清 u8StopFlag → OPERATION_ENABLED
   → STATUS word = 5687, 电机可正常控制 ✅
 ```
+
+### 13.5 关键经验 ⚠️
+
+**恢复阈值必须用触发阈值，不能用安全窗口值：**
+- ❌ 错误: 恢复用 `u16MinClearV`(20V) / `u16MaxClearV`(60V) — 安全窗口
+- ✅ 正确: 恢复用 `u16MinV`(30V) / `u16MaxV`(80V) — 触发阈值
+- 否则 SDO 调高阈值后（如欠压 36V），电压 35V 会触发但也能恢复 → 反复死循环
+
+**封波依赖 u32ErrorType 不能提前清零：**
+- `Motor0_Stop` stage 3 判断 `u32ErrorType != 0` 才封 PWM
+- 如果 protect.c 提前清了 → 停机流程中断 → PWM 漏封
+- 所以必须先清 DC 标志（防重触发），等 MOTOR_STOP 后再清 u32ErrorType
+
+**两阶段恢复是必需的：**
+| 阶段 | 条件 | 动作 |
+|------|------|------|
+| ① | 电压回到触发阈值 + 稳定 | 清 DC 标志 (cDCError=0) |
+| ② | 电机停稳 (MOTOR_STOP) | 清 u32ErrorType → CiA402 自恢复 |
 
 ---
 
@@ -386,6 +407,25 @@ if (!Motor_HasFault())  axis->Objects.objErrorCode = 0;
 2. 看 `0x603F` → 非 0 → 有故障未恢复
 3. 看 `0x6061` → 是 0 → 模式没切过去（`CIA402_Debug_Close=0`？）
 4. 都正常 → 电机层问题（看 `Motor0_stcRunPar.u8Status`）
+
+### 14.4 编码器角度处理链路
+
+```
+MU200 (19bit绝对值, 0~524287)
+  → motor_ctrl.c:495  >>4  →  i32AngleSensorValue (15bit, 0~32767)
+  → angle_sensor模块  →  i32Q22_ElecAngleCal (Q22, 0~4194304)
+  → motor_ctrl.c:221  XMC_MATH_CORDIC_SinCosNB(Q22)  →  硬件CORDIC算sin/cos
+  → Park变换 (i32Q12_Sin / i32Q12_Cos)  →  Id, Iq
+```
+
+| 环节 | 位宽 | 说明 |
+|------|:--:|------|
+| MU200 原始 | 19bit | 524288/圈, 分辨率 0.00069° |
+| >>4 后 | 15bit | 32768/圈, 分辨率 0.011° — angle_sensor 模块接口标准 |
+| Q22 电角度 | 22bit | 0~4194304, 给 CORDIC 硬件单元 |
+| sin/cos 结果 | Q12 | Park 变换用 |
+
+> `>>4` 只影响电角度精度（FOC 用），**机械位置** `i32MechAngleValue` 保持 Q19 全分辨率（19bit），位置环不受影响。
 6. **[低优先]** 自检窗口 SDO 接口
 
 ---

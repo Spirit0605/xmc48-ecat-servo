@@ -148,20 +148,24 @@ __RAM_FUNC void Protect_DcVoltage0(uint16_t u16DCVoltageV, stc_ProtectDcVoltage_
 	} 
 	else 
 	{
-		/* clear DC error when DC in setting safety range */
-		/* QXZ.030079: DC过欠压恢复不依赖电机STOP状态,电压恢复即可自恢复 */
+		/* DC恢复分两步: ①电压恢复→解DC锁 ②电机停稳→清总故障 */
 		if(ui_M0_u8FaultClearEn == TRUE)
 		{
-			if((u16DCVoltageV < pstc->u16MaxClearV) && (u16DCVoltageV > pstc->u16MinClearV)) 
+			if((u16DCVoltageV < pstc->u16MaxV) && (u16DCVoltageV > pstc->u16MinV)) 
 			{
 				if(++pstc->u16Cnt > pstc->u16ClearErrorTimeMs) 
 				{
-					pstc->u16Cnt = 0;
+					/* 步骤①: 电压稳定→先解DC保护，让电机知道"电压OK可停机" */
 					pstc->cDCError = FALSE;
 					pstc->cDCOver = FALSE;
 					pstc->cDCUnder = FALSE;
-					Motor0_stcRunPar.u32ErrorType &= ~ERROR_DCOVER;
-					Motor0_stcRunPar.u32ErrorType &= ~ERROR_DCUNDER;
+					/* 步骤②: 等电机停稳再清总故障(SpdSetCmd依赖Error标志走停机流程) */
+					if(Motor0_stcRunPar.u8Status == MOTOR_STOP)
+					{
+						pstc->u16Cnt = 0;
+						Motor0_stcRunPar.u32ErrorType &= ~ERROR_DCOVER;
+						Motor0_stcRunPar.u32ErrorType &= ~ERROR_DCUNDER;
+					}
 				}
 			}
 			else
