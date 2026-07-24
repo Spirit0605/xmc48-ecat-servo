@@ -469,6 +469,7 @@ __RAM_FUNC void Motor0_PosReg(void)
 
 			// Motor0_stcRunPar.i32Q8_CmdSpdHz = -Motor0_stcPidQ15_PosReg.i32_Out;
 			Motor0_stcRunPar.i32CmdSpdRpm = Motor0_stcPidQ15_PosReg.i32_Out << 8;// PID Q0→i32CmdSpdRpm Q8
+
 		}
 	}
 }

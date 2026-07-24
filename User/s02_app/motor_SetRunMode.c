@@ -699,16 +699,6 @@ void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
       Motor_PpCalcPeakSpeedRpm(Motor0_stcPpPlan1.total_distance, profile_velocity_limit, acc, dec);
     Motor_PpResetPositionPid();
   }
-  /* 外力掰开导致轨迹重启: 到位后又被推开，需重新算起止点 */
-  else if(Motor0_stcPpPlan1.plan_speed_rpm == 0.0f &&
-          Motor_PpAbsDiffI32(TargetPosition, actual_position) > PP_ARRIVE_THRESHOLD)
-  {
-    Motor0_stcPpPlan1.start_position = actual_position;
-    Motor0_stcPpPlan1.total_distance = Motor_PpAbsDiffI32(TargetPosition, actual_position);
-    Motor0_stcPpPlan1.direction = (TargetPosition >= actual_position) ? 1 : -1;
-    Motor0_stcPpPlan1.peak_speed_rpm =
-      Motor_PpCalcPeakSpeedRpm(Motor0_stcPpPlan1.total_distance, profile_velocity_limit, acc, dec);
-  }
 
   if((profile_velocity_limit == 0) || (acc == 0) || (dec == 0) ||
      (Motor_PpAbsDiffI32(TargetPosition, actual_position) <= PP_ARRIVE_THRESHOLD))
@@ -716,8 +706,10 @@ void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
     Motor0_stcPpPlan1.plan_speed_rpm = 0.0f;
     Set_MechPos = (float)TargetPosition / 524288.0f;
     Motor0_u8PosModeTargetValid = 1;
-    /* 到位后恢复全速限幅，确保外力掰动时位置环有力气纠正 */
+    /* 到位后恢复全速限幅，关闭速度斜坡让位置环直接响应，避免相移振荡 */
     Motor_PpApplySpeedLimit(ui_M0_i32SpdRpmMax >> 8);
+    Motor0_stcRunPar.i32Q22_TargetWmIncTs = 0x7FFFFFFF;
+    Motor0_stcRunPar.i32Q22_TargetWmDecTs = 0x7FFFFFFF;
     return;
   }
 
