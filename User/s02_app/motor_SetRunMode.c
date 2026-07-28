@@ -21,6 +21,8 @@
 #include "h02_app\motor_Ecat2Ctrl.h"
 #include "SSC\Src\cia402appl.h"
 
+#define PP_ARRIVE_THRESHOLD  50  // 到位阈值 Q19, 50≈0.034°
+
 CONTROL_MOTOR_TYPE_ENUM Set_CtrlMode = NONE_MODE;
 
 //stc_motor_ctrl_t Motor0_stcCtrlPar = {0};
@@ -541,7 +543,7 @@ static void Motor_Pp1UpdateSpeed(int32_t actual_position)
   float acc_step_rpm;
   float dec_step_rpm;
 
-  if(remain_distance <= 500)
+  if(remain_distance <= PP_ARRIVE_THRESHOLD)
   {
     Motor0_stcPpPlan1.plan_speed_rpm = 0.0f;
     return;
@@ -643,7 +645,7 @@ void Motor_SetPpTarget0(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
     Motor_PpResetPositionPid();
   }
 
-  if(Motor_PpAbsDiffI32(TargetPosition, Motor0_stcAngleSensor.i32MechAngleValue) <= 500)
+  if(Motor_PpAbsDiffI32(TargetPosition, Motor0_stcAngleSensor.i32MechAngleValue) <= PP_ARRIVE_THRESHOLD)
   {
     Motor0_stcPpPlan0.target_reached = 1;
   }
@@ -701,14 +703,17 @@ void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
   }
 
   if((profile_velocity_limit == 0) || (acc == 0) || (dec == 0) ||
-     (Motor_PpAbsDiffI32(TargetPosition, actual_position) <= 500))
+     (Motor_PpAbsDiffI32(TargetPosition, actual_position) <= PP_ARRIVE_THRESHOLD))
   {
     Motor0_stcPpPlan1.plan_speed_rpm = 0.0f;
     Set_MechPos = (float)TargetPosition / 524288.0f;
     Motor0_u8PosModeTargetValid = 1;
-    /* 不清速度限幅: 让位置环继续微调消除残差, 0限幅=掐死位置环 */
-    if(profile_velocity_limit == 0)
-      Motor_PpApplySpeedLimit(ui_M0_i32SpdRpmMax >> 8);
+    /* 到位后恢复全速限幅，关闭速度斜坡让位置环直接响应，避免相移振荡 */
+    Motor_PpApplySpeedLimit(ui_M0_i32SpdRpmMax >> 8);
+    Motor0_stcRunPar.i32Q22_TargetWmIncTs = 0x7FFFFFFF;
+    Motor0_stcRunPar.i32Q22_TargetWmDecTs = 0x7FFFFFFF;
+    /* 清位置PID积分器，防止轨迹追踪累积的I项造成到位瞬间抽动 */
+    Motor_PpClearPositionIntegral();
     return;
   }
 
