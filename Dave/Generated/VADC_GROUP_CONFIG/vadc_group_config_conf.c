@@ -773,7 +773,7 @@ static const XMC_VADC_GROUP_CLASS_t VADC2_iclass_1 =
 #define VADC2_ICLASS_0 (0U)
 #define VADC2_ICLASS_1 (1U)
 
-#define VADC2_SCAN_CHANNELS (1U)
+#define VADC2_SCAN_CHANNELS (21U)
 
 
 /* Applicable only for sync operation.*/

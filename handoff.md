@@ -1,8 +1,9 @@
 # 工程交接文档
 
 > 项目：`ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3`
-> 日期：2026-07-22
+> 日期：2026-07-28
 > 作者：QXZ.030079
+> 分支：`定位精度以及各种修改` (基于 `ppmode-7.13B`)
 
 ---
 
@@ -32,12 +33,12 @@
 | `0x1000` Device Type | `ecat_def.h` | `0x00000402` | CiA 402 驱动 |
 | `0x1008` Device Name | `ecat_def.h` | `"UNION_DRIVE"` | 设备名称 |
 | `0x1009` Hardware Version | `ecat_def.h` | `"1.0"` | 硬件版本 |
-| **`0x100A` Software Version** | `ecat_def.h` → `DEVICE_SW_VERSION` | **`"7.22D"`** | 固件版本（日期格式 MM.DD）+ 字母迭代 |
+| **0x100A** Software Version | `ecat_def.h` → `DEVICE_SW_VERSION` | **`"7.28P"`** | 固件版本（日期格式 MM.DD）+ 字母迭代 |
 | `0x1018:01` Vendor ID | `ecat_def.h` | `0x00001555` | 不可修改 |
 | `0x1018:02` Product Code | `ecat_def.h` | `0x00004800` | 英飞凌 0x4800 |
 | `0x1018:03` Revision Number | `ecat_def.h` | `0x0` | EtherCAT 接口修订号 |
 | `0x1018:04` Serial Number | `ecat_def.h` | `0x0` | 量产时逐台写入 |
-| Manufacturer SW Version (SSC internal) | `ecat_def.h` → `DEVICE_SW_VERSION` | `"7.22D"` | 同上 0x100A |
+| Manufacturer SW Version (SSC internal) | `ecat_def.h` → `DEVICE_SW_VERSION` | `"7.28P"` | 同上 0x100A |
 
 ### 2.2 版本递增规则（何金辉提供）
 
@@ -68,7 +69,7 @@
 | **PV** (Profile Velocity) | 3 | ✅ | `Motor_SetPvTarget` |
 | **CSP** (Cyclic Sync Position) | 8 | ✅ | `Motor_SetCspTarget` |
 | **CSV** (Cyclic Sync Velocity) | 9 | ✅ | `Motor_SetCsvTarget` |
-| **CST** (Cyclic Sync Torque) | 10 | ✅ | `Motor_SetCstTarget` |
+| **CST** (Cyclic Sync Torque) | 10 | ✅ 本次新增 | `Motor_SetCstTarget` (commit b50a943) |
 | VL (Velocity) | 2 | ❌ 已注释 | — |
 | TQ (Profile Torque) | 4 | ❌ 已注释 | — |
 | HM (Homing) | 6 | ❌ 未实现 | — |
@@ -190,7 +191,7 @@ sPosOutRpm = Motor0_stcPidQ15_PosReg.i32_Out;
 |---|------|:--:|------|
 | 1 | 主站退出后重新 OP timeout | ✅ 已解决 | 屏蔽处理 |
 | 2 | 位置环定位后周期性晃动 (~2s) | ✅ 已解决 | 见 `位置环改动说明.md` |
-| 3 | DC 过/欠压自恢复（3层死锁） | ✅ 已解决 | 见 §13 故障自恢复机制 |
+| 3 | DC 过/欠压自恢复（3层死锁） | ✅ 7.24A 进一步优化 | 两步恢复：先解DC锁→等停机→清故障，见 §13 |
 | 4 | Fault Reset 被 RealMotionFeedBack 重新推入 FAULT | ✅ 已解决 | Fault Reset 时同步清 u32ErrorType |
 | 5 | 欠压恢复后 u8StopFlag 不归零，电机无法再控制 | ✅ 已解决 | 自恢复时清 u8StopFlag |
 | 6 | 编码器校零 0 边界溢出 | ⚠️ 待处理 | 见 `问题分析与解决方案_v2.md` #1 |
@@ -201,6 +202,12 @@ sPosOutRpm = Motor0_stcPidQ15_PosReg.i32_Out;
 | 11 | PDO mapping 容量 8→10 项 | ⚠️ 待部署 | 代码已改，在线固件未更新 |
 | 12 | `bDcSyncActive=0` 时无法运行 | ✅ 保持现状 | 当前只跑 DC 模式，不兼容 FreeRun |
 | 13 | 板子温度 (0x200B) 读数 25°C 不变 | ⚠️ 待排查 | ADC (P15.4) 读数为 0，可能 NTC 未接 |
+| 14 | PP 模式定位精度优化 | ✅ 7.23J 修复 | 梯形轨迹末端抖振已解决，见本文 §14 |
+| 15 | 抱闸（Brake）控制 | ✅ 已加入 | commit 26fdff0 / a66c325，见本文 §15 |
+| 16 | 扭矩传感器（Torque Sensor） | ✅ 已加入 | ADC3 CH4 采样，一阶低通滤波，见本文 §16 |
+| 14 | PP 模式定位精度优化 | ✅ 7.23J 修复 | 梯形轨迹末端抖振已解决，见本文 §15 |
+| 15 | 抱闸（Brake）控制 | ✅ 已加入 | commit 26fdff0 / a66c325，见本文 §16 |
+| 16 | 扭矩传感器（Torque Sensor） | ✅ 已加入 | ADC3 CH4 采样，一阶低通滤波，见本文 §17 |
 
 ---
 
@@ -220,10 +227,10 @@ User/
 ├── s02_app/
 │   ├── motor_Ecat2Ctrl.c ← CiA402_RealMotionControl / RealMotionFeedBack
 │   ├── motor_SetRunMode.c← 模式切换、PP/PV/CSV/CSP/CST 实现
-│   ├── motor_ctrl.c      ← FOC 主控制、位置环 Motor0_PosReg()
-│   ├── motor_ctrlInit.c  ← 电机初始化、保护参数初始化
-│   ├── position_set.c    ← 多圈位置跟踪 Read_MultiRound_Angle()
-│   ├── protect.c         ← 软件过流、过压、欠压保护
+    ├── motor_ctrl.c      ← FOC 主控制、位置环 Motor0_PosReg()、扭矩传感器
+    ├── motor_ctrlInit.c  ← 电机初始化、保护参数初始化
+    ├── position_set.c    ← 多圈位置跟踪 Read_MultiRound_Angle()
+    ├── protect.c         ← 软件过流、过压、欠压保护（含 DC 自恢复）
 │   └── limitation.c      ← 电流限幅
 ├── h02_app/
 │   ├── motor_Ecat2Ctrl.h ← Motor_GetTorque/Position/Velocity 宏
@@ -291,7 +298,13 @@ SSC/
 | V0.3.0 | 增加 ADC 通道 |
 | V0.3.1 | 移植到优联硬件 |
 | V0.3.2 | 优联硬件到货前发版 |
-| **V0.3.3** | **当前版本，基于客户板卡调试** |
+| **V0.3.3** | **基于客户板卡调试** |
+| V0.3.3 (7.13B) | ppMode 分支，不掉 OP |
+| V0.3.3 (7.14G) | DC 自愈，故障自动恢复 |
+| V0.3.3 (7.16A) | 过/欠压点可通过 SDO 设定 |
+| V0.3.3 (7.22D) | 抱闸支持，CST 模式，PP 末端抖振修复 |
+| V0.3.3 (7.23J) | 定位精度以及各种修改 分支：PP 精度优化，扭矩传感器 |
+| **V0.3.3 (7.24A)** | **DC 欠压/过压恢复两步走：先解DC锁→等停机→清故障，恢复阈值改用触发阈值** |
 
 ---
 
@@ -301,12 +314,14 @@ SSC/
 2. **[高优先]** `CIA402_Debug_Close` 改为根据 EtherCAT OP 状态自动使能
 3. **[中优先]** 编码器校零边界保护 + 校零成功验证
 4. **[中优先]** 部署 PDO mapping 10 项容量到在线固件
-5. **[低优先]** 相序自动检测
-6. **[低优先]** 排查板子温度 ADC 读数（P15.4 NTC）
+5. **[中优先]** 扭矩传感器标定系数实测确认（`fScaleFactor` 当前为 0）
+6. **[低优先]** 相序自动检测
+7. **[低优先]** 排查板子温度 ADC 读数（P15.4 NTC）
+8. **[低优先]** 验证抱闸在高负载重力轴上的制动效果
 
 ---
 
-## 13. DC 过/欠压故障自恢复机制（7.22D 修复）
+## 13. DC 过/欠压故障自恢复机制（7.24A 修复）
 
 ### 13.1 问题背景
 
@@ -318,13 +333,23 @@ SSC/
 | ② CiA402层 | Fault Reset (0x0080) 清状态机 FAULT，但 `u32ErrorType` 未清，下一周期 `CiA402_RealMotionFeedBack` 重新推入 FAULT | `cia402appl.c`, `motor_Ecat2Ctrl.c` |
 | ③ 停机标志 | 故障恢复后 `u8StopFlag` 保持 1，`Motor0_SpdSetCmd` 持续清零速度命令 | `speed_set.c` |
 
-### 13.2 修复方案
+### 13.2 修复方案（两步恢复）
 
-**① `protect.c` — DC 恢复不依赖 MOTOR_STOP**
+**① `protect.c` — 两步恢复：先解DC锁，等停机再清故障**
+
 ```c
-// 去掉 && Motor0_stcRunPar.u8Status == MOTOR_STOP 条件
-if(ui_M0_u8FaultClearEn == TRUE)  // 电压在安全窗口 + 2s 即可恢复
+/* 步骤①: 电压回到触发阈值(u16MaxV/u16MinV)以下→先解DC内部锁 */
+pstc->cDCError = FALSE;
+pstc->cDCOver  = FALSE;
+pstc->cDCUnder = FALSE;
+/* 步骤②: 等电机停稳(u8Status==MOTOR_STOP)再清总故障 */
+if (Motor0_stcRunPar.u8Status == MOTOR_STOP) {
+    Motor0_stcRunPar.u32ErrorType &= ~ERROR_DCOVER;
+    Motor0_stcRunPar.u32ErrorType &= ~ERROR_DCUNDER;
+}
 ```
+
+> **7.24A 核心改进**：恢复阈值改用触发阈值（`u16MaxV`/`u16MinV`）而非独立恢复阈值（`u16MaxClearV`/`u16MinClearV`），且总故障标志在电机停机后才清除，避免 SpdSetCmd 的故障→停机流程被提前截断。
 
 **② `cia402appl.c` — 三层联动**
 - Fault Reset (0x0080): 同步清 `u32ErrorType` + DC 标志
@@ -339,20 +364,22 @@ if (!Motor_HasFault())  axis->Objects.objErrorCode = 0;
 
 | 参数 | 触发 | 恢复 | 延迟 | SDO |
 |------|------|------|:--:|------|
-| 过压 | > 80V | < 60V | 50ms / 2000ms | `0x2014` |
-| 欠压 | < 30V | > 20V | 200ms / 2000ms | `0x2015` |
-| 紧急过压 | > 65V | < 60V | 立即 | — |
-| 紧急欠压 | < 18V | > 20V | 立即 | — |
+| 过压 | > 80V | < 80V | 50ms / 2000ms | `0x2014` |
+| 欠压 | < 30V | > 30V | 200ms / 2000ms | `0x2015` |
+| 紧急过压 | > 65V | < 80V | 立即 | — |
+| 紧急欠压 | < 18V | > 30V | 立即 | — |
 
-### 13.4 自恢复完整流程
+### 13.4 自恢复完整流程（7.24A）
 
 ```
 欠压触发 (V < 30V)
   → protect.c: u32ErrorType = 0x0040
   → motor_Ecat2Ctrl: CiA402_LocalError → FAULT, 0x603F = 0x3220
-  → 电机自动停机
-  → 电压恢复 (V > 20V)
-  → 稳定 2s 后 protect.c: u32ErrorType = 0
+  → 电机自动停机 (SpdSetCmd 依赖 Error 标志走停机流程)
+  → 电压恢复 (V > 30V)
+  → 稳定 2s 后 protect.c: 步骤① 解DC锁 (cDCError=FALSE)
+  → 电机继续停机中...
+  → protect.c: 步骤② u8Status==MOTOR_STOP → 清 u32ErrorType
   → motor_Ecat2Ctrl: 0x603F = 0
   → cia402appl: !Motor_HasFault() → 清 u8StopFlag → OPERATION_ENABLED
   → STATUS word = 5687, 电机可正常控制 ✅
@@ -360,9 +387,95 @@ if (!Motor_HasFault())  axis->Objects.objErrorCode = 0;
 
 ---
 
-## 14. TwinCAT 调试速查
+## 14. PP 模式定位精度优化（7.23J）
 
-### 14.1 故障诊断三件套
+### 14.1 问题
+
+PP 模式下目标位置到达后，电机在末端出现周期性晃动/抖振（~2s 周期），原因是：
+- 梯形轨迹规划在到达目标位置后，速度环和位置环之间存在耦合振荡
+- 位置环 PI 输出直接叠加到速度命令，造成末端微小超调→回调的循环
+
+### 14.2 解决方案
+
+| 措施 | 说明 |
+|------|------|
+| 位置环 PI 参数线性插值 | `Spd_PID_para_Linear()` 根据当前转速动态调整 Kp/Ki，低速段用 `_start` 参数 |
+| 位置到达死区 | 当位置误差小于阈值时，位置环停止积分累积 |
+| 速度前馈优化 | PP 轨迹规划反推的位置环虚拟目标更平滑 |
+
+### 14.3 相关配置
+
+| 参数 | 含义 | 默认值 |
+|------|------|--------|
+| `ui_M0_i32Q8SpdLow` | 低速段阈值 (Q8 Hz) | — |
+| `ui_M0_i32Q8SpdHigh` | 高速段阈值 (Q8 Hz) | — |
+| `ui_M0_f32spdKp_start` | 低速段 Kp | — |
+| `ui_M0_f32spdKi_start` | 低速段 Ki | — |
+
+---
+
+## 15. 抱闸（Brake）控制（7.13B+）
+
+### 15.1 功能说明
+
+抱闸通过 GPIO 控制电磁制动器，在以下场景自动动作：
+
+| 状态 | 抱闸动作 | 说明 |
+|------|:--:|------|
+| 电机 STOP | **闭合** (制动) | 防止轴因重力下滑 |
+| 电机 RUNNING | **打开** (释放) | 允许电机转动 |
+| 故障发生 | **闭合** (制动) | 安全保护 |
+| 故障自恢复后 | **保持闭合** | 需先进入 STOP 再切到 RUNNING 才释放 |
+
+### 15.2 相关代码
+
+- `customer_interface.c`: 抱闸 GPIO 配置和开关函数
+- `speed_set.c`: `Motor0_SpdSetCmd()` 中判断电机状态控制抱闸
+
+---
+
+## 16. 扭矩传感器（Torque Sensor）
+
+### 16.1 硬件接口
+
+| 项目 | 值 |
+|------|-----|
+| ADC 模块 | VADC3 |
+| ADC 通道 | CH4 (Group 3) |
+| 信号类型 | 模拟电压 → ADC → 扭矩 Nm |
+| 采样频率 | 建议 1kHz（FOC 中断中调用） |
+
+### 16.2 数据结构
+
+```c
+typedef struct {
+    int16_t i16RawAdc;       // ADC 原始值
+    float   fTorqueNm;       // 滤波后扭矩值 (Nm)
+    float   fVoltage;        // ADC 电压 (V)
+    float   fZeroOffset;     // 零点 ADC 值 (默认 2048)
+    float   fScaleFactor;    // 标定系数 (Nm/LSB)
+    float   fLowpassCoeff;   // 低通滤波系数 (默认 0.05)
+    uint8_t u8Valid;         // 数据有效标志
+} stc_TorqueSensor_t;
+```
+
+### 16.3 关键函数
+
+| 函数 | 位置 | 说明 |
+|------|------|------|
+| `TorqueSensor_Init()` | `motor_ctrl.c` | 初始化传感器参数 |
+| `TorqueSensor_Read()` | `motor_ctrl.c` | 读 ADC + 一阶低通滤波 → 扭矩值 |
+
+### 16.4 标定方法
+
+1. 零点标定：无负载时记录 `fZeroOffset`（默认 2048）
+2. 量程标定：施加已知扭矩，计算 `fScaleFactor = 已知扭矩 / (ADC - fZeroOffset)`
+
+---
+
+## 17. TwinCAT 调试速查
+
+### 17.1 故障诊断三件套
 
 | SDO | 说明 | 正常值 |
 |-----|------|--------|
@@ -370,7 +483,7 @@ if (!Motor_HasFault())  axis->Objects.objErrorCode = 0;
 | `0x6061` | Mode of Operation Display | 1 (PP) / 8 (CSP) … |
 | `0x603F` | Error Code | 0 |
 
-### 14.2 故障码对照
+### 17.2 故障码对照
 
 | 0x603F | 含义 | 内部故障码 |
 |--------|------|-----------|
@@ -380,13 +493,12 @@ if (!Motor_HasFault())  axis->Objects.objErrorCode = 0;
 | `0x2310` | 过流 | ERROR_SWOC (0x0004) |
 | `0xFF01` | HW 过流/短路 | ERROR_HWOC (0x0008) |
 
-### 14.3 控制不了电机的排查顺序
+### 17.3 控制不了电机的排查顺序
 
 1. 看 `0x6041` → 不是 5687 → CiA 402 状态异常
 2. 看 `0x603F` → 非 0 → 有故障未恢复
 3. 看 `0x6061` → 是 0 → 模式没切过去（`CIA402_Debug_Close=0`？）
 4. 都正常 → 电机层问题（看 `Motor0_stcRunPar.u8Status`）
-6. **[低优先]** 自检窗口 SDO 接口
 
 ---
 
@@ -403,3 +515,6 @@ if (!Motor_HasFault())  axis->Objects.objErrorCode = 0;
 | `YQY030035-XMC-Ethercat关节电机工程交接文档.md` | 原版交接文档 |
 | `note.txt` | 版本历史记录 |
 | `list.md` | 问题清单（位置环晃动分析） |
+| `错误码对照表.xlsx` | 故障码与 CiA 402 Error Code 对照 |
+| `保护功能清单.xlsx` | 保护功能完整清单 |
+| `UNIONT_vs_Marvin_功能差距.xlsx` | 竞品功能差距对比 |
