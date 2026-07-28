@@ -597,7 +597,7 @@ static const XMC_VADC_CHANNEL_CONFIG_t  VADC2_channel_0_ch_config =
 {
   .input_class                = (uint32_t) XMC_VADC_CHANNEL_CONV_GROUP_CLASS0,
   .lower_boundary_select      = (uint32_t) XMC_VADC_CHANNEL_BOUNDARY_GROUP_BOUND0,
-  .upper_boundary_select      = (uint32_t) XMC_VADC_CHANNEL_BOUNDARY_GROUP_BOUND0,
+  .upper_boundary_select      = (uint32_t) XMC_VADC_CHANNEL_BOUNDARY_GLOBAL_BOUND1,
   .event_gen_criteria         = (uint32_t) XMC_VADC_CHANNEL_EVGEN_NEVER,
   .sync_conversion            = (uint32_t) true,                            /* Sync feature disabled*/
   .alternate_reference        = (uint32_t) XMC_VADC_CHANNEL_REF_INTREF,
@@ -722,23 +722,6 @@ static const VADC_GROUP_CONFIG_RESULT_REGISTER_t VADC2_result_config[] =
 };
 /*********************************************************************************************************************/
 
-/**********************SCAN Request source configuration*********************************/
-static const XMC_VADC_SCAN_CONFIG_t VADC2_scan_config = {
-  .conv_start_mode   = (uint32_t) XMC_VADC_STARTMODE_CIR,     /* Conversion start mode WFS/CIR/CNR*/
-  .req_src_priority  = (uint32_t) XMC_VADC_GROUP_RS_PRIORITY_3, /*The scan request source priority */
-  .trigger_signal    = (uint32_t) XMC_VADC_REQ_TR_A,       /*If trigger needed the signal input*/
-  .trigger_edge      = (uint32_t) XMC_VADC_TRIGGER_EDGE_NONE,   /*Trigger edge needed if trigger enabled*/
-  .gate_signal       = (uint32_t) XMC_VADC_REQ_GT_A,            /*If gating needed the signal input*/
-  .timer_mode        = (uint32_t) false,                      /* Disabled equidistant sampling*/
-  .external_trigger  = (uint32_t) false,                         /*External trigger Enabled/Disabled*/
-  .req_src_interrupt = (uint32_t) false,                      /*Request source event Enabled/disabled*/
-  .enable_auto_scan  = (uint32_t) false,  /*Autoscan enabled/disabled */
-  .load_mode         = (uint32_t) XMC_VADC_SCAN_LOAD_COMBINE,   /*Response from SCAN when a Load event occours.*/
-  .src_specific_result_reg = (uint32_t)0
-};
-/*********************************************************************************************************************/
-
-
 /**********************Group Input class configuration*********************************/
 
 static const XMC_VADC_GROUP_CLASS_t VADC2_iclass_0 = 
@@ -773,8 +756,8 @@ static const XMC_VADC_GROUP_CLASS_t VADC2_iclass_1 =
 #define VADC2_ICLASS_0 (0U)
 #define VADC2_ICLASS_1 (1U)
 
-#define VADC2_SCAN_CHANNELS (21U)
 
+#define VADC2_BACKGROUD_SCAN_CHANNELS (21U)
 
 /* Applicable only for sync operation.*/
 #define VADC2_MASTER_GROUP_PTR ((XMC_VADC_GROUP_t*)(void*) VADC_G0)
@@ -790,11 +773,9 @@ VADC_GROUP_CONFIG_STATUS_t VADC2_Init(void)
   status  = (VADC_GROUP_CONFIG_STATUS_t) VADC_GLOBAL_CONFIG_Init(&VADC_GLOBAL_CONFIG_0);
 
   /* Request source initializations*/
-   
-  XMC_VADC_GROUP_ScanInit(VADC2_GROUP_PTR, &VADC2_scan_config);
-  XMC_VADC_GROUP_ScanSetGatingMode(VADC2_GROUP_PTR, (XMC_VADC_GATEMODE_t) XMC_VADC_GATEMODE_IGNORE);
-  XMC_VADC_GROUP_ScanSetReqSrcEventInterruptNode(VADC2_GROUP_PTR, (XMC_VADC_SR_t) XMC_VADC_SR_GROUP_SR0);
-   
+    
+  XMC_VADC_GROUP_BackgroundDisableArbitrationSlot(VADC2_GROUP_PTR);
+
   
   XMC_VADC_GROUP_InputClassInit(VADC2_GROUP_PTR, 
                                 VADC2_iclass_0, 
@@ -864,9 +845,11 @@ VADC_GROUP_CONFIG_STATUS_t VADC2_Init(void)
   
   
 
+  /* Insert channels in to the background request sources*/
+  XMC_VADC_GLOBAL_BackgndAddMultipleChannels(VADC2_MODULE_PTR,
+                                             VADC2_GROUP_NUM,
+                                             VADC2_BACKGROUD_SCAN_CHANNELS);
   
-  /* Insert channels in to the scan request sources*/
-  XMC_VADC_GROUP_ScanAddMultipleChannels(VADC2_GROUP_PTR, VADC2_SCAN_CHANNELS); 
   
 
   return(status);

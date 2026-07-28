@@ -61,7 +61,7 @@ const DIGITAL_IO_t BK_IO =
   .gpio_config = {
     .mode = XMC_GPIO_MODE_OUTPUT_PUSH_PULL,
     .output_level = XMC_GPIO_OUTPUT_LEVEL_HIGH,
-    .output_strength = XMC_GPIO_OUTPUT_STRENGTH_MEDIUM,
+    .output_strength = XMC_GPIO_OUTPUT_STRENGTH_STRONG_SOFT_EDGE,
 
   },
   .hwctrl = XMC_GPIO_HWCTRL_DISABLED
