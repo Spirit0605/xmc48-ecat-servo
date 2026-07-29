@@ -727,15 +727,6 @@ void Protect_IpmTemperature0(int16_t i32IpmTempAd, stc_ProtectIpm_t* pstc)
 		pstc->i16DerateFactorQ8 = (int16_t)derateQ8;
 	}
 
-	/* ====== 应用降额到 Iq 电流环限幅 ====== */
-	{
-		int32_t i32IqMaxNominal = Q8(ui_M0_f32CloseLoopIpeakMaxA);
-		int32_t i32DeratedMax   = (i32IqMaxNominal * (int32_t)pstc->i16DerateFactorQ8) >> 8;
-
-		Motor0_stcPidQ12_IqReg.i32_E0Max = i32DeratedMax;
-		Motor0_stcPidQ12_IqReg.i32_E0Min = -i32DeratedMax;
-	}
-
 	/* ====== 过温故障判断 ====== */
 	if(pstc->i16Temperature > pstc->i16MaxTemperature) 
 	{

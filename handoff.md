@@ -1,10 +1,10 @@
 # 工程交接文档
 
 > 项目：`ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3`
-> 日期：2026-07-28
+> 日期：2026-07-29
 > 作者：QXZ.030079
 > 分支：`定位精度以及各种修改` (基于 `ppmode-7.13B`)
-> 当前版本：**7.29A**
+> 当前版本：**7.29B**
 
 ---
 
@@ -34,12 +34,12 @@
 | `0x1000` Device Type | `ecat_def.h` | `0x00000402` | CiA 402 驱动 |
 | `0x1008` Device Name | `ecat_def.h` | `"UNION_DRIVE"` | 设备名称 |
 | `0x1009` Hardware Version | `ecat_def.h` | `"1.0"` | 硬件版本 |
-| **0x100A** Software Version | `ecat_def.h` → `DEVICE_SW_VERSION` | **`"7.29A"`** | 固件版本（日期格式 MM.DD）+ 字母迭代 |
+| **0x100A** Software Version | `ecat_def.h` → `DEVICE_SW_VERSION` | **`"7.29B"`** | 固件版本（日期格式 MM.DD）+ 字母迭代 |
 | `0x1018:01` Vendor ID | `ecat_def.h` | `0x00001555` | 不可修改 |
 | `0x1018:02` Product Code | `ecat_def.h` | `0x00004800` | 英飞凌 0x4800 |
 | `0x1018:03` Revision Number | `ecat_def.h` | `0x0` | EtherCAT 接口修订号 |
 | `0x1018:04` Serial Number | `ecat_def.h` | `0x0` | 量产时逐台写入 |
-| Manufacturer SW Version (SSC internal) | `ecat_def.h` → `DEVICE_SW_VERSION` | `"7.29A"` | 同上 0x100A |
+| Manufacturer SW Version (SSC internal) | `ecat_def.h` → `DEVICE_SW_VERSION` | `"7.29B"` | 同上 0x100A |
 
 ### 2.2 版本递增规则（何金辉提供）
 
@@ -336,8 +336,8 @@ else if (三相电流均 < 检测上限 且 Iq参考 > 检测上限)
 
 | 保护类型 | 阈值变量 | 默认值 | 单位 | 可运行时修改 |
 |----------|------|:--:|------|:--:|
-| 软件瞬时过流 | `ui_M0_f32CurrentMaxA` | 60 | A | ❌ |
-| 软件平均过流 | `ui_M0_f32CurrentAverMaxA` | 55 (>200ms) | A | ❌ |
+| 软件瞬时过流 | `ui_M0_f32CurrentMaxA` | 30 | A | ❌ |
+| 软件平均过流 | `ui_M0_f32CurrentAverMaxA` | 25 (>200ms) | A | ❌ |
 | 电流环输出上限 | `ui_M0_f32CloseLoopIpeakMaxA` | 55 | A | ❌ (CST 模式由 0x6072 改写) |
 | 硬件过流 | FO 引脚 | — | — | ❌ |
 | DC 过压 | `ui_M0_u16VbusMaxV` | 80 | V | ✅ SDO 0x2014 |
@@ -395,6 +395,7 @@ else if (三相电流均 < 检测上限 且 Iq参考 > 检测上限)
 | V0.3.3 (7.24A) | DC 欠压/过压恢复两步走：先解DC锁→等停机→清故障，恢复阈值改用触发阈值 |
 | **V0.3.3 (7.28P)** | **PP 到位阈值 50、到位后关闭速度斜坡消除相移振荡** |
 | **V0.3.3 (7.29A)** | **过温保护+Iq降额、启用堵转/缺相保护(修正函数名)、保护功能清单+错误码对照表** |
+| **V0.3.3 (7.29B)** | **修复Iq降额误改i32_E0Max致位置环震荡、降额移至CV0_LimitCtrl、LED P0.11 GPIO修复、堵转加位置误差门限** |
 
 ---
 

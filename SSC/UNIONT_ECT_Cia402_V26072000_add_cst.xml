@@ -15,7 +15,7 @@
 		</Groups>
 		<Devices>
 			<Device Physics="YY">
-				<Type ProductCode="#x00000000" RevisionNo="#x2607160A">UNIONT_Cia402</Type>
+				<Type ProductCode="#x00004800" RevisionNo="#x00000000">UNIONT_Cia402</Type>
 				<Name>UNIONT_Cia402</Name>
 				<Info>
 					<StateMachine>
@@ -54,6 +54,10 @@
 							<DataType>
 								<Name>STRING(4)</Name>
 								<BitSize>32</BitSize>
+							</DataType>
+							<DataType>
+								<Name>STRING(5)</Name>
+								<BitSize>40</BitSize>
 							</DataType>
 							<DataType>
 								<Name>STRING(3)</Name>
@@ -1678,10 +1682,10 @@
 							<Object>
 								<Index>#x100A</Index>
 								<Name>Manufacturer Software version</Name>
-								<Type>STRING(4)</Type>
-								<BitSize>32</BitSize>
+								<Type>STRING(5)</Type>
+								<BitSize>40</BitSize>
 								<Info>
-									<DefaultData>352E3131</DefaultData>
+									<DefaultData>372E323942</DefaultData>
 								</Info>
 								<Flags>
 									<Access>ro</Access>
@@ -1708,13 +1712,13 @@
 									<SubItem>
 										<Name>Product Code</Name>
 										<Info>
-											<DefaultData>00000000</DefaultData>
+											<DefaultData>00480000</DefaultData>
 										</Info>
 									</SubItem>
 									<SubItem>
 										<Name>Revision Number</Name>
 										<Info>
-											<DefaultData>0A160726</DefaultData>
+											<DefaultData>00000000</DefaultData>
 										</Info>
 									</SubItem>
 									<SubItem>
