@@ -433,9 +433,17 @@ __RAM_FUNC void Motor0_SpdReg(void)
 					Motor0_stcPidQ15_SpdReg.i32_OutMax;
 				Motor0_stcPidQ15_SpdReg.i32_OutMin = -Motor0_stcPidQ15_SpdReg.i32_OutMax;
 
-				/* 速度 PID 增益从配置参数读取（Q15格式） */
-				Motor0_stcPidQ15_SpdReg.i32QN_Kp = Spd_PID_para_Linear(ui_M0_f32spdKp,ui_M0_f32spdKp_start);
-				Motor0_stcPidQ15_SpdReg.i32QN_Ki = Spd_PID_para_Linear(ui_M0_f32spdKi,ui_M0_f32spdKi_start);
+				/* 速度 PID 增益: 位置环模式用独立参数, 纯速度模式用原参数 */
+				if (Motor0_stcPosSet.i32PosCtrlEn == 1)
+				{
+					Motor0_stcPidQ15_SpdReg.i32QN_Kp = Q15(ui_M0_f32spdKp_pos);
+					Motor0_stcPidQ15_SpdReg.i32QN_Ki = Q15(ui_M0_f32spdKi_pos);
+				}
+				else
+				{
+					Motor0_stcPidQ15_SpdReg.i32QN_Kp = Spd_PID_para_Linear(ui_M0_f32spdKp,ui_M0_f32spdKp_start);
+					Motor0_stcPidQ15_SpdReg.i32QN_Ki = Spd_PID_para_Linear(ui_M0_f32spdKi,ui_M0_f32spdKi_start);
+				}
 			}
 
 			int32_t TempSpeedError = Motor0_stcRunPar.i32Q8_TargetSpeedWmHz - Motor0_stcRunPar.i32Q8_EstimWmHzf;
@@ -469,6 +477,7 @@ __RAM_FUNC void Motor0_PosReg(void)
 
 			// Motor0_stcRunPar.i32Q8_CmdSpdHz = -Motor0_stcPidQ15_PosReg.i32_Out;
 			Motor0_stcRunPar.i32CmdSpdRpm = Motor0_stcPidQ15_PosReg.i32_Out << 8;// PID Q0→i32CmdSpdRpm Q8
+
 		}
 	}
 }
@@ -521,13 +530,21 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 		Motor0_stcSoftTimer.u32Timer0 &= 0x03;
 		if(0 == Motor0_stcSoftTimer.u32Timer0) 
 		{
-			//Protect_LockRotor(Motor0_stcRunPar.i32SpdRpmLpf, Motor0_stcPll.i32Q8_Edf, Motor0_stcPll.i32Q8_Eqf, &Motor0_stcProtectLock);
+		/* 堵转保护: 位置误差大(正在运动中) + 速度指令>门限 才检测, 避免到位保持时误触发 */
+			{
+				int32_t pos_err = Motor0_stcPosSet.i32PosAngleTargetValue - Motor0_stcAngleSensor.i32MechAngleValue;
+				if (abs(pos_err) > (int32_t)(ui_M0_u16LockRotorRpm << 8)  /* 位置误差 > 200rpm等效 */
+					&& abs(Motor0_stcRunPar.i32CmdSpdRpm) > (int32_t)(ui_M0_u16LockRotorRpm << 8))
+				{
+					Protect_LockRotor0(Motor0_stcRunPar.i32SpdRpmLpf, Motor0_stcPll.i32Q8_Edf, Motor0_stcPll.i32Q8_Eqf, &Motor0_stcProtectLock);
+				}
+			}
 			// Protect_SwOverAverCurrent(Motor0_stcIdq, &Motor0_stcProtectOc);
 			Protect_SwOverAverCurrent0(Motor0_stcIdq, &Motor0_stcProtectOc);
 		} 
 		else if(1 == Motor0_stcSoftTimer.u32Timer0) 
 		{
-			Protect_LosePhase(Motor0_stcIuvw, Motor0_stcIdqRef.i32Q8_Xq, &Motor0_stcProtectLose); 
+			Protect_LosePhase0(Motor0_stcIuvw, Motor0_stcIdqRef.i32Q8_Xq, &Motor0_stcProtectLose); 
 		} 
 		else if(2 == Motor0_stcSoftTimer.u32Timer0) 
 		{
