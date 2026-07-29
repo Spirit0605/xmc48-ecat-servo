@@ -270,16 +270,106 @@ SSC/
 
 ---
 
-## 10. 保护参数
+## 10. 保护功能清单（7.29A 更新）
 
-| 保护类型 | 阈值 | 变量 |
-|----------|------|------|
-| 软件瞬时过流 | **60A** | `ui_M0_f32CurrentMaxA` |
-| 软件平均过流 | **55A** (>200ms) | `ui_M0_f32CurrentAverMaxA` |
-| 电流环输出上限 | **55A** | `ui_M0_f32CloseLoopIpeakMaxA` |
-| 硬件过流 | FO 引脚触发 | `ERROR_HWOC (0x0008)` |
-| 过压 | **80V** | `ui_M0_u16VbusOverV` (SDO 0x2014 可调) |
-| 欠压 | **30V** | `ui_M0_u16VbusUnderV` (SDO 0x2015 可调) |
+### 10.1 全部保护功能总览
+
+| # | 保护类型 | 检测函数 | 执行周期 | 故障码 | 0x603F | 自动清除 | 使能标志 |
+|---|----------|----------|:--:|------|------|:--:|------|
+| 1 | DC 过压 | `Protect_DcVoltage0` | 1ms | `ERROR_DCOVER` (0x0020) | 0x3210 | ✅ | `ui_M0_u8VbusProtectEn` |
+| 2 | DC 欠压 | `Protect_DcVoltage0` | 1ms | `ERROR_DCUNDER` (0x0040) | 0x3220 | ✅ | `ui_M0_u8VbusProtectEn` |
+| 3 | 软件瞬时过流 | `Protect_SwOverCurrent0` | PWM/4 | `ERROR_SWOC` (0x0004) | 0x2310 | ✅ | `ui_M0_u8SwOcProtectEn` |
+| 4 | 软件平均过流 | `Protect_SwOverAverCurrent0` | 50ms | `ERROR_AVER_SWOC` | 0x2310 | ✅ | 同 #3 |
+| 5 | 硬件过流 | FO 引脚中断 | 即时 | `ERROR_HWOC` (0x0008) | 0xFF01 | ✅ | 硬件 |
+| 6 | **堵转 (Lock Rotor)** | `Protect_LockRotor0` | 每 4 个 PWM | `ERROR_LOCK` | 0x7100 | ✅ | `ui_M0_u8LockProtectEn` |
+| 7 | **缺相 (Lose Phase)** | `Protect_LosePhase0` | 每 4 个 PWM | `ERROR_LOSE` | 0x7200 | ✅ | `ui_M0_u8LoseProtectEn` |
+| 8 | IPM 过温 | `Protect_IpmTemperature0` | 50ms | `ERROR_IPM_TEMP_OVER` | 0x4310 | ✅ | `ui_M0_u8IpmTempProtectEn` |
+| 9 | **Iq 温度降额** | `Protect_IpmTemperature0` 内 | 50ms | — (软降额) | — | 自动恢复 | 同上 #8 |
+| 10 | 功率超限 | `Motor_PowerFaultClear` | 5ms | `ERROR_POWER_OVER` | 0xFF02 | ✅ | — |
+| 11 | 通信丢失 | (预留) | — | `ERROR_COM_LOSE` | — | — | `ui_M0_u8UartProtectEn` |
+
+### 10.2 堵转保护 (Lock Rotor)
+
+**检测原理**：双重判断——速度判断 + 反电动势判断
+
+| 检测方式 | 判定条件 | 参数 |
+|----------|----------|------|
+| 速度判断 | 转速 < `i16SpdMin`(200rpm) 持续 > `u16SpdLockCntMax`(100×10ms=1s) | `ui_M0_u16LockRotorRpm`, `ui_M0_u16LockRotorTimeMs` |
+| 反电动势判断 | EMF 比值 `tan(θ_err)` > 0.8 持续一定时间 | `ui_M0_f32StepOutEmfRatio`, `ui_M0_u16StepOutTimeMs` |
+
+> **注意**：反电动势判断依赖 `Motor0_stcPll`，当前 PLL 观测器未启用（`Motor0_stcPll` 声明被注释），因此实际只有速度判断生效。
+
+**可配置参数** (`customer_interface.c`)：
+
+| 参数 | 默认值 | 说明 |
+|------|:--:|------|
+| `ui_M0_u8LockProtectEn` | **1** | 堵转保护使能 |
+| `ui_M0_u16LockRotorRpm` | 200 rpm | 堵转判定最低转速 |
+| `ui_M0_u16LockRotorTimeMs` | 1000 ms | 堵转响应时间 |
+| `ui_M0_u8LockRetryTimes` | 5 | 自动重试次数 |
+| `ui_M0_u16LockRestartTime5Ms` | 600/5 | 重试间隔 (5ms 单位) |
+| `ui_M0_u16LockClearRetryTime5Ms` | 30000/5 | 重试计数器清零时间 |
+
+### 10.3 缺相保护 (Lose Phase)
+
+**检测原理**：比较三相电流差异——正常时三相电流对称，缺相时某两相电流差显著大于第三相。
+
+```
+if (max(UV_err, UW_err, VW_err) - min(...) > min(...))
+    → 缺相类型1 (电流不平衡)
+else if (三相电流均 < 检测上限 且 Iq参考 > 检测上限)
+    → 缺相类型2 (有指令但无电流)
+```
+
+**可配置参数** (`customer_interface.c`)：
+
+| 参数 | 默认值 | 说明 |
+|------|:--:|------|
+| `ui_M0_u8LoseProtectEn` | **1** | 缺相保护使能 |
+| `ui_M0_LoseShiftBit` | 13 | 检测周期 = 2^13 次采样 |
+| `ui_M0_LoseDetectDelayMs` | 1000 ms | 上电后延迟检测时间 |
+| `ui_M0_LoseDetectLowLimtA` | Q8(0.05) | 电流检测下限 |
+| `ui_M0_LoseDetectUpLimtA` | Q8(0.3) | 电流检测上限 |
+| `ui_M0_u8LoseRetryTimes` | 5 | 自动重试次数 |
+
+### 10.4 保护阈值汇总
+
+| 保护类型 | 阈值变量 | 默认值 | 单位 | 可运行时修改 |
+|----------|------|:--:|------|:--:|
+| 软件瞬时过流 | `ui_M0_f32CurrentMaxA` | 60 | A | ❌ |
+| 软件平均过流 | `ui_M0_f32CurrentAverMaxA` | 55 (>200ms) | A | ❌ |
+| 电流环输出上限 | `ui_M0_f32CloseLoopIpeakMaxA` | 55 | A | ❌ (CST 模式由 0x6072 改写) |
+| 硬件过流 | FO 引脚 | — | — | ❌ |
+| DC 过压 | `ui_M0_u16VbusMaxV` | 80 | V | ✅ SDO 0x2014 |
+| DC 欠压 | `ui_M0_u16VbusMinV` | 30 | V | ✅ SDO 0x2015 |
+| 紧急过压 | `ui_M0_u16VbusEmgMaxV` | 65 | V | ❌ |
+| 紧急欠压 | `ui_M0_u16VbusEmgMinV` | 18 | V | ❌ |
+| IPM 过温 | `ui_M0_u8IpmTempMax` | 100 | ℃ | ❌ |
+| 温度降额起始 | `ui_M0_i16TempDerateStart` | 85 | ℃ | ❌ |
+| 温度降额最低% | `ui_M0_u8TempDerateMinPct` | 40 | % | ❌ |
+| 堵转最低转速 | `ui_M0_u16LockRotorRpm` | 200 | rpm | ❌ |
+
+### 10.5 错误码完整对照表
+
+| 内部故障码 | 值 | CiA 402 Error Code (0x603F) | TwinCAT 显示 | 说明 |
+|-----------|:--:|------|------|------|
+| `ERROR_NONE` | 0x0000 | 0x0000 | — | 无故障 |
+| `ERROR_SWOC` | 0x0004 | 0x2310 | Over Current | 软件瞬时过流 |
+| `ERROR_HWOC` | 0x0008 | 0xFF01 | Short Circuit | 硬件过流/短路 |
+| `ERROR_DCOVER` | 0x0020 | 0x3210 | DC Over Voltage | DC 母线过压 |
+| `ERROR_DCUNDER` | 0x0040 | 0x3220 | DC Under Voltage | DC 母线欠压 |
+| `ERROR_LOCK` | — | 0x7121 | Motor Blocked | 堵转 |
+| `ERROR_LOSE` | — | 0x3130 | Phase Failure | 缺相 |
+| `ERROR_ADOFFSET` | — | 0x5210 | Measurement Circuit | ADC 偏置异常 |
+| `ERROR_IPM_TEMP_OVER` | — | 0x4310 | Excess Temperature (Drive) | IPM 过温 |
+| `ERROR_MOTORTEMP_OVER` | — | 0x4311 | Excess Temperature (Motor) | 电机过温（预留） |
+| `ERROR_COM_LOSE` | — | 0x8100 | Communication | 通信丢失（预留） |
+| `ERROR_POWER_OVER` | — | 0xFF02 | Power Error | 功率超限 |
+| `ERROR_AVER_SWOC` | — | 0x2310 | Continuous Over Current | 软件平均过流 |
+| `ERROR_OVER_SPEED` | — | 0x8400 | Speed Error | 超速 |
+| `ERROR_ANGLE_SENSOR` | 0x8000 | 0x7300 | Sensor Error | 编码器故障（预留） |
+| `ERROR_CLASSB_ERROR` | — | 0x6100 | Computation Circuit | IEC 60730 B类安全 |
+| `ERROR_VAC_UNDER` | — | 0x3110 | Mains Under Voltage | 交流欠压（预留） |
 
 ---
 
@@ -304,7 +394,7 @@ SSC/
 | V0.3.3 (7.23J) | 定位精度以及各种修改 分支：PP 精度优化，扭矩传感器 |
 | V0.3.3 (7.24A) | DC 欠压/过压恢复两步走：先解DC锁→等停机→清故障，恢复阈值改用触发阈值 |
 | **V0.3.3 (7.28P)** | **PP 到位阈值 50、到位后关闭速度斜坡消除相移振荡** |
-| **V0.3.3 (7.29A)** | **NTC 过温保护 + Iq 电流降额、CST 叠加温度降额** |
+| **V0.3.3 (7.29A)** | **过温保护+Iq降额、启用堵转/缺相保护(修正函数名)、保护功能清单+错误码对照表** |
 
 ---
 

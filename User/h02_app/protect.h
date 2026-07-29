@@ -181,6 +181,7 @@ extern __RAM_FUNC void Protect_LosePhase(stc_uvw_t stcIuvw, int32_t i32Q8_IqRef,
 extern void Protect_LosePhaseErrorClear(stc_ProtectLosePhase_t* pstc);
 extern void Protect_IpmTemperature(int16_t i32IpmTempAd, stc_ProtectIpm_t* pstcIpm);
 extern void LedAlarmFlickControl(stc_ledstate_t* pstc);
+extern void LedAlarmFlickControl0(stc_ledstate_t* pstc);
 extern __RAM_FUNC void Protect_SwOverAverCurrent(stc_dq_t stc_Idq, stc_ProtectOC_t* pstc);
 
 
@@ -189,6 +190,10 @@ extern __RAM_FUNC void Protect_SwOverCurrent0(stc_uvw_t stcIuvw, stc_ProtectOC_t
 extern void Protect_OverCurrentErrorClear0(stc_ProtectOC_t* pstc);
 extern __RAM_FUNC void Protect_SwOverAverCurrent0(stc_dq_t stc_Idq, stc_ProtectOC_t* pstc);
 extern void Protect_IpmTemperature0(int16_t i32IpmTempAd, stc_ProtectIpm_t* pstcIpm);
+extern __RAM_FUNC void Protect_LockRotor0(int32_t i32SpdInput, int32_t i32Edf, int32_t i32Eqf, stc_ProtectLock_t* pstc);
+extern void Protect_LockRotorErrorClear0(stc_ProtectLock_t * pstc);
+extern __RAM_FUNC void Protect_LosePhase0(stc_uvw_t stcIuvw, int32_t i32Q8_IqRef, stc_ProtectLosePhase_t* pstc);
+extern void Protect_LosePhaseErrorClear0(stc_ProtectLosePhase_t* pstc);
 
 #endif 
 

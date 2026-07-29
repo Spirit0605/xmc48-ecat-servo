@@ -308,7 +308,7 @@ uint16_t  ui_M0_u16OcClearRetryTime5Ms   = 30*1000/5; // (5ms) time delay to cle
 float     ui_M0_f32CurrentAverMaxA	 = 55;		  // (A) software over average current value,keep >200ms will protect
 uint8_t   ui_M0_f32CurrentAverTimeAcc	 = 50;		  // (ms)software over average current time accuracy, 50ms record once
 /* lock rotor error */
-uint8_t   ui_M0_u8LockProtectEn           = 0;        // enable or disable lock rotor protect
+uint8_t   ui_M0_u8LockProtectEn           = 1;        // enable or disable lock rotor protect
 uint16_t  ui_M0_u16LockRotorRpm           = 200;      // (rpm) min speed to identify lock-rotor condition
 uint16_t  ui_M0_u16LockRotorTimeMs        = 1000;     // (ms), lock rotor response time
 uint16_t  ui_M0_u16StepOutTimeMs          = 400; 

@@ -144,10 +144,10 @@ void Timer0_Event(void)
 		}
 		// Protect_OverCurrentErrorClear(&Motor0_stcProtectOc);
 		Protect_OverCurrentErrorClear0(&Motor0_stcProtectOc);
-		//Protect_LockRotorErrorClear(&Motor0_stcProtectLock);
-		Protect_LosePhaseErrorClear(&Motor0_stcProtectLose);
+		Protect_LockRotorErrorClear0(&Motor0_stcProtectLock);
+		Protect_LosePhaseErrorClear0(&Motor0_stcProtectLose);
 		Motor_PowerFaultClear(&Motor0_stcPowerSpdLimit);
-		LedAlarmFlickControl(&Motor0_stcLedCtrl);
+		LedAlarmFlickControl0(&Motor0_stcLedCtrl);
 	}
 	if(TRUE == Timer_stcTrigger.cT50ms) 
 	{
