@@ -4,7 +4,7 @@
 > 日期：2026-07-29
 > 作者：QXZ.030079
 > 分支：`定位精度以及各种修改` (基于 `ppmode-7.13B`)
-> 当前版本：**7.29C**
+> 当前版本：**7.29D**
 
 ---
 
@@ -34,12 +34,12 @@
 | `0x1000` Device Type | `ecat_def.h` | `0x00000402` | CiA 402 驱动 |
 | `0x1008` Device Name | `ecat_def.h` | `"UNION_DRIVE"` | 设备名称 |
 | `0x1009` Hardware Version | `ecat_def.h` | `"1.0"` | 硬件版本 |
-| **0x100A** Software Version | `ecat_def.h` → `DEVICE_SW_VERSION` | **`"7.29C"`** | 固件版本（日期格式 MM.DD）+ 字母迭代 |
+| **0x100A** Software Version | `ecat_def.h` → `DEVICE_SW_VERSION` | **`"7.29D"`** | 固件版本（日期格式 MM.DD）+ 字母迭代 |
 | `0x1018:01` Vendor ID | `ecat_def.h` | `0x00001555` | 不可修改 |
 | `0x1018:02` Product Code | `ecat_def.h` | `0x00004800` | 英飞凌 0x4800 |
-| `0x1018:03` Revision Number | `ecat_def.h` | `0x0` | EtherCAT 接口修订号 |
+| `0x1018:03` Revision Number | `ecat_def.h` | `0x1` | 7.29D 因 PDO 布局变更递增 |
 | `0x1018:04` Serial Number | `ecat_def.h` | `0x0` | 量产时逐台写入 |
-| Manufacturer SW Version (SSC internal) | `ecat_def.h` → `DEVICE_SW_VERSION` | `"7.29C"` | 同上 0x100A |
+| Manufacturer SW Version (SSC internal) | `ecat_def.h` → `DEVICE_SW_VERSION` | `"7.29D"` | 同上 0x100A |
 
 ### 2.2 版本递增规则（何金辉提供）
 
@@ -193,37 +193,83 @@ sPosOutRpm = Motor0_stcPidQ15_PosReg.i32_Out;
 
 ---
 
-## 6. 目标 PDO 布局（客户 IGH 主站期望）
+## 6. PDO 映射——客户 IGH 主站对齐（7.29D 完成）
 
-客户 IGH 主站期望的标准 CiA 402 PDO mapping：
+### 6.1 客户 IGH 主站 PDO 布局
 
-### RxPDO (主站 → 从站)
+客户 IGH 主站期望的标准 CiA 402 PDO mapping，**7.29D 已对齐**：
 
-| 对象 | 说明 | 位宽 |
-|------|------|:--:|
-| `0x6040` | Control Word | 16 |
-| `0x607A` | Target Position | 32 |
-| `0x60FF` | Target Velocity | 32 |
-| `0x6081` | Profile Velocity | 32 |
-| `0x6071` | Target Torque | 16 |
-| `0x60B2` | Torque Offset | 16 |
-| `0x6072` | Max Torque | 16 |
-| `0x6060` | Mode of Operation | 8 |
-| `0x6098` | Homing Method | 8 |
+#### RxPDO (主站 → 从站, TOBJ1600, 10 条)
 
-### TxPDO (从站 → 主站)
+| # | PDO 编码 | 对象 | 说明 | 位宽 |
+|:--:|------|------|------|:--:|
+| 1 | `0x60400010` | `0x6040` | Control Word | 16 |
+| 2 | `0x607A0020` | `0x607A` | Target Position | 32 |
+| 3 | `0x60FF0020` | `0x60FF` | Target Velocity | 32 |
+| 4 | `0x60810020` | `0x6081` | Profile Velocity | 32 |
+| 5 | `0x60710010` | `0x6071` | Target Torque | 16 |
+| 6 | `0x60B20010` | `0x60B2` | Torque Offset | 16 |
+| 7 | `0x60720010` | `0x6072` | Max Torque | 16 |
+| 8 | `0x60600008` | `0x6060` | Mode of Operation | 8 |
+| 9 | `0x60980008` | `0x6098` | Homing Method | 8 |
+| 10 | `0x00000008` | (padding) | 占位对齐 | 8 |
 
-| 对象 | 说明 | 位宽 |
-|------|------|:--:|
-| `0x603F` | Error Code | 16 |
-| `0x6041` | Status Word | 16 |
-| `0x606C` | Velocity Actual Value | 32 |
-| `0x6064` | Position Actual Value | 32 |
-| `0x6077` | Torque Actual Value | 16 |
-| `0x6078` | Current Actual Value | 16 |
-| `0x6061` | Mode of Operation Display | 8 |
+#### TxPDO (从站 → 主站, TOBJ1A00, 8 条)
 
-> ⚠️ 注意：当前实际固件 PDO 布局（`cia402appl.h` 中 `TOBJ1600/TOBJ1A00`）与客户期望的可能不一致，需要对比对齐。
+| # | PDO 编码 | 对象 | 说明 | 位宽 |
+|:--:|------|------|------|:--:|
+| 1 | `0x603F0010` | `0x603F` | Error Code | 16 |
+| 2 | `0x60410010` | `0x6041` | Status Word | 16 |
+| 3 | `0x606C0020` | `0x606C` | Velocity Actual Value | 32 |
+| 4 | `0x60640020` | `0x6064` | Position Actual Value | 32 |
+| 5 | `0x60770010` | `0x6077` | Torque Actual Value | 16 |
+| 6 | `0x60780010` | `0x6078` | Current Actual Value | 16 |
+| 7 | `0x60610008` | `0x6061` | Mode of Operation Display | 8 |
+| 8 | `0x00000008` | (padding) | 占位对齐 | 8 |
+
+### 6.2 PDO 映射编码规则
+
+```
+0xIIII00SS
+  IIII = 对象索引 (如 0x6040, 0x607A)
+  SS   = 位宽 (0x20=32bit, 0x10=16bit, 0x08=8bit)
+```
+
+padding 条目用 `0x00000008`，index=0 即无实际对象，纯粹凑字节对齐。
+
+### 6.3 修改位置
+
+`SSC/Src/cia402appl.h` → `DefCiA402ObjectValues` 数组：
+
+```c
+/* RxPDO */
+{10, {0x60400010,0x607A0020,0x60FF0020,0x60810020,0x60710010,
+      0x60B20010,0x60720010,0x60600008,0x60980008,0x00000008,
+      0,0,0,0,0,0}},
+
+/* TxPDO */
+{8, {0x603F0010,0x60410010,0x606C0020,0x60640020,0x60770010,
+     0x60780010,0x60610008,0x00000008,
+     0,0,0,0,0,0,0,0}},
+```
+
+`MAX_PDO_ENTRIES = 16` 已足够，无需扩容。
+
+### 6.4 经验：PDO 映射变更的版本管理
+
+> ⚠️ PDO 布局属于 EtherCAT 接口的一部分，修改后 **Revision (0x1018:03) 必须递增**。
+
+| 修改内容 | SW Version | Revision | XML RevisionNo |
+|------|:--:|:--:|:--:|
+| 仅改内部算法 | 递增 | 不变 | 不变 |
+| 新增/修改 PDO 条目 | 递增 | **递增** | **递增** |
+
+本次从 5 条→10 条 PDO 属于 PDO 布局变更，因此：
+- `ecat_def.h`: `REVISION_NUMBER 0x0 → 0x1`
+- XML: `RevisionNo="#x00000001"`
+- SW: `7.29C → 7.29D`
+
+三处必须一致，否则 TwinCAT 无法匹配 ESI。
 
 ---
 
@@ -254,7 +300,7 @@ sPosOutRpm = Motor0_stcPidQ15_PosReg.i32_Out;
 | 6 | 编码器校零 0 边界溢出 | ⚠️ 待处理 | 见 `问题分析与解决方案_v2.md` #1 |
 | 7 | 校零失败报错机制 | ⚠️ 待处理 | 见 `问题分析与解决方案_v2.md` #2 |
 | 8 | 相序自动检测 | ⚠️ 待处理 | 见 `问题分析与解决方案_v2.md` #3 |
-| 9 | PDO 布局与客户 IGH 主站对齐 | ⚠️ 待处理 | 见本文第 5 节 |
+| 9 | PDO 布局与客户 IGH 主站对齐 | ✅ 已解决 (7.29D) | RxPDO 5→10条, TxPDO 5→8条, 对齐客户 IGH 主站 PDO |
 | 10 | `CIA402_Debug_Close=0` 手动开关 | ⚠️ 待处理 | 应改为根据 EtherCAT OP 状态自动使能 |
 | 11 | PDO mapping 容量 8→10 项 | ⚠️ 待部署 | 代码已改，在线固件未更新 |
 | 12 | `bDcSyncActive=0` 时无法运行 | ✅ 保持现状 | 当前只跑 DC 模式，不兼容 FreeRun |
@@ -453,12 +499,13 @@ else if (三相电流均 < 检测上限 且 Iq参考 > 检测上限)
 | **V0.3.3 (7.29A)** | **过温保护+Iq降额、启用堵转/缺相保护(修正函数名)、保护功能清单+错误码对照表** |
 | **V0.3.3 (7.29B)** | **修复Iq降额误改i32_E0Max致位置环震荡、降额移至CV0_LimitCtrl、LED P0.11 GPIO修复、堵转加位置误差门限** |
 | **V0.3.3 (7.29C)** | **速度环位置/速度模式独立KpKi参数、XML对齐ecat_def.h(ProductCode+Revision)** |
+| **V0.3.3 (7.29D)** | **PDO映射对齐客户IGH主站(RxPDO 10条+TxPDO 8条)、CST 3000rpm速度PI限速、启动完成前跳过堵转检测** |
 
 ---
 
 ## 13. 下一步待办
 
-1. **[高优先]** 按客户 IGH 主站 PDO 布局对齐对象字典和 ESI XML
+1. **[高优先]** ~~按客户 IGH 主站 PDO 布局对齐对象字典和 ESI XML~~ ✅ 7.29D 已完成：RxPDO 10条+TxPDO 8条，Revision→0x1
 2. **[高优先]** `CIA402_Debug_Close` 改为根据 EtherCAT OP 状态自动使能
 3. **[中优先]** 编码器校零边界保护 + 校零成功验证
 4. **[中优先]** 部署 PDO mapping 10 项容量到在线固件

@@ -15,7 +15,7 @@
 		</Groups>
 		<Devices>
 			<Device Physics="YY">
-				<Type ProductCode="#x00004800" RevisionNo="#x00000000">UNIONT_Cia402</Type>
+				<Type ProductCode="#x00004800" RevisionNo="#x00000001">UNIONT_Cia402</Type>
 				<Name>UNIONT_Cia402</Name>
 				<Info>
 					<StateMachine>
