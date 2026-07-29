@@ -4,6 +4,7 @@
 > 日期：2026-07-28
 > 作者：QXZ.030079
 > 分支：`定位精度以及各种修改` (基于 `ppmode-7.13B`)
+> 当前版本：**7.29A**
 
 ---
 
@@ -33,12 +34,12 @@
 | `0x1000` Device Type | `ecat_def.h` | `0x00000402` | CiA 402 驱动 |
 | `0x1008` Device Name | `ecat_def.h` | `"UNION_DRIVE"` | 设备名称 |
 | `0x1009` Hardware Version | `ecat_def.h` | `"1.0"` | 硬件版本 |
-| **0x100A** Software Version | `ecat_def.h` → `DEVICE_SW_VERSION` | **`"7.28P"`** | 固件版本（日期格式 MM.DD）+ 字母迭代 |
+| **0x100A** Software Version | `ecat_def.h` → `DEVICE_SW_VERSION` | **`"7.29A"`** | 固件版本（日期格式 MM.DD）+ 字母迭代 |
 | `0x1018:01` Vendor ID | `ecat_def.h` | `0x00001555` | 不可修改 |
 | `0x1018:02` Product Code | `ecat_def.h` | `0x00004800` | 英飞凌 0x4800 |
 | `0x1018:03` Revision Number | `ecat_def.h` | `0x0` | EtherCAT 接口修订号 |
 | `0x1018:04` Serial Number | `ecat_def.h` | `0x0` | 量产时逐台写入 |
-| Manufacturer SW Version (SSC internal) | `ecat_def.h` → `DEVICE_SW_VERSION` | `"7.28P"` | 同上 0x100A |
+| Manufacturer SW Version (SSC internal) | `ecat_def.h` → `DEVICE_SW_VERSION` | `"7.29A"` | 同上 0x100A |
 
 ### 2.2 版本递增规则（何金辉提供）
 
@@ -201,7 +202,7 @@ sPosOutRpm = Motor0_stcPidQ15_PosReg.i32_Out;
 | 10 | `CIA402_Debug_Close=0` 手动开关 | ⚠️ 待处理 | 应改为根据 EtherCAT OP 状态自动使能 |
 | 11 | PDO mapping 容量 8→10 项 | ⚠️ 待部署 | 代码已改，在线固件未更新 |
 | 12 | `bDcSyncActive=0` 时无法运行 | ✅ 保持现状 | 当前只跑 DC 模式，不兼容 FreeRun |
-| 13 | 板子温度 (0x200B) 读数 25°C 不变 | ⚠️ 待排查 | ADC (P15.4) 读数为 0，可能 NTC 未接 |
+| 13 | 板子温度 (0x200B) 读数 25°C 不变 | ✅ 已解决 (7.29) | NTC 已接通，新增温度降额保护 |
 | 14 | PP 模式定位精度优化 | ✅ 7.28P 修复 | 到位阈值 50、到位后全速限幅+关闭速度斜坡消除相移振荡，见 §14 |
 | 15 | 抱闸（Brake）控制 | ✅ 已加入 | commit 26fdff0 / a66c325，见 §15 |
 | 16 | 扭矩传感器（Torque Sensor） | ✅ 已加入 | ADC3 CH4 采样，一阶低通滤波，见 §16 |
@@ -303,6 +304,7 @@ SSC/
 | V0.3.3 (7.23J) | 定位精度以及各种修改 分支：PP 精度优化，扭矩传感器 |
 | V0.3.3 (7.24A) | DC 欠压/过压恢复两步走：先解DC锁→等停机→清故障，恢复阈值改用触发阈值 |
 | **V0.3.3 (7.28P)** | **PP 到位阈值 50、到位后关闭速度斜坡消除相移振荡** |
+| **V0.3.3 (7.29A)** | **NTC 过温保护 + Iq 电流降额、CST 叠加温度降额** |
 
 ---
 
@@ -314,7 +316,7 @@ SSC/
 4. **[中优先]** 部署 PDO mapping 10 项容量到在线固件
 5. **[中优先]** 扭矩传感器标定系数实测确认（`fScaleFactor` 当前为 0）
 6. **[低优先]** 相序自动检测
-7. **[低优先]** 排查板子温度 ADC 读数（P15.4 NTC）
+7. **[低优先]** ~~排查板子温度 ADC 读数（P15.4 NTC）~~ ✅ 7.29 已完成：NTC 已接通，新增温度降额保护
 8. **[低优先]** 验证抱闸在高负载重力轴上的制动效果
 
 ---
@@ -479,9 +481,134 @@ typedef struct {
 
 ---
 
-## 17. TwinCAT 调试速查
+## 17. IPM 过温保护与温度降额（7.29 新增）
 
-### 17.1 故障诊断三件套
+### 17.1 设计思路：为什么降 Iq 电流而不是直接降功率
+
+伺服驱动器过温保护有 3 种常见方案：
+
+| 方案 | 做法 | 优点 | 缺点 |
+|------|------|------|------|
+| **① Iq 电流降额** ← 本工程采用 | 温度升高 → 线性降低 `i32_E0Max`（Iq PI 输入限幅） | 直接抑制发热根源（$I^2R$）；实现简单；与转矩成正比、线性好 | 高速轻载时可能过度限制 |
+| ② 功率降额 | 温度升高 → 限制 $P = T \times \omega$ | 理论上最优 | 需要额外的功率计算和二维查表，实现复杂 |
+| ③ 速度-电流二维降额 | 低速段不降额，高速段降额 | 兼顾低速大力矩需求 | 标定工作量大，需要二维曲线 |
+
+**选择方案①的理由**：
+
+- IPM 模块的发热主因是导通损耗 $P_{cond} = I^2 \times R_{ds(on)}$，与电流平方成正比
+- 降 Iq 电流 = 直接减少发热量，是温升最有效的负反馈手段
+- 代码改动最小：只需修改 `Motor0_stcPidQ12_IqReg.i32_E0Max/Min`，电流环本身已有完善的限幅机制
+- 对于本关节电机（75Nm、49:1 减速比），大部分工况是低速大转矩，Iq 降额等价于实际功率降额
+
+> **工程经验**：工业伺服（如汇川、台达、松下）普遍采用 Iq 降额方案。真正需要二维功率降额的是主轴电机（高速+恒功率区），关节电机用 Iq 降额足够。
+
+### 17.2 降额曲线
+
+```
+IqMax(%)
+ 100% ┤────────┐                    ← T ≤ 85℃: 正常工作区, 不降额
+      │         ＼
+      │          ＼                  ← 85~100℃: 线性降额区
+      │           ＼                  IqMax = 100% → 40%
+  40% ┤            ────────────     ← T ≥ 100℃: 触发 ERROR_IPM_TEMP_OVER
+      │            │           │       但 Iq 仍保持 40% 最低限幅
+      └────────────┼───────────┼──→ 温度(℃)
+                85℃         100℃
+             (DerateStart)  (MaxTemp)
+```
+
+> 注意：即使触发过温故障，Iq 仍保留 40% 最低输出——目的是让电机在不过热的前提下仍能提供最小保持力矩，防止重力轴坠落。这是工业伺服的常见做法。
+
+### 17.3 降额公式
+
+设 $T$ 为当前温度，$T_{start}$ 为降额起始温度，$T_{end}$ 为降额终止温度，$P_{min}$ 为最低百分比：
+
+$$DerateFactor = \begin{cases}
+1.0 & T \leq T_{start} \\
+1.0 - \dfrac{(1.0 - P_{min}) \times (T - T_{start})}{T_{end} - T_{start}} & T_{start} < T < T_{end} \\
+P_{min} & T \geq T_{end}
+\end{cases}$$
+
+$$Iq_{max\_derated} = Iq_{max\_nominal} \times DerateFactor$$
+
+代码中全部用 Q8 定点运算，避免浮点：
+
+```c
+// 标称值: Q8(ui_M0_f32CloseLoopIpeakMaxA)  → 例: Q8(55.0) = 14080
+// 降额系数: i16DerateFactorQ8               → 例: 256=100%, 102≈40%
+// 降额后: (14080 × 102) >> 8 = 5610        → Q8(21.9A)
+i32DeratedMax = (i32IqMaxNominal * i16DerateFactorQ8) >> 8;
+```
+
+### 17.4 可配置参数
+
+| 参数 | 默认值 | 说明 | 定义位置 |
+|------|:--:|------|----------|
+| `ui_M0_u8IpmTempProtectEn` | **1** (开启) | 过温保护总使能；=0 则恢复满额、不报故障 | `customer_interface.c` |
+| `ui_M0_u8IpmTempMax` | 100℃ | 过温故障触发阈值 | `customer_interface.c` |
+| `ui_M0_u8IpmTempExtHigh` | 90℃ | 故障恢复阈值（回差 10℃ 防抖） | `customer_interface.c` |
+| `ui_M0_i16TempDerateStart` | 85℃ | 降额起始温度 | `customer_interface.c` |
+| `ui_M0_u8TempDerateMinPct` | 40% | 最低电流百分比（防止重力轴坠落） | `customer_interface.c` |
+
+> **调参建议**：
+> - `DerateStart` 建议设为 IPM 额定温度 −15℃，让降额有足够的缓冲区间
+> - `DerateMinPct` 对于重力轴不能设太低（保持力矩），水平轴可设到 20%
+> - `RecoverTemperature` 建议比 `MaxTemp` 低 10℃（回差），避免边界抖动
+
+### 17.5 执行流程
+
+```
+Timer0_Event() [50ms 周期]
+  └→ Protect_IpmTemperature0(ADC值, &Motor0_stcProtectIpmTemp)
+       ├─ 读 ADC → 一阶低通滤波
+       ├─ 查 Board_NTC_table[] → i16Temperature (℃)
+       ├─ [u8En==0] → 恢复满额, return
+       ├─ 计算 DerateFactorQ8 (线性插值)
+       ├─ 写入 Motor0_stcPidQ12_IqReg.i32_E0Max/Min
+       └─ [T > MaxTemp] → ERROR_IPM_TEMP_OVER
+          [T < RecoverTemp && cTempOver] → 清除故障
+```
+
+CST 模式额外保护（`motor_Ecat2Ctrl.c`）：
+```
+CiA402_RealMotionControl() [每个 EtherCAT 周期]
+  └→ case CST:
+       ① 根据 objMaxTorque 计算 IqMax
+       ② 叠加温度降额: i32_E0Max = (IqMax × DerateFactorQ8) >> 8
+       ③ 限幅后写入 Iq_target
+```
+
+### 17.6 关键实现文件
+
+| 函数/代码 | 位置 | 说明 |
+|-----------|------|------|
+| `Protect_IpmTemperature0()` | `protect.c:663` | 温度读取 + 降额计算 + 故障判断，50ms 周期 |
+| CST 模式降额叠加 | `motor_Ecat2Ctrl.c:92` | CST 模式下在 `objMaxTorque` 限幅基础上叠加温度降额 |
+| 降额系数存储 | `stc_ProtectIpm_t.i16DerateFactorQ8` | Q8 格式, 256=100%, 102≈40% |
+| 降额参数初始化 | `motor_ctrlInit.c:153` | 从 customer_interface 读配置到 protect 结构体 |
+
+### 17.7 调试监控
+
+| 监控点 | 变量/SDO | 说明 |
+|--------|----------|------|
+| SDO `0x200B` | `sBoardTemp` | 当前板子温度 (℃) |
+| IAR Watch | `Motor0_stcProtectIpmTemp.i16DerateFactorQ8` | 当前降额系数 (Q8, 256=100%) |
+| IAR Watch | `Motor0_stcPidQ12_IqReg.i32_E0Max` | 当前 Iq 电流限幅 (Q8 A) |
+| IAR Watch | `Motor0_stcProtectIpmTemp.i32TempAdLpf` | NTC ADC 滤波值 |
+| IAR Watch | `Motor0_stcProtectIpmTemp.cTempOver` | 过温故障标志 |
+
+### 17.8 验证方法
+
+1. **常温验证**：确认 `i16DerateFactorQ8 = 256`，IqMax = 55A 满额
+2. **降额区验证**：用热风枪加热 NTC 到 90℃，观察 `i16DerateFactorQ8` 线性下降、IqMax 随之降低
+3. **故障区验证**：加热到 100℃+，确认 `ERROR_IPM_TEMP_OVER` 置位、SDO `0x603F = 0x4310`
+4. **恢复验证**：降温到 90℃ 以下，确认故障自动清除、IqMax 恢复
+
+---
+
+## 18. TwinCAT 调试速查
+
+### 18.1 故障诊断三件套
 
 | SDO | 说明 | 正常值 |
 |-----|------|--------|
@@ -489,7 +616,7 @@ typedef struct {
 | `0x6061` | Mode of Operation Display | 1 (PP) / 8 (CSP) … |
 | `0x603F` | Error Code | 0 |
 
-### 17.2 故障码对照
+### 18.2 故障码对照
 
 | 0x603F | 含义 | 内部故障码 |
 |--------|------|-----------|
@@ -498,8 +625,9 @@ typedef struct {
 | `0x3220` | DC 欠压 | ERROR_DCUNDER (0x0040) |
 | `0x2310` | 过流 | ERROR_SWOC (0x0004) |
 | `0xFF01` | HW 过流/短路 | ERROR_HWOC (0x0008) |
+| `0x4310` | IPM 过温 | ERROR_IPM_TEMP_OVER |
 
-### 17.3 控制不了电机的排查顺序
+### 18.3 控制不了电机的排查顺序
 
 1. 看 `0x6041` → 不是 5687 → CiA 402 状态异常
 2. 看 `0x603F` → 非 0 → 有故障未恢复

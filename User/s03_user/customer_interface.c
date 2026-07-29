@@ -328,6 +328,10 @@ uint16_t  ui_M0_u16LoseRestartTime5Ms     = 0;         // time delay to restart 
 uint16_t  ui_M0_u16LoseClearRetryTime5Ms  = 30000/5;   // (ms) time delay to clear fault after retry counter reach max 
 
 /* IPM temperature error */
-uint8_t  ui_M0_u8IpmTempProtectEn         = 0;    // enable or disable IPM temperature protect
+uint8_t  ui_M0_u8IpmTempProtectEn         = 1;    // enable or disable IPM temperature protect
 uint8_t  ui_M0_u8IpmTempMax               = 100;  // (celsius degree) max protect temperature 
-uint8_t  ui_M0_u8IpmTempExtHigh           = 90;   // (celsius degree) max protect temperature
+uint8_t  ui_M0_u8IpmTempExtHigh           = 90;   // (celsius degree) recover temperature
+
+/* 温度降额: 温度超过起始值后线性降低 Iq 电流限幅 */
+int16_t  ui_M0_i16TempDerateStart         = 90;   // (℃) 降额起始温度, ≤此温度不降额
+uint8_t  ui_M0_u8TempDerateMinPct         = 50;   // (%)  最低电流百分比, 温度≥MaxTemp 时降至该比例

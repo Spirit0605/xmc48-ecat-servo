@@ -93,6 +93,16 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
            ui_M0_f32CloseLoopIpeakMaxA = (float)(axis->Objects.objMaxTorque / Iq2Torque_Factor)/256.0f;//Q8转float
            Motor0_stcPidQ12_IqReg.i32_E0Max = Q8(ui_M0_f32CloseLoopIpeakMaxA);
            Motor0_stcPidQ12_IqReg.i32_E0Min = Q8(-ui_M0_f32CloseLoopIpeakMaxA);
+
+           /* 温度降额: 在 CST 限幅基础上叠加温度降额系数 */
+           {
+               int32_t i32DerateQ8 = (int32_t)Motor0_stcProtectIpmTemp.i16DerateFactorQ8;
+               if (i32DerateQ8 > 0 && i32DerateQ8 < Q8(1.0f))
+               {
+                   Motor0_stcPidQ12_IqReg.i32_E0Max = (Motor0_stcPidQ12_IqReg.i32_E0Max * i32DerateQ8) >> 8;
+                   Motor0_stcPidQ12_IqReg.i32_E0Min = (Motor0_stcPidQ12_IqReg.i32_E0Min * i32DerateQ8) >> 8;
+               }
+           }
             
            Iq_target = (Iq_target > Motor0_stcPidQ12_IqReg.i32_E0Max)? Motor0_stcPidQ12_IqReg.i32_E0Max: Iq_target;
            Iq_target = (Iq_target < Motor0_stcPidQ12_IqReg.i32_E0Min)? Motor0_stcPidQ12_IqReg.i32_E0Min: Iq_target;

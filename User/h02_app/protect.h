@@ -148,6 +148,12 @@ typedef struct {
 	int16_t i16MaxTemperature;         // reference maximum temperature
 	int16_t i16RecoverTemperature;     // error clear when temperature smaller than this value
 	char_t  cTempOver;                 // (flag) temperature over flag
+
+	/* ---- 温度降额 (Temperature Derating) ---- */
+	int16_t i16DerateStartTemp;        // (℃) 降额起始温度, 低于此温度不降额
+	int16_t i16DerateEndTemp;          // (℃) 降额终止温度, 等于 MaxTemperature
+	uint8_t u8DerateMinPercent;        // (%)   最低电流百分比 (0~100)
+	int16_t i16DerateFactorQ8;         // (Q8)  当前降额系数, 256=100% 不降额, 0=0%
 } stc_ProtectIpm_t;
 
 /** alarm led flick structure define */
