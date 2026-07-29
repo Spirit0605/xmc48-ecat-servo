@@ -4,7 +4,7 @@
 > 日期：2026-07-29
 > 作者：QXZ.030079
 > 分支：`定位精度以及各种修改` (基于 `ppmode-7.13B`)
-> 当前版本：**7.29B**
+> 当前版本：**7.29C**
 
 ---
 
@@ -34,12 +34,12 @@
 | `0x1000` Device Type | `ecat_def.h` | `0x00000402` | CiA 402 驱动 |
 | `0x1008` Device Name | `ecat_def.h` | `"UNION_DRIVE"` | 设备名称 |
 | `0x1009` Hardware Version | `ecat_def.h` | `"1.0"` | 硬件版本 |
-| **0x100A** Software Version | `ecat_def.h` → `DEVICE_SW_VERSION` | **`"7.29B"`** | 固件版本（日期格式 MM.DD）+ 字母迭代 |
+| **0x100A** Software Version | `ecat_def.h` → `DEVICE_SW_VERSION` | **`"7.29C"`** | 固件版本（日期格式 MM.DD）+ 字母迭代 |
 | `0x1018:01` Vendor ID | `ecat_def.h` | `0x00001555` | 不可修改 |
 | `0x1018:02` Product Code | `ecat_def.h` | `0x00004800` | 英飞凌 0x4800 |
 | `0x1018:03` Revision Number | `ecat_def.h` | `0x0` | EtherCAT 接口修订号 |
 | `0x1018:04` Serial Number | `ecat_def.h` | `0x0` | 量产时逐台写入 |
-| Manufacturer SW Version (SSC internal) | `ecat_def.h` → `DEVICE_SW_VERSION` | `"7.29B"` | 同上 0x100A |
+| Manufacturer SW Version (SSC internal) | `ecat_def.h` → `DEVICE_SW_VERSION` | `"7.29C"` | 同上 0x100A |
 
 ### 2.2 版本递增规则（何金辉提供）
 
@@ -79,7 +79,63 @@
 
 ---
 
-## 4. 添加 PDO 映射条目流程
+## 4. 速度环 PID 分类控制（7.29C）
+
+### 5.1 设计动机
+
+原先速度环 Kp/Ki 不分模式，PP/CSP/CSV/PV 共用一套参数。问题：
+
+| 场景 | 矛盾 |
+|------|------|
+| CSV/PV 速度启动 | Kp 太高 → 电流过冲；Kp 太低 → 响应慢 |
+| PP/CSP 位置跟踪 | Kp 太低 → 跟随滞后；Kp 太高 → 超调振荡 |
+
+### 5.2 实现方案
+
+`Motor0_SpdReg()` 根据 `i32PosCtrlEn` 标志自动切换：
+
+| 模式 | `i32PosCtrlEn` | Kp | Ki | 效果 |
+|------|:--:|:--:|:--:|------|
+| **PP / CSP** | 1 | **0.85** | **0.00015** | 高刚度，位置跟踪快而紧 |
+| **CSV / PV** | 0 | **0.2** | **0.0002** | 低刚度，启动平滑、电流不过冲 |
+
+### 5.3 参数配置
+
+```c
+/* customer_interface.c, MOTOR_TYPE == 1 */
+
+/* 速度模式 (CSV/PV) */
+float ui_M0_f32spdKp       = 0.2;      // 速度模式 Kp
+float ui_M0_f32spdKi       = 0.0002;   // 速度模式 Ki
+float ui_M0_f32spdKp_start = 0.2;
+float ui_M0_f32spdKi_start = 0.0002;
+
+/* 位置模式 (PP/CSP) */
+float ui_M0_f32spdKp_pos   = 0.85;     // 位置模式 Kp（用固定值，不插值）
+float ui_M0_f32spdKi_pos   = 0.00015;  // 位置模式 Ki
+```
+
+### 5.4 关键代码
+
+```c
+/* motor_ctrl.c, Motor0_SpdReg() */
+if (Motor0_stcPosSet.i32PosCtrlEn == 1)
+{
+    /* 位置环在跑 → 用高刚度参数 */
+    Motor0_stcPidQ15_SpdReg.i32QN_Kp = Q15(ui_M0_f32spdKp_pos);
+    Motor0_stcPidQ15_SpdReg.i32QN_Ki = Q15(ui_M0_f32spdKi_pos);
+}
+else
+{
+    /* 纯速度/转矩模式 → 用原参数 + 速度插值 */
+    Motor0_stcPidQ15_SpdReg.i32QN_Kp = Spd_PID_para_Linear(ui_M0_f32spdKp, ui_M0_f32spdKp_start);
+    Motor0_stcPidQ15_SpdReg.i32QN_Ki = Spd_PID_para_Linear(ui_M0_f32spdKi, ui_M0_f32spdKi_start);
+}
+```
+
+---
+
+## 5. 添加 PDO 映射条目流程
 
 以添加 `0x2024`（Position Loop Out RPM）为例，**4 步走**：
 
@@ -137,7 +193,7 @@ sPosOutRpm = Motor0_stcPidQ15_PosReg.i32_Out;
 
 ---
 
-## 5. 目标 PDO 布局（客户 IGH 主站期望）
+## 6. 目标 PDO 布局（客户 IGH 主站期望）
 
 客户 IGH 主站期望的标准 CiA 402 PDO mapping：
 
@@ -171,7 +227,7 @@ sPosOutRpm = Motor0_stcPidQ15_PosReg.i32_Out;
 
 ---
 
-## 6. 厂商自定义对象字典（0x2000~0x3FFF）
+## 7. 厂商自定义对象字典（0x2000~0x3FFF）
 
 详见 `厂商自定义对象字典.md`，当前已有 **32 个自定义对象**，涵盖：
 
@@ -186,7 +242,7 @@ sPosOutRpm = Motor0_stcPidQ15_PosReg.i32_Out;
 
 ---
 
-## 7. 当前已知问题 & 状态
+## 8. 当前已知问题 & 状态
 
 | # | 问题 | 状态 | 备注 |
 |---|------|:--:|------|
@@ -209,7 +265,7 @@ sPosOutRpm = Motor0_stcPidQ15_PosReg.i32_Out;
 
 ---
 
-## 8. 关键代码路径速查
+## 9. 关键代码路径速查
 
 ```
 SSC/Src/
@@ -247,7 +303,7 @@ SSC/
 
 ---
 
-## 9. Debug 常用变量速查
+## 10. Debug 常用变量速查
 
 | 变量 | 含义 | 换算 |
 |------|------|------|
@@ -270,9 +326,9 @@ SSC/
 
 ---
 
-## 10. 保护功能清单（7.29A 更新）
+## 11. 保护功能清单（7.29A 更新）
 
-### 10.1 全部保护功能总览
+### 11.1 全部保护功能总览
 
 | # | 保护类型 | 检测函数 | 执行周期 | 故障码 | 0x603F | 自动清除 | 使能标志 |
 |---|----------|----------|:--:|------|------|:--:|------|
@@ -288,7 +344,7 @@ SSC/
 | 10 | 功率超限 | `Motor_PowerFaultClear` | 5ms | `ERROR_POWER_OVER` | 0xFF02 | ✅ | — |
 | 11 | 通信丢失 | (预留) | — | `ERROR_COM_LOSE` | — | — | `ui_M0_u8UartProtectEn` |
 
-### 10.2 堵转保护 (Lock Rotor)
+### 11.2 堵转保护 (Lock Rotor)
 
 **检测原理**：双重判断——速度判断 + 反电动势判断
 
@@ -310,7 +366,7 @@ SSC/
 | `ui_M0_u16LockRestartTime5Ms` | 600/5 | 重试间隔 (5ms 单位) |
 | `ui_M0_u16LockClearRetryTime5Ms` | 30000/5 | 重试计数器清零时间 |
 
-### 10.3 缺相保护 (Lose Phase)
+### 11.3 缺相保护 (Lose Phase)
 
 **检测原理**：比较三相电流差异——正常时三相电流对称，缺相时某两相电流差显著大于第三相。
 
@@ -332,7 +388,7 @@ else if (三相电流均 < 检测上限 且 Iq参考 > 检测上限)
 | `ui_M0_LoseDetectUpLimtA` | Q8(0.3) | 电流检测上限 |
 | `ui_M0_u8LoseRetryTimes` | 5 | 自动重试次数 |
 
-### 10.4 保护阈值汇总
+### 11.4 保护阈值汇总
 
 | 保护类型 | 阈值变量 | 默认值 | 单位 | 可运行时修改 |
 |----------|------|:--:|------|:--:|
@@ -349,7 +405,7 @@ else if (三相电流均 < 检测上限 且 Iq参考 > 检测上限)
 | 温度降额最低% | `ui_M0_u8TempDerateMinPct` | 40 | % | ❌ |
 | 堵转最低转速 | `ui_M0_u16LockRotorRpm` | 200 | rpm | ❌ |
 
-### 10.5 错误码完整对照表
+### 11.5 错误码完整对照表
 
 | 内部故障码 | 值 | CiA 402 Error Code (0x603F) | TwinCAT 显示 | 说明 |
 |-----------|:--:|------|------|------|
@@ -373,7 +429,7 @@ else if (三相电流均 < 检测上限 且 Iq参考 > 检测上限)
 
 ---
 
-## 11. 历史版本演变
+## 12. 历史版本演变
 
 从 `note.txt` 摘录，完整版本链：
 
@@ -396,10 +452,11 @@ else if (三相电流均 < 检测上限 且 Iq参考 > 检测上限)
 | **V0.3.3 (7.28P)** | **PP 到位阈值 50、到位后关闭速度斜坡消除相移振荡** |
 | **V0.3.3 (7.29A)** | **过温保护+Iq降额、启用堵转/缺相保护(修正函数名)、保护功能清单+错误码对照表** |
 | **V0.3.3 (7.29B)** | **修复Iq降额误改i32_E0Max致位置环震荡、降额移至CV0_LimitCtrl、LED P0.11 GPIO修复、堵转加位置误差门限** |
+| **V0.3.3 (7.29C)** | **速度环位置/速度模式独立KpKi参数、XML对齐ecat_def.h(ProductCode+Revision)** |
 
 ---
 
-## 12. 下一步待办
+## 13. 下一步待办
 
 1. **[高优先]** 按客户 IGH 主站 PDO 布局对齐对象字典和 ESI XML
 2. **[高优先]** `CIA402_Debug_Close` 改为根据 EtherCAT OP 状态自动使能
@@ -412,9 +469,9 @@ else if (三相电流均 < 检测上限 且 Iq参考 > 检测上限)
 
 ---
 
-## 13. DC 过/欠压故障自恢复机制（7.24A 修复）
+## 14. DC 过/欠压故障自恢复机制（7.24A 修复）
 
-### 13.1 问题背景
+### 14.1 问题背景
 
 原代码 DC 过/欠压触发后存在 **3 层死锁**，导致无法自恢复：
 
@@ -424,7 +481,7 @@ else if (三相电流均 < 检测上限 且 Iq参考 > 检测上限)
 | ② CiA402层 | Fault Reset (0x0080) 清状态机 FAULT，但 `u32ErrorType` 未清，下一周期 `CiA402_RealMotionFeedBack` 重新推入 FAULT | `cia402appl.c`, `motor_Ecat2Ctrl.c` |
 | ③ 停机标志 | 故障恢复后 `u8StopFlag` 保持 1，`Motor0_SpdSetCmd` 持续清零速度命令 | `speed_set.c` |
 
-### 13.2 修复方案（两步恢复）
+### 14.2 修复方案（两步恢复）
 
 **① `protect.c` — 两步恢复：先解DC锁，等停机再清故障**
 
@@ -451,7 +508,7 @@ if (Motor0_stcRunPar.u8Status == MOTOR_STOP) {
 if (!Motor_HasFault())  axis->Objects.objErrorCode = 0;
 ```
 
-### 13.3 恢复阈值（可通过 SDO 实时修改）
+### 14.3 恢复阈值（可通过 SDO 实时修改）
 
 | 参数 | 触发 | 恢复 | 延迟 | SDO |
 |------|------|------|:--:|------|
@@ -460,7 +517,7 @@ if (!Motor_HasFault())  axis->Objects.objErrorCode = 0;
 | 紧急过压 | > 65V | < 80V | 立即 | — |
 | 紧急欠压 | < 18V | > 30V | 立即 | — |
 
-### 13.4 自恢复完整流程（7.24A）
+### 14.4 自恢复完整流程（7.24A）
 
 ```
 欠压触发 (V < 30V)
@@ -478,9 +535,9 @@ if (!Motor_HasFault())  axis->Objects.objErrorCode = 0;
 
 ---
 
-## 14. PP 模式定位精度优化（7.28P）
+## 15. PP 模式定位精度优化（7.28P）
 
-### 14.1 问题
+### 15.1 问题
 
 PP 模式下目标位置到达后，电机在末端出现抽动/抖振，根因有**两层**：
 
@@ -489,7 +546,7 @@ PP 模式下目标位置到达后，电机在末端出现抽动/抖振，根因�
 | ① 速度斜坡相移 | 位置环输出经速度斜坡（IncTs/DecTs，本质一阶低通）产生相位滞后，形成正反馈振荡 | 周期性晃动 |
 | ② **积分器残留** | 轨迹追踪阶段位置PID积分器累积到较大值（~600 rpm 等效），到位时位置误差骤降为0，但积分器未清零 → 输出瞬时速度脉冲 | **到位瞬间抽动一下** |
 
-### 14.2 解决方案
+### 15.2 解决方案
 
 | 措施 | 说明 | 解决层级 |
 |------|------|:--:|
@@ -501,7 +558,7 @@ PP 模式下目标位置到达后，电机在末端出现抽动/抖振，根因�
 
 > **核心原理②**：PP1 轨迹规划通过虚拟目标制造较大的位置误差来驱动速度，位置PID积分器在此过程中持续累积。到位后位置误差骤降至 <50 Q19，P 项≈0，但 I 项未清零会产生瞬时速度脉冲。清零积分器后让其从 0 重新累积来补偿负载转矩，无抽动过渡。
 
-### 14.3 相关配置
+### 15.3 相关配置
 
 | 参数 | 含义 | 默认值 |
 |------|------|--------|
@@ -513,9 +570,9 @@ PP 模式下目标位置到达后，电机在末端出现抽动/抖振，根因�
 
 ---
 
-## 15. 抱闸（Brake）控制（7.13B+）
+## 16. 抱闸（Brake）控制（7.13B+）
 
-### 15.1 功能说明
+### 16.1 功能说明
 
 抱闸通过 GPIO 控制电磁制动器，在以下场景自动动作：
 
@@ -526,16 +583,16 @@ PP 模式下目标位置到达后，电机在末端出现抽动/抖振，根因�
 | 故障发生 | **闭合** (制动) | 安全保护 |
 | 故障自恢复后 | **保持闭合** | 需先进入 STOP 再切到 RUNNING 才释放 |
 
-### 15.2 相关代码
+### 16.2 相关代码
 
 - `customer_interface.c`: 抱闸 GPIO 配置和开关函数
 - `speed_set.c`: `Motor0_SpdSetCmd()` 中判断电机状态控制抱闸
 
 ---
 
-## 16. 扭矩传感器（Torque Sensor）
+## 17. 扭矩传感器（Torque Sensor）
 
-### 16.1 硬件接口
+### 17.1 硬件接口
 
 | 项目 | 值 |
 |------|-----|
@@ -544,7 +601,7 @@ PP 模式下目标位置到达后，电机在末端出现抽动/抖振，根因�
 | 信号类型 | 模拟电压 → ADC → 扭矩 Nm |
 | 采样频率 | 建议 1kHz（FOC 中断中调用） |
 
-### 16.2 数据结构
+### 17.2 数据结构
 
 ```c
 typedef struct {
@@ -558,23 +615,23 @@ typedef struct {
 } stc_TorqueSensor_t;
 ```
 
-### 16.3 关键函数
+### 17.3 关键函数
 
 | 函数 | 位置 | 说明 |
 |------|------|------|
 | `TorqueSensor_Init()` | `motor_ctrl.c` | 初始化传感器参数 |
 | `TorqueSensor_Read()` | `motor_ctrl.c` | 读 ADC + 一阶低通滤波 → 扭矩值 |
 
-### 16.4 标定方法
+### 17.4 标定方法
 
 1. 零点标定：无负载时记录 `fZeroOffset`（默认 2048）
 2. 量程标定：施加已知扭矩，计算 `fScaleFactor = 已知扭矩 / (ADC - fZeroOffset)`
 
 ---
 
-## 17. IPM 过温保护与温度降额（7.29 新增）
+## 18. IPM 过温保护与温度降额（7.29 新增）
 
-### 17.1 设计思路：为什么降 Iq 电流而不是直接降功率
+### 18.1 设计思路：为什么降 Iq 电流而不是直接降功率
 
 伺服驱动器过温保护有 3 种常见方案：
 
@@ -593,7 +650,7 @@ typedef struct {
 
 > **工程经验**：工业伺服（如汇川、台达、松下）普遍采用 Iq 降额方案。真正需要二维功率降额的是主轴电机（高速+恒功率区），关节电机用 Iq 降额足够。
 
-### 17.2 降额曲线
+### 18.2 降额曲线
 
 ```
 IqMax(%)
@@ -610,7 +667,7 @@ IqMax(%)
 
 > 注意：即使触发过温故障，Iq 仍保留 40% 最低输出——目的是让电机在不过热的前提下仍能提供最小保持力矩，防止重力轴坠落。这是工业伺服的常见做法。
 
-### 17.3 降额公式
+### 18.3 降额公式
 
 设 $T$ 为当前温度，$T_{start}$ 为降额起始温度，$T_{end}$ 为降额终止温度，$P_{min}$ 为最低百分比：
 
@@ -631,7 +688,7 @@ $$Iq_{max\_derated} = Iq_{max\_nominal} \times DerateFactor$$
 i32DeratedMax = (i32IqMaxNominal * i16DerateFactorQ8) >> 8;
 ```
 
-### 17.4 可配置参数
+### 18.4 可配置参数
 
 | 参数 | 默认值 | 说明 | 定义位置 |
 |------|:--:|------|----------|
@@ -646,7 +703,7 @@ i32DeratedMax = (i32IqMaxNominal * i16DerateFactorQ8) >> 8;
 > - `DerateMinPct` 对于重力轴不能设太低（保持力矩），水平轴可设到 20%
 > - `RecoverTemperature` 建议比 `MaxTemp` 低 10℃（回差），避免边界抖动
 
-### 17.5 执行流程
+### 18.5 执行流程
 
 ```
 Timer0_Event() [50ms 周期]
@@ -669,7 +726,7 @@ CiA402_RealMotionControl() [每个 EtherCAT 周期]
        ③ 限幅后写入 Iq_target
 ```
 
-### 17.6 关键实现文件
+### 18.6 关键实现文件
 
 | 函数/代码 | 位置 | 说明 |
 |-----------|------|------|
@@ -678,7 +735,7 @@ CiA402_RealMotionControl() [每个 EtherCAT 周期]
 | 降额系数存储 | `stc_ProtectIpm_t.i16DerateFactorQ8` | Q8 格式, 256=100%, 102≈40% |
 | 降额参数初始化 | `motor_ctrlInit.c:153` | 从 customer_interface 读配置到 protect 结构体 |
 
-### 17.7 调试监控
+### 18.7 调试监控
 
 | 监控点 | 变量/SDO | 说明 |
 |--------|----------|------|
@@ -688,7 +745,7 @@ CiA402_RealMotionControl() [每个 EtherCAT 周期]
 | IAR Watch | `Motor0_stcProtectIpmTemp.i32TempAdLpf` | NTC ADC 滤波值 |
 | IAR Watch | `Motor0_stcProtectIpmTemp.cTempOver` | 过温故障标志 |
 
-### 17.8 验证方法
+### 18.8 验证方法
 
 1. **常温验证**：确认 `i16DerateFactorQ8 = 256`，IqMax = 55A 满额
 2. **降额区验证**：用热风枪加热 NTC 到 90℃，观察 `i16DerateFactorQ8` 线性下降、IqMax 随之降低
@@ -697,9 +754,9 @@ CiA402_RealMotionControl() [每个 EtherCAT 周期]
 
 ---
 
-## 18. TwinCAT 调试速查
+## 19. TwinCAT 调试速查
 
-### 18.1 故障诊断三件套
+### 19.1 故障诊断三件套
 
 | SDO | 说明 | 正常值 |
 |-----|------|--------|
@@ -707,7 +764,7 @@ CiA402_RealMotionControl() [每个 EtherCAT 周期]
 | `0x6061` | Mode of Operation Display | 1 (PP) / 8 (CSP) … |
 | `0x603F` | Error Code | 0 |
 
-### 18.2 故障码对照
+### 19.2 故障码对照
 
 | 0x603F | 含义 | 内部故障码 |
 |--------|------|-----------|
@@ -718,7 +775,7 @@ CiA402_RealMotionControl() [每个 EtherCAT 周期]
 | `0xFF01` | HW 过流/短路 | ERROR_HWOC (0x0008) |
 | `0x4310` | IPM 过温 | ERROR_IPM_TEMP_OVER |
 
-### 18.3 控制不了电机的排查顺序
+### 19.3 控制不了电机的排查顺序
 
 1. 看 `0x6041` → 不是 5687 → CiA 402 状态异常
 2. 看 `0x603F` → 非 0 → 有故障未恢复

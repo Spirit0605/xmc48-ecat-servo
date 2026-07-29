@@ -78,6 +78,8 @@ extern float ui_M0_f32spdKi;
 extern float ui_M0_f32spdKp;
 extern float ui_M0_f32spdKi_start;
 extern float ui_M0_f32spdKp_start;
+extern float ui_M0_f32spdKp_pos;
+extern float ui_M0_f32spdKi_pos;
 extern int32_t ui_M0_i32Q8SpdLow;
 extern int32_t ui_M0_i32Q8SpdHigh;
 
