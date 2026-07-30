@@ -4,7 +4,7 @@
 > 日期：2026-07-30
 > 作者：QXZ.030079
 > 分支：**master** (基于 `定位精度以及各种修改` → 7.23J 起)
-> 当前版本：**7.30B**
+> 当前版本：**7.30C**
 
 ---
 
@@ -34,7 +34,7 @@
 | `0x1000` Device Type | `ecat_def.h` | `0x00000402` | CiA 402 驱动 |
 | `0x1008` Device Name | `ecat_def.h` | `"UNION_DRIVE"` | 设备名称 |
 | `0x1009` Hardware Version | `ecat_def.h` | `"1.0"` | 硬件版本 |
-| **0x100A** Software Version | `ecat_def.h` → `DEVICE_SW_VERSION` | **`"7.30B"`** | 固件版本 |
+| **0x100A** Software Version | `ecat_def.h` → `DEVICE_SW_VERSION` | **`"7.30C"`** | 固件版本 |
 | `0x1018:01` Vendor ID | `ecat_def.h` | `0x00001555` | 不可修改 |
 | `0x1018:02` Product Code | `ecat_def.h` | `0x00004800` | 英飞凌 0x4800 |
 | `0x1018:03` Revision Number | `ecat_def.h` | `0x1` | 7.30A PDO 布局含 CST |
@@ -308,8 +308,9 @@ padding 条目用 `0x00000008`，index=0 即无实际对象，纯粹凑字节对
 | 14 | PP 模式定位精度优化 | ✅ 7.28P 修复 | 到位阈值 50、到位后全速限幅+关闭速度斜坡消除相移振荡，见 §14 |
 | 15 | 抱闸（Brake）控制 | ✅ 已加入 | commit 26fdff0 / a66c325，见 §15 |
 | 16 | 扭矩传感器（Torque Sensor） | ✅ 已加入 | ADC3 CH4 采样，一阶低通滤波，见 §16 |
-| 17 | **36V/48V 满载到不了 60rpm (60V 可以)** | ⚠️ 跟踪中 (7.30B) | 已排除:欠压保护(48V也到不了)、过流保护、电压裕量。已开过调制尝试。疑似 Vq 接近饱和,待实测 Vq/VqMax |
-| 18 | TwinCAT: 0x2016/0x2017 SDO Abort | ⚠️ 待固件实现 | XML已声明,固件SSC未注册,不影响功能 |
+| 17 | **36V/48V 满载到不了 60rpm** | ⚠️ 根因确认:欠压(电源功率不足) | 母线跌落<30V→ERROR_DCUNDER |
+| 18 | TwinCAT: 0x2016/0x2017 SDO Abort | ⚠️ 待固件实现 | XML已声明,不影响功能 |
+| 19 | **保护恢复缺陷:Status Word与0x603F脱节** | ✅ 7.30C已修复 | §23 |
 
 ---
 
@@ -363,14 +364,24 @@ SSC/
 | `LocalAxes[0].Objects.objModesOfOperationDisplay` | 当前模式 | 0x6061, 1=PP, 8=CSP... |
 | `bDcSyncActive` | DC 同步激活标志 | TRUE/FALSE |
 
-### STATUS word 快速判断
+### STATUS Word 速查表
 
-| 值 | 含义 |
-|-----|------|
-| `5687` (0x1637) | ✅ 正常：Operation Enabled + Target Reached |
-| `4663` (0x1237) | ⚠️ Operation Enabled，但 Target Reached 未置位（模式切换未完成或 CIA402_Debug_Close=0） |
-| `0x0231` | Ready to Switch On |
-| `0x0233` | Switched On |
+> 读 0x6041 得到的 decimal 值对应以下状态：
+
+| Dec | 状态 | 下一步 |
+|-----|------|--------|
+| **0** | 未就绪 | 等 |
+| 33 | 准备就绪 | 写 Control Word = 6（Shutdown） |
+| 35 | 已上电 | 写 Control Word = 7（Switch On） |
+| 39 | 已使能 | 写 Control Word = 15（Enable Operation） |
+| **561** | 准备就绪（远程） | 同上，主站接管 |
+| **563** | 已上电（远程） | 写 Ctrl = 15 进入使能 |
+| 4663 | ⚠️ 使能中，未到位 | 等到达，或检查模式是否正确切换 |
+| **5687** | ✅ 正常运转 | 已使能 + 已到位 + 远程控制 |
+| 8 | ❌ 故障 | 读 0x603F 查故障码 |
+| 5695 | ⚠️ 正常运转但有警告 | 查 Warning 原因 |
+
+> **排障口诀**：不是 5687 → 看 603F → 看 6061 → 查电机层
 
 ---
 
@@ -503,7 +514,7 @@ else if (三相电流均 < 检测上限 且 Iq参考 > 检测上限)
 | **V0.3.3 (7.29C)** | **速度环位置/速度模式独立KpKi参数、XML对齐ecat_def.h(ProductCode+Revision)** |
 | **V0.3.3 (7.29D)** | **PDO映射对齐客户IGH主站(RxPDO 10条+TxPDO 8条)、CST 3000rpm速度PI限速、启动完成前跳过堵转检测** |
 | **V0.3.3 (7.30A)** | **CST标准CiA402 PDO映射(RxPDO 7条+TxPDO 6条)、死区500ns→70ns GaN适配、0x6502=901含CST、add_cst.xml ESI升级** |
-| **V0.3.3 (7.30B)** | **开启SVPWM过调制(VsUseRate 0.577→0.605)、低压满载RPM问题跟踪中** |
+| **V0.3.3 (7.30C)** | **修复保护恢复缺陷:DC/OC清u32ErrorType前加固故障标志检查,防止State与ErrorCode脱节** |
 
 ---
 
@@ -985,3 +996,30 @@ CiA402_RealMotionControl() [每个 EtherCAT 周期]
 - `union402appl.h`: 声明 `sFaultCount` (UINT16), `sFaultRetryLimit` (UINT16)
 - `cia402appl.h`: 在 `SDO_Entry` 数组中注册 0x2016/0x2017
 - `protect.c`: 故障触发时递增 `sFaultCount`
+
+---
+
+## 23. CiA402 SSC 示例代码缺陷修复（7.30C）
+
+### 23.0 背景
+
+`cia402appl.c` 来自 **Beckhoff SSC V5.13 示例代码**（`SSC/Src/cia402appl.c` 头注释：`Beckhoff Automation GmbH`）。Beckhoff 提供的仅是可编译的骨架，多处逻辑为桩代码（如 ramp 函数全部 `#warning "Implement..."` + `return TRUE`）。7.30C 修复了导致 Status Word 与 0x603F 脱节的 4 个关键缺陷。
+
+### 23.1 缺陷清单
+
+| # | 缺陷 | 位置(L) | 现象 |
+|---|------|:--:|------|
+| ① | FAULT_REACTION 中 `return` 跳过 `objStatusWord` 赋值 | 583 | 故障后 Status Word 保持旧值(1591) |
+| ② | `CiA402_LocalError` 每周期覆盖 `i16State` | 694 | 状态锁在 FAULT_REACTION,进不了 FAULT |
+| ③ | FAULT 状态 `\|= 0x0008` 不清理残留位 | 597 | 显示 5640 而非 520 |
+| ④ | 过渡 ramp 全是 `return TRUE` 桩代码 | 789 | 无实际 ramp,瞬间完成(对本应用无影响) |
+
+### 23.2 修复
+
+| # | 修复方案 |
+|---|------|
+| ① | `return` 前加 `objStatusWord = (StatusWord \| REMOTE)` |
+| ② | 加判断: `i16State != FAULT_REACTION && != FAULT` 才写入 |
+| ③ | 先 `&= ~STATUSWORD_STATE_MASK` 再 `\|=` |
+| `protect.c` | DC 恢复: +check `!cDCError && !cDCUnder && !cDCOver` |
+| `protect.c` | OC 恢复: +check `!cSwOver && !cHwOver` |

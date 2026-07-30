@@ -122,10 +122,14 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
 
 
     // QXZ.030079: PP1无独立target_reached, 统一用通用判断
-    if (Motor_IsTargetReached())
-        axis->Objects.objStatusWord |= STATUSWORD_TARGET_REACHED;
-    else
-        axis->Objects.objStatusWord &= ~STATUSWORD_TARGET_REACHED;
+    // 7.30C: FAULT状态下不清除/设置bit10(TargetReached),由CiA402_StateMachine统一管理
+    if (axis->i16State != STATE_FAULT && axis->i16State != STATE_FAULT_REACTION_ACTIVE)
+    {
+        if (Motor_IsTargetReached())
+            axis->Objects.objStatusWord |= STATUSWORD_TARGET_REACHED;
+        else
+            axis->Objects.objStatusWord &= ~STATUSWORD_TARGET_REACHED;
+    }
 
 }
 
