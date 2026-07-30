@@ -174,16 +174,16 @@ void Motor0_SvpwmDualEnSet(void)
 *******************************************************************************/
 void Motor0_DeadTimeDisEnSet(void)
 {
-	// 高速时禁用死区补偿，低速时根据配置开启
+	// 死区补偿: ≤2200rpm开启, 超高速关闭
 	if(ui_M0_u8DtCompEn != 0)
 	{
-		if(Motor0_stcRunPar.i32SpdRpmLpf > 1000) 
+		if(Motor0_stcRunPar.i32SpdRpmLpf > 2200)
 		{
 			Motor0_stcDeadTimeComp.cEnFlag = 0;
 		}
 		else
 		{
-			Motor0_stcDeadTimeComp.cEnFlag = ui_M0_u8DtCompEn;
+			Motor0_stcDeadTimeComp.cEnFlag = 1;
 		}
 	}
 	else
