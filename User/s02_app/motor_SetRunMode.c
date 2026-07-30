@@ -615,6 +615,8 @@ static int32_t Motor_Pp1CalcVirtualTarget(int32_t actual_position)
 
   return (int32_t)virtual_target;
 }
+
+// PP模式实验版：目标位置直接给位置环，按6081/6083/6084动态限制位置环输出速度
 void Motor_SetPpTarget0(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_t acc, uint32_t dec)
 {
   uint8_t new_plan =
@@ -710,6 +712,8 @@ void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
     Motor_PpApplySpeedLimit(ui_M0_i32SpdRpmMax >> 8);
     Motor0_stcRunPar.i32Q22_TargetWmIncTs = 0x7FFFFFFF;
     Motor0_stcRunPar.i32Q22_TargetWmDecTs = 0x7FFFFFFF;
+    /* 清位置PID积分器，防止轨迹追踪累积的I项造成到位瞬间抽动 */
+    Motor_PpClearPositionIntegral();
     return;
   }
 

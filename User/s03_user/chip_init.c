@@ -616,27 +616,25 @@ void MCU_Relay_OutputWrite(uint8_t level)
 *******************************************************************************/
 void LED_Status_ON(void)
 {
-	#if(LED_ON == 0)
-		//XMC_GPIO_SetOutputLevel(LED.gpio_port, LED.gpio_pin, XMC_GPIO_OUTPUT_LEVEL_LOW);
-	#else
-		//XMC_GPIO_SetOutputLevel(LED.gpio_port, LED.gpio_pin, XMC_GPIO_OUTPUT_LEVEL_HIGH);
-	#endif
+	static uint8_t s_u8LedInited = 0;
+	if (!s_u8LedInited)
+	{
+		XMC_GPIO_SetMode(XMC_GPIO_PORT0, 11, XMC_GPIO_MODE_OUTPUT_PUSH_PULL);
+		s_u8LedInited = 1;
+	}
+	XMC_GPIO_SetOutputLevel(XMC_GPIO_PORT0, 11, XMC_GPIO_OUTPUT_LEVEL_LOW);
 }
 
 /**
 ********************************************************************************
-** \brief turn off alarm led. LED is configured in Dave IDE 
-**       
+** \brief turn off alarm led. P0.11, active-low
+**
 ** \param [in] none
 ** \retval	 none
 *******************************************************************************/
 void LED_Status_OFF(void)
 {
-	#if(LED_ON == 0)
-		//XMC_GPIO_SetOutputLevel(LED.gpio_port, LED.gpio_pin, XMC_GPIO_OUTPUT_LEVEL_HIGH);
-	#else
-		//XMC_GPIO_SetOutputLevel(LED.gpio_port, LED.gpio_pin, XMC_GPIO_OUTPUT_LEVEL_LOW);
-	#endif
+	XMC_GPIO_SetOutputLevel(XMC_GPIO_PORT0, 11, XMC_GPIO_OUTPUT_LEVEL_HIGH);
 }
 
 /**

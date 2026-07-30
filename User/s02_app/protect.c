@@ -686,8 +686,48 @@ void Protect_IpmTemperature0(int16_t i32IpmTempAd, stc_ProtectIpm_t* pstc)
 		pstc->i16Temperature = (i*5)-(((pstc->i32TempAdLpf-Board_NTC_table[i])*5)/(Board_NTC_table[i-1]-Board_NTC_table[i]));
 		//pstc->i16Temperature = pstc->i16Temperature;
 	}
-	
-	if(pstc->u8En == 0) return;
+
+	/* 保护未使能时: 恢复满额电流, 不降额也不报故障 */
+	if(pstc->u8En == 0)
+	{
+		pstc->i16DerateFactorQ8 = Q8(1.0f);
+		return;
+	}
+
+	/* ====== 温度降额: 线性降低 Iq 电流限幅 ====== */
+	{
+		int32_t derateQ8;
+		int16_t temp = pstc->i16Temperature;
+
+		if (temp <= pstc->i16DerateStartTemp)
+		{
+			/* 温度正常, 不降额 */
+			derateQ8 = Q8(1.0f);
+		}
+		else if (temp < pstc->i16DerateEndTemp)
+		{
+			/* 线性降额: 100% → DerateMinPercent */
+			int32_t range   = (int32_t)(pstc->i16DerateEndTemp - pstc->i16DerateStartTemp);
+			int32_t offset  = (int32_t)(temp - pstc->i16DerateStartTemp);
+			int32_t percentQ8 = Q8(1.0f)
+				- ((Q8(1.0f) - Q8(pstc->u8DerateMinPercent / 100.0f)) * offset) / range;
+			derateQ8 = percentQ8;
+		}
+		else
+		{
+			/* 温度 >= 终止温度, 降到最低百分比 */
+			derateQ8 = Q8(pstc->u8DerateMinPercent / 100.0f);
+		}
+
+		/* 限幅: 不低于最低百分比, 不超过 100% */
+		if (derateQ8 > Q8(1.0f))  derateQ8 = Q8(1.0f);
+		if (derateQ8 < Q8(pstc->u8DerateMinPercent / 100.0f))
+			derateQ8 = Q8(pstc->u8DerateMinPercent / 100.0f);
+
+		pstc->i16DerateFactorQ8 = (int16_t)derateQ8;
+	}
+
+	/* ====== 过温故障判断 ====== */
 	if(pstc->i16Temperature > pstc->i16MaxTemperature) 
 	{
 		pstc->cTempOver = 1;

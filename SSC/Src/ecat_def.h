@@ -892,19 +892,19 @@ VENDOR_ID: Object 0x1018 SI1 (Vendor ID)	 <br>
 An unique EtherCAT Vendor ID is required. Please find all valid Vendor IDs listed at www.ethercat.org/en/vendor_id_list.html.<br>
 If your company is not listed, please assign an ID for free at www.ethercat.org/memberarea/vendor_id.asp */
 #ifndef VENDOR_ID
-#define VENDOR_ID                                 0x0000034E
+#define VENDOR_ID                                 0x00001555
 #endif
 
 /** 
 PRODUCT_CODE: Object 0x1018 SI2 (EtherCAT product code) */
 #ifndef PRODUCT_CODE
-#define PRODUCT_CODE                              0x00000000
+#define PRODUCT_CODE                              0x00004800
 #endif
 
 /** 
 REVISION_NUMBER: Object 0x1018 SI3 (EtherCAT product revision number) */
 #ifndef REVISION_NUMBER
-#define REVISION_NUMBER                           0x2607160A
+#define REVISION_NUMBER                           0x1
 #endif
 
 /** 
@@ -916,7 +916,7 @@ SERIAL_NUMBER: Object 0x1018 SI4 (EtherCAT product serial number) */
 /** 
 DEVICE_PROFILE_TYPE: Slave device type (Object 0x1000)  */
 #ifndef DEVICE_PROFILE_TYPE
-#define DEVICE_PROFILE_TYPE                       0x00001389
+#define DEVICE_PROFILE_TYPE                       0x00000402
 #endif
 
 /** 
@@ -946,7 +946,7 @@ DEVICE_HW_VERSION_LEN: Length of 'DEVICE_HW_VERSION' without '\0' */
 /** 
 DEVICE_SW_VERSION: Software version of the slave device (Object 0x100A) */
 #ifndef DEVICE_SW_VERSION
-#define DEVICE_SW_VERSION                         "7.24D"
+#define DEVICE_SW_VERSION                         "7.30B"
 #endif
 
 /** 

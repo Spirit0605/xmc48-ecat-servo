@@ -78,6 +78,8 @@ extern float ui_M0_f32spdKi;
 extern float ui_M0_f32spdKp;
 extern float ui_M0_f32spdKi_start;
 extern float ui_M0_f32spdKp_start;
+extern float ui_M0_f32spdKp_pos;
+extern float ui_M0_f32spdKi_pos;
 extern int32_t ui_M0_i32Q8SpdLow;
 extern int32_t ui_M0_i32Q8SpdHigh;
 
@@ -294,6 +296,10 @@ extern uint16_t  ui_M0_u16LoseClearRetryTime5Ms;
 
 extern uint8_t  ui_M0_u8IpmTempProtectEn;
 extern uint8_t  ui_M0_u8IpmTempMax;
-extern uint8_t  ui_M0_u8IpmTempExtHigh; 
+extern uint8_t  ui_M0_u8IpmTempExtHigh;
+
+/* 温度降额 (Temperature Derating) */
+extern int16_t  ui_M0_i16TempDerateStart;    // (℃) 降额起始温度
+extern uint8_t  ui_M0_u8TempDerateMinPct;    // (%)  最低电流百分比
 
 #endif /* __CUSTOMER_INTERFACE_H__ */

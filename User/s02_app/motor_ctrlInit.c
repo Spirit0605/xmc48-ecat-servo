@@ -157,6 +157,12 @@ void Motor0_ProtectInit(int32_t sample_freq)
 		Motor0_stcProtectIpmTemp.stcTempAdLpfPar.i32Q20_LowBits = 0;
 		Motor0_stcProtectIpmTemp.i16MaxTemperature = ui_M0_u8IpmTempMax;
 		Motor0_stcProtectIpmTemp.i16RecoverTemperature = ui_M0_u8IpmTempExtHigh;
+
+		/* 温度降额初始化 */
+		Motor0_stcProtectIpmTemp.i16DerateStartTemp  = ui_M0_i16TempDerateStart;
+		Motor0_stcProtectIpmTemp.i16DerateEndTemp    = ui_M0_u8IpmTempMax;  // 降额终止温度 = 过温保护阈值
+		Motor0_stcProtectIpmTemp.u8DerateMinPercent  = ui_M0_u8TempDerateMinPct;
+		Motor0_stcProtectIpmTemp.i16DerateFactorQ8   = Q8(1.0f);  // 初始不降额
 	}
 	
 	/* over current  */

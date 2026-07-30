@@ -5,12 +5,12 @@
 ** Author: IFX ICW Chengdu App Team
 *******************************************************************************/
 /******************************************************************************
- ** file: motor_ctrl.c
- ** Description: motor FOC control main function implementation
- 
- ** History:
- ** - 2016-05-25  1.0.0   First Version
- ******************************************************************************/
+** file: motor_ctrl.c
+** Description: motor FOC control main function implementation
+
+** History:
+** - 2016-05-25  1.0.0   First Version
+******************************************************************************/
 
 /*****************************************************************************/
 /* Include files                                                             */
@@ -174,16 +174,16 @@ void Motor0_SvpwmDualEnSet(void)
 *******************************************************************************/
 void Motor0_DeadTimeDisEnSet(void)
 {
-	// 高速时禁用死区补偿，低速时根据配置开启
+	// 死区补偿: ≤2200rpm开启, 超高速关闭
 	if(ui_M0_u8DtCompEn != 0)
 	{
-		if(Motor0_stcRunPar.i32SpdRpmLpf > 1000) 
+		if(Motor0_stcRunPar.i32SpdRpmLpf > 2200)
 		{
 			Motor0_stcDeadTimeComp.cEnFlag = 0;
 		}
 		else
 		{
-			Motor0_stcDeadTimeComp.cEnFlag = ui_M0_u8DtCompEn;
+			Motor0_stcDeadTimeComp.cEnFlag = 1;
 		}
 	}
 	else
@@ -433,9 +433,17 @@ __RAM_FUNC void Motor0_SpdReg(void)
 					Motor0_stcPidQ15_SpdReg.i32_OutMax;
 				Motor0_stcPidQ15_SpdReg.i32_OutMin = -Motor0_stcPidQ15_SpdReg.i32_OutMax;
 
-				/* 速度 PID 增益从配置参数读取（Q15格式） */
-				Motor0_stcPidQ15_SpdReg.i32QN_Kp = Spd_PID_para_Linear(ui_M0_f32spdKp,ui_M0_f32spdKp_start);
-				Motor0_stcPidQ15_SpdReg.i32QN_Ki = Spd_PID_para_Linear(ui_M0_f32spdKi,ui_M0_f32spdKi_start);
+				/* 速度 PID 增益: 位置环模式用独立参数, 纯速度模式用原参数 */
+				if (Motor0_stcPosSet.i32PosCtrlEn == 1)
+				{
+					Motor0_stcPidQ15_SpdReg.i32QN_Kp = Q15(ui_M0_f32spdKp_pos);
+					Motor0_stcPidQ15_SpdReg.i32QN_Ki = Q15(ui_M0_f32spdKi_pos);
+				}
+				else
+				{
+					Motor0_stcPidQ15_SpdReg.i32QN_Kp = Spd_PID_para_Linear(ui_M0_f32spdKp,ui_M0_f32spdKp_start);
+					Motor0_stcPidQ15_SpdReg.i32QN_Ki = Spd_PID_para_Linear(ui_M0_f32spdKi,ui_M0_f32spdKi_start);
+				}
 			}
 
 			int32_t TempSpeedError = Motor0_stcRunPar.i32Q8_TargetSpeedWmHz - Motor0_stcRunPar.i32Q8_EstimWmHzf;
@@ -486,20 +494,20 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 {
 	Adc_M0_CurrentCalculate(Motor0_stcSvmGen.i8SectorPre);
 	Clark(&Motor0_stcIuvw, &Motor0_stcIab);
-        
+		
 //get angle from MU200&MU128
-          if(Motor0_stcRunPar.i32Q0_Vbus > 20){          //交叉相线200反相（客户那侧旧电机），未交叉则128反向（目前为临时的权宜之计，正常应通过配置编码器寄存器实现反向，且通过电子相序反向来使控制的旋转方向向编码器方向对齐）  
-            MU200 = 524287- /*524287-*/ AngleSensorMU200_Read();    //yqy 编码器方向与电机方向对齐，此乃权宜之计
-            MU128 = AngleSensorMU128_Read();          
-          }
+		if(Motor0_stcRunPar.i32Q0_Vbus > 20){          //交叉相线200反相（客户那侧旧电机），未交叉则128反向（目前为临时的权宜之计，正常应通过配置编码器寄存器实现反向，且通过电子相序反向来使控制的旋转方向向编码器方向对齐）  
+			MU200 = 524287- /*524287-*/ AngleSensorMU200_Read();    //yqy 编码器方向与电机方向对齐，此乃权宜之计
+			MU128 = AngleSensorMU128_Read();          
+		}
 
-        Motor0_stcAngleSensor.i32AngleSensorValue = MU200>>4; //原19BIT转15BIT
+		Motor0_stcAngleSensor.i32AngleSensorValue = MU200>>4; //原19BIT转15BIT
 
 		Motor0_stcAngleSensor.i32PosAngleValue = MU128 ;
 		Motor0_stcAngleSensor.i32MechAngleValue = 
 		Read_MultiRound_Angle(Motor0_stcAngleSensor.i32PosAngleValue, &Motor0_stcAngleSensor.i32PosRound);
 
-          
+		
 	AngleSensor_SpeedCalculate(&Motor0_stcAngleSensor);
 	
 	AngleSensor_ElecAngleLinear(&Motor0_stcAngleFactor,&Motor0_stcAngleSensor);
@@ -522,13 +530,22 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 		Motor0_stcSoftTimer.u32Timer0 &= 0x03;
 		if(0 == Motor0_stcSoftTimer.u32Timer0) 
 		{
-			//Protect_LockRotor(Motor0_stcRunPar.i32SpdRpmLpf, Motor0_stcPll.i32Q8_Edf, Motor0_stcPll.i32Q8_Eqf, &Motor0_stcProtectLock);
+		/* 堵转保护: 仅在启动完成后+位置误差大+速度指令>门限才检测 */
+			if (Motor0_stcRunPar.u8StartupCompleteFlag == 1)
+			{
+				int32_t pos_err = Motor0_stcPosSet.i32PosAngleTargetValue - Motor0_stcAngleSensor.i32MechAngleValue;
+				if ((Motor0_stcPosSet.i32PosCtrlEn == 0 || abs(pos_err) > (int32_t)(ui_M0_u16LockRotorRpm << 8))
+					&& abs(Motor0_stcRunPar.i32CmdSpdRpm) > (int32_t)(ui_M0_u16LockRotorRpm << 8))
+				{
+					Protect_LockRotor0(Motor0_stcRunPar.i32SpdRpmLpf, 0, 0, &Motor0_stcProtectLock);
+				}
+			}
 			// Protect_SwOverAverCurrent(Motor0_stcIdq, &Motor0_stcProtectOc);
 			Protect_SwOverAverCurrent0(Motor0_stcIdq, &Motor0_stcProtectOc);
 		} 
 		else if(1 == Motor0_stcSoftTimer.u32Timer0) 
 		{
-			Protect_LosePhase(Motor0_stcIuvw, Motor0_stcIdqRef.i32Q8_Xq, &Motor0_stcProtectLose); 
+			Protect_LosePhase0(Motor0_stcIuvw, Motor0_stcIdqRef.i32Q8_Xq, &Motor0_stcProtectLose); 
 		} 
 		else if(2 == Motor0_stcSoftTimer.u32Timer0) 
 		{
@@ -549,7 +566,7 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 			Motor0_stcVdqRef.i32Q12_Cos = Motor0_stcIdq.i32Q12_Cos;
 			//Motor0_stcPll.i32Q12_Sin = Motor0_stcIdq.i32Q12_Sin;
 			//Motor0_stcPll.i32Q12_Cos = Motor0_stcIdq.i32Q12_Cos;
- 		#endif
+		#endif
 		if(Motor0_stcStartup.u8IpdDoingFlag == 0)
 		{
 			Pid_Inc(Motor0_stcIdqRef.i32Q8_Xd - Motor0_stcIdq.i32Q8_Xd, &Motor0_stcPidQ12_IdReg, 12);
@@ -595,7 +612,7 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 			Deadtime_Compensation(&Motor0_stcSvmGen, Motor0_stcIdq.i32Q8_Xq, Motor0_stcIuvw, &Motor0_stcDeadTimeComp);
 		   //Deadtime_Compensation2(&Motor0_stcSvmGen, Motor0_stcIdq,  &Motor0_stcDeadTimeComp);
 
-           #if(SHUNT_M0_NUM == 3)
+		#if(SHUNT_M0_NUM == 3)
 			ADC_M0_Trigger(Motor0_stcSvmGen.i8DualShuntEn, Motor0_stcSvmGen.i8SectorPre);
 			#endif
 			#if(SHUNT_M0_NUM == 1)
@@ -616,45 +633,45 @@ stc_TorqueSensor_t TorqueSensor;
 
 void TorqueSensor_Init(void)
 {
-    TorqueSensor.i16RawAdc    = 2048;    // 初始值 = 中点
-    TorqueSensor.fTorqueNm    = 0.0f;
-    TorqueSensor.fVoltage     = 0.0f;
-    TorqueSensor.fZeroOffset  = 2048.0f; // 零点 ADC 值
-    TorqueSensor.fScaleFactor = 0.0f;  // Nm/LSB 根据实际来改
-    TorqueSensor.fLowpassCoeff = TORQUE_FILTER_ALPHA;
-    TorqueSensor.u8Valid      = 0;
+	TorqueSensor.i16RawAdc    = 2048;    // 初始值 = 中点
+	TorqueSensor.fTorqueNm    = 0.0f;
+	TorqueSensor.fVoltage     = 0.0f;
+	TorqueSensor.fZeroOffset  = 2048.0f; // 零点 ADC 值
+	TorqueSensor.fScaleFactor = 0.0f;  // Nm/LSB 根据实际来改
+	TorqueSensor.fLowpassCoeff = TORQUE_FILTER_ALPHA;
+	TorqueSensor.u8Valid      = 0;
 }
 
 /*
- * 读取 ADC 并转换为扭矩值
- * 应在 PWM ISR 或低速任务中周期调用
- * 调用频率：建议 1kHz（可低于 PWM 频率 20kHz）
- */
+* 读取 ADC 并转换为扭矩值
+* 应在 PWM ISR 或低速任务中周期调用
+* 调用频率：建议 1kHz（可低于 PWM 频率 20kHz）
+*/
 void TorqueSensor_Read(void)
 {
-    int16_t raw;
-    float voltage;
-    float torque_raw;
-    static float torque_filtered = 0.0f;
-    Adc_i16RsltOfAdc[TORQUE_ADC_GROUP][TORQUE_ADC_CHANNEL] = XMC_VADC_GROUP_GetResult(VADC3_GROUP_PTR,4);
-    Adc_i16RsltOfAdc[TORQUE_ADC_GROUP][5] = XMC_VADC_GROUP_GetResult(VADC3_GROUP_PTR,5);    
+	int16_t raw;
+	float voltage;
+	float torque_raw;
+	static float torque_filtered = 0.0f;
+	Adc_i16RsltOfAdc[TORQUE_ADC_GROUP][TORQUE_ADC_CHANNEL] = XMC_VADC_GROUP_GetResult(VADC3_GROUP_PTR,4);
+	Adc_i16RsltOfAdc[TORQUE_ADC_GROUP][5] = XMC_VADC_GROUP_GetResult(VADC3_GROUP_PTR,5);    
 /* 读取 ADCAdc_i16RsltOfAdc 结果寄存器（DAVE 生成的宏） */
-    raw = Adc_i16RsltOfAdc[TORQUE_ADC_GROUP][TORQUE_ADC_CHANNEL];
-    //raw = 0;  // 替换为实际 ADC 读取
+	raw = Adc_i16RsltOfAdc[TORQUE_ADC_GROUP][TORQUE_ADC_CHANNEL];
+	//raw = 0;  // 替换为实际 ADC 读取
 
-    TorqueSensor.i16RawAdc = raw;
+	TorqueSensor.i16RawAdc = raw;
 
-    /* ADC → 电压 */
-    voltage = (float)raw * 3.3f / 4095.0f;
-    TorqueSensor.fVoltage = voltage;
+	/* ADC → 电压 */
+	voltage = (float)raw * 3.3f / 4095.0f;
+	TorqueSensor.fVoltage = voltage;
 
-    /* ADC → 扭矩 */
-    torque_raw = ((float)raw - TorqueSensor.fZeroOffset) * TorqueSensor.fScaleFactor;
+	/* ADC → 扭矩 */
+	torque_raw = ((float)raw - TorqueSensor.fZeroOffset) * TorqueSensor.fScaleFactor;
 
-    /* 一阶低通滤波 */
-    torque_filtered = torque_filtered * (1.0f - TorqueSensor.fLowpassCoeff)
-                    + torque_raw * TorqueSensor.fLowpassCoeff;
+	/* 一阶低通滤波 */
+	torque_filtered = torque_filtered * (1.0f - TorqueSensor.fLowpassCoeff)
+					+ torque_raw * TorqueSensor.fLowpassCoeff;
 
-    TorqueSensor.fTorqueNm = torque_filtered;
-    TorqueSensor.u8Valid = 1;
+	TorqueSensor.fTorqueNm = torque_filtered;
+	TorqueSensor.u8Valid = 1;
 }

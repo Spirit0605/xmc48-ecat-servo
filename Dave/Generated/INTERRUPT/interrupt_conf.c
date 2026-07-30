@@ -72,7 +72,7 @@ const INTERRUPT_t INT_SYNC1 =
   .node = (IRQn_Type)8,
   .priority = 10,  
 #if(UC_FAMILY == XMC4)  
-  .subpriority = 3,
+  .subpriority = 1,
 #endif  
 
   .enable_at_init = true
@@ -112,9 +112,9 @@ const INTERRUPT_t INTERRUPT_M0_Ctrl =
  .irqctrl = (XMC_SCU_IRQCTRL_t)0U,
 #endif
   .node = (IRQn_Type)19,
-  .priority = 10,  
+  .priority = 9,  
 #if(UC_FAMILY == XMC4)  
-  .subpriority = 1,
+  .subpriority = 0,
 #endif  
 
   .enable_at_init = false

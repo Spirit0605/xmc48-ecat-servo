@@ -20,6 +20,7 @@
 #include "h01_module\pid.h"
 #include "h02_app\limitation.h"
 #include "h02_app\motor_ctrl.h"
+#include "h02_app\protect.h"
 #include "h03_user\customer_interface.h"
 
 /*****************************************************************************/
@@ -123,11 +124,16 @@ void CV0_LimitCtrl(void)
 		/* 预留约20%裕度，避免IQ环由于Vq临界导致饱和 */
 		Motor0_stcPidQ12_IqReg.i32_OutMax = (CV0_stcLimit.i32Q8_VqMax * Q8(1.2)) >> 8; // Q8
 	}
-	/* Q轴电流限制：在最大电流和d轴电流约束下求IQ最大值 */
-	i32Temp1 = (CV0_stcLimit.i32Q8_IsMax >> 4) * CV0_stcLimit.i32Q8_IsMax; // Q12
-	i32Temp2 = (CV0_stcLimit.i32Q8_Idf >> 4) * CV0_stcLimit.i32Q8_Idf; // Q12
-	i32Temp0 = i32Temp1 - i32Temp2;
-	CV0_stcLimit.i32Q8_IqMax = Math_Sqrt(i32Temp0)<<2; // Q8
+	/* 温度降额: 叠加到最大电流限制(用临时量, 不改 i32Q8_IsMax 避免每周期累积) */
+	{
+		int32_t i32DerateQ8 = (int32_t)Motor0_stcProtectIpmTemp.i16DerateFactorQ8;
+		int32_t i32IsMaxUse = (CV0_stcLimit.i32Q8_IsMax * i32DerateQ8) >> 8;
+		/* Q轴电流限制：在最大电流和d轴电流约束下求IQ最大值 */
+		i32Temp1 = (i32IsMaxUse >> 4) * i32IsMaxUse; // Q12
+		i32Temp2 = (CV0_stcLimit.i32Q8_Idf >> 4) * CV0_stcLimit.i32Q8_Idf; // Q12
+		i32Temp0 = i32Temp1 - i32Temp2;
+		CV0_stcLimit.i32Q8_IqMax = Math_Sqrt(i32Temp0)<<2; // Q8
+	}
 
 	IsUse_calc(); // 计算实际使用的电流幅值，供监控或其他功能使用
 }
