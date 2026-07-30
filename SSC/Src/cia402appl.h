@@ -77,7 +77,8 @@ V5.01 : Start file change log
 #define STATUSWORD_STATE_MASK                                0x006F /**< \brief State mask*/
 #define STATUSWORD_VOLTAGE_ENABLED                           0x0010 /**< \brief Indicate high voltage enabled*/
 #define STATUSWORD_WARNING                                   0x0080 /**< \brief Warning active*/
-#define STATUSWORD_MANUFACTORSPECIFIC                        0x0100 /**< \brief Manufacturer specific*/
+#define STATUSWORD_BRAKE_RELEASED                            0x0100 /**< \brief bit8: Brake released (抱闸已松开); 0=抱闸刹车 */
+#define STATUSWORD_MANUFACTORSPECIFIC                        0x0100 /**< \brief Manufacturer specific (已复用为抱闸状态位) */
 #define STATUSWORD_INTERNAL_LIMIT                            0x0800 /**< \brief Internal limit*/
 #define STATUSWORD_REMOTE                                    0x0200 /**< \brief Set if the control word is processed*/
 #define STATUSWORD_TARGET_REACHED                            0x0400 /**< \brief Target reached*/

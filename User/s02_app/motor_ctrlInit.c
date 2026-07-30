@@ -163,6 +163,17 @@ void Motor0_ProtectInit(int32_t sample_freq)
 		Motor0_stcProtectIpmTemp.i16DerateEndTemp    = ui_M0_u8IpmTempMax;  // 降额终止温度 = 过温保护阈值
 		Motor0_stcProtectIpmTemp.u8DerateMinPercent  = ui_M0_u8TempDerateMinPct;
 		Motor0_stcProtectIpmTemp.i16DerateFactorQ8   = Q8(1.0f);  // 初始不降额
+
+		/* 从 Flash EEPROM 恢复零位偏移（偏移 0x800，避开 EtherCAT SII 区域） */
+		{
+			int32_t saved_offset = 0;
+			E_EEPROM_XMC4_ReadArray(0x800, (uint8_t*)&saved_offset, 4);
+			/* 校验: 偏移应在 0~Q22(1) 范围内, 否则视为无效 */
+			if (saved_offset >= 0 && saved_offset <= Q22(1))
+			{
+				ui_M0_i32AngleSenOffsetAngleCW = saved_offset;
+			}
+		}
 	}
 	
 	/* over current  */

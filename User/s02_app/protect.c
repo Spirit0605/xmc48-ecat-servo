@@ -162,9 +162,13 @@ __RAM_FUNC void Protect_DcVoltage0(uint16_t u16DCVoltageV, stc_ProtectDcVoltage_
 					/* 步骤②: 等电机停稳再清总故障(SpdSetCmd依赖Error标志走停机流程) */
 					if(Motor0_stcRunPar.u8Status == MOTOR_STOP)
 					{
-						pstc->u16Cnt = 0;
-						Motor0_stcRunPar.u32ErrorType &= ~ERROR_DCOVER;
-						Motor0_stcRunPar.u32ErrorType &= ~ERROR_DCUNDER;
+						/* 7.30C: 加固——必须确认DC故障标志已清+电压确实在范围内才清u32ErrorType */
+						if(!pstc->cDCError && !pstc->cDCUnder && !pstc->cDCOver)
+						{
+							pstc->u16Cnt = 0;
+							Motor0_stcRunPar.u32ErrorType &= ~ERROR_DCOVER;
+							Motor0_stcRunPar.u32ErrorType &= ~ERROR_DCUNDER;
+						}
 					}
 				}
 			}
@@ -294,9 +298,13 @@ void Protect_OverCurrentErrorClear0(stc_ProtectOC_t* pstc)
 					pstc->cSwOver = FALSE;
 					pstc->cHwOver = FALSE;
 					pstc->u8RetryCnt++;
-					Motor0_stcRunPar.u32ErrorType &= ~ERROR_SWOC;
-					Motor0_stcRunPar.u32ErrorType &= ~ERROR_HWOC;
-					Motor0_stcRunPar.u32ErrorType &= ~ERROR_AVER_SWOC;
+					/* 7.30C: 加固——确认过流标志已清再清u32ErrorType */
+					if(!pstc->cSwOver && !pstc->cHwOver)
+					{
+						Motor0_stcRunPar.u32ErrorType &= ~ERROR_SWOC;
+						Motor0_stcRunPar.u32ErrorType &= ~ERROR_HWOC;
+						Motor0_stcRunPar.u32ErrorType &= ~ERROR_AVER_SWOC;
+					}
 				}
 			}
 			else 
@@ -307,9 +315,13 @@ void Protect_OverCurrentErrorClear0(stc_ProtectOC_t* pstc)
 					pstc->u8RetryCnt = 0;
 					pstc->cSwOver = FALSE;
 					pstc->cHwOver = FALSE;
-					Motor0_stcRunPar.u32ErrorType &= ~ERROR_SWOC;
-					Motor0_stcRunPar.u32ErrorType &= ~ERROR_HWOC;
-					Motor0_stcRunPar.u32ErrorType &= ~ERROR_AVER_SWOC;
+					/* 7.30C: 加固——确认过流标志已清再清u32ErrorType */
+					if(!pstc->cSwOver && !pstc->cHwOver)
+					{
+						Motor0_stcRunPar.u32ErrorType &= ~ERROR_SWOC;
+						Motor0_stcRunPar.u32ErrorType &= ~ERROR_HWOC;
+						Motor0_stcRunPar.u32ErrorType &= ~ERROR_AVER_SWOC;
+					}
 				}
 			}
 		}

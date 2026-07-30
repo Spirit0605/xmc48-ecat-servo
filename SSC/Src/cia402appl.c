@@ -417,6 +417,9 @@ void CiA402_DeallocateAxis(void)
         "ETG Implementation Guideline for the CiA402 Axis Profile" located on the EtherCAT.org download section
 
 *////////////////////////////////////////////////////////////////////////////////////////
+/* 7.30C: CiA402_TransitionAction 前向声明(函数定义在文件末尾,避免隐式int声明冲突) */
+BOOL CiA402_TransitionAction(INT16 Characteristic, TCiA402Axis *pCiA402Axis);
+
 void CiA402_StateMachine(void)
 {
     TCiA402Axis *pCiA402Axis;
@@ -580,11 +583,21 @@ void CiA402_StateMachine(void)
             /*NOTE: it is not recommend to support transition 16 */
             break;
         case STATE_FAULT_REACTION_ACTIVE:
+            /* 7.30C: 清除旧状态残留再设新状态 */
+            StatusWord &= ~STATUSWORD_STATE_MASK;
             StatusWord |= (STATUSWORD_STATE_FAULTREACTIONACTIVE);
             if(pCiA402Axis->Objects.objFaultReactionCode!= DISABLE_DRIVE)
             {
                 /*fault reaction pending*/
                 pCiA402Axis->u16PendingOptionCode = 0x605E;
+                /* 7.30C: 先写objStatusWord,再在当前周期处理过渡,避免return跳过待处理过渡 */
+                pCiA402Axis->Objects.objStatusWord = (StatusWord | STATUSWORD_REMOTE);
+                /* 直接执行过渡,不依赖后续switch(u16PendingOptionCode)(已被return跳过) */
+                if(CiA402_TransitionAction(pCiA402Axis->Objects.objFaultReactionCode, pCiA402Axis))
+                {
+                    pCiA402Axis->u16PendingOptionCode = 0x0;
+                    pCiA402Axis->i16State = STATE_FAULT;
+                }
                 return;
             }
 
@@ -592,6 +605,8 @@ void CiA402_StateMachine(void)
             pCiA402Axis->i16State = STATE_FAULT;// Transition 14
             break;
         case STATE_FAULT:
+            /* 7.30C: 清除状态位+TargetReached+FollowsCmd,保留Remote/Warning */
+            StatusWord &= ~(STATUSWORD_STATE_MASK | STATUSWORD_TARGET_REACHED | STATUSWORD_DRIVE_FOLLOWS_COMMAND);
             StatusWord |= (STATUSWORD_STATE_FAULT);
 
             if ((ControlWord6040 & CONTROLWORD_COMMAND_FAULTRESET_MASK) == CONTROLWORD_COMMAND_FAULTRESET)
@@ -672,6 +687,16 @@ void CiA402_StateMachine(void)
             StatusWord &= ~STATUSWORD_VOLTAGE_ENABLED;
         }
 
+        /* 7.30C: bit8(BK) 抱闸状态: 0=抱闸刹车, 1=已松开 */
+        if (pCiA402Axis->bBrakeApplied == FALSE)
+        {
+            StatusWord |= STATUSWORD_BRAKE_RELEASED;
+        }
+        else
+        {
+            StatusWord &= ~STATUSWORD_BRAKE_RELEASED;
+        }
+
         /*state transition finished set controlword complete bit and update status object 0x6041*/
         pCiA402Axis->Objects.objStatusWord = (StatusWord | STATUSWORD_REMOTE);
     }
@@ -691,7 +716,12 @@ void CiA402_LocalError(UINT16 ErrorCode)
     {
         if(LocalAxes[counter].bAxisIsActive)
         {
-            LocalAxes[counter].i16State = STATE_FAULT_REACTION_ACTIVE;
+            /* 7.30C: 只在非故障状态才写入,避免每周期覆盖FAULT→FAULT_REACTION */
+            if(LocalAxes[counter].i16State != STATE_FAULT_REACTION_ACTIVE
+                && LocalAxes[counter].i16State != STATE_FAULT)
+            {
+                LocalAxes[counter].i16State = STATE_FAULT_REACTION_ACTIVE;
+            }
             LocalAxes[counter].Objects.objErrorCode = ErrorCode;
         }
     }
@@ -825,7 +855,12 @@ uint16_t CIA402_Debug_Close = 0;//临时使用的YQY.030035_260414
 void CiA402_Application(TCiA402Axis *pCiA402Axis)
 {
     /*clear "Drive follows the command value" flag if the target values from the master overwritten by the local application*/
-    if(pCiA402Axis->u16PendingOptionCode != 0 &&
+    /* 7.30C: FAULT状态下不设置bit12(DriveFollowsCommand) */
+    if(pCiA402Axis->i16State == STATE_FAULT || pCiA402Axis->i16State == STATE_FAULT_REACTION_ACTIVE)
+    {
+        pCiA402Axis->Objects.objStatusWord &= ~STATUSWORD_DRIVE_FOLLOWS_COMMAND;
+    }
+    else if(pCiA402Axis->u16PendingOptionCode != 0 &&
         (pCiA402Axis->Objects.objModesOfOperationDisplay == CYCLIC_SYNC_POSITION_MODE ||
 				 pCiA402Axis->Objects.objModesOfOperationDisplay == PROFILE_POSITION_MODE     ||
         pCiA402Axis->Objects.objModesOfOperationDisplay == CYCLIC_SYNC_VELOCITY_MODE))
@@ -918,7 +953,11 @@ void CiA402_Application(TCiA402Axis *pCiA402Axis)
         break;
     default:
         //pending transition code is invalid => values from the master are used
-        pCiA402Axis->Objects.objStatusWord |= STATUSWORD_DRIVE_FOLLOWS_COMMAND;
+        /* 7.30C: FAULT状态下不设bit12(已由上述FAULT检查清除) */
+        if(pCiA402Axis->i16State != STATE_FAULT && pCiA402Axis->i16State != STATE_FAULT_REACTION_ACTIVE)
+        {
+            pCiA402Axis->Objects.objStatusWord |= STATUSWORD_DRIVE_FOLLOWS_COMMAND;
+        }
         break;
     }
     if(bDcSyncActive
