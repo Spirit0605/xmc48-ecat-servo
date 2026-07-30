@@ -1,10 +1,10 @@
 # 工程交接文档
 
 > 项目：`ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3`
-> 日期：2026-07-29
+> 日期：2026-07-30
 > 作者：QXZ.030079
 > 分支：`定位精度以及各种修改` (基于 `ppmode-7.13B`)
-> 当前版本：**7.29D**
+> 当前版本：**7.30A**
 
 ---
 
@@ -34,12 +34,12 @@
 | `0x1000` Device Type | `ecat_def.h` | `0x00000402` | CiA 402 驱动 |
 | `0x1008` Device Name | `ecat_def.h` | `"UNION_DRIVE"` | 设备名称 |
 | `0x1009` Hardware Version | `ecat_def.h` | `"1.0"` | 硬件版本 |
-| **0x100A** Software Version | `ecat_def.h` → `DEVICE_SW_VERSION` | **`"7.29D"`** | 固件版本（日期格式 MM.DD）+ 字母迭代 |
+| **0x100A** Software Version | `ecat_def.h` → `DEVICE_SW_VERSION` | **`"7.30A"`** | 固件版本（日期格式 MM.DD）+ 字母迭代 |
 | `0x1018:01` Vendor ID | `ecat_def.h` | `0x00001555` | 不可修改 |
 | `0x1018:02` Product Code | `ecat_def.h` | `0x00004800` | 英飞凌 0x4800 |
-| `0x1018:03` Revision Number | `ecat_def.h` | `0x1` | 7.29D 因 PDO 布局变更递增 |
+| `0x1018:03` Revision Number | `ecat_def.h` | `0x1` | 7.30A PDO 布局含 CST 新增对象 |
 | `0x1018:04` Serial Number | `ecat_def.h` | `0x0` | 量产时逐台写入 |
-| Manufacturer SW Version (SSC internal) | `ecat_def.h` → `DEVICE_SW_VERSION` | `"7.29D"` | 同上 0x100A |
+| Manufacturer SW Version (SSC internal) | `ecat_def.h` → `DEVICE_SW_VERSION` | `"7.30A"` | 同上 0x100A |
 
 ### 2.2 版本递增规则（何金辉提供）
 
@@ -847,3 +847,137 @@ CiA402_RealMotionControl() [每个 EtherCAT 周期]
 | `错误码对照表.xlsx` | 故障码与 CiA 402 Error Code 对照 |
 | `保护功能清单.xlsx` | 保护功能完整清单 |
 | `UNIONT_vs_Marvin_功能差距.xlsx` | 竞品功能差距对比 |
+
+---
+
+## 20. PWM 死区时间配置与 GaN 适配（7.30）
+
+### 20.1 死区时间计算
+
+```
+死区 tick = ui_M0_f32DeadTimeUs × PWM_FREQUENCY_Mhz
+实际死区  = tick × (1 / 72MHz) = tick × 13.89ns
+```
+
+| 参数 | 值 | 说明 |
+|------|-----|------|
+| `PWM_FREQUENCY_Mhz` | 72 | XMC4800 CCU8 死区时钟 (DTC_DIV_1) |
+| CCU8 计数器 | 8-bit (0-255) | 最大死区 255 × 13.89ns ≈ 3.54µs |
+
+### 20.2 死区时间变更历史
+
+| 日期 | `ui_M0_f32DeadTimeUs` | tick | 实际死区 | 适用器件 | 备注 |
+|------|:--:|:--:|:--:|------|------|
+| 原始 | 0.5 | 36 | **500 ns** | IPM/IGBT | 原厂默认，适合大功率 IPM |
+| 7.30 | 0.153 | 11 | **153 ns** | GaN | 首次 GaN 适配，运转正常 |
+| **7.30 (当前)** | **0.07** | **5** | **69.4 ns** | GaN | 进一步收紧，留合理余量 |
+
+### 20.3 死区改动影响链
+
+修改 `customer_interface.c` 中 `ui_M0_f32DeadTimeUs` 一处，以下三处自动同步：
+
+| # | 受影响的代码 | 作用 |
+|---|-------------|------|
+| 1 | `chip_init.c:104` → `PWM_CCU8_SetDeadTime()` | CCU8 硬件死区寄存器 (DC1R) |
+| 2 | `motor_ctrlInit.c:402` → `Motor0_stcSvmGen.i16DeadTime` | SVPWM 软件死区基准 |
+| 3 | `motor_ctrlInit.c:455` → `stc_DtCfg.u16PwmDeadTime` | 死区补偿算法 (DtComp) |
+
+### 20.4 GaN vs IPM 死区选择建议
+
+| 器件 | 推荐死区 | 推荐 tick | 原因 |
+|------|:--:|:--:|------|
+| IPM/IGBT | 500ns - 2µs | 36-144 | 关断延迟大 (200-500ns) |
+| GaN HEMT | 50ns - 100ns | 4-7 | 关断极快 (5-15ns) |
+
+### 20.5 GaN 死区验证注意事项
+
+1. **验证死区寄存器**：IAR Memory 窗口读 `0x40020150` (CCU80_CC80_DC1R)，值为 `0xRRFF`（RR=上升沿 tick, FF=下降沿 tick），5 tick 时应为 `0x0505`
+2. **初次校准电流**：死区改小后有效输出电压升高，初始校准电流会上升（实测 +40%），属于正常现象
+3. **满载高温测试**：高温下 GaN 关断延迟增加 50-100%，满载跑一段时间确认管子无异常温升
+4. **死区补偿状态**：当前 `ui_M0_u8DtCompEn = 0`（关闭），70ns 死区非线性极小，一般不需要开启
+5. **谨慎设到 ≤4 tick (55ns)**：此时余量仅 20-35ns，高温+满载下可能不够
+
+---
+
+## 21. CST 标准 CiA 402 PDO 映射（7.30A）
+
+### 21.1 背景
+
+原固件 CST 模式通过 vendor 自定义 PDO 传递扭矩指令（非标准 0x6071），在 TwinCAT 中需手动配置 PDO mapping。7.30A 将 CST 相关对象加入 ESI XML 的标准 PDO 映射，实现 TwinCAT NC 轴即插即用。
+
+### 21.2 修改文件
+
+| 文件 | 修改内容 |
+|------|----------|
+| `SSC/UNIONT_ECT_Cia402_V26072000_add_cst.xml` | 取消注释 CST PDO 条目，更新映射对象 |
+| `SSC/Src/ecat_def.h` | `DEVICE_SW_VERSION` → `"7.30A"` |
+
+### 21.3 PDO 映射变更
+
+**RxPDO `0x1600` (7 entries)：**
+
+| # | 对象 | 位宽 | 用途 | 变更 |
+|:--:|------|:--:|------|:--:|
+| 1 | `0x6040` Control Word | 16 | 状态机控制 | 不变 |
+| 2 | `0x6060` Mode of Operation | 8 | 写 10=CST | 不变 |
+| 3 | pad | 8 | 对齐 | 不变 |
+| 4 | `0x607A` Target Position | 32 | PP/CSP 用 | 不变 |
+| 5 | `0x60FF` Target Velocity | 32 | CSV/PV 用 | 不变 |
+| 6 | **`0x6071` Target Torque** | 16 | **CST 扭矩指令** | **新增** |
+| 7 | `0x60B2` Torque Offset | 16 | 扭矩偏置 | **新增** |
+| 8 | `0x6072` Max Torque | 16 | 扭矩限制 | **新增** |
+
+**TxPDO `0x1A00` (6 entries)：**
+
+| # | 对象 | 位宽 | 用途 | 变更 |
+|:--:|------|:--:|------|:--:|
+| 1 | `0x6041` Status Word | 16 | 状态反馈 | 不变 |
+| 2 | pad | 16 | 对齐 | 不变 |
+| 3 | `0x6064` Position Actual | 32 | 位置反馈 | 不变 |
+| 4 | `0x606C` Velocity Actual | 32 | 速度反馈 | 不变 |
+| 5 | **`0x6077` Torque Actual** | 16 | **CST 扭矩反馈** | **新增** |
+| 6 | **`0x6078` Current Actual** | 16 | **电流反馈** | **新增** |
+| 7 | `0x6061` Mode Display | 8 | 当前模式 | 不变 |
+| 8 | pad | 8 | 对齐 | 不变 |
+
+### 21.4 XML 关键改动
+
+- `0x1600` 名称: `csp/csv/pp RxPDO` → `csp/csv/pp/cst RxPDO`
+- `0x1A00` 名称: `csp/csv/pp TxPDO` → `csp/csv/pp/cst TxPDO`
+- `0x1600` 条目: 4→7, BitSize 144 不变 (已预留)
+- `0x1A00` 条目: vendor(0x2021/0x2024) → 标准(0x6077/0x6078), BitSize 176→144
+- `0x6502` Supported Modes: 256→901 (增加 CST)
+- 模块字典中 `0x6071/0x6072/0x60B2/0x6077/0x6078` 已注册 (PdoMapping=r/t)
+
+### 21.5 TwinCAT 效果对比
+
+| 操作 | 旧 ESI | 新 ESI (add_cst) |
+|------|--------|------|
+| 切 CST 模式 | 手动 SDO `CoeWrite 0x6060 10` | NC 任务自动 |
+| 设扭矩指令 | 手动 SDO 或自定义 PDO | `Drive.Torque` 直接 link |
+| 读实际扭矩 | SDO 轮询 | PDO 自动更新 |
+| 读实际电流 | 不支持 | PDO 自动更新 |
+| NC 轴 activate | 可能报错 | 0x6502=901 声明支持 |
+
+---
+
+## 22. TwinCAT 已知问题
+
+### 22.1 0x2016/0x2017 SDO Abort（7.30 发现）
+
+**现象**：
+```
+'TwnCAT' InitUp 0x2016:00 SDO Abort (0x06020000 - Object does not exist)
+'TwnCAT' InitUp 0x2017:00 SDO Abort (0x06020000 - Object does not exist)
+```
+
+**原因**：`add_cst.xml` 设备字典中声明了 `0x2016` (Fault Count) 和 `0x2017` (Fault Retry Limit)，但固件 SSC 对象字典未注册这两个对象。TwinCAT NC 初始化时尝试读取，从站返回对象不存在。
+
+**影响**：不影响功能，NC 轴仍能正常进入 OP。仅日志报错。
+
+**处理方案**：待固件实现后再启用。当前保留 XML 声明（不注释），等固件侧在 `union402appl.h` + `cia402appl.h` 中注册后自然消失。
+
+**需补充的固件代码**（后续）：
+- `union402appl.h`: 声明 `sFaultCount` (UINT16), `sFaultRetryLimit` (UINT16)
+- `cia402appl.h`: 在 `SDO_Entry` 数组中注册 0x2016/0x2017
+- `protect.c`: 故障触发时递增 `sFaultCount`

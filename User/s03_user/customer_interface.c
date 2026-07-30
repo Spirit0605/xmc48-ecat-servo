@@ -72,7 +72,7 @@ uint8_t  ui_M0_u8RunDir     = CW;        // motor default run direction: CW or C
  ******************************************************************************/
 int32_t ui_M0_i32PWMCarryFreq     = 20000; // (hz) carry wave frequency: 5K to 20K
 int32_t ui_M0_i32CurrentCarryFreq = 20000; // (hz) FOC control algorithm frequency
-float   ui_M0_f32DeadTimeUs       = 0.5f;//1.2f;  // (us) pwm dead time
+float   ui_M0_f32DeadTimeUs       = 0.07f;//1.2f;  // (us) pwm dead time
 
 float   ui_M0_f32AdcMultiShuntSampleWindowUs = 1.6f;  // (us) multi shunt sample window time set or SVPWM T0 min time
 float   ui_M0_f32AdcMultiShuntTrigOffsetUs   = 0.1;     // (us) offset time to trigger ADC sample for 2 or 3 shunt application
@@ -86,7 +86,7 @@ float   ui_M0_f32AdcSingleShuntTrigOffsetUs   = 0.1f;//0.6f; // (us) offset time
 uint8_t  ui_M0_u8Svm5SegEn               = 0;     // en or dis 5 segment modulate
 float    ui_M0_f32Svm5SegDuty            = 0.5f;  // 5 segment enable after pwm duty reach this setting
 uint16_t ui_M0_u32Svm5SegSpdRpm          = 400;   // (rpm) > 400rpm en 5 segment svpwm
-uint8_t  ui_M0_u8SvmOverModulateEn       = 0;     // 0: disable over modulation
+uint8_t  ui_M0_u8SvmOverModulateEn       = 1;     // 0: disable over modulation
 float    ui_M0_u8SvmOverModulateMaxRatio = 0.95f; // over modulation ratio from 0.92 to 1.0.
 
 /*******************************************************************************

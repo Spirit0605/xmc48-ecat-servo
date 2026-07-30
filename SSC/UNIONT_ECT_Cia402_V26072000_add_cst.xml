@@ -1685,7 +1685,7 @@
 								<Type>STRING(5)</Type>
 								<BitSize>40</BitSize>
 								<Info>
-									<DefaultData>372E323942</DefaultData>
+									<DefaultData>372E333041</DefaultData>
 								</Info>
 								<Flags>
 									<Access>ro</Access>
@@ -2513,14 +2513,14 @@
 			
                 <Object>
                   <Index>#x1600</Index>
-                  <Name>csp/csv/pp RxPDO</Name>
+                  <Name>csp/csv/pp/cst RxPDO</Name>
                   <Type>DT1600</Type>
                   <BitSize>144</BitSize>
                   <Info>
                     <SubItem>
                       <Name>SubIndex 000</Name>
                       <Info>
-                        <DefaultData>04</DefaultData>
+                        <DefaultData>07</DefaultData>
                       </Info>
                     </SubItem>
                     <SubItem>
@@ -2545,6 +2545,24 @@
                       <Name>SubIndex 004</Name>
                       <Info>
                         <DefaultData>2000FF60</DefaultData>
+                      </Info>
+                    </SubItem>
+                    <SubItem>
+                      <Name>SubIndex 005</Name>
+                      <Info>
+                        <DefaultData>10007160</DefaultData>
+                      </Info>
+                    </SubItem>
+                    <SubItem>
+                      <Name>SubIndex 006</Name>
+                      <Info>
+                        <DefaultData>1000B260</DefaultData>
+                      </Info>
+                    </SubItem>
+                    <SubItem>
+                      <Name>SubIndex 007</Name>
+                      <Info>
+                        <DefaultData>10007260</DefaultData>
                       </Info>
                     </SubItem>
                   </Info>
@@ -2615,9 +2633,9 @@
                 </Object>
                 <Object>
                   <Index>#x1A00</Index>
-                  <Name>csp/csv/pp TxPDO</Name>
+                  <Name>csp/csv/pp/cst TxPDO</Name>
                   <Type>DT1A00</Type>
-                  <BitSize>176</BitSize>
+                  <BitSize>144</BitSize>
                   <Info>
                     <SubItem>
                       <Name>SubIndex 000</Name>
@@ -2652,13 +2670,13 @@
                     <SubItem>
                       <Name>SubIndex 005</Name>
                       <Info>
-                        <DefaultData>20002120</DefaultData>
+                        <DefaultData>10007760</DefaultData>
                       </Info>
                     </SubItem>
                     <SubItem>
                       <Name>SubIndex 006</Name>
                       <Info>
-                        <DefaultData>20002420</DefaultData>
+                        <DefaultData>10007860</DefaultData>
                       </Info>
                     </SubItem>
                   </Info>
@@ -3447,7 +3465,7 @@
                     <SubItem>
                       <Name>Supported Drive Modes</Name>
                       <Info>
-                        <DefaultData>256</DefaultData>
+                        <DefaultData>901</DefaultData>
                       </Info>
                     </SubItem>
                   </Info>
@@ -3560,7 +3578,7 @@
 						<Name>ProfileDeceleration</Name>
 						<Comment>object 0x6084:0</Comment>
 						<DataType>UDINT</DataType>
-					</Entry>
+					</Entry> -->
 					<Entry>
 						<Index DependOnSlot="true">#x6071</Index>
 						<SubIndex>0</SubIndex>
@@ -3584,7 +3602,7 @@
 						<Name>MaxTorque</Name>
 						<Comment>object 0x6072:0</Comment>
 						<DataType>UINT</DataType>
-					</Entry> -->
+					</Entry>
 					<Entry>
 						<Index DependOnSlot="true">#x6060</Index>
 						<SubIndex>0</SubIndex>
@@ -3648,7 +3666,7 @@
 						<Comment>object 0x606C:0</Comment>
 						<DataType>DINT</DataType>
 					</Entry>
-					<!-- <Entry>
+					<Entry>
 						<Index DependOnSlot="true">#x6077</Index>
 						<SubIndex>0</SubIndex>
 						<BitLen>16</BitLen>
@@ -3663,7 +3681,7 @@
 						<Name>CurrentActualValue</Name>
 						<Comment>object 0x6078:0</Comment>
 						<DataType>INT</DataType>
-					</Entry> -->
+					</Entry>
 					<Entry>
 						<Index DependOnSlot="true">#x6061</Index>
 						<SubIndex>0</SubIndex>
