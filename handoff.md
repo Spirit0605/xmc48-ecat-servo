@@ -3,8 +3,8 @@
 > 项目：`ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3`
 > 日期：2026-07-30
 > 作者：QXZ.030079
-> 分支：`定位精度以及各种修改` (基于 `ppmode-7.13B`)
-> 当前版本：**7.30A**
+> 分支：**master** (基于 `定位精度以及各种修改` → 7.23J 起)
+> 当前版本：**7.30B**
 
 ---
 
@@ -34,12 +34,12 @@
 | `0x1000` Device Type | `ecat_def.h` | `0x00000402` | CiA 402 驱动 |
 | `0x1008` Device Name | `ecat_def.h` | `"UNION_DRIVE"` | 设备名称 |
 | `0x1009` Hardware Version | `ecat_def.h` | `"1.0"` | 硬件版本 |
-| **0x100A** Software Version | `ecat_def.h` → `DEVICE_SW_VERSION` | **`"7.30A"`** | 固件版本（日期格式 MM.DD）+ 字母迭代 |
+| **0x100A** Software Version | `ecat_def.h` → `DEVICE_SW_VERSION` | **`"7.30B"`** | 固件版本 |
 | `0x1018:01` Vendor ID | `ecat_def.h` | `0x00001555` | 不可修改 |
 | `0x1018:02` Product Code | `ecat_def.h` | `0x00004800` | 英飞凌 0x4800 |
-| `0x1018:03` Revision Number | `ecat_def.h` | `0x1` | 7.30A PDO 布局含 CST 新增对象 |
+| `0x1018:03` Revision Number | `ecat_def.h` | `0x1` | 7.30A PDO 布局含 CST |
 | `0x1018:04` Serial Number | `ecat_def.h` | `0x0` | 量产时逐台写入 |
-| Manufacturer SW Version (SSC internal) | `ecat_def.h` → `DEVICE_SW_VERSION` | `"7.30A"` | 同上 0x100A |
+| Manufacturer SW Version (SSC internal) | `ecat_def.h` → `DEVICE_SW_VERSION` | `"7.30B"` | 同上 0x100A |
 
 ### 2.2 版本递增规则（何金辉提供）
 
@@ -308,6 +308,8 @@ padding 条目用 `0x00000008`，index=0 即无实际对象，纯粹凑字节对
 | 14 | PP 模式定位精度优化 | ✅ 7.28P 修复 | 到位阈值 50、到位后全速限幅+关闭速度斜坡消除相移振荡，见 §14 |
 | 15 | 抱闸（Brake）控制 | ✅ 已加入 | commit 26fdff0 / a66c325，见 §15 |
 | 16 | 扭矩传感器（Torque Sensor） | ✅ 已加入 | ADC3 CH4 采样，一阶低通滤波，见 §16 |
+| 17 | **36V/48V 满载到不了 60rpm (60V 可以)** | ⚠️ 跟踪中 (7.30B) | 已排除:欠压保护(48V也到不了)、过流保护、电压裕量。已开过调制尝试。疑似 Vq 接近饱和,待实测 Vq/VqMax |
+| 18 | TwinCAT: 0x2016/0x2017 SDO Abort | ⚠️ 待固件实现 | XML已声明,固件SSC未注册,不影响功能 |
 
 ---
 
@@ -500,6 +502,8 @@ else if (三相电流均 < 检测上限 且 Iq参考 > 检测上限)
 | **V0.3.3 (7.29B)** | **修复Iq降额误改i32_E0Max致位置环震荡、降额移至CV0_LimitCtrl、LED P0.11 GPIO修复、堵转加位置误差门限** |
 | **V0.3.3 (7.29C)** | **速度环位置/速度模式独立KpKi参数、XML对齐ecat_def.h(ProductCode+Revision)** |
 | **V0.3.3 (7.29D)** | **PDO映射对齐客户IGH主站(RxPDO 10条+TxPDO 8条)、CST 3000rpm速度PI限速、启动完成前跳过堵转检测** |
+| **V0.3.3 (7.30A)** | **CST标准CiA402 PDO映射(RxPDO 7条+TxPDO 6条)、死区500ns→70ns GaN适配、0x6502=901含CST、add_cst.xml ESI升级** |
+| **V0.3.3 (7.30B)** | **开启SVPWM过调制(VsUseRate 0.577→0.605)、低压满载RPM问题跟踪中** |
 
 ---
 
