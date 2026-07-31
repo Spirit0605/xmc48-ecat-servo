@@ -415,8 +415,10 @@ __RAM_FUNC void Motor0_SpdReg(void)
 			if(Motor0_stcRunPar.u8StartupCompleteFlag == 1)
 			{
 				// 根据功率限制更新速度PI输出上下限
+				// 位置环模式(PP/CSP)下跳过功率限流，避免限流导致位置积分饱和、到位抽动
 				if((Motor0_stcPowerSpdLimit.u8PowerSpdLimitEn == 0) 
-					|| (Motor0_stcPowerSpdLimit.u8PowerSpdLimitMode == POWER_LIMIT_BY_SPEED_DOWN))
+					|| (Motor0_stcPowerSpdLimit.u8PowerSpdLimitMode == POWER_LIMIT_BY_SPEED_DOWN)
+					|| (Motor0_stcPosSet.i32PosCtrlEn == 1))
 				{
 					/* 非强制速度下降限幅时，输出限幅取系统最大电流 */
 					Motor0_stcPidQ15_SpdReg.i32_OutMax = CV0_stcLimit.i32Q8_IqMax;

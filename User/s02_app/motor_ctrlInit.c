@@ -341,7 +341,7 @@ void Motor0_PowerSpdLimitInit(void)
 	Motor0_stcPowerSpdLimit.u8PiRegulateCycleMs = 10;  //10ms
 	Motor0_stcPowerSpdLimit.u32PowerOverCnt = 0;
 	Motor0_stcPowerSpdLimit.u32PowerFaultClearTime5Ms = 1000/5*ui_M0_u16PowerFultClearTimeS;
-	Motor0_stcPowerSpdLimit.i32Q8_SpdPiCurrentMax = 0;
+	Motor0_stcPowerSpdLimit.i32Q8_SpdPiCurrentMax = Q8(ui_M0_f32CloseLoopIsMaxA);  // 初始化为最大电流，避免前10ms速度PI输出被钳位为0导致PP模式无法运行
 	Motor0_stcPowerSpdLimit.u8Mode1TargetSpdLimitFlg = 0;
 
 	/* POWER_LIMIT_BY_CURRENT_DOWN : for fan application */

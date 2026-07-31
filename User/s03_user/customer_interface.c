@@ -271,13 +271,13 @@ float   ui_M0_f32DtFiterCutFreqMax   = 10.0f; // input reference current maxmum 
 /*******************************************************************************
  * Motor power limitation parameters 
  ******************************************************************************/
-uint8_t ui_M0_u8PowerLimitEn          = 0;   // enable or disable power protection
+uint8_t ui_M0_u8PowerLimitEn          = 1;   // enable or disable power protection
 uint8_t ui_M0_u8PowerLimitMode        = POWER_LIMIT_BY_CURRENT_DOWN;   // 0: output power is limited by speed down
 									       // 1: output power limited by reference current down
 uint16_t ui_M0_u16PowerMaxW           = 200; // (watt) the limited max power
 uint16_t ui_M0_u16PowerLimitMinSpd    = 400; // (watt) the limited min speed >= ui_M0_i32SpdRpmMin
 
-uint16_t ui_M0_u16PowerOverMaxWt      = 50;  //20;  // (watt) if motor power > ui_M0_u16PowerMaxW + this setting then check ui_M0_u16PowerOverTimeS
+uint16_t ui_M0_u16PowerOverMaxWt      = 50;  // (watt) if motor power > ui_M0_u16PowerMaxW + this setting then check ui_M0_u16PowerOverTimeS
 uint16_t ui_M0_u16PowerOverTimeS      = 60;  // (s) when power over more than this setting time, motor stoped for safety protection 
 uint16_t ui_M0_u16PowerFultClearTimeS = 60;  // (s) when power over fault happen and motor stoped, hold 60s and clear fault code
 
