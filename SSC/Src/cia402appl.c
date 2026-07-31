@@ -690,11 +690,11 @@ void CiA402_StateMachine(void)
         /* 7.30C: bit8(BK) 抱闸状态: 0=抱闸刹车, 1=已松开 */
         if (pCiA402Axis->bBrakeApplied == FALSE)
         {
-            StatusWord |= STATUSWORD_BRAKE_RELEASED;
+            StatusWord |= STATUSWORD_MANUFACTURER_SPECIFIC;
         }
         else
         {
-            StatusWord &= ~STATUSWORD_BRAKE_RELEASED;
+            StatusWord &= ~STATUSWORD_MANUFACTURER_SPECIFIC;
         }
 
         /*state transition finished set controlword complete bit and update status object 0x6041*/

@@ -72,31 +72,32 @@ V5.01 : Start file change log
 
 
 /*---------------------------------------------
--    StatusWord Masks and Flags
+-    StatusWord 位定义 (Bit 0~6: 状态机 / Bit 7~15: 状态标志)
 -----------------------------------------------*/
-#define STATUSWORD_STATE_MASK                                0x006F /**< \brief State mask*/
-#define STATUSWORD_VOLTAGE_ENABLED                           0x0010 /**< \brief Indicate high voltage enabled*/
-#define STATUSWORD_WARNING                                   0x0080 /**< \brief Warning active*/
-#define STATUSWORD_BRAKE_RELEASED                            0x0100 /**< \brief bit8: Brake released (抱闸已松开); 0=抱闸刹车 */
-#define STATUSWORD_MANUFACTORSPECIFIC                        0x0100 /**< \brief Manufacturer specific (已复用为抱闸状态位) */
-#define STATUSWORD_INTERNAL_LIMIT                            0x0800 /**< \brief Internal limit*/
-#define STATUSWORD_REMOTE                                    0x0200 /**< \brief Set if the control word is processed*/
-#define STATUSWORD_TARGET_REACHED                            0x0400 /**< \brief Target reached*/
-#define STATUSWORD_INTERNALLIMITACTIVE                       0x0800 /**< \brief Internal limit active*/
-#define STATUSWORD_DRIVE_FOLLOWS_COMMAND                     0x1000 /**< \brief Drive follows command (used in cyclic synchronous modes)*/
+#define STATUSWORD_STATE_MASK                                0x006F /**< \brief 状态位掩码 bit0~6 */
+#define STATUSWORD_VOLTAGE_ENABLED                           0x0010 /**< \brief bit4: 主回路电接通 Voltage enabled */
+#define STATUSWORD_WARNING                                   0x0080 /**< \brief bit7: 警告 Warning */
+#define STATUSWORD_MANUFACTURER_SPECIFIC                     0x0100 /**< \brief bit8: 厂家自定义 Manufacturer-specific (复用: 抱闸状态, 1=松开) */
+#define STATUSWORD_REMOTE                                    0x0200 /**< \brief bit9: 远程控制 Remote (控制字生效) */
+#define STATUSWORD_TARGET_REACHED                            0x0400 /**< \brief bit10: 目标到达 Target reached */
+#define STATUSWORD_INTERNAL_LIMIT                            0x0800 /**< \brief bit11: 内部限制有效 Internal limit active */
+#define STATUSWORD_DRIVE_FOLLOWS_COMMAND                     0x1000 /**< \brief bit12: 运行模式相关 Operation mode specific */
+#define STATUSWORD_OP_MODE_SPECIFIC_13                       0x2000 /**< \brief bit13: 运行模式相关 Operation mode specific */
+#define STATUSWORD_MANUFACTURER_SPECIFIC_14                  0x4000 /**< \brief bit14: 厂家自定义 Manufacturer-specific */
+#define STATUSWORD_MANUFACTURER_SPECIFIC_15                  0x8000 /**< \brief bit15: 厂家自定义 Manufacturer-specific */
 
 
 /*---------------------------------------------
--    StatusWord
+-    状态机各阶段 StatusWord 值
 -----------------------------------------------*/
-#define STATUSWORD_STATE_NOTREADYTOSWITCHON                  0x0000 /**< \brief Not ready to switch on*/
-#define STATUSWORD_STATE_SWITCHEDONDISABLED                  0x0040 /**< \brief Switched on but disabled*/
-#define STATUSWORD_STATE_READYTOSWITCHON                     0x0021 /**< \brief Ready to switch on*/
-#define STATUSWORD_STATE_SWITCHEDON                          0x0023 /**< \brief Switched on*/
-#define STATUSWORD_STATE_OPERATIONENABLED                    0x0027 /**< \brief Operation enabled*/
-#define STATUSWORD_STATE_QUICKSTOPACTIVE                     0x0007 /**< \brief Quickstop active*/
-#define STATUSWORD_STATE_FAULTREACTIONACTIVE                 0x000F /**< \brief Fault reaction active*/
-#define STATUSWORD_STATE_FAULT                               0x0008 /**< \brief Fault state*/
+#define STATUSWORD_STATE_NOTREADYTOSWITCHON                  0x0000 /**< \brief 未准备好 */
+#define STATUSWORD_STATE_SWITCHEDONDISABLED                  0x0040 /**< \brief 伺服不可运行 */
+#define STATUSWORD_STATE_READYTOSWITCHON                     0x0021 /**< \brief 伺服准备好 */
+#define STATUSWORD_STATE_SWITCHEDON                          0x0023 /**< \brief 可以开启伺服运行 */
+#define STATUSWORD_STATE_OPERATIONENABLED                    0x0027 /**< \brief 伺服运行中 */
+#define STATUSWORD_STATE_QUICKSTOPACTIVE                     0x0007 /**< \brief 快速停机 */
+#define STATUSWORD_STATE_FAULTREACTIONACTIVE                 0x000F /**< \brief 故障反应 */
+#define STATUSWORD_STATE_FAULT                               0x0008 /**< \brief 故障 */
 
 
 /*---------------------------------------------
