@@ -730,6 +730,7 @@ void Motor0_Start(void)
 				Motor0_stcRunPar.u8InitStage = 0;
 				Motor0_stcRunPar.u8Status = MOTOR_RUNNING;
 				Motor0_stcRunPar.u8ControlDoingFlag = TRUE;
+			Motor0_stcProtectLose.u8StartFlg = 1;  // 发波时使能缺相检测
 			}
 			else
 			{
@@ -900,8 +901,7 @@ void Motor0_Stop(void)
 		if(Motor0_stcRunPar.u32BrakeTime == 0)
 		{
 			PWM_M0_OutputDisable();
-			Motor0_stcRunPar.u8Status = MOTOR_STOP;
-			Motor0_stcRunPar.i32Q8_EstimWmHzf = 0;
+			Motor0_stcRunPar.u8Status = MOTOR_STOP;		Motor0_stcProtectLose.u8StartFlg = 0;  // 停机关闭缺相检测			Motor0_stcRunPar.i32Q8_EstimWmHzf = 0;
 			Motor0_stcRunPar.i32Q8_EstimWmHz = 0;
 			Motor0_stcRunPar.i32TargetSpdRpm  = 0;
 			Motor0_stcRunPar.i32SpdRpmLpf = 0;

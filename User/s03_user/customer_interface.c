@@ -315,7 +315,7 @@ uint8_t   ui_M0_f32CurrentAverTimeAcc	 = 50;		  // (ms)software over average cur
 /* lock rotor error */
 uint8_t   ui_M0_u8LockProtectEn           = 1;        // enable or disable lock rotor protect
 uint16_t  ui_M0_u16LockRotorRpm           = 200;      // (rpm) min speed to identify lock-rotor condition
-uint16_t  ui_M0_u16LockRotorTimeMs        = 1000;     // (ms), lock rotor response time
+uint16_t  ui_M0_u16LockRotorTimeMs        = 2000;     // (ms), lock rotor response time  // 让缺相先报
 uint16_t  ui_M0_u16StepOutTimeMs          = 400; 
 float     ui_M0_f32StepOutEmfRatio        = 0.8f;     // rotor step-out threshold: tan(theta_err)
 uint8_t   ui_M0_u8LockRetryTimes          = 5;        // (number of times) lock rotor retry times when lock happened
@@ -323,9 +323,9 @@ uint16_t  ui_M0_u16LockRestartTime5Ms     = 600/5;        // time delay to resta
 uint16_t  ui_M0_u16LockClearRetryTime5Ms  = 30000/5;  // (ms) time delay to clear fault after retry counter reach max 
 
 /* lose phase error */
-uint8_t   ui_M0_u8LoseProtectEn           = 0;         // enable or disable lose phase protect
-uint8_t   ui_M0_LoseShiftBit              = 13;        // 2^13 detecting cycle
-uint16_t  ui_M0_LoseDetectDelayMs         = 1000;      // (ms) delay 1000ms after motor in close loop control
+uint8_t   ui_M0_u8LoseProtectEn           = 1;         // enable or disable lose phase protect
+uint8_t   ui_M0_LoseShiftBit              = 12;        // 2^12=4096次 约0.82s，兼顾速度和抗噪
+uint16_t  ui_M0_LoseDetectDelayMs         = 0;         // (ms) delay 0ms 缺相检测立即启动，抢在堵转前报
 uint16_t  ui_M0_LoseDetectLowLimtA        = Q8(0.05);  // (A) detect lower current thold
 uint16_t  ui_M0_LoseDetectUpLimtA         = Q8(0.3);   // (A) detect up current thold
 uint8_t   ui_M0_u8LoseRetryTimes          = 5;         // (number of times) lose phase retry times when lose happened

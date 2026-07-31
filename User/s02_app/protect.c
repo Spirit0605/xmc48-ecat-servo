@@ -538,6 +538,10 @@ __RAM_FUNC void Protect_LosePhase0(stc_uvw_t stcIuvw, int32_t i32Q8_IqRef, stc_P
 
 	if(pstc->u8ErrorFlg == 1) return;
 	
+	/* 到位保持/极低速时跳过，电流噪声易误报 */
+	if(abs(Motor0_stcRunPar.i32CmdSpdRpm) < Q8(5))
+		return;
+	
 	if(pstc->u16DelayCnt < pstc->u16DelayTimeMs)
 	{
 		pstc->u16DelayCnt++;
@@ -567,13 +571,13 @@ __RAM_FUNC void Protect_LosePhase0(stc_uvw_t stcIuvw, int32_t i32Q8_IqRef, stc_P
                temp0 = pstc->i32AccVWEr;
             }
             
-            if((temp1 - temp0) > temp0)
+            if((temp1 - temp0) >= temp0)  // >= 修复Iu=-Iv,Iw=0盲点
             {
                 pstc->u8ErrorFlg = 1;
                 pstc->u8LoseFlgRe = 1;
 				pstc->u8ClearErrorCnt5ms = 0;
-                //Motor0_stcRunPar.u32ErrorType |= ERROR_LOSE;
-                //Motor0_stcRunPar.u32ErrorTypeBack = ERROR_LOSE;
+                Motor0_stcRunPar.u32ErrorType |= ERROR_LOSE;
+                Motor0_stcRunPar.u32ErrorTypeBack = ERROR_LOSE;
             }
             else
             {
@@ -616,6 +620,8 @@ __RAM_FUNC void Protect_LosePhase0(stc_uvw_t stcIuvw, int32_t i32Q8_IqRef, stc_P
 *******************************************************************************/
 void Protect_LosePhaseErrorClear0(stc_ProtectLosePhase_t* pstc) //5ms timer
 {
+	// 缺相=硬件故障，锁存，仅Fault Reset或下电清除
+#if 0
 	if(ui_M0_u8FaultClearEn == FALSE) return; //don't clear error
 
 	/* clear over current error and retry times */
@@ -657,6 +663,7 @@ void Protect_LosePhaseErrorClear0(stc_ProtectLosePhase_t* pstc) //5ms timer
 			}
 		}
 	}
+#endif
 }
 
 /**
