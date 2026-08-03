@@ -49,6 +49,7 @@
 /*****************************************************************************/
 /* Local variable definitions ('static')                                     */
 /*****************************************************************************/
+uint8_t Motor0_u8SpdPiPrevEn = 0;  // 速度环使能边沿检测（首次使能预置E1消除P项尖峰）
 
 /*****************************************************************************/
 /* Local function prototypes ('static')                                      */
@@ -450,8 +451,21 @@ __RAM_FUNC void Motor0_SpdReg(void)
 
 			int32_t TempSpeedError = Motor0_stcRunPar.i32Q8_TargetSpeedWmHz - Motor0_stcRunPar.i32Q8_EstimWmHzf;
 
+			/* 根因修复：速度环首次使能(u8SpeedPiEn 0→1)时预置E1=当前误差，
+			   消除P项第一拍(E0-0)×Kp的满额尖峰（每次启动超调的来源） */
+			if ((Motor0_stcRunPar.u8SpeedPiEn == 1) && (Motor0_u8SpdPiPrevEn == 0))
+			{
+				Motor0_stcPidQ15_SpdReg.i32_E1 = TempSpeedError;
+			}
+			Motor0_u8SpdPiPrevEn = Motor0_stcRunPar.u8SpeedPiEn;
+
 			Pid_Inc(TempSpeedError, &Motor0_stcPidQ15_SpdReg, 15);
-			Motor0_stcIdqRef.i32Q8_Xq = Motor0_stcPidQ15_SpdReg.i32_Out;
+
+			/* 速度前馈：目标速度映射为前馈电流，分担PI负担、减小启动尖峰 */
+			{
+				int32_t i32Ff = (int32_t)(ui_M0_f32SpdFfK * (float)Motor0_stcRunPar.i32Q8_TargetSpeedWmHz / 256.0f);
+				Motor0_stcIdqRef.i32Q8_Xq = Motor0_stcPidQ15_SpdReg.i32_Out + i32Ff;
+			}
 
 
 		}

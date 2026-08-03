@@ -84,6 +84,7 @@ extern int32_t ui_M0_i32Q8SpdLow;
 extern int32_t ui_M0_i32Q8SpdHigh;
 
 extern uint8_t ui_M0_u8SpdPiCycleMs;
+extern float ui_M0_f32SpdFfK;
 
 extern int32_t ui_M0_i32PosPIStartPoint;
 extern int32_t ui_M0_i32PosPISwitchPoint;

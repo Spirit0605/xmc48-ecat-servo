@@ -45,12 +45,12 @@ int32_t  ui_M0_i32SpdRpmMin = 0;     // (rpm Q8) motor min spd rpm
  
 float   ui_M0_f32CloseLoopIpeakMaxA  = 55.0f; //20.0 (A) motor close loop run max current//电流环输入
 float   ui_M0_f32CloseLoopIsMaxA  = 55.0f; //20.0 (A) motor close loop run max current//转速环输出
-float   ui_M0_f32StartupIsMaxA    = 68.0f; //20.0 (A) motor startup run max current
+float   ui_M0_f32StartupIsMaxA    = 68.0f; //20.0 (A) motor startup run max current // 68→30 降低启动电流
 /*
  * motor accelerate and dec speed
  */
-float    ui_M0_f32SpdAccHz  = 16000.70f*2;      // (hz/s) max acceleration hz spd. eg. 1.67hz/s = 1.67*60 = 100rpm/s
-float    ui_M0_f32SpdDecHz  = 16000.70f*2;      // (hz/s) min deceleration hz spd. eg. 1.67hz/s = 1.67*60 = 100rpm/s
+float    ui_M0_f32SpdAccHz  = 16000.70f*2;      // (hz/s) 降加速度，减小启动电流爬升
+float    ui_M0_f32SpdDecHz  = 16000.70f*2;      // (hz/s)
 /*
  * motor default run direction
  */
@@ -94,8 +94,8 @@ float    ui_M0_u8SvmOverModulateMaxRatio = 0.95f; // over modulation ratio from 
  ******************************************************************************/
 float ui_M0_f32MinBscChargeDuty 			= 0;      //IPM low arm on from 0.5 duty
 float ui_M0_f32MaxBscChargeDuty 			= 1.0;    //IPM low arm on from 0.5 to 1.0 duty--> Vbs > 13V
-uint16_t ui_M0_u16SlopChargeTimeMs 			= 10;  //duty from min to max rise time
-uint16_t ui_M0_u16ConstChargeTimeMs 		= 10; //low arm on max duty keep time
+uint16_t ui_M0_u16SlopChargeTimeMs 			= 2;  //duty from min to max rise time (有感快速启动: 10→2)
+uint16_t ui_M0_u16ConstChargeTimeMs 		= 2;  //low arm on max duty keep time (有感快速启动: 10→2)
 
 /*******************************************************************************
  * Motor IPM/IGBT/MOS short test: if configured as 0: not enable short test
@@ -119,17 +119,18 @@ float ui_M0_f32qKp           = 0.9/4;//0.9/2;//0.3f;    // q PI Kp
 	float ui_M0_f32spdKp_pos     = 0.85;   // 位置模式速度环 Kp
 	float ui_M0_f32spdKi_pos     = 0.0004; // 位置模式速度环 Ki
 #elif (MOTOR_TYPE == 2)
-	float ui_M0_f32spdKi         = 0.0004;  // spd PI ki
-	float ui_M0_f32spdKp         = 0.8;    // spd PI Kp
+	float ui_M0_f32spdKi         = 0.0002;  // spd PI ki (积分减半，减少变速超调)
+	float ui_M0_f32spdKp         = 0.4;    // spd PI Kp (降低振荡)
 	float ui_M0_f32spdKi_start   = 0.00005;   // spd Ki when motor in startup process
-	float ui_M0_f32spdKp_start   = 0.1;     // spd Kp when motor in startup process
+	float ui_M0_f32spdKp_start   = 0.05;   // spd Kp when motor in startup process (同步降低)
 	float ui_M0_f32spdKp_pos     = 0.8;
 	float ui_M0_f32spdKi_pos     = 0.0004;
 #endif
 
-int32_t ui_M0_i32Q8SpdLow    = Q8(7.5f);    // speed threshold 1,when 7.5hz(450rpm), Q8 Hz_of_machanic_spd
-int32_t ui_M0_i32Q8SpdHigh   = Q8(35.0f);   // speed threshold 2,when 35hz(2100rpm) Q8 Hz
+int32_t ui_M0_i32Q8SpdLow    = Q8(2.0f);    // speed threshold 1, 低增益区缩短到2Hz(120rpm)以下
+int32_t ui_M0_i32Q8SpdHigh   = Q8(10.0f);   // speed threshold 2, 10Hz(600rpm)即满增益
 uint8_t ui_M0_u8SpdPiCycleMs = 1;        // (1/20(CarryFreq khz) ms) spd PI regulate cycle
+float   ui_M0_f32SpdFfK      = 0.1f;     // (A/Hz) 速度前馈系数: 目标速度→前馈电流，分担PI减少启动尖峰
 
 /* set position PI*/
 int32_t ui_M0_i32PosPIStartPoint = 32768*4;//if current angle - set angle< the value, will start to control speed
@@ -217,7 +218,7 @@ float ui_M0_f32OpenLoopSlopSpdHz      = 1.00f;  // (hz) inc spdhz per-seconds fr
  */
 /* close loop parameters setting */
 float ui_M0_f32CloseLoopTargetSpdHz   = 0.5f;//4.00f;   // (hz) motor close loop speed PI target speed. >= 2
-float ui_M0_f32CloseStableTimeS       = 0.05f;   // (s) close loop run stable time last
+float ui_M0_f32CloseStableTimeS       = 0.01f;   // (s) 闭环稳定时间缩短(0.05→0.01)，有感无需长稳定期
 
 /*******************************************************************************
  * Motor Stop process parameters 

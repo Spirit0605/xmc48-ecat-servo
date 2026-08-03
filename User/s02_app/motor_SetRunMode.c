@@ -172,6 +172,7 @@ void Motor0_SetCtrlMode()
       Motor0_stcStartup.u8IpdDoingFlag = 0; //开电流环
       Motor0_stcRunPar.u8CloseLoopFlag = 1; //电角度取自传感器
       Motor0_stcRunPar.u8SpeedPiEn = 1;     //开速度环
+      Motor0_stcRunPar.u8ChangeSpeedEn = 0; //速度斜坡
       Motor0_stcAngleSensor.i32PosCtrlEn = 0;//位置环禁止
 
       Motor0_stcRunPar.i32CmdSpdRpm = Set_Spd << 8; // Q0→Q8 rpm
@@ -730,8 +731,11 @@ void Motor_SetPvTarget(int32_t TargetVelocity,int32_t acc,int32_t dec)
    Motor0_stcRunPar.u8ChangeSpeedEn = 1;
 
        // rpm/s -> Hz/s(rps/s)
+    // 0x6083/0x6084 未设置(=0)时用默认加速度，避免斜坡步进为0导致Target直接阶跃
     float SpdAccHz = (float)acc / 60.0f;
     float SpdDecHz = (float)dec / 60.0f;
+    if (SpdAccHz <= 0.0f) SpdAccHz = ui_M0_f32SpdAccHz;
+    if (SpdDecHz <= 0.0f) SpdDecHz = ui_M0_f32SpdDecHz;
 
     // 1ms周期速度斜坡步进，单位 Q22 Hz/tick(rps/ms)
     Motor0_stcRunPar.i32Q22_TargetWmIncTs = Q22(SpdAccHz / 1000.0f);
