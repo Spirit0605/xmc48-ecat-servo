@@ -537,7 +537,8 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 			{
 				int32_t pos_err = Motor0_stcPosSet.i32PosAngleTargetValue - Motor0_stcAngleSensor.i32MechAngleValue;
 				if ((Motor0_stcPosSet.i32PosCtrlEn == 0 || abs(pos_err) > (int32_t)(ui_M0_u16LockRotorRpm << 8))
-					&& abs(Motor0_stcRunPar.i32CmdSpdRpm) > (int32_t)(ui_M0_u16LockRotorRpm << 8))
+					&& abs(Motor0_stcRunPar.i32CmdSpdRpm) > (int32_t)(ui_M0_u16LockRotorRpm << 8)
+					&& abs(Motor0_stcIdq.i32Q8_Xq) > Q8(ui_M0_f32LockRotorMinCurrentA)) // 转速低+电流大才算真堵转
 				{
 					Protect_LockRotor0(Motor0_stcRunPar.i32SpdRpmLpf, 0, 0, &Motor0_stcProtectLock);
 				}

@@ -279,6 +279,7 @@ extern uint8_t  ui_M0_f32CurrentAverTimeAcc;
 extern uint8_t    ui_M0_u8LockProtectEn;
 extern uint16_t   ui_M0_u16LockRotorRpm;
 extern uint16_t   ui_M0_u16LockRotorTimeMs;
+extern float      ui_M0_f32LockRotorMinCurrentA;
 extern uint16_t   ui_M0_u16StepOutTimeMs;
 extern float      ui_M0_f32StepOutEmfRatio;
 extern uint8_t    ui_M0_u8LockRetryTimes;

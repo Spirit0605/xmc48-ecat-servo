@@ -369,8 +369,8 @@ __RAM_FUNC void Protect_LockRotor0(int32_t i32SpdInput, int32_t i32Edf, int32_t 
 		XMC_MATH_idivNB(abs(i32Edf<<8), (abs(i32Eqf) + 1));
 	#endif
 	
-	/*Speed check lock rotor*/
-	pstc->i32SpdErrorInter += (i32SpdInput - pstc->i16SpdMin);
+	/*Speed check lock rotor: |speed| < min threshold → 可能堵转（负转速同样判定） */
+	pstc->i32SpdErrorInter += (abs(i32SpdInput) - pstc->i16SpdMin);
 	if(++pstc->u16SpdErrorInterCnt >= pstc->u16SpdErrorInterCntCycle)
 	{
 		pstc->u16SpdErrorInterCnt = 0;

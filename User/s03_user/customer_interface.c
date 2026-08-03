@@ -314,8 +314,9 @@ float     ui_M0_f32CurrentAverMaxA	 = 25;		  // (A) software over average curren
 uint8_t   ui_M0_f32CurrentAverTimeAcc	 = 50;		  // (ms)software over average current time accuracy, 50ms record once
 /* lock rotor error */
 uint8_t   ui_M0_u8LockProtectEn           = 1;        // enable or disable lock rotor protect
-uint16_t  ui_M0_u16LockRotorRpm           = 200;      // (rpm) min speed to identify lock-rotor condition
+uint16_t  ui_M0_u16LockRotorRpm           = 100;      // (rpm) min speed to identify lock-rotor condition
 uint16_t  ui_M0_u16LockRotorTimeMs        = 2000;     // (ms), lock rotor response time  // 让缺相先报
+float     ui_M0_f32LockRotorMinCurrentA   = 5.0f;     // (A) 堵转判定最小Iq电流: 转速低+电流大才算真堵转
 uint16_t  ui_M0_u16StepOutTimeMs          = 400; 
 float     ui_M0_f32StepOutEmfRatio        = 0.8f;     // rotor step-out threshold: tan(theta_err)
 uint8_t   ui_M0_u8LockRetryTimes          = 5;        // (number of times) lock rotor retry times when lock happened
