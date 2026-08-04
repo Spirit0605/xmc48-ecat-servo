@@ -365,6 +365,18 @@ UNION402_PROTO INT32 sSpdLoopOut
 #endif
 ;
 
+/* QXZ.030079: 0x2040 电流环输出Vq(Q8), PDO映射 */
+#ifdef _CiA402_
+OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x2040[] = {
+   {DEFTYPE_INTEGER32, 32, ACCESS_READ}};
+OBJCONST UCHAR OBJMEM aName0x2040[] = "Iq Loop Vq Output\000\377";
+#endif
+UNION402_PROTO INT32 sVqOut
+#ifdef _CiA402_
+= 0
+#endif
+;
+
 /******************************************************************************/
 /* 0x2030~0x2039: PID Monitor Objects (RO, reads live PI registers)          */
 /******************************************************************************/

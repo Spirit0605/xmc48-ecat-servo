@@ -172,7 +172,7 @@ void Motor0_SetCtrlMode()
       Motor0_stcStartup.u8IpdDoingFlag = 0; //开电流环
       Motor0_stcRunPar.u8CloseLoopFlag = 1; //电角度取自传感器
       Motor0_stcRunPar.u8SpeedPiEn = 1;     //开速度环
-      Motor0_stcRunPar.u8ChangeSpeedEn = 0; //速度斜坡
+      Motor0_stcRunPar.u8ChangeSpeedEn = 1; //速度斜坡
       Motor0_stcAngleSensor.i32PosCtrlEn = 0;//位置环禁止
 
       Motor0_stcRunPar.i32CmdSpdRpm = Set_Spd << 8; // Q0→Q8 rpm
@@ -709,10 +709,8 @@ void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
     Motor0_stcPpPlan1.plan_speed_rpm = 0.0f;
     Set_MechPos = (float)TargetPosition / 524288.0f;
     Motor0_u8PosModeTargetValid = 1;
-    /* 到位后恢复全速限幅，关闭速度斜坡让位置环直接响应，避免相移振荡 */
+    /* 到位后恢复全速限幅。u8ChangeSpeedEn=0 已跳过标准斜坡，无需设 IncTs/DecTs */
     Motor_PpApplySpeedLimit(ui_M0_i32SpdRpmMax >> 8);
-    Motor0_stcRunPar.i32Q22_TargetWmIncTs = 0x7FFFFFFF;
-    Motor0_stcRunPar.i32Q22_TargetWmDecTs = 0x7FFFFFFF;
     /* 清位置PID积分器，防止轨迹追踪累积的I项造成到位瞬间抽动 */
     Motor_PpClearPositionIntegral();
     return;
@@ -758,6 +756,10 @@ void Motor_SetCsvTarget(int32_t TargetVelocity)
 {
    Set_CtrlMode = FOC_SPEED;
   Set_Spd = TargetVelocity;
+
+  /* CSV 使用 customer_interface 默认加减速，避免继承旧模式斜坡值 */
+  Motor0_stcRunPar.i32Q22_TargetWmIncTs = Q22(ui_M0_f32SpdAccHz / 1000.0f);
+  Motor0_stcRunPar.i32Q22_TargetWmDecTs = Q22(ui_M0_f32SpdDecHz / 1000.0f);
 }
 void Motor_SetCstTarget(int32_t TargetTorque)
 {  

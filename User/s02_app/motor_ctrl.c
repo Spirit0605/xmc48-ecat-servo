@@ -49,7 +49,8 @@
 /*****************************************************************************/
 /* Local variable definitions ('static')                                     */
 /*****************************************************************************/
-uint8_t Motor0_u8SpdPiPrevEn = 0;  // 速度环使能边沿检测（首次使能预置E1消除P项尖峰）
+uint8_t Motor0_u8SpdPiPrevEn = 0;  // 速度环使能边沿检测
+static uint8_t u8StartupDonePrev = 0;  // 启动完成边沿: 接管瞬间预置E1
 
 /*****************************************************************************/
 /* Local function prototypes ('static')                                      */
@@ -451,13 +452,20 @@ __RAM_FUNC void Motor0_SpdReg(void)
 
 			int32_t TempSpeedError = Motor0_stcRunPar.i32Q8_TargetSpeedWmHz - Motor0_stcRunPar.i32Q8_EstimWmHzf;
 
-			/* 根因修复：速度环首次使能(u8SpeedPiEn 0→1)时预置E1=当前误差，
-			   消除P项第一拍(E0-0)×Kp的满额尖峰（每次启动超调的来源） */
+			/* 速度环使能时预置E1（首次上电/模式切换） */
 			if ((Motor0_stcRunPar.u8SpeedPiEn == 1) && (Motor0_u8SpdPiPrevEn == 0))
 			{
 				Motor0_stcPidQ15_SpdReg.i32_E1 = TempSpeedError;
 			}
 			Motor0_u8SpdPiPrevEn = Motor0_stcRunPar.u8SpeedPiEn;
+
+			/* 启动完成瞬间重新预置E1: Motor0_SetCtrlMode设置的E1在
+			   100ms+前就已过期, 接管瞬间误差跳变导致Pout极高 */
+			if (u8StartupDonePrev == 0 && Motor0_stcRunPar.u8StartupCompleteFlag == 1)
+			{
+				Motor0_stcPidQ15_SpdReg.i32_E1 = TempSpeedError;
+			}
+			u8StartupDonePrev = Motor0_stcRunPar.u8StartupCompleteFlag;
 
 			Pid_Inc(TempSpeedError, &Motor0_stcPidQ15_SpdReg, 15);
 

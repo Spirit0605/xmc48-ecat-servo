@@ -858,6 +858,15 @@ void Motor0_Stop(void)
 	if(Motor0_stcRunPar.u8StopStage == 3)
 	{
 		Motor0_stcRunPar.u8ControlDoingFlag = 0;
+
+		/* 停波时清零电流PI内部状态，避免残留Vq冻结在PDO读数中 */
+		Motor0_stcPidQ12_IqReg.i32_Out    = 0;
+		Motor0_stcPidQ12_IqReg.i32_OutPre = 0;
+		Motor0_stcPidQ12_IqReg.i32QN_Iout = 0;
+		Motor0_stcPidQ12_IdReg.i32_Out    = 0;
+		Motor0_stcPidQ12_IdReg.i32_OutPre = 0;
+		Motor0_stcPidQ12_IdReg.i32QN_Iout = 0;
+
 		if(Motor0_stcRunPar.u32ErrorType != 0)
 		{
 			if(ui_M0_u8StopFaultMode == MOTOR_STOP_BRAKE) 

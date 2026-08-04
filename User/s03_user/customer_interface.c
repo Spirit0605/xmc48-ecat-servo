@@ -106,9 +106,9 @@ float ui_M0_f32ShortTestTimeUs = 2.0;      // (us), > dead time; test motor u,v,
  * PID parameters: current PI calculation: Kp = 2*PI*fc*L; Ki = 2*PI*fc*R*Ts;
  ******************************************************************************/
 float ui_M0_f32dKi           = 0.05/4;//0.1/2;//0.05f;     // d PI Ki
-float ui_M0_f32dKp           = 0.9/4;//0.9/2;//0.3f;    // d PI Kp
+float ui_M0_f32dKp           = 0.9/6;//0.9/2;//0.3f;    // d PI Kp
 float ui_M0_f32qKi           = 0.05/4;//0.1/2;//0.05f;     // q PI Ki
-float ui_M0_f32qKp           = 0.9/4;//0.9/2;//0.3f;    // q PI Kp
+float ui_M0_f32qKp           = 0.9/6;//0.9/2;//0.3f;    // q PI Kp
 
 #if (MOTOR_TYPE == 1)
 	float ui_M0_f32spdKi         = 0.0004;   // 速度模式 spd PI ki
@@ -311,7 +311,7 @@ uint8_t   ui_M0_u8SwOcPwmCycle           = 2;         // (v) software over curre
 uint8_t   ui_M0_u8SWHwRetryTimes         = 5;         // (number of times) software and hardware over current retry times
 uint16_t  ui_M0_u16OcRestartTime5Ms      = 5*1000/5;  // (5ms) time delay to clear over current if oc happened
 uint16_t  ui_M0_u16OcClearRetryTime5Ms   = 30*1000/5; // (5ms) time delay to clear over current after retry counter reach max 
-float     ui_M0_f32CurrentAverMaxA	 = 25;		  // (A) software over average current value,keep >200ms will protect
+float     ui_M0_f32CurrentAverMaxA	 = 25.0;		  // (A) software over average current value,keep >200ms will protect
 uint8_t   ui_M0_f32CurrentAverTimeAcc	 = 50;		  // (ms)software over average current time accuracy, 50ms record once
 /* lock rotor error */
 uint8_t   ui_M0_u8LockProtectEn           = 1;        // enable or disable lock rotor protect

@@ -329,5 +329,8 @@ void ManufacturerObj_Update(void)
 
     /* 位置环输出 (Q0 rpm) */
     sPosOutRpm     = Motor0_stcPidQ15_PosReg.i32_Out;
+
+    /* 电流环输出Vq (Q8) */
+    sVqOut         = Motor0_stcPidQ12_IqReg.i32_Out;
 }
 
