@@ -293,8 +293,10 @@ UINT16 Motor_MapFaultToCia402(){
 void ManufacturerObj_Update(void)
 {
     /* ---- 配置类 SDO → 保护结构体同步 (0x2014~0x2015) ---- */
-    Motor0_stcProtectDc.u16MaxV = sOverVoltageThr;
-    Motor0_stcProtectDc.u16MinV = sUnderVoltageThr;
+    Motor0_stcProtectDc.u16MaxV    = sOverVoltageThr;
+    Motor0_stcProtectDc.u16MaxEmgV = sOverVoltageThr;  // 紧急=正常, SDO控制过压点
+    Motor0_stcProtectDc.u16MinV    = sUnderVoltageThr;
+    Motor0_stcProtectDc.u16MinEmgV = sUnderVoltageThr;  // 紧急=正常, SDO控制欠压点
 
     /* ---- 诊断数据 (0x2008~0x200D) ---- */
     sEncoderRaw      = (UINT32)Motor0_stcAngleSensor.i32PosAngleValue;

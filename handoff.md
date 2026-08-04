@@ -1023,3 +1023,58 @@ CiA402_RealMotionControl() [每个 EtherCAT 周期]
 | ③ | 先 `&= ~STATUSWORD_STATE_MASK` 再 `\|=` |
 | `protect.c` | DC 恢复: +check `!cDCError && !cDCUnder && !cDCOver` |
 | `protect.c` | OC 恢复: +check `!cSwOver && !cHwOver` |
+
+---
+
+## 24. 速度环启动超调修复（lings）
+
+### 24.1 现象
+
+CSV/PV 模式启动时，速度环输出 `i32_Out` 和 IqRef 同时冲高（约 2.5× 稳态值），调节 Kp/Ki 无效。
+
+### 24.2 诊断过程
+
+1. Scope 确认 **IqRef 先跳** → 问题在速度环上游
+2. Pout 监控显示 **极其高** → P 项 `(E0-E1)×Kp` 异常
+3. 排除速度环 PI 正常输出（Kp=0.2、Ki=0.0002 数学上不可能短时间推到观测值）
+4. 定位根因：**E1 预置时机错误**
+
+### 24.3 根因
+
+`Motor0_SetCtrlMode()` 在 main 循环中设置 `u8SpeedPiEn=1`，触发 E1 预置。但此时启动尚未开始。启动库 `Motor0_Startup()` 管理电机 100ms+ 后完成，速度环接管时 E1 已不等于当前误差，`(E0-E1)×Kp` 产生巨大 Pout。
+
+```
+时间轴：
+  T0: Motor0_SetCtrlMode → u8SpeedPiEn=1 → E1=误差A
+  T0~T100ms: 启动库管理电机（速度环输出被忽略，E1 过期）
+  T100ms: 启动完成，PI 接管 → 误差已变为 B ≠ A → Pout=(B-A)×Kp → 💥
+```
+
+### 24.4 修复
+
+`motor_ctrl.c` → `Motor0_SpdReg()`，在启动完成瞬间重新预置 E1：
+
+```c
+// 新增变量
+static uint8_t u8StartupDonePrev = 0;
+
+// Motor0_SpdReg() 内，Pid_Inc 之前：
+/* 启动完成瞬间重新预置E1 */
+if (u8StartupDonePrev == 0 && Motor0_stcRunPar.u8StartupCompleteFlag == 1)
+{
+    Motor0_stcPidQ15_SpdReg.i32_E1 = TempSpeedError;
+}
+u8StartupDonePrev = Motor0_stcRunPar.u8StartupCompleteFlag;
+```
+
+### 24.5 配套修复
+
+| 文件 | 修改 | 说明 |
+|------|------|------|
+| `motor_SetRunMode.c` | CSV 补斜坡参数 | `Motor_SetCsvTarget` 新增 IncTs/DecTs 设置，避免继承旧模式值 |
+| `motor_SetRunMode.c` | PP1 死代码清理 | 删除到达后无效的 `0x7FFFFFFF` 赋值（`u8ChangeSpeedEn=0` 已跳过标准斜坡） |
+| `motor_ctrlInit.c` | 停波清零电流 PI | `Motor0_Stop()` Stage 3 清零 Id/Iq PI 的 Out/OutPre/QN_Iout |
+
+### 24.6 版本
+
+SW Version → `"lings"`

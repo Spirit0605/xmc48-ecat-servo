@@ -571,6 +571,17 @@ __RAM_FUNC void Protect_LosePhase0(stc_uvw_t stcIuvw, int32_t i32Q8_IqRef, stc_P
                temp0 = pstc->i32AccVWEr;
             }
             
+			/* 低电流跳过: IqRef < 检测下限时噪声占比大, 防止误报 */
+            if(pstc->i32IqRefAve < (int32_t)pstc->u16DetectLowLimit)
+            {
+                pstc->u16DetectCnt = 0;
+                pstc->i32AccUVEr = 0;
+                pstc->i32AccUWEr = 0;
+                pstc->i32AccVWEr = 0;
+                pstc->i32IqRefSum = 0;
+                return;
+            }
+
             if((temp1 - temp0) >= temp0)  // >= 修复Iu=-Iv,Iw=0盲点
             {
                 pstc->u8ErrorFlg = 1;

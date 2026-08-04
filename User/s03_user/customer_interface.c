@@ -106,9 +106,9 @@ float ui_M0_f32ShortTestTimeUs = 2.0;      // (us), > dead time; test motor u,v,
  * PID parameters: current PI calculation: Kp = 2*PI*fc*L; Ki = 2*PI*fc*R*Ts;
  ******************************************************************************/
 float ui_M0_f32dKi           = 0.05/4;//0.1/2;//0.05f;     // d PI Ki
-float ui_M0_f32dKp           = 0.9/6;//0.9/2;//0.3f;    // d PI Kp
+float ui_M0_f32dKp           = 0.9/8;//0.9/2;//0.3f;    // d PI Kp
 float ui_M0_f32qKi           = 0.05/4;//0.1/2;//0.05f;     // q PI Ki
-float ui_M0_f32qKp           = 0.9/6;//0.9/2;//0.3f;    // q PI Kp
+float ui_M0_f32qKp           = 0.9/8;//0.9/2;//0.3f;    // q PI Kp
 
 #if (MOTOR_TYPE == 1)
 	float ui_M0_f32spdKi         = 0.0004;   // 速度模式 spd PI ki
@@ -127,7 +127,7 @@ float ui_M0_f32qKp           = 0.9/6;//0.9/2;//0.3f;    // q PI Kp
 	float ui_M0_f32spdKi_pos     = 0.0004;
 #endif
 
-int32_t ui_M0_i32Q8SpdLow    = Q8(2.0f);    // speed threshold 1, 低增益区缩短到2Hz(120rpm)以下
+int32_t ui_M0_i32Q8SpdLow    = Q8(0.5f);    // speed threshold 1, 低增益区收窄: 2→1Hz(60rpm)
 int32_t ui_M0_i32Q8SpdHigh   = Q8(10.0f);   // speed threshold 2, 10Hz(600rpm)即满增益
 uint8_t ui_M0_u8SpdPiCycleMs = 1;        // (1/20(CarryFreq khz) ms) spd PI regulate cycle
 float   ui_M0_f32SpdFfK      = 0.1f;     // (A/Hz) 速度前馈系数: 目标速度→前馈电流，分担PI减少启动尖峰
@@ -316,8 +316,8 @@ uint8_t   ui_M0_f32CurrentAverTimeAcc	 = 50;		  // (ms)software over average cur
 /* lock rotor error */
 uint8_t   ui_M0_u8LockProtectEn           = 1;        // enable or disable lock rotor protect
 uint16_t  ui_M0_u16LockRotorRpm           = 100;      // (rpm) min speed to identify lock-rotor condition
-uint16_t  ui_M0_u16LockRotorTimeMs        = 2000;     // (ms), lock rotor response time  // 让缺相先报
-float     ui_M0_f32LockRotorMinCurrentA   = 5.0f;     // (A) 堵转判定最小Iq电流: 转速低+电流大才算真堵转
+uint16_t  ui_M0_u16LockRotorTimeMs        = 500;      // (ms), lock rotor response time  快响: 2000→500
+float     ui_M0_f32LockRotorMinCurrentA   = 4.0f;     // (A) 堵转判定最小Iq电流: 转速低+电流大才算真堵转
 uint16_t  ui_M0_u16StepOutTimeMs          = 400; 
 float     ui_M0_f32StepOutEmfRatio        = 0.8f;     // rotor step-out threshold: tan(theta_err)
 uint8_t   ui_M0_u8LockRetryTimes          = 5;        // (number of times) lock rotor retry times when lock happened
