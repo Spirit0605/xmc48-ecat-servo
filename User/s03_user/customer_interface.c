@@ -306,12 +306,12 @@ uint16_t  ui_M0_u16VbusErrorClearTimeMs  = 2000;      // (ms) time delay to clea
 
 /* SW/HW over current error */
 uint8_t   ui_M0_u8SwOcProtectEn          = 1;         // enable or disable software over current protect
-float     ui_M0_f32CurrentMaxA           = 30.0;       // (A) software over current peak value
+float     ui_M0_f32CurrentMaxA           = 30.0;       // (A) software over current peak value  ←测试
 uint8_t   ui_M0_u8SwOcPwmCycle           = 2;         // (v) software over current detect pwm cycle
 uint8_t   ui_M0_u8SWHwRetryTimes         = 5;         // (number of times) software and hardware over current retry times
 uint16_t  ui_M0_u16OcRestartTime5Ms      = 5*1000/5;  // (5ms) time delay to clear over current if oc happened
 uint16_t  ui_M0_u16OcClearRetryTime5Ms   = 30*1000/5; // (5ms) time delay to clear over current after retry counter reach max 
-float     ui_M0_f32CurrentAverMaxA	 = 25.0;		  // (A) software over average current value,keep >200ms will protect
+float     ui_M0_f32CurrentAverMaxA	 = 10.0;		  // (A) software over average current value ←测试
 uint8_t   ui_M0_f32CurrentAverTimeAcc	 = 50;		  // (ms)software over average current time accuracy, 50ms record once
 /* lock rotor error */
 uint8_t   ui_M0_u8LockProtectEn           = 1;        // enable or disable lock rotor protect

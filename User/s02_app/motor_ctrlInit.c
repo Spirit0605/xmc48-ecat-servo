@@ -867,6 +867,13 @@ void Motor0_Stop(void)
 		Motor0_stcPidQ12_IdReg.i32_OutPre = 0;
 		Motor0_stcPidQ12_IdReg.i32QN_Iout = 0;
 
+		/* 清零Idq反馈和RMS电流，PDO 0x6078归零 */
+		Motor0_stcIdq.i32Q8_Xd = 0;
+		Motor0_stcIdq.i32Q8_Xq = 0;
+		CV0_stcLimit.i32Q8_Idf  = 0;
+		CV0_stcLimit.i32Q8_Iqf  = 0;
+		CV0_stcLimit.i32Q8_IsUse = 0;
+
 		if(Motor0_stcRunPar.u32ErrorType != 0)
 		{
 			if(ui_M0_u8StopFaultMode == MOTOR_STOP_BRAKE) 

@@ -28,6 +28,7 @@
 #include "h03_user\chip_init.h"
 #include "h02_app\protect.h"
 #include "h02_app\motor_ctrlInit.h"
+#include "h02_app\limitation.h"
 //#include "h01_module\xmc_math_app.h"
 
 /*****************************************************************************/
@@ -232,9 +233,9 @@ __RAM_FUNC void Protect_SwOverCurrent0(stc_uvw_t stcIuvw, stc_ProtectOC_t* pstc)
 *******************************************************************************/
 __RAM_FUNC void Protect_SwOverAverCurrent0(stc_dq_t stc_Idq, stc_ProtectOC_t* pstc)
 {
-	if(pstc->u16AverCurrentCnt1 < pstc->u16AverCurrentCntRef1)//cnt 50ms sum Iq current
+	if(pstc->u16AverCurrentCnt1 < pstc->u16AverCurrentCntRef1)//cnt 50ms sum RMS current
 	{
-		pstc->i32AverCurrentSum += stc_Idq.i32Q8_Xq;// abs
+		pstc->i32AverCurrentSum += CV0_stcLimit.i32Q8_IsUse; // 与PDO 0x6078一致: RMS有效值
 		pstc->u16AverCurrentCnt1++;
 	}
 	else
