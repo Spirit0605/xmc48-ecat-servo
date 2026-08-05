@@ -618,7 +618,7 @@
     <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1111" description="Interrupt output line INT_O15 is selected."/>
   </provided>
   <provided xsi:type="ResourceModel:ResourceGroup" name="35" URI="http://resources/48.0.0/peripheral/can/0/mo/35">
-    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/CAN_NODE/v4_1_24/CAN_NODE_0.app#//@hwResources.3"/>
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/CAN_NODE/v4_1_24/CAN_NODE_0.app#//@hwResources.4"/>
     <resourcesList name="moamr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo35_moamr"/>
     <resourcesList name="moar" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo35_moar"/>
     <resourcesList name="moctr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo35_moctr"/>
@@ -743,7 +743,7 @@
   </provided>
   <provided xsi:type="ResourceModel:BitField" name="RXSEL" URI="http://resources/48.0.0/peripheral/can/0/node1_npcr/rxsel" value="0x00000000" toolTipHelpDescription="Receive Select" defaultValue="0x00000000" startPos="0" stopPos="2" accessPermission="rw" maxValue="7" minValue="0"/>
   <provided xsi:type="ResourceModel:ResourceGroup" name="32" URI="http://resources/48.0.0/peripheral/can/0/mo/32">
-    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/CAN_NODE/v4_1_24/CAN_NODE_0.app#//@hwResources.6"/>
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/CAN_NODE/v4_1_24/CAN_NODE_0.app#//@hwResources.5"/>
     <resourcesList name="moamr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo32_moamr"/>
     <resourcesList name="moar" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo32_moar"/>
     <resourcesList name="moctr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo32_moctr"/>
@@ -788,7 +788,7 @@
     <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1111" description="Interrupt output line INT_O15 is selected."/>
   </provided>
   <provided xsi:type="ResourceModel:ResourceGroup" name="34" URI="http://resources/48.0.0/peripheral/can/0/mo/34">
-    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/CAN_NODE/v4_1_24/CAN_NODE_0.app#//@hwResources.4"/>
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/CAN_NODE/v4_1_24/CAN_NODE_0.app#//@hwResources.6"/>
     <resourcesList name="moamr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo34_moamr"/>
     <resourcesList name="moar" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo34_moar"/>
     <resourcesList name="moctr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo34_moctr"/>
@@ -833,7 +833,7 @@
     <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1111" description="Interrupt output line INT_O15 is selected."/>
   </provided>
   <provided xsi:type="ResourceModel:ResourceGroup" name="33" URI="http://resources/48.0.0/peripheral/can/0/mo/33">
-    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/CAN_NODE/v4_1_24/CAN_NODE_0.app#//@hwResources.5"/>
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/CAN_NODE/v4_1_24/CAN_NODE_0.app#//@hwResources.3"/>
     <resourcesList name="moamr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo33_moamr"/>
     <resourcesList name="moar" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo33_moar"/>
     <resourcesList name="moctr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo33_moctr"/>

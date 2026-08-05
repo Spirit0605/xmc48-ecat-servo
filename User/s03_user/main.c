@@ -148,6 +148,20 @@ static void FirmwareUpdate_ResetToBootloader(void)
  */ 
 
 
+void CAN_node_IRQHandler()
+{
+ /* Check for Node error */
+  if(CAN_NODE_GetStatus(&CAN_NODE_0) & XMC_CAN_NODE_STATUS_LAST_ERROR_CODE)
+  {}
+  else if(CAN_NODE_MO_GetStatus(&CAN_NODE_0_LMO_04_Config) & XMC_CAN_MO_STATUS_RX_PENDING)
+  {
+	/* Read the received Message object and stores in variable React_Node_LMO_02_Config */
+	CAN_NODE_MO_Transmit(&CAN_NODE_0_LMO_02_Config);
+  }
+}
+
+
+
  int main(void) // XMC4800-2048   
 {
   DAVE_STATUS_t status;

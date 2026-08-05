@@ -66,6 +66,8 @@
 		
 #define ISR_Motor0OverCurrentHandler IRQ_Hdlr_60
 		
+#define CAN_node_IRQHandler IRQ_Hdlr_77
+		
 /***********************************************************************************************************************
  * EXTERN DECLARATIONS
 ***********************************************************************************************************************/
@@ -79,6 +81,8 @@ extern const INTERRUPT_t INTERRUPT_0;
 extern const INTERRUPT_t INTERRUPT_M0_Ctrl; 
 	
 extern const INTERRUPT_t INTERRUPT_M0_Trap; 
+	
+extern const INTERRUPT_t INTERRUPT_CAN; 
 	
 #endif  /* INTERRUPT_EXTERN_H */
 
