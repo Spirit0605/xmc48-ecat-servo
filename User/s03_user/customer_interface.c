@@ -239,8 +239,8 @@ uint16_t ui_M0_u16StopInvDirEndDelayTimeMs  = 35;//1000;//35;//2000;  // (ms) Co
  * motor estimate speed hz low pass filter parameters set
  ******************************************************************************/
 float ui_M0_f32SpdHzFiterCutoffFreqRatio = 1.0f;   // N * actual motor speed hz
-float ui_M0_f32SpdHzFiterCutoffFreqMin   = 20.0f;   // (hz) minimum cut-off frequency of speed LPF
-float ui_M0_f32SpdHzFiterCutoffFreqMax   = 20.0f;  // (hz) maximum cut-off frequency of speed LPF
+float ui_M0_f32SpdHzFiterCutoffFreqMin   = 5.0f;    // (hz) 低速5Hz降噪, 随转速自适应升至150Hz
+float ui_M0_f32SpdHzFiterCutoffFreqMax   = 150.0f;  // (hz) 高速上限, 适配4400rpm(73Hz)
 
 /*******************************************************************************
  * Angle sensor parameters set  
@@ -311,7 +311,7 @@ uint8_t   ui_M0_u8SwOcPwmCycle           = 2;         // (v) software over curre
 uint8_t   ui_M0_u8SWHwRetryTimes         = 5;         // (number of times) software and hardware over current retry times
 uint16_t  ui_M0_u16OcRestartTime5Ms      = 5*1000/5;  // (5ms) time delay to clear over current if oc happened
 uint16_t  ui_M0_u16OcClearRetryTime5Ms   = 30*1000/5; // (5ms) time delay to clear over current after retry counter reach max 
-float     ui_M0_f32CurrentAverMaxA	 = 5.0;		  // (A) software over average current value ←测试
+float     ui_M0_f32CurrentAverMaxA	 = 25.0;		  // (A) software over average current value ←测试
 uint8_t   ui_M0_f32CurrentAverTimeAcc	 = 50;		  // (ms)software over average current time accuracy, 50ms record once
 /* lock rotor error */
 uint8_t   ui_M0_u8LockProtectEn           = 1;        // enable or disable lock rotor protect

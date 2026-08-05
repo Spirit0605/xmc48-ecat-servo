@@ -459,13 +459,20 @@ __RAM_FUNC void Motor0_SpdReg(void)
 			}
 			Motor0_u8SpdPiPrevEn = Motor0_stcRunPar.u8SpeedPiEn;
 
-			/* 启动完成瞬间重新预置E1: Motor0_SetCtrlMode设置的E1在
-			   100ms+前就已过期, 接管瞬间误差跳变导致Pout极高 */
+			/* 启动完成瞬间重新预置E1 */
 			if (u8StartupDonePrev == 0 && Motor0_stcRunPar.u8StartupCompleteFlag == 1)
 			{
 				Motor0_stcPidQ15_SpdReg.i32_E1 = TempSpeedError;
 			}
 			u8StartupDonePrev = Motor0_stcRunPar.u8StartupCompleteFlag;
+
+			/* 误差突变(正反转/急加减速)时预置E1, 消除P项尖峰 */
+			if (Motor0_stcRunPar.u8StartupCompleteFlag == 1)
+			{
+				int32_t delta = TempSpeedError - Motor0_stcPidQ15_SpdReg.i32_E1;
+				if (delta > Q8(0.5f) || delta < -Q8(0.5f))
+					Motor0_stcPidQ15_SpdReg.i32_E1 = TempSpeedError;
+			}
 
 			Pid_Inc(TempSpeedError, &Motor0_stcPidQ15_SpdReg, 15);
 

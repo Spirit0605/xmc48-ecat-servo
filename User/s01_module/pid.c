@@ -135,10 +135,12 @@ __RAM_FUNC void Pid_Inc(int32_t Error, stc_pid_t *pstcPid, uint8_t Qn)
 	if(pstcPid->i32_Out > pstcPid->i32_OutMax)
 	{
 		pstcPid->i32_Out = pstcPid->i32_OutMax;
+		pstcPid->i32QN_Iout = 0;  // 抗积分饱和
 	}
 	else if(pstcPid->i32_Out < pstcPid->i32_OutMin)
 	{
 		pstcPid->i32_Out = pstcPid->i32_OutMin;
+		pstcPid->i32QN_Iout = 0;  // 抗积分饱和
 	}
 	pstcPid->i32_OutPre = pstcPid->i32_Out;
 	pstcPid->i32_E1 = pstcPid->i32_E0;

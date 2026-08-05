@@ -1075,6 +1075,26 @@ u8StartupDonePrev = Motor0_stcRunPar.u8StartupCompleteFlag;
 | `motor_SetRunMode.c` | PP1 死代码清理 | 删除到达后无效的 `0x7FFFFFFF` 赋值（`u8ChangeSpeedEn=0` 已跳过标准斜坡） |
 | `motor_ctrlInit.c` | 停波清零电流 PI | `Motor0_Stop()` Stage 3 清零 Id/Iq PI 的 Out/OutPre/QN_Iout |
 
-### 24.6 版本
+### 24.6 后续优化（8.05A）
 
-SW Version → `"lings"`
+**速度 LPF 自适应**：原 20Hz 固定截止在 3000rpm（50Hz）时严重衰减速度反馈，导致速度环振荡。改为 min=5Hz / max=150Hz，比例自适应。
+
+**增量 PID 抗积分饱和**：`pid.c` → `Pid_Inc()`，输出限幅时清零 `i32QN_Iout`，防止反向时积分"泄洪"延迟。
+
+**正反转 P 项尖峰**：`motor_ctrl.c` → `Motor0_SpdReg()`，误差突变 >0.5Hz 时预置 E1=当前误差，消除方向切换时的 Pout 冲击。
+
+**过温分级保护**：90°C 触发 StatusWord bit11 警告+降额，100°C 触发故障停机。
+
+**其他修复**：
+| 文件 | 修改 |
+|------|------|
+| `pid.c` | 抗积分饱和（限幅清零 i32QN_Iout） |
+| `motor_ctrl.c` | 误差突变 E1 预置（正反转保护） |
+| `customer_interface.c` | LPF 5~150Hz 自适应、功率上限 200→400W |
+| `motor_Ecat2Ctrl.c` | 过温警告 bit11、DC 过/欠压 SDO 同步 |
+| `protect.c` | 平均过流改用 IsUse(RMS)、缺相低电流门限 |
+| `motor_Ecat2Ctrl.c` | objCurrentActualValue 直写 IsUse（宏展开 bug） |
+
+### 24.7 版本
+
+SW Version → `"8.05A"`
