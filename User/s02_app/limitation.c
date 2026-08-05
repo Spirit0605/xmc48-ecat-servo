@@ -158,14 +158,16 @@ void CV0_LimitInit(void)
 
 	if(ui_M0_u8SvmOverModulateEn == 1)
 	{
-		CV0_stcLimit.i32Q12_VsUseRate = Q12(2/PI*ui_M0_u8SvmOverModulateMaxRatio);
+		/* 电压利用率: 1/√3=0.577(线性) → 2/π=0.637(六步方波)
+		   乘boost因子榨取更多电压裕量 */
+		CV0_stcLimit.i32Q12_VsUseRate = Q12(2/PI*ui_M0_u8SvmOverModulateMaxRatio * ui_M0_f32VsUseBoost);
 	}
 	else 
 	{
 		CV0_stcLimit.i32Q12_VsUseRate = Q12(0.577f);
 	}
 	
-	CV0_stcLimit.i32Q8_VdUseRate = Q8(0.8);
+	CV0_stcLimit.i32Q8_VdUseRate = Q8(0.65);  // 0.8→0.65: 高速时Vd给Vq让位, 但留够耦合补偿
 	CV0_stcLimit.i32Q8_IsMax = Q8(ui_M0_f32CloseLoopIsMaxA);
 
 	CV0_stcLimit.i32Q8_Vdf = 0;

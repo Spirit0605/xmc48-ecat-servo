@@ -149,8 +149,10 @@ void Motor0_ProtectInit(int32_t sample_freq)
 		Motor0_stcProtectDc.u16ClearErrorTimeMs = ui_M0_u16VbusErrorClearTimeMs; 
 		Motor0_stcProtectDc.u16MaxClearV = ui_M0_u16VbusExitHighV;		
 		Motor0_stcProtectDc.u16MinClearV = ui_M0_u16VbusExitLowV;
-
-		Motor0_stcProtectIpmTemp.u8En = ui_M0_u8IpmTempProtectEn;
+	Motor0_stcProtectDc.u8OverRetryCnt   = 0;
+	Motor0_stcProtectDc.u8UnderRetryCnt  = 0;
+	Motor0_stcProtectDc.u8RetryTimes     = 3;  // DC故障自动恢复3次, 超次后锁存
+	Motor0_stcProtectDc.u8DcLatched      = 0;
 		Motor0_stcProtectIpmTemp.i16Temperature = 25;
 		Motor0_stcProtectIpmTemp.cTempOver = 0;
 		Motor0_stcProtectIpmTemp.cTempWarn = 0;

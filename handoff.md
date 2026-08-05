@@ -469,22 +469,22 @@ else if (三相电流均 < 检测上限 且 Iq参考 > 检测上限)
 | 内部故障码 | 值 | CiA 402 Error Code (0x603F) | TwinCAT 显示 | 说明 |
 |-----------|:--:|------|------|------|
 | `ERROR_NONE` | 0x0000 | 0x0000 | — | 无故障 |
-| `ERROR_SWOC` | 0x0004 | 0x2310 | Over Current | 软件瞬时过流 |
-| `ERROR_HWOC` | 0x0008 | 0xFF01 | Short Circuit | 硬件过流/短路 |
-| `ERROR_DCOVER` | 0x0020 | 0x3210 | DC Over Voltage | DC 母线过压 |
-| `ERROR_DCUNDER` | 0x0040 | 0x3220 | DC Under Voltage | DC 母线欠压 |
-| `ERROR_LOCK` | — | 0x7121 | Motor Blocked | 堵转 |
-| `ERROR_LOSE` | — | 0x3130 | Phase Failure | 缺相 |
-| `ERROR_ADOFFSET` | — | 0x5210 | Measurement Circuit | ADC 偏置异常 |
-| `ERROR_IPM_TEMP_OVER` | — | 0x4310 | Excess Temperature (Drive) | IPM 过温 |
-| `ERROR_MOTORTEMP_OVER` | — | 0x4311 | Excess Temperature (Motor) | 电机过温（预留） |
-| `ERROR_COM_LOSE` | — | 0x8100 | Communication | 通信丢失（预留） |
-| `ERROR_POWER_OVER` | — | 0xFF02 | Power Error | 功率超限 |
-| `ERROR_AVER_SWOC` | — | 0x2310 | Continuous Over Current | 软件平均过流 |
-| `ERROR_OVER_SPEED` | — | 0x8400 | Speed Error | 超速 |
+| `ERROR_SWOC` | 0x0004 | 0x2213 | Over Current (ramp) | 软件瞬时过流 |
+| `ERROR_HWOC` | 0x0008 | 0x2250 | Short Circuit (device) | 硬件过流/短路 |
+| `ERROR_ADOFFSET` | 0x0010 | 0x5210 | Measurement Circuit | ADC 偏置异常 |
+| `ERROR_DCOVER` | 0x0020 | 0x3210 | DC Link Over Voltage | DC 母线过压 |
+| `ERROR_DCUNDER` | 0x0040 | 0x3220 | DC Link Under Voltage | DC 母线欠压 |
+| `ERROR_IPM_TEMP_OVER` | 0x0080 | 0x4310 | Excess Temp (Drive) | IPM 过温 |
+| `ERROR_COM_LOSE` | 0x0100 | 0x7500 | Communication | 通信丢失 |
+| `ERROR_POWER_OVER` | 0x0200 | 0x7100 | Power Error | 功率超限 |
+| `ERROR_MOTORTEMP_OVER` | 0x0400 | 0x4210 | Excess Temp (Device) | 电机过温（预留） |
+| `ERROR_VAC_UNDER` | 0x0800 | 0x3120 | Mains Under Voltage | 交流欠压（预留） |
+| `ERROR_CLASSB_ERROR` | 0x1000 | 0x7400 | Computation Circuit | IEC 60730 B类安全 |
+| `ERROR_AVER_SWOC` | 0x2000 | 0x2310 | Continuous Over Current | 软件平均过流 |
+| `ERROR_OVER_SPEED` | 0x4000 | 0x7310 | Speed Error | 超速 |
 | `ERROR_ANGLE_SENSOR` | 0x8000 | 0x7300 | Sensor Error | 编码器故障（预留） |
-| `ERROR_CLASSB_ERROR` | — | 0x6100 | Computation Circuit | IEC 60730 B类安全 |
-| `ERROR_VAC_UNDER` | — | 0x3110 | Mains Under Voltage | 交流欠压（预留） |
+| `ERROR_LOCK` | 0x0001 | 0x7121 | Motor Blocked | 堵转 |
+| `ERROR_LOSE` | 0x0002 | 0x3130 | Phase Failure | 缺相 |
 
 ---
 
@@ -1095,6 +1095,16 @@ u8StartupDonePrev = Motor0_stcRunPar.u8StartupCompleteFlag;
 | `protect.c` | 平均过流改用 IsUse(RMS)、缺相低电流门限 |
 | `motor_Ecat2Ctrl.c` | objCurrentActualValue 直写 IsUse（宏展开 bug） |
 
-### 24.7 版本
+### 24.7 硬件故障锁存（8.05A）
+
+**HWOC（硬件过流）锁存**：`protect.c` → `Protect_OverCurrentErrorClear0`，从自动清除列表中移除 ERROR_HWOC。FO 引脚触发 = 硬件短路，仅下电或 FaultReset 可清除。
+
+**LOCK（堵转）锁存**：`protect.c` → `Protect_LockRotorErrorClear0` 整函数 `#if 0` 禁用自动恢复。堵转 = 机械故障，仅下电或 FaultReset 可清除。
+
+**错误码对照表更新**：`错误码对照表_V2.xlsx`，17 个故障码全部对齐 CiA402 标准（含 hex/dec/恢复条件）。
+
+**CST per-mille 适配**：`motor_Ecat2Ctrl.c`，0x6071/0x6072/0x6077 按 CiA402 千分比额定转矩映射，MOTOR_TYPE 切换额定值。
+
+### 24.8 版本
 
 SW Version → `"8.05A"`

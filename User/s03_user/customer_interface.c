@@ -87,7 +87,8 @@ uint8_t  ui_M0_u8Svm5SegEn               = 0;     // en or dis 5 segment modulat
 float    ui_M0_f32Svm5SegDuty            = 0.5f;  // 5 segment enable after pwm duty reach this setting
 uint16_t ui_M0_u32Svm5SegSpdRpm          = 400;   // (rpm) > 400rpm en 5 segment svpwm
 uint8_t  ui_M0_u8SvmOverModulateEn       = 1;     // 0: disable over modulation
-float    ui_M0_u8SvmOverModulateMaxRatio = 0.95f; // over modulation ratio from 0.92 to 1.0.
+float    ui_M0_u8SvmOverModulateMaxRatio = 1.0f;  // 0.95→1.0 榨满电压
+float    ui_M0_f32VsUseBoost             = 1.10f; // 电压利用率boost: 1.0=标准, >1.0强拉电压
 
 /*******************************************************************************
  * Motor IPM/IGBT/MOS bsc charge parameter
@@ -118,6 +119,7 @@ float ui_M0_f32qKp           = 0.9/8;//0.9/2;//0.3f;    // q PI Kp
 	/* 位置环模式下的速度环 PID (PP/CSP), 刚度可低于纯速度模式以避免过冲 */
 	float ui_M0_f32spdKp_pos     = 0.85;   // 位置模式速度环 Kp
 	float ui_M0_f32spdKi_pos     = 0.0004; // 位置模式速度环 Ki
+	float ui_M0_f32RatedTorqueNm = 75.0f;  // 额定75Nm, CiA402 CST per-mille基准
 #elif (MOTOR_TYPE == 2)
 	float ui_M0_f32spdKi         = 0.0002;  // spd PI ki (积分减半，减少变速超调)
 	float ui_M0_f32spdKp         = 0.4;    // spd PI Kp (降低振荡)
@@ -125,6 +127,7 @@ float ui_M0_f32qKp           = 0.9/8;//0.9/2;//0.3f;    // q PI Kp
 	float ui_M0_f32spdKp_start   = 0.05;   // spd Kp when motor in startup process (同步降低)
 	float ui_M0_f32spdKp_pos     = 0.8;
 	float ui_M0_f32spdKi_pos     = 0.0004;
+	float ui_M0_f32RatedTorqueNm = 30.0f;  // 额定30Nm, CiA402 CST per-mille基准
 #endif
 
 int32_t ui_M0_i32Q8SpdLow    = Q8(0.5f);    // speed threshold 1, 低增益区收窄: 2→1Hz(60rpm)

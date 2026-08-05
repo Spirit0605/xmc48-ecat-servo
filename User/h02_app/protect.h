@@ -49,6 +49,11 @@ typedef struct {
 	uint16_t u16MaxClearV;      // (v) clear dc over error when dc voltage under this voltage
 	uint16_t u16MinClearV;      // (v) clear dc under error when dc voltage over this voltage
 	uint16_t u16ClearErrorTimeMs; // (1ms unit) clear dc error after this setting time when motor in stop status
+	/* 反复故障锁存 */
+	uint8_t  u8OverRetryCnt;    // 过压自动恢复次数
+	uint8_t  u8UnderRetryCnt;   // 欠压自动恢复次数
+	uint8_t  u8RetryTimes;      // 允许自动恢复次数, 超次后锁存
+	uint8_t  u8DcLatched;       // 反复DC故障锁存标志
 } stc_ProtectDcVoltage_t;
 
 /** software and Hardware over current protection structure */

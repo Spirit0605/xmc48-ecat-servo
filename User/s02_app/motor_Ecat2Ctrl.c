@@ -81,7 +81,12 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
             break;
 
         case CYCLIC_SYNC_TORQUE_MODE:
-           int32_t Iq_target = (axis->Objects.objTargetTorqueValue/ Iq2Torque_Factor) ;
+           /* CiA402 per-mille → Iq Q8: ‰ × RatedTorque / 1000 / Iq2Torque */;
+           int32_t RatedTorqueQ8 = Q8(ui_M0_f32RatedTorqueNm);
+           int32_t Iq_target = ((int64_t)axis->Objects.objTargetTorqueValue * RatedTorqueQ8)
+                             / (1000 * Iq2Torque_Factor);
+           int32_t Iq_max    = ((int64_t)axis->Objects.objMaxTorque * RatedTorqueQ8)
+                             / (1000 * Iq2Torque_Factor);
            //判断补偿极性（没搞好）
            Iq_offset = (Iq_target > 0)? axis->Objects.objTorqueOffset : -axis->Objects.objTorqueOffset;
            Iq_offset /= Iq2Torque_Factor;
@@ -89,10 +94,10 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
            //判断补偿死区（没搞好）
            Iq_target += Iq_offset;
 
-           // 限幅处理 ui_M0_f32CloseLoopIpeakMaxA = Qn_Qm(axis->Objects.objMaxTorque / Iq2Torque_Factor,8,0);
-           ui_M0_f32CloseLoopIpeakMaxA = (float)(axis->Objects.objMaxTorque / Iq2Torque_Factor)/256.0f;//Q8转float
-           Motor0_stcPidQ12_IqReg.i32_E0Max = Q8(ui_M0_f32CloseLoopIpeakMaxA);
-           Motor0_stcPidQ12_IqReg.i32_E0Min = Q8(-ui_M0_f32CloseLoopIpeakMaxA);
+           // 限幅处理: MaxTorque → IqMax Q8
+           ui_M0_f32CloseLoopIpeakMaxA = (float)(Iq_max) / 256.0f;
+           Motor0_stcPidQ12_IqReg.i32_E0Max = Iq_max;
+           Motor0_stcPidQ12_IqReg.i32_E0Min = -Iq_max;
 
            /* 温度降额: 在 CST 限幅基础上叠加温度降额系数 */
            {
@@ -138,7 +143,7 @@ void CiA402_RealMotionFeedBack(TCiA402Axis *axis)
 {
       axis->Objects.objPositionActualValue = Motor_GetPosition();
     axis->Objects.objVelocityActualValue = Motor_GetVelocity();
-    axis->Objects.objTorqueActualValue   = Motor_GetTorque();
+    axis->Objects.objTorqueActualValue   = (INT16)(((int64_t)Motor_GetTorque() * 1000) / Q0(ui_M0_f32RatedTorqueNm)); // Nm→‰
     axis->Objects.objCurrentActualValue  = Motor_GetCurrent();
   
     /* 同步更新厂商自定义诊断对象 */
@@ -207,7 +212,13 @@ UINT16 cia402ErrorCode = 0x0000; //默认无错误
 UINT16 Motor_MapFaultToCia402(){
   errorType = Motor0_stcRunPar.u32ErrorType;
   errorType = errorType & (~errorType + 1);   /* 提取最右侧第一个置位的bit */
-    
+
+  /* 反复故障锁存: 任何可恢复故障自动恢复超5次后报专门的重复故障码 */
+  extern uint8_t g_u8FaultRecoveryCnt;
+  if(g_u8FaultRecoveryCnt >= 5)
+  {
+      return 0xFF03;  // Repeated Recoverable Fault
+  }
 
     //根据实际错误类型进行映射，以下是示例映射关系
     switch (errorType)

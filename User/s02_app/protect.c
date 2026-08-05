@@ -31,6 +31,8 @@
 #include "h02_app\limitation.h"
 //#include "h01_module\xmc_math_app.h"
 
+uint8_t g_u8FaultRecoveryCnt = 0;  // 全局故障恢复计数, 超5次→0xFF03锁存
+
 /*****************************************************************************/
 /* Local pre-processor symbols/macros ('#define')                            */
 /*****************************************************************************/
@@ -149,26 +151,39 @@ __RAM_FUNC void Protect_DcVoltage0(uint16_t u16DCVoltageV, stc_ProtectDcVoltage_
 	} 
 	else 
 	{
-		/* DC恢复分两步: ①电压恢复→解DC锁 ②电机停稳→清总故障 */
-		if(ui_M0_u8FaultClearEn == TRUE)
+		/* DC恢复: 电压恢复→解DC锁→停稳→清故障 */
+		if(ui_M0_u8FaultClearEn == TRUE && pstc->u8DcLatched == 0)
 		{
 			if((u16DCVoltageV < pstc->u16MaxV) && (u16DCVoltageV > pstc->u16MinV)) 
 			{
 				if(++pstc->u16Cnt > pstc->u16ClearErrorTimeMs) 
 				{
-					/* 步骤①: 电压稳定→先解DC保护，让电机知道"电压OK可停机" */
+					/* 步骤①: 电压稳定→先解DC保护 */
 					pstc->cDCError = FALSE;
 					pstc->cDCOver = FALSE;
 					pstc->cDCUnder = FALSE;
-					/* 步骤②: 等电机停稳再清总故障(SpdSetCmd依赖Error标志走停机流程) */
+					/* 步骤②: 等电机停稳再清总故障 */
 					if(Motor0_stcRunPar.u8Status == MOTOR_STOP)
 					{
-						/* 7.30C: 加固——必须确认DC故障标志已清+电压确实在范围内才清u32ErrorType */
 						if(!pstc->cDCError && !pstc->cDCUnder && !pstc->cDCOver)
 						{
 							pstc->u16Cnt = 0;
-							Motor0_stcRunPar.u32ErrorType &= ~ERROR_DCOVER;
-							Motor0_stcRunPar.u32ErrorType &= ~ERROR_DCUNDER;
+							/* 反复故障锁存: 超次后不再自动清除 */
+							if(Motor0_stcRunPar.u32ErrorType & ERROR_DCOVER)
+								pstc->u8OverRetryCnt++;
+							if(Motor0_stcRunPar.u32ErrorType & ERROR_DCUNDER)
+								pstc->u8UnderRetryCnt++;
+							if(pstc->u8OverRetryCnt >= pstc->u8RetryTimes
+							   || pstc->u8UnderRetryCnt >= pstc->u8RetryTimes)
+							{
+								pstc->u8DcLatched = 1;
+							}
+							else
+							{
+								Motor0_stcRunPar.u32ErrorType &= ~ERROR_DCOVER;
+								Motor0_stcRunPar.u32ErrorType &= ~ERROR_DCUNDER;
+								g_u8FaultRecoveryCnt++;
+							}
 						}
 					}
 				}
@@ -287,8 +302,7 @@ void Protect_OverCurrentErrorClear0(stc_ProtectOC_t* pstc)
 	if(Motor0_stcRunPar.u8Status == MOTOR_STOP)
 	{
 		if((Motor0_stcRunPar.u32ErrorType & ERROR_SWOC) \
-			|| (Motor0_stcRunPar.u32ErrorType & ERROR_HWOC) \
-			|| (Motor0_stcRunPar.u32ErrorType & ERROR_AVER_SWOC))
+			|| (Motor0_stcRunPar.u32ErrorType & ERROR_AVER_SWOC))  // HWOC锁存,不在此自动清除
 		{
             pstc->u8ClearRetycnt5ms = 0;
 			if(pstc->u8RetryCnt < pstc->u8RetryTimes)
@@ -299,12 +313,12 @@ void Protect_OverCurrentErrorClear0(stc_ProtectOC_t* pstc)
 					pstc->cSwOver = FALSE;
 					pstc->cHwOver = FALSE;
 					pstc->u8RetryCnt++;
-					/* 7.30C: 加固——确认过流标志已清再清u32ErrorType */
 					if(!pstc->cSwOver && !pstc->cHwOver)
 					{
 						Motor0_stcRunPar.u32ErrorType &= ~ERROR_SWOC;
 						Motor0_stcRunPar.u32ErrorType &= ~ERROR_HWOC;
 						Motor0_stcRunPar.u32ErrorType &= ~ERROR_AVER_SWOC;
+						g_u8FaultRecoveryCnt++;
 					}
 				}
 			}
@@ -316,7 +330,6 @@ void Protect_OverCurrentErrorClear0(stc_ProtectOC_t* pstc)
 					pstc->u8RetryCnt = 0;
 					pstc->cSwOver = FALSE;
 					pstc->cHwOver = FALSE;
-					/* 7.30C: 加固——确认过流标志已清再清u32ErrorType */
 					if(!pstc->cSwOver && !pstc->cHwOver)
 					{
 						Motor0_stcRunPar.u32ErrorType &= ~ERROR_SWOC;
@@ -471,6 +484,8 @@ __RAM_FUNC void Protect_LockRotor0(int32_t i32SpdInput, int32_t i32Edf, int32_t 
 *******************************************************************************/
 void Protect_LockRotorErrorClear0(stc_ProtectLock_t * pstc)
 {
+	/* HWOC/LOCK 锁存, 仅下电或FaultReset清除, 不做自动恢复 */
+#if 0
 	if(ui_M0_u8FaultClearEn == FALSE) return; //don't clear error
 
 	/* clear over current error and retry times */
@@ -516,6 +531,7 @@ void Protect_LockRotorErrorClear0(stc_ProtectLock_t * pstc)
 			}
 		}
 	}
+#endif
 }
 
 /**
@@ -773,7 +789,7 @@ void Protect_IpmTemperature0(int16_t i32IpmTempAd, stc_ProtectIpm_t* pstc)
 	{
 		pstc->cTempOver = 1;
 		Motor0_stcRunPar.u32ErrorType |= ERROR_IPM_TEMP_OVER;
-		Motor0_stcRunPar.u32ErrorTypeBack = ERROR_LOSE;
+		Motor0_stcRunPar.u32ErrorTypeBack = ERROR_IPM_TEMP_OVER;
 	}
 	else
 	{
@@ -783,6 +799,7 @@ void Protect_IpmTemperature0(int16_t i32IpmTempAd, stc_ProtectIpm_t* pstc)
 			{
 				pstc->cTempOver = 0;
 				Motor0_stcRunPar.u32ErrorType &= ~ERROR_IPM_TEMP_OVER;
+				g_u8FaultRecoveryCnt++;
 			}
 		}
 	}
