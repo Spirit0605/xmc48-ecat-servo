@@ -548,8 +548,9 @@ void Protect_LockRotorErrorClear0(stc_ProtectLock_t * pstc)
 *******************************************************************************/
 __RAM_FUNC void Protect_LosePhase0(stc_uvw_t stcIuvw, int32_t i32Q8_IqRef, stc_ProtectLosePhase_t* pstc)
 {  
-	int32_t temp0;
-	int32_t temp1;
+	int32_t temp0;   // min
+	int32_t temp1;   // mid
+	int32_t temp2;   // max
   
 	if(0 == pstc->u8StartFlg) return; // set in motor start file
 
@@ -568,11 +569,13 @@ __RAM_FUNC void Protect_LosePhase0(stc_uvw_t stcIuvw, int32_t i32Q8_IqRef, stc_P
 		pstc->i32AccUVEr += abs(stcIuvw.i32Q8_Xu - stcIuvw.i32Q8_Xv);
 		pstc->i32AccUWEr += abs(stcIuvw.i32Q8_Xu - stcIuvw.i32Q8_Xw);
 		pstc->i32AccVWEr += abs(stcIuvw.i32Q8_Xv - stcIuvw.i32Q8_Xw);
-		pstc->i32IqRefSum += i32Q8_IqRef;
+		pstc->i32IqRefSum += CV0_stcLimit.i32Q8_IsUse;  // 用实际RMS电流, 而非IqRef目标值
 		
 		if(++pstc->u16DetectCnt >= pstc->u16DetectTime)
 		{          
             pstc->i32IqRefAve = pstc->i32IqRefSum>>pstc->u8ShiftBit;
+            
+            /* 三值排序: temp0=min, temp1=mid, temp2=max */
             if(pstc->i32AccUVEr >  pstc->i32AccUWEr)
             {
                temp0 = pstc->i32AccUWEr;
@@ -583,12 +586,20 @@ __RAM_FUNC void Protect_LosePhase0(stc_uvw_t stcIuvw, int32_t i32Q8_IqRef, stc_P
                temp0 = pstc->i32AccUVEr;
                temp1 = pstc->i32AccUWEr; 
             }
-            if(temp0 > pstc->i32AccVWEr)
+            if(pstc->i32AccVWEr <= temp0)
             {
-               temp0 = pstc->i32AccVWEr;
+               temp2 = temp1;  temp1 = temp0;  temp0 = pstc->i32AccVWEr;
+            }
+            else if(pstc->i32AccVWEr <= temp1)
+            {
+               temp2 = temp1;  temp1 = pstc->i32AccVWEr;
+            }
+            else
+            {
+               temp2 = pstc->i32AccVWEr;
             }
             
-			/* 低电流跳过: IqRef < 检测下限时噪声占比大, 防止误报 */
+			/* 低电流跳过: 实际RMS < 检测下限时噪声占比大, 防止误报 */
             if(pstc->i32IqRefAve < (int32_t)pstc->u16DetectLowLimit)
             {
                 pstc->u16DetectCnt = 0;
@@ -599,7 +610,16 @@ __RAM_FUNC void Protect_LosePhase0(stc_uvw_t stcIuvw, int32_t i32Q8_IqRef, stc_P
                 return;
             }
 
-            if((temp1 - temp0) >= temp0)  // >= 修复Iu=-Iv,Iw=0盲点
+			/* 2-Shunt一相断线: min≈mid 且 max≈2*min (两差相等一差翻倍) */
+            if((temp1 - temp0) < temp0 && temp2 > (temp0 << 1) && temp0 > 0)
+            {
+                pstc->u8ErrorFlg = 1;
+                pstc->u8LoseFlgRe = 3;
+				pstc->u8ClearErrorCnt5ms = 0;
+                Motor0_stcRunPar.u32ErrorType |= ERROR_LOSE;
+                Motor0_stcRunPar.u32ErrorTypeBack = ERROR_LOSE;
+            }
+            else if((temp1 - temp0) >= temp0)  // >= 修复Iu=-Iv,Iw=0盲点 (3-Shunt通用)
             {
                 pstc->u8ErrorFlg = 1;
                 pstc->u8LoseFlgRe = 1;

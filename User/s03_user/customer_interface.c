@@ -329,7 +329,7 @@ uint16_t  ui_M0_u16LockClearRetryTime5Ms  = 30000/5;  // (ms) time delay to clea
 
 /* lose phase error */
 uint8_t   ui_M0_u8LoseProtectEn           = 1;         // enable or disable lose phase protect
-uint8_t   ui_M0_LoseShiftBit              = 12;        // 2^12=4096次 约0.82s，兼顾速度和抗噪
+uint8_t   ui_M0_LoseShiftBit              = 11;        // 2^11=2048次 ≈0.41s，抢在堵转(500ms)前报缺相
 uint16_t  ui_M0_LoseDetectDelayMs         = 0;         // (ms) delay 0ms 缺相检测立即启动，抢在堵转前报
 uint16_t  ui_M0_LoseDetectLowLimtA        = Q8(0.05);  // (A) detect lower current thold
 uint16_t  ui_M0_LoseDetectUpLimtA         = Q8(0.3);   // (A) detect up current thold

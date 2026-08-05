@@ -1,10 +1,10 @@
 # 工程交接文档
 
 > 项目：`ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3`
-> 日期：2026-08-03
+> 日期：2026-08-05
 > 作者：QXZ.030079
 > 分支：**master** (基于 `定位精度以及各种修改` → 7.23J 起)
-> 当前版本：**8.03B**
+> 当前版本：**8.05B_loseT**
 
 ---
 
@@ -34,12 +34,12 @@
 | `0x1000` Device Type | `ecat_def.h` | `0x00000402` | CiA 402 驱动 |
 | `0x1008` Device Name | `ecat_def.h` | `"UNION_DRIVE"` | 设备名称 |
 | `0x1009` Hardware Version | `ecat_def.h` | `"1.0"` | 硬件版本 |
-| **0x100A** Software Version | `ecat_def.h` → `DEVICE_SW_VERSION` | **`"7.30C"`** | 固件版本 |
+| **0x100A** Software Version | `ecat_def.h` → `DEVICE_SW_VERSION` | **`"8.05B"`** | 固件版本 |
 | `0x1018:01` Vendor ID | `ecat_def.h` | `0x00001555` | 不可修改 |
 | `0x1018:02` Product Code | `ecat_def.h` | `0x00004800` | 英飞凌 0x4800 |
 | `0x1018:03` Revision Number | `ecat_def.h` | `0x1` | 7.30A PDO 布局含 CST |
 | `0x1018:04` Serial Number | `ecat_def.h` | `0x0` | 量产时逐台写入 |
-| Manufacturer SW Version (SSC internal) | `ecat_def.h` → `DEVICE_SW_VERSION` | `"7.30B"` | 同上 0x100A |
+| Manufacturer SW Version (SSC internal) | `ecat_def.h` → `DEVICE_SW_VERSION` | `"8.05B"` | 同上 0x100A |
 
 ### 2.2 版本递增规则（何金辉提供）
 
@@ -1107,4 +1107,61 @@ u8StartupDonePrev = Motor0_stcRunPar.u8StartupCompleteFlag;
 
 ### 24.8 版本
 
-SW Version → `"8.05A"`
+SW Version → `"8.05C"`
+
+---
+
+## 25. DC 反复故障锁存 + 缺相 2-Shunt 修复（8.05B）
+
+### 25.1 DC 过/欠压重试计数器拆分
+
+**问题**：`protect.h` 中 DC 保护结构体原来 `u8RetryCnt` 一个计数器被过压和欠压共用。过压 2 次 + 欠压 1 次 = 3 次 → 锁存，但过压和欠压性质不同，不应互相累加。
+
+**修复**：
+
+| 文件 | 修改 |
+|------|------|
+| `protect.h` | `u8RetryCnt` 拆为 `u8OverRetryCnt` + `u8UnderRetryCnt` |
+| `protect.c` | DC 恢复时根据 `ERROR_DCOVER`/`ERROR_DCUNDER` 分别递增对应计数器；任一 >= `u8RetryTimes` 即锁存 |
+| `motor_ctrlInit.c` | 初始化两个计数器为 0 |
+
+**逻辑**：
+```
+过压恢复 → u8OverRetryCnt++
+欠压恢复 → u8UnderRetryCnt++
+if (OverCnt >= 3 || UnderCnt >= 3) → u8DcLatched = 1
+```
+
+### 25.2 全局反复故障码 0xFF03
+
+**机制**：`g_u8FaultRecoveryCnt` 跨故障类型累加（DC/OC/温度恢复各 +1），>=5 时 `Motor_MapFaultToCia402()` 优先返回 `0xFF03`（Repeated Recoverable Fault）。
+
+**清除**：下电复位 或 上位机清 0x603F 时同步清零。
+
+### 25.3 缺相检测 2-Shunt 盲区修复
+
+**问题**：当前 `SHUNT_M0_NUM = 2`（双电阻采样），W 相电流由 KCL 计算 `Iw = -(Iu+Iv)`。缺相检测算法对三个 pairwise 差 `|Iu-Iv|, |Iu-Iw|, |Iv-Iw|` 做不平衡判断。
+
+2-Shunt 下的盲区：
+
+| 断相 | 数学特征 | 原算法结果 |
+|------|----------|-----------|
+| U 相 | Iu=0, Iv=I, Iw=-I → 差值为 I, I, 2I | `temp0==temp1` → `(temp1-temp0)>=temp0` 失败 |
+| V 相 | Iu=I, Iv=0, Iw=-I → 差值为 I, I, 2I | 同上 |
+| W 相 | Iw=-(Iu+Iv) 计算值，永远"平衡" | 算法完全看不见 |
+
+**修复**（`protect.c` → `Protect_LosePhase0`）：
+
+1. 排序改为三值全排（temp0=min, temp1=mid, temp2=max）
+2. 新增 2-Shunt 特判：`(temp1 - temp0) < temp0 && temp2 > (temp0 << 1) && temp0 > 0`
+   - min≈mid 且 max≈2×min → 一相电流为零的数学特征
+   - 记为 `LoseFlgRe = 3`
+3. 原通用判据保留（3-Shunt 兼容）
+
+**配套**：`ui_M0_LoseShiftBit` 从 12 改 11，检测窗口 819ms → 410ms，抢在堵转（500ms）前报缺相。
+
+### 25.4 经验教训
+
+1. **2-Shunt 架构下 KCL 计算值会"伪造"平衡**：任何依赖三相电流对称性的算法都要注意，被计算的那相永远符合 KCL，物理断线不可见。
+2. **共享计数器陷阱**：不同故障类型共享计数器会导致错误的锁存时机。DC 过/欠压拆分后，各自独立 3 次才锁存。
+3. **保护检测时序竞争**：缺相（410ms）vs 堵转（500ms），检测窗口必须短于可能的次级故障触发时间。
