@@ -148,6 +148,8 @@ typedef struct {
 	int16_t i16MaxTemperature;         // reference maximum temperature
 	int16_t i16RecoverTemperature;     // error clear when temperature smaller than this value
 	char_t  cTempOver;                 // (flag) temperature over flag
+	int16_t i16WarnTemperature;        // 过温警告阈值
+	char_t  cTempWarn;                 // (flag) 过温警告标志
 
 	/* ---- 温度降额 (Temperature Derating) ---- */
 	int16_t i16DerateStartTemp;        // (℃) 降额起始温度, 低于此温度不降额

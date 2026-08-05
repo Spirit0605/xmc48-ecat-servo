@@ -299,6 +299,7 @@ extern uint16_t  ui_M0_u16LoseClearRetryTime5Ms;
 extern uint8_t  ui_M0_u8IpmTempProtectEn;
 extern uint8_t  ui_M0_u8IpmTempMax;
 extern uint8_t  ui_M0_u8IpmTempExtHigh;
+extern uint8_t  ui_M0_u8IpmTempWarn;
 
 /* 温度降额 (Temperature Derating) */
 extern int16_t  ui_M0_i16TempDerateStart;    // (℃) 降额起始温度

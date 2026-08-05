@@ -758,6 +758,16 @@ void Protect_IpmTemperature0(int16_t i32IpmTempAd, stc_ProtectIpm_t* pstc)
 		pstc->i16DerateFactorQ8 = (int16_t)derateQ8;
 	}
 
+	/* ====== 过温警告: ≥WarnTemp 但不触发故障 ====== */
+	if(pstc->i16Temperature >= pstc->i16WarnTemperature)
+	{
+		pstc->cTempWarn = 1;
+	}
+	else
+	{
+		pstc->cTempWarn = 0;
+	}
+
 	/* ====== 过温故障判断 ====== */
 	if(pstc->i16Temperature > pstc->i16MaxTemperature) 
 	{

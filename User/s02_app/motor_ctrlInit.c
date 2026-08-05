@@ -153,6 +153,8 @@ void Motor0_ProtectInit(int32_t sample_freq)
 		Motor0_stcProtectIpmTemp.u8En = ui_M0_u8IpmTempProtectEn;
 		Motor0_stcProtectIpmTemp.i16Temperature = 25;
 		Motor0_stcProtectIpmTemp.cTempOver = 0;
+		Motor0_stcProtectIpmTemp.cTempWarn = 0;
+		Motor0_stcProtectIpmTemp.i16WarnTemperature = ui_M0_u8IpmTempWarn;
 		Motor0_stcProtectIpmTemp.stcTempAdLpfPar.i32Q12_LPFK = Q12(2*PI*1/(1000/20));
 		Motor0_stcProtectIpmTemp.stcTempAdLpfPar.i32Q20_LowBits = 0;
 		Motor0_stcProtectIpmTemp.i16MaxTemperature = ui_M0_u8IpmTempMax;

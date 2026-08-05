@@ -153,6 +153,12 @@ void CiA402_RealMotionFeedBack(TCiA402Axis *axis)
         /* QXZ.030079: 故障恢复后清零 0x603F */
         axis->Objects.objErrorCode = 0;
     }
+
+    /* 过温警告: ≥90°C 置 StatusWord bit11, <90°C 清除 */
+    if (Motor0_stcProtectIpmTemp.cTempWarn)
+        axis->Objects.objStatusWord |= 0x0800;
+    else
+        axis->Objects.objStatusWord &= ~0x0800;
     
 }
 

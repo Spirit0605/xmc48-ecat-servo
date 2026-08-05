@@ -311,7 +311,7 @@ uint8_t   ui_M0_u8SwOcPwmCycle           = 2;         // (v) software over curre
 uint8_t   ui_M0_u8SWHwRetryTimes         = 5;         // (number of times) software and hardware over current retry times
 uint16_t  ui_M0_u16OcRestartTime5Ms      = 5*1000/5;  // (5ms) time delay to clear over current if oc happened
 uint16_t  ui_M0_u16OcClearRetryTime5Ms   = 30*1000/5; // (5ms) time delay to clear over current after retry counter reach max 
-float     ui_M0_f32CurrentAverMaxA	 = 10.0;		  // (A) software over average current value ←测试
+float     ui_M0_f32CurrentAverMaxA	 = 5.0;		  // (A) software over average current value ←测试
 uint8_t   ui_M0_f32CurrentAverTimeAcc	 = 50;		  // (ms)software over average current time accuracy, 50ms record once
 /* lock rotor error */
 uint8_t   ui_M0_u8LockProtectEn           = 1;        // enable or disable lock rotor protect
@@ -338,6 +338,7 @@ uint16_t  ui_M0_u16LoseClearRetryTime5Ms  = 30000/5;   // (ms) time delay to cle
 uint8_t  ui_M0_u8IpmTempProtectEn         = 1;    // enable or disable IPM temperature protect
 uint8_t  ui_M0_u8IpmTempMax               = 100;  // (celsius degree) max protect temperature 
 uint8_t  ui_M0_u8IpmTempExtHigh           = 90;   // (celsius degree) recover temperature
+uint8_t  ui_M0_u8IpmTempWarn              = 90;   // (celsius degree) 
 
 /* 温度降额: 温度超过起始值后线性降低 Iq 电流限幅 */
 int16_t  ui_M0_i16TempDerateStart         = 90;   // (℃) 降额起始温度, ≤此温度不降额
