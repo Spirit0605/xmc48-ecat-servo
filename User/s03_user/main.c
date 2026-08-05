@@ -147,6 +147,7 @@ static void FirmwareUpdate_ResetToBootloader(void)
  * code.
  */ 
 
+
  int main(void) // XMC4800-2048   
 {
   DAVE_STATUS_t status;
@@ -168,6 +169,10 @@ static void FirmwareUpdate_ResetToBootloader(void)
 
     }
   }
+
+  XMC_GPIO_SetOutputLevel(XMC_GPIO_PORT0,15U,XMC_GPIO_OUTPUT_LEVEL_LOW);
+
+  CAN_NODE_MO_Transmit(&CAN_NODE_0_LMO_02_Config);
   __disable_irq();
   //XMC_MATH_Enable();    //clock enable
  // MATH->GLBCON = 0x00U; //no MATH result chaining is selected

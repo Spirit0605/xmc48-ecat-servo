@@ -69,6 +69,8 @@ extern const DIGITAL_IO_t BK_IO;
 	
 extern const DIGITAL_IO_t Trap_IO; 
 	
+extern const DIGITAL_IO_t DIGITAL_IO_0; 
+	
  
 #endif  /* DIGITAL_IO_EXTERN_H */
 

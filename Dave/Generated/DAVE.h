@@ -96,6 +96,12 @@
 
 #include "DIGITAL_IO/digital_io.h"
   
+
+#include "GLOBAL_CAN/global_can.h"
+  
+
+#include "CAN_NODE/can_node.h"
+  
 	
 
 /**********************************************************************************************************************

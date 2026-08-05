@@ -78,3 +78,15 @@ const DIGITAL_IO_t Trap_IO =
   .hwctrl = XMC_GPIO_HWCTRL_DISABLED
 };
 		
+const DIGITAL_IO_t DIGITAL_IO_0 =
+{
+  .gpio_port = XMC_GPIO_PORT0,
+  .gpio_pin = 15U,
+  .gpio_config = {
+    .mode = XMC_GPIO_MODE_OUTPUT_PUSH_PULL,
+    .output_level = XMC_GPIO_OUTPUT_LEVEL_LOW,
+
+  },
+  .hwctrl = XMC_GPIO_HWCTRL_DISABLED
+};
+		

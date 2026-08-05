@@ -485,6 +485,7 @@
   <provided xsi:type="ResourceModel:BitField" name="PC10_4" URI="http://resources/48.2.0/port/p/1/iocr8/pc10_4" value="0x00000000" toolTipHelpDescription="Port Control for Port n Pin 8 to 11" defaultValue="0x00000000" startPos="23" stopPos="23" accessPermission="rw" maxValue="1" minValue="0"/>
   <provided xsi:type="ResourceModel:BitField" name="PC10_2_0" URI="http://resources/48.2.0/port/p/1/iocr8/pc10_2_0" value="0x00000000" toolTipHelpDescription="Port Control for Port n Pin 8 to 11" defaultValue="0x00000000" startPos="19" stopPos="21" accessPermission="rw" maxValue="7" minValue="0"/>
   <provided xsi:type="ResourceModel:ResourceGroup" name="P1.12 / #G11" URI="http://resources/48.2.0/port/p/1/pad/12">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/CAN_NODE/v4_1_24/CAN_NODE_0.app#//@hwResources.1"/>
     <resourcesList name="hwsel_hw" requiredResourceUri="http://resources/48.2.0/port/p/1/hwsel/hw12"/>
     <resourcesList name="in_p" requiredResourceUri="http://resources/48.2.0/port/p/1/in/p12"/>
     <resourcesList name="iocr_oe" requiredResourceUri="http://resources/48.2.0/port/p/1/iocr12/pc12_4"/>
@@ -563,6 +564,7 @@
     <enumValues xsi:type="ResourceModel:RegEnumValue" value="#10" description="HW1 control path can override the software configuration."/>
   </provided>
   <provided xsi:type="ResourceModel:ResourceGroup" name="P1.13 / #G12" URI="http://resources/48.2.0/port/p/1/pad/13">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/CAN_NODE/v4_1_24/CAN_NODE_0.app#//@hwResources.0"/>
     <resourcesList name="hwsel_hw" requiredResourceUri="http://resources/48.2.0/port/p/1/hwsel/hw13"/>
     <resourcesList name="in_p" requiredResourceUri="http://resources/48.2.0/port/p/1/in/p13"/>
     <resourcesList name="iocr_oe" requiredResourceUri="http://resources/48.2.0/port/p/1/iocr12/pc13_4"/>

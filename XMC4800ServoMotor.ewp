@@ -1615,6 +1615,13 @@
                     <state>D:\ZHUOMIAN\sensorTest\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3</state>
                     <state>D:\ZHUOMIAN\sensorTest\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Dave\Generated</state>
                     <state>D:\ZHUOMIAN\sensorTest\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Libraries</state>
+                    <state>E:\zhuomian\xmc48_ws\dave_ws1\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Libraries\XMCLib\inc</state>
+                    <state>E:\zhuomian\xmc48_ws\dave_ws1\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\User</state>
+                    <state>E:\zhuomian\xmc48_ws\dave_ws1\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Libraries\CMSIS\Include</state>
+                    <state>E:\zhuomian\xmc48_ws\dave_ws1\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
+                    <state>E:\zhuomian\xmc48_ws\dave_ws1\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3</state>
+                    <state>E:\zhuomian\xmc48_ws\dave_ws1\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Dave\Generated</state>
+                    <state>E:\zhuomian\xmc48_ws\dave_ws1\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Libraries</state>
                 </option>
                 <option>
                     <name>CCStdIncCheck</name>
@@ -2335,6 +2342,15 @@
         <group>
             <name>Header Files</name>
             <file>
+                <name>$PROJ_DIR$\Dave\Generated\CAN_NODE\can_node.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\CAN_NODE\can_node_conf.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\CAN_NODE\can_node_extern.h</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\Dave\Generated\CLOCK_XMC4\clock_xmc4.h</name>
             </file>
             <file>
@@ -2402,6 +2418,15 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\EVENT_GENERATOR\event_generator_extern.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\GLOBAL_CAN\global_can.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\GLOBAL_CAN\global_can_conf.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\GLOBAL_CAN\global_can_extern.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\GLOBAL_CCU4\global_ccu4.h</name>
@@ -2491,6 +2516,12 @@
         <group>
             <name>Source Files</name>
             <file>
+                <name>$PROJ_DIR$\Dave\Generated\CAN_NODE\can_node.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\CAN_NODE\can_node_conf.c</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\Dave\Generated\CLOCK_XMC4\clock_xmc4.c</name>
             </file>
             <file>
@@ -2534,6 +2565,12 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\EVENT_GENERATOR\event_generator_conf.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\GLOBAL_CAN\global_can.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\GLOBAL_CAN\global_can_conf.c</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\GLOBAL_CCU4\global_ccu4.c</name>
