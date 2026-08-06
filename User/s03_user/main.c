@@ -148,18 +148,61 @@ static void FirmwareUpdate_ResetToBootloader(void)
  */ 
 
 
-void CAN_node_IRQHandler()
+void CAN_node_IRQHandler(void)
 {
- /* Check for Node error */
-  if(CAN_NODE_GetStatus(&CAN_NODE_0) & XMC_CAN_NODE_STATUS_LAST_ERROR_CODE)
-  {}
-  else if(CAN_NODE_MO_GetStatus(&CAN_NODE_0_LMO_04_Config) & XMC_CAN_MO_STATUS_RX_PENDING)
-  {
-	/* Read the received Message object and stores in variable React_Node_LMO_02_Config */
-	CAN_NODE_MO_Transmit(&CAN_NODE_0_LMO_02_Config);
-  }
-}
+    uint32_t status;
+    uint32_t response_data[2];
 
+    /* LMO_04 接收事件 */
+    status = CAN_NODE_MO_GetStatus(&CAN_NODE_0_LMO_04_Config);
+
+    if ((status & XMC_CAN_MO_STATUS_RX_PENDING) != 0U)
+    {
+        CAN_NODE_MO_ClearStatus(
+            &CAN_NODE_0_LMO_04_Config,
+            XMC_CAN_MO_RESET_STATUS_RX_PENDING);
+
+        if (XMC_CAN_MO_Receive(CAN_NODE_0_LMO_04_Config.mo_ptr)
+            == XMC_CAN_STATUS_SUCCESS)
+        {
+            /* Build the response from the received 8-byte payload. */
+            response_data[0] = CAN_NODE_0_LMO_04_Config.mo_ptr->can_data[0];
+            response_data[1] = CAN_NODE_0_LMO_04_Config.mo_ptr->can_data[1];
+
+            /* Example dynamic change: increment byte 0 only. */
+            response_data[0] =
+                (response_data[0] & 0xffffff00U) |
+                ((response_data[0] + 1U) & 0xffU);
+
+            if (CAN_NODE_MO_UpdateData(
+                    &CAN_NODE_0_LMO_02_Config,
+                    (uint8_t *)response_data) == CAN_NODE_STATUS_SUCCESS)
+            {
+                CAN_NODE_MO_Transmit(&CAN_NODE_0_LMO_02_Config);
+            }
+        }
+    }
+
+    /* LMO_02 发送完成事件 */
+    status = CAN_NODE_MO_GetStatus(&CAN_NODE_0_LMO_02_Config);
+
+    if ((status & XMC_CAN_MO_STATUS_TX_PENDING) != 0U)
+    {
+        CAN_NODE_MO_ClearStatus(
+            &CAN_NODE_0_LMO_02_Config,
+            XMC_CAN_MO_RESET_STATUS_TX_PENDING);
+    }
+
+    /* Node Alert 事件 */
+    status = CAN_NODE_GetStatus(&CAN_NODE_0);
+
+    if ((status & XMC_CAN_NODE_STATUS_ALERT_WARNING) != 0U)
+    {
+        CAN_NODE_ClearStatus(
+            &CAN_NODE_0,
+            XMC_CAN_NODE_STATUS_ALERT_WARNING);
+    }
+}
 
 
  int main(void) // XMC4800-2048   
