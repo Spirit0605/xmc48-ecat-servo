@@ -128,24 +128,6 @@ void CV0_LimitCtrl(void)
 	{
 		int32_t i32DerateQ8 = (int32_t)Motor0_stcProtectIpmTemp.i16DerateFactorQ8;
 		int32_t i32IsMaxUse = (CV0_stcLimit.i32Q8_IsMax * i32DerateQ8) >> 8;
-
-		/* Vq饱和降额: Vq接近满且转速追不上目标时才降电流, 释放电压给反电动势 */
-		if (CV0_stcLimit.i32Q8_VqMax > 0)
-		{
-			int32_t i32VqTh90 = (CV0_stcLimit.i32Q8_VqMax * Q8(0.90)) >> 8;
-			int32_t i32SpdErr = Motor0_stcRunPar.i32TargetSpdRpm - Motor0_stcRunPar.i32SpdRpmLpf;
-			if (CV0_stcLimit.i32Q8_Vqf > i32VqTh90 && i32SpdErr > Q8(200))
-			{
-				int32_t i32Above  = CV0_stcLimit.i32Q8_Vqf - i32VqTh90;
-				int32_t i32Range  = CV0_stcLimit.i32Q8_VqMax - i32VqTh90;
-				if (i32Range <= 0) i32Range = 1;
-				int32_t i32VqDerate = Q8(1.0) - ((i32Above * Q8(0.70)) / i32Range);
-				if (i32VqDerate > Q8(1.0))  i32VqDerate = Q8(1.0);
-				if (i32VqDerate < Q8(0.25)) i32VqDerate = Q8(0.25);
-				i32IsMaxUse = (i32IsMaxUse * i32VqDerate) >> 8;
-			}
-		}
-
 		/* Q轴电流限制：在最大电流和d轴电流约束下求IQ最大值 */
 		i32Temp1 = (i32IsMaxUse >> 4) * i32IsMaxUse; // Q12
 		i32Temp2 = (CV0_stcLimit.i32Q8_Idf >> 4) * CV0_stcLimit.i32Q8_Idf; // Q12

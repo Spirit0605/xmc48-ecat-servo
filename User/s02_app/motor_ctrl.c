@@ -482,6 +482,23 @@ __RAM_FUNC void Motor0_SpdReg(void)
 				Motor0_stcIdqRef.i32Q8_Xq = Motor0_stcPidQ15_SpdReg.i32_Out + i32Ff;
 			}
 
+			/* Vq饱和时压速度环IqRef: 仅速度模式, 实际转速已>3000rpm仍追不上 → 电压极限 */
+			if (Motor0_stcPosSet.i32PosCtrlEn == 0
+				&& CV0_stcLimit.i32Q8_VqMax > 0
+				&& Motor0_stcRunPar.u8StartupCompleteFlag == 1)
+			{
+				int32_t i32VqTh90 = (CV0_stcLimit.i32Q8_VqMax * Q8(0.90)) >> 8;
+				int32_t i32ActualRpm = Motor0_stcRunPar.i32SpdRpmLpf;
+				if (CV0_stcLimit.i32Q8_Vqf > i32VqTh90 && i32ActualRpm > Q8(3000))
+				{
+					int32_t i32IqLimit = CV0_stcLimit.i32Q8_IqMax >> 2; // 25% IqMax
+					if (Motor0_stcIdqRef.i32Q8_Xq > i32IqLimit)
+						Motor0_stcIdqRef.i32Q8_Xq = i32IqLimit;
+					else if (Motor0_stcIdqRef.i32Q8_Xq < -i32IqLimit)
+						Motor0_stcIdqRef.i32Q8_Xq = -i32IqLimit;
+				}
+			}
+
 
 		}
 	}
