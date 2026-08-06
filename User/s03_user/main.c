@@ -42,6 +42,7 @@
 #include "h03_user\chip_init.h"
 #include "h03_user\hardware_config.h"
 #include "h03_user\customer_interface.h"
+#include "h03_user\rv_can_xmc.h"
 //#include "h03_user\tse_calibration.h"
 #include "h02_app\position_set.h"
 #include "SSC/Bootloader/firmwareupdate_SSC.h"
@@ -104,6 +105,7 @@ void SysTickTimer_Handler(void *args) //systick timer interrupt
 {
 	Systick1msFlag = 1;  // generate 1ms timer flag
 	Timer_Trigger();     // call timer 1ms and 5ms trigger function
+	RV_CAN_XMC_1msTask();
 }
 
 /**
@@ -150,58 +152,7 @@ static void FirmwareUpdate_ResetToBootloader(void)
 
 void CAN_node_IRQHandler(void)
 {
-    uint32_t status;
-    uint32_t response_data[2];
-
-    /* LMO_04 接收事件 */
-    status = CAN_NODE_MO_GetStatus(&CAN_NODE_0_LMO_04_Config);
-
-    if ((status & XMC_CAN_MO_STATUS_RX_PENDING) != 0U)
-    {
-        CAN_NODE_MO_ClearStatus(
-            &CAN_NODE_0_LMO_04_Config,
-            XMC_CAN_MO_RESET_STATUS_RX_PENDING);
-
-        if (XMC_CAN_MO_Receive(CAN_NODE_0_LMO_04_Config.mo_ptr)
-            == XMC_CAN_STATUS_SUCCESS)
-        {
-            /* Build the response from the received 8-byte payload. */
-            response_data[0] = CAN_NODE_0_LMO_04_Config.mo_ptr->can_data[0];
-            response_data[1] = CAN_NODE_0_LMO_04_Config.mo_ptr->can_data[1];
-
-            /* Example dynamic change: increment byte 0 only. */
-            response_data[0] =
-                (response_data[0] & 0xffffff00U) |
-                ((response_data[0] + 1U) & 0xffU);
-
-            if (CAN_NODE_MO_UpdateData(
-                    &CAN_NODE_0_LMO_02_Config,
-                    (uint8_t *)response_data) == CAN_NODE_STATUS_SUCCESS)
-            {
-                CAN_NODE_MO_Transmit(&CAN_NODE_0_LMO_02_Config);
-            }
-        }
-    }
-
-    /* LMO_02 发送完成事件 */
-    status = CAN_NODE_MO_GetStatus(&CAN_NODE_0_LMO_02_Config);
-
-    if ((status & XMC_CAN_MO_STATUS_TX_PENDING) != 0U)
-    {
-        CAN_NODE_MO_ClearStatus(
-            &CAN_NODE_0_LMO_02_Config,
-            XMC_CAN_MO_RESET_STATUS_TX_PENDING);
-    }
-
-    /* Node Alert 事件 */
-    status = CAN_NODE_GetStatus(&CAN_NODE_0);
-
-    if ((status & XMC_CAN_NODE_STATUS_ALERT_WARNING) != 0U)
-    {
-        CAN_NODE_ClearStatus(
-            &CAN_NODE_0,
-            XMC_CAN_NODE_STATUS_ALERT_WARNING);
-    }
+    RV_CAN_XMC_IRQHandler();
 }
 
 
@@ -227,10 +178,10 @@ void CAN_node_IRQHandler(void)
     }
   }
 
-  XMC_GPIO_SetOutputLevel(XMC_GPIO_PORT0,15U,XMC_GPIO_OUTPUT_LEVEL_LOW);
-
-  CAN_NODE_MO_Transmit(&CAN_NODE_0_LMO_02_Config);
   __disable_irq();
+  RV_CAN_XMC_Init(1u);
+
+  XMC_GPIO_SetOutputLevel(XMC_GPIO_PORT0,15U,XMC_GPIO_OUTPUT_LEVEL_LOW);
   //XMC_MATH_Enable();    //clock enable
  // MATH->GLBCON = 0x00U; //no MATH result chaining is selected
   

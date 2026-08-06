@@ -5276,6 +5276,12 @@
             <file>
                 <name>$PROJ_DIR$\User\h03_user\isr.h</name>
             </file>
+            <file>
+                <name>$PROJ_DIR$\User\h03_user\rv_can_slave.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\User\h03_user\rv_can_xmc.h</name>
+            </file>
         </group>
         <group>
             <name>s01_module</name>
@@ -5344,6 +5350,12 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\User\s03_user\main.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\User\s03_user\rv_can_slave.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\User\s03_user\rv_can_xmc.c</name>
             </file>
         </group>
         <file>
