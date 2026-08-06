@@ -228,6 +228,7 @@ void Motor0_ProtectInit(int32_t sample_freq)
 	Motor0_stcProtectLose.u8LoseEnFlg = ui_M0_u8LoseProtectEn;
 	Motor0_stcProtectLose.u8ShiftBit = ui_M0_LoseShiftBit;
 	Motor0_stcProtectLose.u8StartFlg = 0;
+	Motor0_stcProtectLose.u16StartupCheckCnt = 0;
 	Motor0_stcProtectLose.u16DelayCnt = 0;
 	Motor0_stcProtectLose.u16DelayTimeMs = ui_M0_LoseDetectDelayMs*sample_freq/1000/4;
 	Motor0_stcProtectLose.u16DetectCnt = 0;
@@ -735,6 +736,7 @@ void Motor0_Start(void)
 				Motor0_stcRunPar.u8Status = MOTOR_RUNNING;
 				Motor0_stcRunPar.u8ControlDoingFlag = TRUE;
 			Motor0_stcProtectLose.u8StartFlg = 1;  // 发波时使能缺相检测
+			Motor0_stcProtectLose.u16StartupCheckCnt = 10000; // 2s启动窗口: 不受速度限制, 快检缺相
 			}
 			else
 			{

@@ -551,13 +551,18 @@ __RAM_FUNC void Protect_LosePhase0(stc_uvw_t stcIuvw, int32_t i32Q8_IqRef, stc_P
 	int32_t temp0;   // min
 	int32_t temp1;   // mid
 	int32_t temp2;   // max
+	uint8_t u8InStartup;
   
 	if(0 == pstc->u8StartFlg) return; // set in motor start file
 
 	if(pstc->u8ErrorFlg == 1) return;
 	
-	/* 到位保持/极低速时跳过，电流噪声易误报 */
-	if(abs(Motor0_stcRunPar.i32CmdSpdRpm) < Q8(5))
+	/* 启动窗口: 发波后2s内递减, 不受速度限制, 快检缺相 */
+	u8InStartup = (pstc->u16StartupCheckCnt > 0);
+	if (u8InStartup) pstc->u16StartupCheckCnt--;
+	
+	/* 非启动窗口时: 到位保持/极低速跳过 */
+	if (!u8InStartup && abs(Motor0_stcRunPar.i32CmdSpdRpm) < Q8(5))
 		return;
 	
 	if(pstc->u16DelayCnt < pstc->u16DelayTimeMs)
@@ -569,6 +574,9 @@ __RAM_FUNC void Protect_LosePhase0(stc_uvw_t stcIuvw, int32_t i32Q8_IqRef, stc_P
 		pstc->i32AccUVEr += abs(stcIuvw.i32Q8_Xu - stcIuvw.i32Q8_Xv);
 		pstc->i32AccUWEr += abs(stcIuvw.i32Q8_Xu - stcIuvw.i32Q8_Xw);
 		pstc->i32AccVWEr += abs(stcIuvw.i32Q8_Xv - stcIuvw.i32Q8_Xw);
+		pstc->i32AccUAbs += abs(stcIuvw.i32Q8_Xu);
+		pstc->i32AccVAbs += abs(stcIuvw.i32Q8_Xv);
+		pstc->i32AccWAbs += abs(stcIuvw.i32Q8_Xw);
 		pstc->i32IqRefSum += CV0_stcLimit.i32Q8_IsUse;  // 用实际RMS电流, 而非IqRef目标值
 		
 		if(++pstc->u16DetectCnt >= pstc->u16DetectTime)
@@ -599,16 +607,22 @@ __RAM_FUNC void Protect_LosePhase0(stc_uvw_t stcIuvw, int32_t i32Q8_IqRef, stc_P
                temp2 = pstc->i32AccVWEr;
             }
             
-			/* 低电流跳过: 实际RMS < 检测下限时噪声占比大, 防止误报 */
-            if(pstc->i32IqRefAve < (int32_t)pstc->u16DetectLowLimit)
-            {
-                pstc->u16DetectCnt = 0;
-                pstc->i32AccUVEr = 0;
-                pstc->i32AccUWEr = 0;
-                pstc->i32AccVWEr = 0;
-                pstc->i32IqRefSum = 0;
-                return;
-            }
+			/* 低电流跳过: 启动窗口0.02A / 正常运行0.05A, 防止噪声误报 */
+			{
+				int32_t i32LowLimit = u8InStartup ? Q8(0.02) : (int32_t)pstc->u16DetectLowLimit;
+				if (pstc->i32IqRefAve < i32LowLimit)
+				{
+					pstc->u16DetectCnt = 0;
+					pstc->i32AccUVEr = 0;
+					pstc->i32AccUWEr = 0;
+					pstc->i32AccVWEr = 0;
+					pstc->i32AccUAbs = 0;
+					pstc->i32AccVAbs = 0;
+					pstc->i32AccWAbs = 0;
+					pstc->i32IqRefSum = 0;
+					return;
+				}
+			}
 
 			/* 2-Shunt一相断线: min≈mid 且 max≈2*min (两差相等一差翻倍) */
             if((temp1 - temp0) < temp0 && temp2 > (temp0 << 1) && temp0 > 0)
@@ -619,6 +633,21 @@ __RAM_FUNC void Protect_LosePhase0(stc_uvw_t stcIuvw, int32_t i32Q8_IqRef, stc_P
                 Motor0_stcRunPar.u32ErrorType |= ERROR_LOSE;
                 Motor0_stcRunPar.u32ErrorTypeBack = ERROR_LOSE;
             }
+			/* 启动窗口补充: 实测相(U/V)持续无电流 → 直接判缺相, 覆盖DC校准精确2:1盲区 */
+			else if (u8InStartup && temp0 > 0)
+			{
+				/* 检查U/V实测相: 累计<另一实测相的5% → 真断线(非自然过零) */
+				int32_t i32UvMin = (pstc->i32AccUAbs < pstc->i32AccVAbs) ? pstc->i32AccUAbs : pstc->i32AccVAbs;
+				int32_t i32UvMax = (pstc->i32AccUAbs > pstc->i32AccVAbs) ? pstc->i32AccUAbs : pstc->i32AccVAbs;
+				if (i32UvMin < (i32UvMax >> 4) && i32UvMax > 0) // 一相<另一相的6%
+				{
+					pstc->u8ErrorFlg = 1;
+					pstc->u8LoseFlgRe = 4;
+					pstc->u8ClearErrorCnt5ms = 0;
+					Motor0_stcRunPar.u32ErrorType |= ERROR_LOSE;
+					Motor0_stcRunPar.u32ErrorTypeBack = ERROR_LOSE;
+				}
+			}
             else if((temp1 - temp0) >= temp0)  // >= 修复Iu=-Iv,Iw=0盲点 (3-Shunt通用)
             {
                 pstc->u8ErrorFlg = 1;
@@ -647,6 +676,9 @@ __RAM_FUNC void Protect_LosePhase0(stc_uvw_t stcIuvw, int32_t i32Q8_IqRef, stc_P
               pstc->i32AccUVEr = 0;
               pstc->i32AccUWEr = 0;
               pstc->i32AccVWEr = 0;
+              pstc->i32AccUAbs = 0;
+              pstc->i32AccVAbs = 0;
+              pstc->i32AccWAbs = 0;
               pstc->i32IqRefSum = 0;
             }
 		}

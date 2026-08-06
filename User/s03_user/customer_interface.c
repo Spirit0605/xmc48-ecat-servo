@@ -88,7 +88,7 @@ float    ui_M0_f32Svm5SegDuty            = 0.5f;  // 5 segment enable after pwm 
 uint16_t ui_M0_u32Svm5SegSpdRpm          = 400;   // (rpm) > 400rpm en 5 segment svpwm
 uint8_t  ui_M0_u8SvmOverModulateEn       = 1;     // 0: disable over modulation
 float    ui_M0_u8SvmOverModulateMaxRatio = 1.0f;  // 0.95→1.0 榨满电压
-float    ui_M0_f32VsUseBoost             = 1.10f; // 电压利用率boost: 1.0=标准, >1.0强拉电压
+float    ui_M0_f32VsUseBoost             = 1.20f; // 电压利用率boost: 1.0=标准, >1.0强拉电压
 
 /*******************************************************************************
  * Motor IPM/IGBT/MOS bsc charge parameter
@@ -331,7 +331,7 @@ uint16_t  ui_M0_u16LockClearRetryTime5Ms  = 30000/5;  // (ms) time delay to clea
 uint8_t   ui_M0_u8LoseProtectEn           = 1;         // enable or disable lose phase protect
 uint8_t   ui_M0_LoseShiftBit              = 11;        // 2^11=2048次 ≈0.41s，抢在堵转(500ms)前报缺相
 uint16_t  ui_M0_LoseDetectDelayMs         = 0;         // (ms) delay 0ms 缺相检测立即启动，抢在堵转前报
-uint16_t  ui_M0_LoseDetectLowLimtA        = Q8(0.05);  // (A) detect lower current thold
+uint16_t  ui_M0_LoseDetectLowLimtA        = Q8(0.03);  // (A) detect lower current thold, 降低以覆盖空载
 uint16_t  ui_M0_LoseDetectUpLimtA         = Q8(0.3);   // (A) detect up current thold
 uint8_t   ui_M0_u8LoseRetryTimes          = 5;         // (number of times) lose phase retry times when lose happened
 uint16_t  ui_M0_u16LoseRestartTime5Ms     = 0;         // time delay to restart motor if lose phase has been detected

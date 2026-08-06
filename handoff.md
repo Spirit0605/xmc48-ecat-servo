@@ -1107,7 +1107,7 @@ u8StartupDonePrev = Motor0_stcRunPar.u8StartupCompleteFlag;
 
 ### 24.8 版本
 
-SW Version → `"8.05C"`
+SW Version → `"8.06A"`
 
 ---
 

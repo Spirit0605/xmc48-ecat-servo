@@ -129,11 +129,15 @@ typedef struct  {
 	uint16_t u16DetectTime;     // lose phase detect counter max cycle
 	uint16_t u16DetectLowLimit; // (A) current low limit value for lose phase 
 	uint16_t u16DetectUpLimit;  // (A) current upper limit value for lose phase 
+	uint16_t u16StartupCheckCnt;// 启动窗口快检计数器(5kHz递减), 发波后2s内不受速度限制
 	int32_t  i32IqRefAve;       // (A) reference torque current
 	int32_t  i32IqRefSum;       // (A) the integration of reference current
 	int32_t  i32AccUVEr;        // (A) U-V current error
 	int32_t  i32AccVWEr;        // (A) V-W current error
 	int32_t  i32AccUWEr;        // (A) U-W current error
+	int32_t  i32AccUAbs;        // (A) accumulated |Iu| for zero-phase verification
+	int32_t  i32AccVAbs;        // (A) accumulated |Iv|
+	int32_t  i32AccWAbs;        // (A) accumulated |Iw| (KCL计算值)
 
 	/* clear error */
 	uint16_t u16ClearErrorTime5Ms; // (5ms) clear error after this setting time when motor in stop status
