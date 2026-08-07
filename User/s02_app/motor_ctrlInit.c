@@ -27,6 +27,8 @@
 #include "h02_app\position_set.h"
 #include "h02_app\motor_SetRunMode.h"
 
+extern uint8_t g_u8LoseConfirmCnt; // 定义在protect.c, 发波时清零
+
 
 /*****************************************************************************/
 /* Global variable definitions (declared in header file with 'extern')       */
@@ -736,7 +738,7 @@ void Motor0_Start(void)
 				Motor0_stcRunPar.u8Status = MOTOR_RUNNING;
 				Motor0_stcRunPar.u8ControlDoingFlag = TRUE;
 			Motor0_stcProtectLose.u8StartFlg = 1;  // 发波时使能缺相检测
-			Motor0_stcProtectLose.u16StartupCheckCnt = 10000; // 2s启动窗口: 不受速度限制, 快检缺相
+			g_u8LoseConfirmCnt = 0; // 复位确认计数器(定义在protect.c)
 			}
 			else
 			{
@@ -923,7 +925,7 @@ void Motor0_Stop(void)
 		if(Motor0_stcRunPar.u32BrakeTime == 0)
 		{
 			PWM_M0_OutputDisable();
-			Motor0_stcRunPar.u8Status = MOTOR_STOP;		Motor0_stcProtectLose.u8StartFlg = 0;  // 停机关闭缺相检测			Motor0_stcRunPar.i32Q8_EstimWmHzf = 0;
+			Motor0_stcRunPar.u8Status = MOTOR_STOP;		Motor0_stcProtectLose.u8StartFlg = 0;  g_u8LoseConfirmCnt = 0; // 停机关闭缺相检测			Motor0_stcRunPar.i32Q8_EstimWmHzf = 0;
 			Motor0_stcRunPar.i32Q8_EstimWmHz = 0;
 			Motor0_stcRunPar.i32TargetSpdRpm  = 0;
 			Motor0_stcRunPar.i32SpdRpmLpf = 0;

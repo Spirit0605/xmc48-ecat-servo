@@ -32,6 +32,7 @@
 //#include "h01_module\xmc_math_app.h"
 
 uint8_t g_u8FaultRecoveryCnt = 0;  // 全局故障恢复计数, 超5次→0xFF03锁存
+uint8_t g_u8LoseConfirmCnt = 0;    // 缺相连续确认计数, 发波时清零
 
 /*****************************************************************************/
 /* Local pre-processor symbols/macros ('#define')                            */
@@ -552,10 +553,14 @@ __RAM_FUNC void Protect_LosePhase0(stc_uvw_t stcIuvw, int32_t i32Q8_IqRef, stc_P
 	int32_t temp0;   // min
 	int32_t temp1;   // mid
 	int32_t temp2;   // max
+	uint8_t  u8LoseDetected = 0;
   
 	if(0 == pstc->u8StartFlg) return; // set in motor start file
 
 	if(pstc->u8ErrorFlg == 1) return;
+	
+	/* 已存在其他故障(堵转/过流等)时抑制缺相, 避免误报 */
+	if(Motor0_stcRunPar.u32ErrorType != 0) return;
 	
 	/* 到位保持/极低速时跳过，电流噪声易误报 */
 	if(abs(Motor0_stcRunPar.i32CmdSpdRpm) < Q8(5))
@@ -619,37 +624,42 @@ __RAM_FUNC void Protect_LosePhase0(stc_uvw_t stcIuvw, int32_t i32Q8_IqRef, stc_P
 				}
 			}
 
+			u8LoseDetected = 0; // 复位标记
+
 			/* 2-Shunt一相断线: min≈mid 且 max≈2*min (两差相等一差翻倍) */
             if((temp1 - temp0) < temp0 && temp2 > (temp0 << 1) && temp0 > 0)
             {
-                pstc->u8ErrorFlg = 1;
-                pstc->u8LoseFlgRe = 3;
-				pstc->u8ClearErrorCnt5ms = 0;
-                Motor0_stcRunPar.u32ErrorType |= ERROR_LOSE;
-                Motor0_stcRunPar.u32ErrorTypeBack = ERROR_LOSE;
+				u8LoseDetected = 1;
             }
-            else if((temp1 - temp0) >= temp0)  // >= 修复Iu=-Iv,Iw=0盲点 (3-Shunt通用)
+            else if((temp1 - temp0) >= temp0)
             {
-                pstc->u8ErrorFlg = 1;
-                pstc->u8LoseFlgRe = 1;
-				pstc->u8ClearErrorCnt5ms = 0;
-                Motor0_stcRunPar.u32ErrorType |= ERROR_LOSE;
-                Motor0_stcRunPar.u32ErrorTypeBack = ERROR_LOSE;
+				u8LoseDetected = 1;
             }
             else
             {
               if(temp1 < pstc->u16DetectUpLimit && temp0 < pstc->u16DetectUpLimit)
-              {
                    if(pstc->i32IqRefAve > pstc->u16DetectUpLimit)
-                   {
-                      pstc->u8ErrorFlg = 1;
-                      pstc->u8LoseFlgRe = 2;
-					  pstc->u8ClearErrorCnt5ms = 0;
-                      Motor0_stcRunPar.u32ErrorType |= ERROR_LOSE;
-                      Motor0_stcRunPar.u32ErrorTypeBack = ERROR_LOSE;
-                   }
-              }
+						u8LoseDetected = 1;
             }
+
+			/* 连续2窗口确认: T=410ms标记, T=820ms报, 落闸后堵转先触发抑制 */
+			if (u8LoseDetected)
+			{
+				if (++g_u8LoseConfirmCnt >= 3)
+				{
+					g_u8LoseConfirmCnt = 0;
+					pstc->u8ErrorFlg = 1;
+					pstc->u8LoseFlgRe = 3;
+					pstc->u8ClearErrorCnt5ms = 0;
+					Motor0_stcRunPar.u32ErrorType |= ERROR_LOSE;
+					Motor0_stcRunPar.u32ErrorTypeBack = ERROR_LOSE;
+				}
+			}
+			else
+			{
+				g_u8LoseConfirmCnt = 0;
+			}
+
             if(pstc->u8ErrorFlg == 0)
             {
               pstc->u16DetectCnt = 0;

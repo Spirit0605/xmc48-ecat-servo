@@ -578,13 +578,12 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 		Motor0_stcSoftTimer.u32Timer0 &= 0x03;
 		if(0 == Motor0_stcSoftTimer.u32Timer0) 
 		{
-		/* 堵转保护: 仅在启动完成后+位置误差大+速度指令>门限才检测 */
+		/* 堵转保护: 启动完成+转速低+电流大 → 运行堵转检测 */
 			if (Motor0_stcRunPar.u8StartupCompleteFlag == 1)
 			{
 				int32_t pos_err = Motor0_stcPosSet.i32PosAngleTargetValue - Motor0_stcAngleSensor.i32MechAngleValue;
 				if ((Motor0_stcPosSet.i32PosCtrlEn == 0 || abs(pos_err) > (int32_t)(ui_M0_u16LockRotorRpm << 8))
-					&& abs(Motor0_stcRunPar.i32CmdSpdRpm) > (int32_t)(ui_M0_u16LockRotorRpm << 8)
-					&& abs(Motor0_stcIdq.i32Q8_Xq) > Q8(ui_M0_f32LockRotorMinCurrentA)) // 转速低+电流大才算真堵转
+					&& abs(CV0_stcLimit.i32Q8_Iqf) > Q8(ui_M0_f32LockRotorMinCurrentA))
 				{
 					Protect_LockRotor0(Motor0_stcRunPar.i32SpdRpmLpf, 0, 0, &Motor0_stcProtectLock);
 				}

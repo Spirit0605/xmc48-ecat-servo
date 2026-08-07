@@ -74,7 +74,7 @@ int32_t ui_M0_i32PWMCarryFreq     = 20000; // (hz) carry wave frequency: 5K to 2
 int32_t ui_M0_i32CurrentCarryFreq = 20000; // (hz) FOC control algorithm frequency
 float   ui_M0_f32DeadTimeUs       = 0.07f;//1.2f;  // (us) pwm dead time
 
-float   ui_M0_f32AdcMultiShuntSampleWindowUs = 1.6f;  // (us) multi shunt sample window time set or SVPWM T0 min time
+float   ui_M0_f32AdcMultiShuntSampleWindowUs = 0.0f;  // 0us: 2-Shunt相采样, T0不预留, 占空比100%
 float   ui_M0_f32AdcMultiShuntTrigOffsetUs   = 0.1;     // (us) offset time to trigger ADC sample for 2 or 3 shunt application
 
 float   ui_M0_f32AdcSingleShuntSampleWindowUs = 1.6f;//3.2f; // (us) single shunt sample window time set
