@@ -177,6 +177,7 @@ __RAM_FUNC void Protect_DcVoltage0(uint16_t u16DCVoltageV, stc_ProtectDcVoltage_
 							   || pstc->u8UnderRetryCnt >= pstc->u8RetryTimes)
 							{
 								pstc->u8DcLatched = 1;
+								g_u8FaultRecoveryCnt++;  // 锁存也计数, 配合其他故障达5→0xFF03
 							}
 							else
 							{

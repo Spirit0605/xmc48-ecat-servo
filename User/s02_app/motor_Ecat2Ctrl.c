@@ -2,6 +2,8 @@
 #include "SSC\Src\cia402appl.h"
 #include "SSC\Src\union402appl.h"
 
+extern uint8_t g_u8FaultRecoveryCnt;  // 全局故障恢复计数, 定义在protect.c
+
 /////////////////////////////////////////////////////////////////////////////////////////
 /**YQY.030035——260403
  \brief    CiA402_RealMotionControl
@@ -214,7 +216,6 @@ UINT16 Motor_MapFaultToCia402(){
   errorType = errorType & (~errorType + 1);   /* 提取最右侧第一个置位的bit */
 
   /* 反复故障锁存: 任何可恢复故障自动恢复超5次后报专门的重复故障码 */
-  extern uint8_t g_u8FaultRecoveryCnt;
   if(g_u8FaultRecoveryCnt >= 5)
   {
       return 0xFF03;  // Repeated Recoverable Fault
