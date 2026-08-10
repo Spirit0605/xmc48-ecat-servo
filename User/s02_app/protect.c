@@ -29,7 +29,7 @@
 #include "h02_app\protect.h"
 #include "h02_app\motor_ctrlInit.h"
 #include "h02_app\limitation.h"
-//#include "h01_module\xmc_math_app.h"
+#include "h02_app\position_set.h"
 
 uint8_t g_u8FaultRecoveryCnt = 0;  // 全局故障恢复计数, 超5次→0xFF03锁存
 uint8_t g_u8LoseConfirmCnt = 0;    // 缺相连续确认计数, 发波时清零
@@ -564,6 +564,10 @@ __RAM_FUNC void Protect_LosePhase0(stc_uvw_t stcIuvw, int32_t i32Q8_IqRef, stc_P
 	
 	/* 到位保持/极低速时跳过，电流噪声易误报 */
 	if(abs(Motor0_stcRunPar.i32CmdSpdRpm) < Q8(5))
+		return;
+
+	/* 位置模式(PP/CSP)下跳过: 定位保持时某相电流自然为零, 堵转保护兜底 */
+	if(Motor0_stcPosSet.i32PosCtrlEn == 1)
 		return;
 	
 	if(pstc->u16DelayCnt < pstc->u16DelayTimeMs)

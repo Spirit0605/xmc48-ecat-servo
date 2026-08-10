@@ -589,7 +589,7 @@ static int32_t Motor_Pp1CalcVirtualTarget(int32_t actual_position)
   }
 
   pos_error_q15 = ((int64_t)speed_cmd_rpm * 32768LL) / (int64_t)kp;
-  virtual_target = (int64_t)actual_position + (pos_error_q15 * 16LL);
+  virtual_target = (int64_t)actual_position + (pos_error_q15 * 8LL);  // *8对齐Motor0_PosReg中/Q2(1)=/4
 
   if(Motor0_stcPpPlan1.direction > 0)
   {

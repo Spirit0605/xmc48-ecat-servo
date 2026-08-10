@@ -113,11 +113,13 @@ void Motor0_SpeedHzFilterSet(void) //call in 1ms timer
 __RAM_FUNC void Motor0_PowerRtCal(void)
 {
 #if 1
-	// 本函数用于功率实时计算，运行在 FOC 中断
-	// 采用Iab与Vab分量近似计算有功功率（忽略三相Wab差项）
-	int32_t i32Temp = abs(Motor0_stcIab.i32Q8_Xa * Motor0_stcVabReal.i32Q8_Xa) + \
-					abs(Motor0_stcIab.i32Q8_Xb * Motor0_stcVabReal.i32Q8_Xb);
-	Motor0_stcPowerPar.i32PowerRt = ((i32Temp >> 16) * Motor0_stcPowerPar.i32Q8_PowerK) >> 8;
+	/* 电机电功率: P = 1.5*(Ia*Va + Ib*Vb), 幅值不变Clarke需×1.5 */
+	{
+		int64_t i64P = (int64_t)Motor0_stcIab.i32Q8_Xa * Motor0_stcVabReal.i32Q8_Xa
+		             + (int64_t)Motor0_stcIab.i32Q8_Xb * Motor0_stcVabReal.i32Q8_Xb;
+		i64P = i64P * 3 / 2;                   // *1.5
+		Motor0_stcPowerPar.i32PowerRt = (int32_t)(i64P >> 16);  // Q16→Q0 Watts
+	}
 #endif
 #if 0
 	//use Idc to calculate power可选择使用IDC方式计算功率：I*Vbus
@@ -592,11 +594,23 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 			{
 				int32_t pos_err = Motor0_stcPosSet.i32PosAngleTargetValue - Motor0_stcAngleSensor.i32MechAngleValue;
 				int32_t spd_err = Motor0_stcRunPar.i32CmdSpdRpm - Motor0_stcRunPar.i32SpdRpmLpf; // Q8
-				if ((Motor0_stcPosSet.i32PosCtrlEn == 0 || abs(pos_err) > (int32_t)(ui_M0_u16LockRotorRpm << 8))
-					&& (spd_err >= Q8(50) || Motor0_stcPosSet.i32PosCtrlEn == 1)
-					&& abs(CV0_stcLimit.i32Q8_Iqf) > Q8(ui_M0_f32LockRotorMinCurrentA))
+				if (Motor0_stcPosSet.i32PosCtrlEn == 1)
 				{
-					Protect_LockRotor0(Motor0_stcRunPar.i32SpdRpmLpf, 0, 0, &Motor0_stcProtectLock);
+					/* 位置模式: 误差>半圈 + PI在推但转速没跟上 + 电流大 → 真堵转 */
+					if (abs(pos_err) > Q19(0.5f)
+						&& spd_err >= Q8(50)
+						&& abs(CV0_stcLimit.i32Q8_Iqf) > Q8(ui_M0_f32LockRotorMinCurrentA))
+					{
+						Protect_LockRotor0(Motor0_stcRunPar.i32SpdRpmLpf, 0, 0, &Motor0_stcProtectLock);
+					}
+				}
+				else
+				{
+					if (spd_err >= Q8(50)
+						&& abs(CV0_stcLimit.i32Q8_Iqf) > Q8(ui_M0_f32LockRotorMinCurrentA))
+					{
+						Protect_LockRotor0(Motor0_stcRunPar.i32SpdRpmLpf, 0, 0, &Motor0_stcProtectLock);
+					}
 				}
 			}
 			// Protect_SwOverAverCurrent(Motor0_stcIdq, &Motor0_stcProtectOc);
