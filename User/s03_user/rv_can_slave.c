@@ -880,6 +880,7 @@ void RV_Motor_Init(uint16_t motor_id)
 
     g_rv_motor.command_count = 0u;
     g_rv_motor.stop_count = 0u;
+    g_rv_motor.zero_count = 0u;
     g_rv_motor.parameter_dirty = 0u;
 }
 
@@ -921,11 +922,8 @@ uint8_t RV_Motor_SetZero(void)
         return 0u;
     }
 
-    /*
-     * 测试占位：真实工程应保存零位偏置，而不是直接改编码器反馈。
-     */
-    g_rv_motor.feedback.position_deg = 0.0f;
-    g_rv_motor.feedback.position_rad = 0.0f;
+    /* The motor bridge applies a coordinate offset in the 1 ms task. */
+    g_rv_motor.zero_count++;
     g_rv_motor.parameter_dirty = 1u;
     return 1u;
 }

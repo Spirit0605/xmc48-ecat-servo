@@ -146,6 +146,7 @@ typedef struct
 
     uint32_t command_count;
     uint32_t stop_count;
+    uint32_t zero_count;
     uint8_t parameter_dirty;
 } RV_MOTOR_OBJECT_T;
 

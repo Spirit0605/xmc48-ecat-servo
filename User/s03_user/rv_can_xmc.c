@@ -1,6 +1,7 @@
 #include "DAVE.h"
 #include "h03_user\rv_can_slave.h"
 #include "h03_user\rv_can_xmc.h"
+#include "h03_user\rv_motor_bridge.h"
 
 #include <string.h>
 
@@ -89,6 +90,7 @@ void RV_CAN_XMC_Init(uint16_t motor_id)
     XMC_CAN_MO_t *rx_mo = CAN_NODE_0_LMO_04_Config.mo_ptr;
 
     RV_CAN_Slave_Init(motor_id);
+    RV_MotorBridge_Init();
     memset(&s_pending_tx, 0, sizeof(s_pending_tx));
     s_pending_tx_valid = 0u;
 
@@ -177,10 +179,18 @@ void RV_CAN_XMC_IRQHandler(void)
 void RV_CAN_XMC_1msTask(void)
 {
     RV_CAN_MSG_T auto_message;
+    uint8_t auto_feedback_ready;
 
     RV_CAN_XMC_SendPending();
-    if (RV_CAN_Slave_1msTask(&auto_message) != 0u)
+    auto_feedback_ready = RV_CAN_Slave_1msTask(&auto_message);
+
+    /* Timeout/stop events are generated above and applied here immediately. */
+    RV_MotorBridge_1msTask();
+
+    if (auto_feedback_ready != 0u)
     {
+        /* Rebuild after publishing the latest real motor feedback. */
+        RV_CAN_Slave_BuildAutoFeedback(&auto_message);
         RV_CAN_XMC_SendOrQueue(&auto_message, 0u);
     }
 }

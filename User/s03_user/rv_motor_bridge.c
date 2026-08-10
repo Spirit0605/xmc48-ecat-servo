@@ -1,0 +1,448 @@
+#include "DAVE.h"
+
+#include "h03_user\rv_motor_bridge.h"
+#include "h03_user\rv_can_slave.h"
+
+#include "h02_app\Motor_ctrlInit.h"
+#include "h02_app\limitation.h"
+#include "h02_app\motor_SetRunMode.h"
+#include "h02_app\protect.h"
+#include "h03_user\customer_interface.h"
+
+#define RV_BRIDGE_Q8_SCALE             256.0f
+#define RV_BRIDGE_DEG_TO_RAD           0.01745329251994329577f
+#define RV_BRIDGE_RAD_S_TO_RPM         9.549296585513720146f
+
+volatile RV_MOTOR_BRIDGE_STATUS_T g_rv_motor_bridge_status;
+
+static uint32_t s_last_command_count;
+static uint32_t s_last_stop_count;
+static uint32_t s_last_zero_count;
+static uint8_t s_can_control_active;
+static uint8_t s_ethercat_operation_enabled;
+static int32_t s_position_zero_q19;
+
+static float RV_Bridge_AbsFloat(float value)
+{
+    return (value >= 0.0f) ? value : -value;
+}
+
+static float RV_Bridge_LimitFloat(float value, float min_value, float max_value)
+{
+    if (value < min_value)
+    {
+        return min_value;
+    }
+    if (value > max_value)
+    {
+        return max_value;
+    }
+    return value;
+}
+
+static int32_t RV_Bridge_FloatToI32(float value)
+{
+    if (value != value)
+    {
+        /* Reject NaN received through protocol float fields. */
+        return 0;
+    }
+    if (value >= 2147483520.0f)
+    {
+        return 2147483647;
+    }
+    if (value <= -2147483520.0f)
+    {
+        return (-2147483647 - 1);
+    }
+
+    return (value >= 0.0f) ? (int32_t)(value + 0.5f) : (int32_t)(value - 0.5f);
+}
+
+static int32_t RV_Bridge_PositionDegToQ19(float position_deg)
+{
+    float position_q19 = position_deg *
+                         (RV_BRIDGE_POSITION_COUNTS_PER_REV / 360.0f) *
+                         RV_BRIDGE_POSITION_DIRECTION;
+    int64_t target_q19 = (int64_t)RV_Bridge_FloatToI32(position_q19) +
+                         (int64_t)s_position_zero_q19;
+
+    if (target_q19 > 2147483647LL)
+    {
+        return 2147483647;
+    }
+    if (target_q19 < (-2147483647LL - 1LL))
+    {
+        return (-2147483647 - 1);
+    }
+    return (int32_t)target_q19;
+}
+
+static float RV_Bridge_PositionQ19ToDeg(int32_t position_q19)
+{
+    int64_t relative_position = (int64_t)position_q19 -
+                                (int64_t)s_position_zero_q19;
+
+    return ((float)relative_position * 360.0f /
+            RV_BRIDGE_POSITION_COUNTS_PER_REV) * RV_BRIDGE_POSITION_DIRECTION;
+}
+
+static float RV_Bridge_GetProjectMaxCurrentA(void)
+{
+    return (ui_M0_f32CloseLoopIpeakMaxA > 0.0f) ?
+           ui_M0_f32CloseLoopIpeakMaxA : 0.0f;
+}
+
+static int32_t RV_Bridge_CurrentAToQ8(float current_a)
+{
+    float max_current_a = RV_Bridge_GetProjectMaxCurrentA();
+
+    current_a *= RV_BRIDGE_CURRENT_DIRECTION;
+    if (max_current_a > 0.0f)
+    {
+        current_a = RV_Bridge_LimitFloat(current_a,
+                                         -max_current_a,
+                                         max_current_a);
+    }
+
+    return RV_Bridge_FloatToI32(current_a * RV_BRIDGE_Q8_SCALE);
+}
+
+static int32_t RV_Bridge_SpeedRpmToProject(float speed_rpm)
+{
+    float max_speed_rpm = (float)ui_M0_i32SpdRpmMax / RV_BRIDGE_Q8_SCALE;
+
+    speed_rpm *= RV_BRIDGE_SPEED_DIRECTION;
+    if (max_speed_rpm > 0.0f)
+    {
+        speed_rpm = RV_Bridge_LimitFloat(speed_rpm,
+                                         -max_speed_rpm,
+                                         max_speed_rpm);
+    }
+
+    return RV_Bridge_FloatToI32(speed_rpm);
+}
+
+static uint32_t RV_Bridge_SpeedLimitRpmToProject(float speed_rpm)
+{
+    float max_speed_rpm = (float)ui_M0_i32SpdRpmMax / RV_BRIDGE_Q8_SCALE;
+
+    speed_rpm = RV_Bridge_AbsFloat(speed_rpm);
+    if (max_speed_rpm > 0.0f)
+    {
+        speed_rpm = RV_Bridge_LimitFloat(speed_rpm, 0.0f, max_speed_rpm);
+    }
+
+    return (uint32_t)RV_Bridge_FloatToI32(speed_rpm);
+}
+
+static float RV_Bridge_GetFeedbackSpeedRpm(void)
+{
+    float divisor = RV_BRIDGE_SPEED_FEEDBACK_DIVISOR;
+
+    if (divisor <= 0.0f)
+    {
+        divisor = 1.0f;
+    }
+
+    return (float)Motor0_stcRunPar.i32SpdRpmLpf *
+           RV_BRIDGE_SPEED_DIRECTION / divisor;
+}
+
+static uint8_t RV_Bridge_MapError(uint32_t error_type)
+{
+    uint8_t bit_index = 0u;
+
+    if (error_type == 0u)
+    {
+        return 0u;
+    }
+
+    /* Generic and deterministic mapping: motor error bit N -> protocol N+1. */
+    while (((error_type & 1u) == 0u) && (bit_index < 30u))
+    {
+        error_type >>= 1;
+        bit_index++;
+    }
+
+    return (uint8_t)(bit_index + 1u);
+}
+
+static void RV_Bridge_ReadProtocolSnapshot(RV_MOTOR_COMMAND_T *command,
+                                           uint32_t *command_count,
+                                           uint32_t *stop_count,
+                                           uint32_t *zero_count)
+{
+    uint32_t primask = __get_PRIMASK();
+
+    __disable_irq();
+    *command = g_rv_motor.command;
+    *command_count = g_rv_motor.command_count;
+    *stop_count = g_rv_motor.stop_count;
+    *zero_count = g_rv_motor.zero_count;
+    if (primask == 0u)
+    {
+        __enable_irq();
+    }
+}
+
+static uint8_t RV_Bridge_ApplyCurrentTorque(const RV_MOTOR_COMMAND_T *command)
+{
+    float current_a;
+
+    if (command->sub_mode == RV_BRAKE_CURRENT)
+    {
+        current_a = command->target_current_a;
+    }
+    else if (command->sub_mode == RV_BRAKE_TORQUE)
+    {
+        if (RV_BRIDGE_TORQUE_NM_PER_AMP <= 0.0f)
+        {
+            return 0u;
+        }
+        current_a = command->target_torque_nm / RV_BRIDGE_TORQUE_NM_PER_AMP;
+    }
+    else
+    {
+        /* Variable damping/dynamic/regenerative braking are not implemented. */
+        return 0u;
+    }
+
+    Motor_SetCstTarget(RV_Bridge_CurrentAToQ8(current_a));
+    return 1u;
+}
+
+static uint8_t RV_Bridge_ApplyMit(const RV_MOTOR_COMMAND_T *command)
+{
+    float actual_position_rad;
+    float actual_speed_rad_s;
+    float torque_nm;
+    float current_a;
+
+    if (RV_BRIDGE_TORQUE_NM_PER_AMP <= 0.0f)
+    {
+        return 0u;
+    }
+
+    actual_position_rad = RV_Bridge_PositionQ19ToDeg(
+                              Motor0_stcAngleSensor.i32MechAngleValue) *
+                          RV_BRIDGE_DEG_TO_RAD;
+    actual_speed_rad_s = RV_Bridge_GetFeedbackSpeedRpm() /
+                         RV_BRIDGE_RAD_S_TO_RPM;
+
+    torque_nm = command->kp * (command->target_position_rad - actual_position_rad) +
+                command->kd * (command->target_speed_rad_s - actual_speed_rad_s) +
+                command->target_torque_nm;
+    current_a = torque_nm / RV_BRIDGE_TORQUE_NM_PER_AMP;
+
+    Motor_SetCstTarget(RV_Bridge_CurrentAToQ8(current_a));
+    return 1u;
+}
+
+static uint8_t RV_Bridge_ApplyCommand(const RV_MOTOR_COMMAND_T *command)
+{
+    uint32_t acceleration = g_rv_motor.parameter.acceleration;
+    uint32_t target_speed_rpm;
+
+    switch (command->mode)
+    {
+        case RV_CTRL_MIT:
+            return RV_Bridge_ApplyMit(command);
+
+        case RV_CTRL_POSITION:
+            target_speed_rpm = RV_Bridge_SpeedLimitRpmToProject(
+                                   command->target_speed_rpm);
+            Motor_SetPpTarget1(RV_Bridge_PositionDegToQ19(
+                                   command->target_position_deg),
+                               target_speed_rpm,
+                               acceleration,
+                               acceleration);
+            return 1u;
+
+        case RV_CTRL_SPEED:
+            Motor_SetPvTarget(RV_Bridge_SpeedRpmToProject(
+                                  command->target_speed_rpm),
+                              (int32_t)acceleration,
+                              (int32_t)acceleration);
+            return 1u;
+
+        case RV_CTRL_CURRENT_TORQUE:
+            return RV_Bridge_ApplyCurrentTorque(command);
+
+        case RV_CTRL_STOP:
+            Motor_CommandStop();
+            return 1u;
+
+        default:
+            return 0u;
+    }
+}
+
+void RV_MotorBridge_Init(void)
+{
+    s_last_command_count = g_rv_motor.command_count;
+    s_last_stop_count = g_rv_motor.stop_count;
+    s_last_zero_count = g_rv_motor.zero_count;
+    s_can_control_active = 0u;
+    s_ethercat_operation_enabled = 0u;
+    s_position_zero_q19 = 0;
+
+    g_rv_motor_bridge_status.can_control_active = 0u;
+    g_rv_motor_bridge_status.ethercat_operation_enabled = 0u;
+    g_rv_motor_bridge_status.last_control_mode = (uint8_t)RV_CTRL_STOP;
+    g_rv_motor_bridge_status.last_control_sub_mode = 0u;
+    g_rv_motor_bridge_status.applied_command_count = 0u;
+    g_rv_motor_bridge_status.applied_stop_count = 0u;
+    g_rv_motor_bridge_status.applied_zero_count = 0u;
+    g_rv_motor_bridge_status.rejected_by_ethercat_count = 0u;
+    g_rv_motor_bridge_status.rejected_not_ready_count = 0u;
+    g_rv_motor_bridge_status.unsupported_command_count = 0u;
+    g_rv_motor_bridge_status.position_zero_q19 = 0;
+}
+
+void RV_MotorBridge_UpdateFeedback(void)
+{
+    RV_MOTOR_FEEDBACK_T feedback;
+    uint32_t primask;
+    float current_a;
+
+    feedback.position_deg = RV_Bridge_PositionQ19ToDeg(
+                                Motor0_stcAngleSensor.i32MechAngleValue);
+    feedback.position_rad = feedback.position_deg * RV_BRIDGE_DEG_TO_RAD;
+    feedback.speed_rpm = RV_Bridge_GetFeedbackSpeedRpm();
+    feedback.speed_rad_s = feedback.speed_rpm / RV_BRIDGE_RAD_S_TO_RPM;
+
+    /* Signed filtered Iq is used; IsUse is RMS magnitude and loses direction. */
+    current_a = (float)CV0_stcLimit.i32Q8_Iqf /
+                RV_BRIDGE_Q8_SCALE * RV_BRIDGE_CURRENT_DIRECTION;
+    feedback.current_a = current_a;
+    feedback.torque_nm = current_a * RV_BRIDGE_TORQUE_NM_PER_AMP;
+    feedback.power_w = (float)Motor0_stcPowerPar.i32PowerLpf;
+    feedback.temperature_c = (float)Motor0_stcProtectIpmTemp.i16Temperature;
+    feedback.error_code = RV_Bridge_MapError(Motor0_stcRunPar.u32ErrorType);
+
+    /* CAN responses can read this object in an interrupt: publish atomically. */
+    primask = __get_PRIMASK();
+    __disable_irq();
+    g_rv_motor.feedback = feedback;
+    if (primask == 0u)
+    {
+        __enable_irq();
+    }
+}
+
+void RV_MotorBridge_1msTask(void)
+{
+    RV_MOTOR_COMMAND_T command;
+    uint32_t command_count;
+    uint32_t stop_count;
+    uint32_t zero_count;
+    uint8_t new_command;
+
+    RV_Bridge_ReadProtocolSnapshot(&command,
+                                   &command_count,
+                                   &stop_count,
+                                   &zero_count);
+
+    if (zero_count != s_last_zero_count)
+    {
+        s_last_zero_count = zero_count;
+        if (s_can_control_active != 0u)
+        {
+            s_can_control_active = 0u;
+            Motor_CommandStop();
+        }
+        s_position_zero_q19 = Motor0_stcAngleSensor.i32MechAngleValue;
+        g_rv_motor_bridge_status.applied_zero_count++;
+        g_rv_motor_bridge_status.position_zero_q19 = s_position_zero_q19;
+    }
+
+    if (stop_count != s_last_stop_count)
+    {
+        uint8_t can_was_active = s_can_control_active;
+
+        s_last_stop_count = stop_count;
+        s_can_control_active = 0u;
+        /* A rejected CAN command must never stop an EtherCAT-owned motor. */
+        if (can_was_active != 0u)
+        {
+            Motor_CommandStop();
+            g_rv_motor_bridge_status.applied_stop_count++;
+        }
+    }
+
+    new_command = (command_count != s_last_command_count) ? 1u : 0u;
+    if (new_command != 0u)
+    {
+        s_last_command_count = command_count;
+        if (s_ethercat_operation_enabled != 0u)
+        {
+            s_can_control_active = 0u;
+            g_rv_motor_bridge_status.rejected_by_ethercat_count++;
+        }
+        else if ((Set_RunMode != RUN_MODE) ||
+                 (Motor0_stcRunPar.u32ErrorType != 0u))
+        {
+            /* Do not interrupt zero alignment, stopping, or fault handling. */
+            s_can_control_active = 0u;
+            g_rv_motor_bridge_status.rejected_not_ready_count++;
+        }
+        else
+        {
+            s_can_control_active = 1u;
+        }
+    }
+
+    if ((s_can_control_active != 0u) &&
+        ((Set_RunMode != RUN_MODE) ||
+         (Motor0_stcRunPar.u32ErrorType != 0u)))
+    {
+        s_can_control_active = 0u;
+        Motor_CommandStop();
+        g_rv_motor_bridge_status.rejected_not_ready_count++;
+    }
+
+    if (s_can_control_active != 0u)
+    {
+        if (RV_Bridge_ApplyCommand(&command) == 0u)
+        {
+            s_can_control_active = 0u;
+            Motor_CommandStop();
+            g_rv_motor_bridge_status.unsupported_command_count++;
+        }
+        else
+        {
+            g_rv_motor_bridge_status.applied_command_count = command_count;
+            g_rv_motor_bridge_status.last_control_mode = (uint8_t)command.mode;
+            g_rv_motor_bridge_status.last_control_sub_mode = command.sub_mode;
+        }
+    }
+
+    g_rv_motor_bridge_status.can_control_active = s_can_control_active;
+    RV_MotorBridge_UpdateFeedback();
+}
+
+uint8_t RV_MotorBridge_EthercatControlAllowed(uint8_t operation_enabled)
+{
+    s_ethercat_operation_enabled = (operation_enabled != 0u) ? 1u : 0u;
+    g_rv_motor_bridge_status.ethercat_operation_enabled =
+        s_ethercat_operation_enabled;
+
+    if (s_ethercat_operation_enabled != 0u)
+    {
+        if (s_can_control_active != 0u)
+        {
+            s_can_control_active = 0u;
+            g_rv_motor_bridge_status.can_control_active = 0u;
+            Motor_CommandStop();
+        }
+        return 1u;
+    }
+
+    return (s_can_control_active != 0u) ? 0u : 1u;
+}
+
+uint8_t RV_MotorBridge_CanControlActive(void)
+{
+    return s_can_control_active;
+}

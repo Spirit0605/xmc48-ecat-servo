@@ -1,6 +1,7 @@
 #include "h02_app\motor_Ecat2Ctrl.h"
 #include "SSC\Src\cia402appl.h"
 #include "SSC\Src\union402appl.h"
+#include "h03_user\rv_motor_bridge.h"
 
 /////////////////////////////////////////////////////////////////////////////////////////
 /**YQY.030035——260403
@@ -9,6 +10,13 @@
 *////////////////////////////////////////////////////////////////////////////////////////
 void CiA402_RealMotionControl(TCiA402Axis *axis)
 {
+
+    if (RV_MotorBridge_EthercatControlAllowed(
+            (axis->i16State == STATE_OPERATION_ENABLED) ? 1u : 0u) == 0u)
+    {
+        /* CAN currently owns Set_CtrlMode/Set_Spd/Set_Iq/Set_MechPos. */
+        return;
+    }
 
     
     if (axis->Objects.objModesOfOperationDisplay != axis->Objects.objModesOfOperation)

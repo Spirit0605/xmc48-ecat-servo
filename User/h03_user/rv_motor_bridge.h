@@ -1,0 +1,76 @@
+#ifndef RV_MOTOR_BRIDGE_H
+#define RV_MOTOR_BRIDGE_H
+
+#include <stdint.h>
+
+/*
+ * Protocol-to-motor conversion parameters.
+ * Keep protocol parsing out of this file: when the protocol changes, only
+ * these conversions and the command mapping below should need adjustment.
+ */
+#ifndef RV_BRIDGE_POSITION_COUNTS_PER_REV
+#define RV_BRIDGE_POSITION_COUNTS_PER_REV   524288.0f
+#endif
+
+#ifndef RV_BRIDGE_POSITION_DIRECTION
+#define RV_BRIDGE_POSITION_DIRECTION        1.0f
+#endif
+
+#ifndef RV_BRIDGE_SPEED_DIRECTION
+#define RV_BRIDGE_SPEED_DIRECTION           1.0f
+#endif
+
+#ifndef RV_BRIDGE_CURRENT_DIRECTION
+#define RV_BRIDGE_CURRENT_DIRECTION         1.0f
+#endif
+
+/* Set to 49.0f only if the protocol uses reducer-output speed. */
+#ifndef RV_BRIDGE_SPEED_FEEDBACK_DIVISOR
+#define RV_BRIDGE_SPEED_FEEDBACK_DIVISOR    1.0f
+#endif
+
+/* Current project approximation: reducer-output torque per motor Iq ampere. */
+#ifndef RV_BRIDGE_TORQUE_NM_PER_AMP
+#define RV_BRIDGE_TORQUE_NM_PER_AMP         5.0f
+#endif
+
+typedef struct
+{
+    uint8_t can_control_active;
+    uint8_t ethercat_operation_enabled;
+    uint8_t last_control_mode;
+    uint8_t last_control_sub_mode;
+    uint32_t applied_command_count;
+    uint32_t applied_stop_count;
+    uint32_t applied_zero_count;
+    uint32_t rejected_by_ethercat_count;
+    uint32_t rejected_not_ready_count;
+    uint32_t unsupported_command_count;
+    int32_t position_zero_q19;
+} RV_MOTOR_BRIDGE_STATUS_T;
+
+extern volatile RV_MOTOR_BRIDGE_STATUS_T g_rv_motor_bridge_status;
+
+void RV_MotorBridge_Init(void);
+
+/*
+ * Run from a low-priority deterministic 1 ms task, never from the CAN ISR.
+ * It consumes the protocol command, drives the existing motor API and then
+ * publishes a coherent feedback snapshot for CAN responses.
+ */
+void RV_MotorBridge_1msTask(void);
+
+/* Refresh feedback without applying a new command (diagnostics/test helper). */
+void RV_MotorBridge_UpdateFeedback(void);
+
+/*
+ * Called by the CiA402 control path every control cycle.
+ * Return 0 while CAN owns the motor so CiA402 does not overwrite Set_*.
+ * EtherCAT Operation Enabled always preempts CAN and returns 1.
+ */
+uint8_t RV_MotorBridge_EthercatControlAllowed(uint8_t operation_enabled);
+
+/* Read-only helper for EtherCAT paths that would otherwise issue a stop. */
+uint8_t RV_MotorBridge_CanControlActive(void);
+
+#endif

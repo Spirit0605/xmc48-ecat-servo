@@ -172,7 +172,7 @@ void Motor0_SetCtrlMode()
       Motor0_stcStartup.u8IpdDoingFlag = 0; //开电流环
       Motor0_stcRunPar.u8CloseLoopFlag = 1; //电角度取自传感器
       Motor0_stcRunPar.u8SpeedPiEn = 1;     //开速度环
-      Motor0_stcRunPar.u8ChangeSpeedEn = 0; //速度斜坡
+      /* PV/CSV entry functions decide whether the speed ramp is enabled. */
       Motor0_stcAngleSensor.i32PosCtrlEn = 0;//位置环禁止
 
       Motor0_stcRunPar.i32CmdSpdRpm = Set_Spd << 8; // Q0→Q8 rpm
@@ -757,6 +757,7 @@ void Motor_SetCspTarget(int32_t TargetPosition)
 void Motor_SetCsvTarget(int32_t TargetVelocity)
 {
    Set_CtrlMode = FOC_SPEED;
+  Motor0_stcRunPar.u8ChangeSpeedEn = 0;
   Set_Spd = TargetVelocity;
 }
 void Motor_SetCstTarget(int32_t TargetTorque)

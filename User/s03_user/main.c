@@ -81,6 +81,7 @@ volatile uint8_t classb_error; // for debug watch
 /* Local variable definitions ('static')                                      */
 /******************************************************************************/
 static uint8_t Systick1msFlag = 0; // systick 1ms timer cycle flag
+static uint8_t RvCan1msMainFlag = 0; // run CAN/motor bridge outside SysTick ISR
 static uint8_t Systick100msCnt = 0; // systick 100ms timer cycle flag
 static uint8_t WDT_TimerFlag = 0; // watch dog timer cycle flag
 
@@ -105,7 +106,6 @@ void SysTickTimer_Handler(void *args) //systick timer interrupt
 {
 	Systick1msFlag = 1;  // generate 1ms timer flag
 	Timer_Trigger();     // call timer 1ms and 5ms trigger function
-	RV_CAN_XMC_1msTask();
 }
 
 /**
@@ -269,6 +269,7 @@ void CAN_node_IRQHandler(void)
 	if(Systick1msFlag == 1) 
 	{
 		Systick1msFlag = 0;
+		RvCan1msMainFlag = 1;
 		
 		/* class B clcok 1ms counter */
 		#if defined (__ICCARM__)
@@ -299,6 +300,11 @@ void CAN_node_IRQHandler(void)
 
 	/* 1ms systick timer event for low priority foc function */
 	Timer0_Event();
+	if(RvCan1msMainFlag != 0u)
+	{
+		RvCan1msMainFlag = 0u;
+		RV_CAN_XMC_1msTask();
+	}
 	
 	/* user set speed command variable: Motor0_stcRunPar.i32CmdSpdRpm */
   

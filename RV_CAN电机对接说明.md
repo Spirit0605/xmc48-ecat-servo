@@ -1,0 +1,182 @@
+# RV CAN 协议与现有电机工程对接说明
+
+## 1. 文档目的
+
+本文描述 `rv_can_slave` 与当前 XMC4800 FOC/CiA402 电机工程之间的第一版适配关系。
+
+设计原则是把三层职责分开：
+
+1. `rv_can_slave.c`：只负责 CAN 协议帧的解析、组帧和协议对象维护。
+2. `rv_motor_bridge.c`：负责协议语义、单位、方向、减速比与工程控制接口之间的转换。
+3. 原电机工程：继续通过 `Motor_SetPpTarget1`、`Motor_SetPvTarget`、`Motor_SetCstTarget` 和 `Motor_CommandStop` 控制 FOC。
+
+协议后续变化时，应优先修改协议层和桥接层，不应在 FOC 中断、电流环、速度环中直接解析 CAN 字段。
+
+## 2. 当前数据流
+
+### 2.1 控制方向
+
+```text
+CAN RX 中断
+  -> RV_CAN_Slave_Process() 解析报文
+  -> g_rv_motor.command 保存协议命令
+  -> 主循环低优先级 1 ms 任务
+  -> RV_MotorBridge_1msTask() 做单位/语义转换
+  -> Motor_SetPpTarget1 / Motor_SetPvTarget / Motor_SetCstTarget
+  -> Set_MechPos / Set_Spd / Set_Iq
+  -> PWM/FOC 中断执行实际闭环
+```
+
+### 2.2 反馈方向
+
+```text
+编码器、速度估算、Iq、功率、温度、保护状态
+  -> RV_MotorBridge_UpdateFeedback()
+  -> g_rv_motor.feedback 原子发布反馈快照
+  -> rv_can_slave.c 按当前协议格式组帧
+  -> CAN TX
+```
+
+响应模式在 CAN 中断中使用最近一次 1 ms 反馈快照，最大约滞后一个 1 ms 周期。自动反馈在桥接层刷新之后重新组帧。
+
+## 3. 控制字段映射
+
+| RV 模式 | 当前实际控制 | 当前换算/说明 |
+|---|---|---|
+| `RV_CTRL_POSITION` | `Motor_SetPpTarget1` | 位置 `deg -> Q19`；报文速度作为轮廓速度；`acceleration` 同时作为加/减速度 |
+| `RV_CTRL_SPEED` | `Motor_SetPvTarget` | rpm 取整并按工程最大速度限幅；`acceleration` 同时作为加/减速度 |
+| 电流子模式 | `Motor_SetCstTarget` | `A -> Q8`，即 `Iq = A * 256`，并按工程峰值电流限幅 |
+| 转矩子模式 | `Motor_SetCstTarget` | `Iq = torque / torque_constant * 256` |
+| `RV_CTRL_MIT` | 1 ms MIT 外环 + CST | `torque = kp*(pd-p)+kd*(vd-v)+torque_ff`，再转换为 Iq |
+| 心跳停止 | `Motor_CommandStop` | 500 ms 无有效控制命令后执行真实电机停机并释放 CAN 控制权 |
+
+当前位置换算：
+
+```text
+target_q19 = target_deg * 524288 / 360 * position_direction + zero_offset_q19
+```
+
+注意：`angle_sensor.h` 中存在“Q22”旧注释，但位置控制、EtherCAT 接口和 `position_set.c` 实际均按一圈 `524288` 的 Q19 使用。本桥接层按实际实现使用 Q19。
+
+速度斜坡使能现在由目标接口决定：`Motor_SetPvTarget()` 启用斜坡，`Motor_SetCsvTarget()` 关闭斜坡，`FOC_SPEED` 通用分支不再每个 PWM 周期覆盖该选择。因此 CAN 速度模式使用的 `acceleration` 能进入原工程的 1 ms 速度斜坡。
+
+## 4. 反馈字段映射
+
+| 协议反馈 | 工程实时变量 | 当前语义 |
+|---|---|---|
+| `position_deg/rad` | `Motor0_stcAngleSensor.i32MechAngleValue` | Q19 多圈机械位置，减去 CAN 零位偏置后换算 |
+| `speed_rpm/rad_s` | `Motor0_stcRunPar.i32SpdRpmLpf` | 滤波机械转速 |
+| `current_a` | `CV0_stcLimit.i32Q8_Iqf` | 有正负方向的滤波 Iq，而不是无符号 RMS 电流 |
+| `torque_nm` | `Iq * RV_BRIDGE_TORQUE_NM_PER_AMP` | 当前为估算值 |
+| `power_w` | `Motor0_stcPowerPar.i32PowerLpf` | 工程滤波功率 |
+| `temperature_c` | `Motor0_stcProtectIpmTemp.i16Temperature` | 当前是板/IPM 温度，不是绕组温度 |
+| `error_code` | `Motor0_stcRunPar.u32ErrorType` | 当前采用“最低有效故障位序号 + 1”的临时映射 |
+
+## 5. 集中配置项
+
+配置位于 `User/h03_user/rv_motor_bridge.h`：
+
+| 宏 | 当前值 | 修改场景 |
+|---|---:|---|
+| `RV_BRIDGE_POSITION_COUNTS_PER_REV` | 524288 | 工程位置格式变化时修改 |
+| `RV_BRIDGE_POSITION_DIRECTION` | 1 | CAN 正方向与编码器正方向相反时改为 -1 |
+| `RV_BRIDGE_SPEED_DIRECTION` | 1 | CAN 正转与工程正转相反时改为 -1 |
+| `RV_BRIDGE_CURRENT_DIRECTION` | 1 | CAN 正电流/正转矩与工程正 Iq 相反时改为 -1 |
+| `RV_BRIDGE_SPEED_FEEDBACK_DIVISOR` | 1 | 协议需要减速器输出速度且当前速度为电机侧时可改为 49 |
+| `RV_BRIDGE_TORQUE_NM_PER_AMP` | 5 | 根据实测转矩常数、减速比和效率重新标定 |
+
+不要仅因为工程里存在减速比 49 就直接修改速度除数。应先确认编码器安装位置、`i32SpdRpmLpf` 表示电机侧还是输出侧，以及协议期望值。
+
+## 6. EtherCAT/CAN 控制权仲裁
+
+CAN 与 CiA402 最终都会写入 `Set_CtrlMode`、`Set_MechPos`、`Set_Spd` 和 `Set_Iq`，因此不能并行控制。
+
+当前规则：
+
+1. EtherCAT 已进入 `STATE_OPERATION_ENABLED` 时，CAN 新运动命令不接管电机。
+2. EtherCAT 未 Operation Enabled、上电零位校准已经完成且电机无故障时，新的 CAN 运动命令取得控制权。
+3. CAN 控制有效期间，`CiA402_RealMotionControl()` 不再覆盖 `Set_*`，CiA402 非使能状态和 EtherCAT 输出丢失路径也不会用自己的停机逻辑覆盖 CAN。
+4. EtherCAT 后续进入 Operation Enabled 时，先停止 CAN 控制，再允许 EtherCAT 控制。
+5. CAN 心跳超时、未支持命令、电机故障或进入停止流程时，执行真实停机并释放 CAN 控制权。
+
+可通过 `g_rv_motor_bridge_status` 在 IAR Watch 中观察仲裁状态和计数。
+
+## 7. 当前明确没有强行映射的字段
+
+以下字段虽然已经被协议层解析，但第一版没有直接写入底层控制器：
+
+### 7.1 位置/速度报文中的电流字段
+
+`target_current_a` 很可能表示位置或速度模式的最大电流，而不是直接电流命令。当前未修改速度 PID/Iq 限幅，避免协议语义未确定时改变现有保护链。
+
+确认协议后，应在桥接层实现一个独立的 `ApplyIqLimit()`，同时受以下工程安全上限约束：
+
+- `ui_M0_f32CloseLoopIpeakMaxA`
+- `CV0_stcLimit.i32Q8_IqMax`
+- 温度降额系数
+- 软件和硬件过流保护
+
+### 7.2 `linkage_kp`、`speed_ki`、`feedback_kp/kd`
+
+这些厂家协议参数与当前速度 PID、位置 PID、观测器参数的量纲和定标关系尚未确认，目前只保存在 `g_rv_motor.parameter`，不写入实际 PID。
+
+后续确认时必须说明：
+
+- 对应哪个控制环；
+- 参数是浮点、Q12、Q15 还是厂家内部标度；
+- 是否允许运行中修改；
+- 修改时是否需要清积分器；
+- 是否需要掉电保存。
+
+### 7.3 制动子模式 2～4
+
+可变阻尼、动态制动和再生制动在当前电机工程中没有一一对应的安全接口。收到这些子模式时桥接层执行停机并记录 `unsupported_command_count`，不会把它们误当成普通电流指令。
+
+## 8. 零位、ID 和参数保存
+
+- “设置零位”当前实现为 RAM 坐标偏置：记录当时 `i32MechAngleValue`，不直接篡改编码器反馈。
+- 设置零位会先停止并释放正在进行的 CAN 控制，防止旧的相对目标在新坐标系下引起跳动；设置后需要重新发送运动命令。
+- CAN 目标位置和反馈位置使用同一个零位坐标系。
+- 重新上电后零位恢复为 0，尚未写 Flash。
+- 电机 ID、通信模式和配置参数目前也只在 RAM 中修改，`parameter_dirty` 仅表示存在待保存数据。
+- Flash 保存应放在主循环低优先级后台任务中，禁止在 CAN 中断里擦写 Flash。
+
+## 9. 协议层当前限制
+
+1. 自动反馈位置帧仍按协议实现限制在 `-180～180 deg`；多圈位置超过范围后会饱和。若协议要求单圈，应改为 wrap；若要求多圈，应修改自动反馈帧格式。
+2. MIT 反馈和控制范围仍使用 `rv_can_slave.h` 中的厂家协议范围。
+3. 浮点位置/速度报文可能携带 NaN/Inf。桥接层对 NaN 最终转换为零并对数值做工程限幅，但协议层后续最好直接拒绝非有限数。
+4. 响应 ACK 表示“协议已经接收”，不等价于“电机已经执行”。后续协议若增加状态位，应区分接收、排队、执行、拒绝和故障。
+
+## 10. 推荐联调顺序
+
+### 阶段 A：不上功率
+
+1. 确认 `g_rv_can_status.rx_count/tx_count` 正常增长。
+2. 发送查询报文，检查位置、速度、温度、故障反馈。
+3. 手动转动轴，确认位置和速度方向。
+4. 检查设置零位后反馈接近 0，重新上电后恢复未保存状态。
+5. EtherCAT Operation Enabled 时发送 CAN 命令，确认 `rejected_by_ethercat_count` 增长且电机不动作。
+
+### 阶段 B：低电流、脱载
+
+1. 先测试电流模式，限流建议不超过 0.5 A。
+2. 测试正负电流方向和反馈符号。
+3. 测试低速 PV，例如正负 30 rpm。
+4. 停止发送控制报文，确认约 500 ms 后实际 PWM/运行状态进入停止流程。
+
+### 阶段 C：位置和 MIT
+
+1. 位置速度限制从低值开始，确认目标 Q19 和实际位置方向一致。
+2. MIT 首次测试应令 `kp=0`、`kd=0`、小 `torque_ff`。
+3. 先增加阻尼 `kd`，确认速度反馈方向正确后再逐步增加 `kp`。
+4. 在外部急停和硬件限流有效的情况下完成带载标定。
+
+## 11. 协议修改时的代码边界
+
+- CAN ID、DLC、bit 编排、大小端、ACK：修改 `rv_can_slave.c/.h`。
+- 单位、方向、减速比、控制模式对应关系：修改 `rv_motor_bridge.c/.h`。
+- CAN 外设和消息对象：修改 `rv_can_xmc.c/.h`。
+- FOC/PID/保护本身：仅在确认控制需求确实变化时修改原电机工程。
+
+这样可以避免协议版本迭代反复影响已经验证过的电机控制内核。
