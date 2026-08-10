@@ -64,6 +64,8 @@ V4.30 : create file (state machine; handling state transition options; input fee
 
 #include "h02_app\motor_Ecat2Ctrl.h"
 
+extern uint8_t g_u8FaultRecoveryCnt; // protect.c, FaultReset清零
+
 /*--------------------------------------------------------------------------------------
 ------
 ------    local types and defines
@@ -617,9 +619,12 @@ void CiA402_StateMachine(void)
                 /* QXZ.030079: Fault Reset 时同步清除底层电机故障标志和DC保护状态，
                    否则 CiA402_RealMotionFeedBack 会在下一周期重新触发 FAULT */
                 Motor0_stcRunPar.u32ErrorType = ERROR_NONE;
+                Motor0_stcRunPar.u8StopFlag = 0;
                 Motor0_stcProtectDc.cDCError = FALSE;
                 Motor0_stcProtectDc.cDCOver = FALSE;
                 Motor0_stcProtectDc.cDCUnder = FALSE;
+                Motor0_stcProtectDc.u8DcLatched = 0;
+                g_u8FaultRecoveryCnt = 0;
                 pCiA402Axis->i16State = STATE_SWITCH_ON_DISABLED;// Transition 15
             }
             /* QXZ.030079: 底层故障已自恢复(如DC过/欠压)时，自动退出 FAULT 并回到 Operation Enabled */

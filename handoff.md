@@ -1,10 +1,10 @@
 # 工程交接文档
 
 > 项目：`ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3`
-> 日期：2026-08-07
+> 日期：2026-08-10
 > 作者：QXZ.030079
 > 分支：**master** (基于 `定位精度以及各种修改` → 7.23J 起)
-> 当前版本：**8.07A**
+> 当前版本：**8.10A**
 
 ---
 
@@ -1265,3 +1265,84 @@ if (OverCnt >= 3 || UnderCnt >= 3) → u8DcLatched = 1
 1. **函数内 `extern` 不可靠**：IAR 编译器对函数体内 `extern` 的链接行为不确定，应统一放文件头或 `.h`。
 2. **锁存分支也需计入全局计数**：否则纯 DC 故障永远凑不够 5 次，0xFF03 形同虚设。
 3. **保护判据需互斥**：缺相和堵转的数学特征可能重叠，低速高电流时堵转优先，高速低电流时缺相优先。
+
+---
+
+## 29. 速度环振荡调优（8.10A 部分解决，遗留问题）
+
+### 29.1 已完成的修复
+
+| # | 文件 | 修改 | 效果 |
+|---|------|------|------|
+| 1 | `pid.c` | `Pid_Inc` 条件积分抗饱和 | 输出饱和且同向时冻结 I 累加，仅留 P 拉回 |
+| 2 | `motor_ctrl.c` | E1 预设仅 ramp 期间生效（CmdSpdHz≠TargetSpeedWmHz） | 稳态不误触发，瞬态保留 P 尖峰抑制 |
+| 3 | `motor_ctrl.c` | Vq→IqRef 硬钳位改为线性斜坡（85%~100% Vq） | 消除 Vq 饱和时的极限环振荡 |
+| 4 | `limitation.c` | IqReg OutMax 从 VqMax×1.2 改为 VqMax | 电流环 PI 限幅与外部 VqRef 钳位对齐，抗积分饱和生效 |
+| 5 | `motor_ctrl.c` | Vq 饱和 IqRef 限幅去掉 >3000rpm 条件 | 中高速（2000~3000rpm）也受 Vq 限幅保护 |
+
+### 29.2 当前问题：3000rpm 空载速度环输出周期性纹波
+
+**症状**：
+- 1500rpm：波形良好
+- 3000rpm 空载：TwinCAT ActualVelocity ±5.5rpm，速度环输出（IqRef）呈 10 次/周期三角波
+- Target Velocity 恒定（平的）
+- Kp=0.2（已从 0.8 降低测试）
+
+**已排除的原因**：
+
+| 诊断测试 | 结果 | 结论 |
+|----------|------|------|
+| 速度 LPF 压到 10Hz（ratio=0.2, min=5Hz） | 波形没变化 | 不是速度测量噪声 |
+| PI 执行率降到 2kHz（CycleMs=10） | 波形没变化 | 不是 PI 高频自激 |
+| IqRef 输出加 500Hz LPF | 波形没变化 | 纹波是低频（<500Hz），不是高频毛刺 |
+| Kp 0.8→0.2 | 待确认 | 待看波形是否变化 |
+
+**当前参数状态**（`customer_interface.c` MOTOR_TYPE=2）：
+
+```c
+float ui_M0_f32spdKi         = 0.0002;
+float ui_M0_f32spdKp         = 0.2;     // 从0.8降低测试中
+float ui_M0_f32spdKi_start   = 0.00005;
+float ui_M0_f32spdKp_start   = 0.05;
+float ui_M0_f32SpdHzFiterCutoffFreqRatio = 1.0f;   // 已回退
+float ui_M0_f32SpdHzFiterCutoffFreqMin   = 15.0f;
+float ui_M0_f32SpdHzFiterCutoffFreqMax   = 150.0f;
+uint8_t ui_M0_u8SpdPiCycleMs = 1;        // 已回退
+```
+
+**待查方向**：
+1. 编码器速度计算（`AngleSensor_SpeedCalculate` 在库中，无法直接调试）→ 用 Vofa 探针示波器捕获原始速度 `i32Q8_EstimWmHz` 看是否有 10 次/圈纹波
+2. 电流环 2-Shunt 采样在高调制比下可能丢相 → 尝试 `AdcMultiShuntSampleWindowUs` 从 0→1.5μs
+3. 弱磁未开启 → 3000rpm 时 Vq 已近物理极限，即使空载
+
+### 29.3 condition积分抗饱和详细说明（pid.c）
+
+`Pid_Inc` 原抗饱和只清零分数累加器 `i32QN_Iout`（Q15 分数部分），增量式 PI 积分固化在 `i32_Out` 中无法消除。修复后：
+
+```c
+// 输出已饱和且误差与饱和同向 → 跳过 I 累加，只累加 P（让 P 拉回）
+if (!((pstcPid->i32_OutPre >= pstcPid->i32_OutMax && pstcPid->i32_E0 > 0) ||
+      (pstcPid->i32_OutPre <= pstcPid->i32_OutMin && pstcPid->i32_E0 < 0)))
+{
+    pstcPid->i32QN_Iout += (pstcPid->i32_Pout + pstcPid->i32_Iout);
+}
+else
+{
+    pstcPid->i32QN_Iout += pstcPid->i32_Pout; // 仅累加 P
+}
+```
+
+### 29.4 Vq→IqRef 线性斜坡说明（motor_ctrl.c）
+
+```
+IqRef 上限
+  ↑
+100% ┤                      ● Vq<85%: 不限制
+     ┤                    ●
+ 62% ┤                  ●  ← Vq=92.5%
+ 25% ┤──────────────●  ← Vq=100%
+     └──────┬──────┬────→ Vq/VqMax
+           85%    100%
+```
+
+公式：`ratio = 256 - (Vq-85%)/(15%) × 192`，下限 25%。

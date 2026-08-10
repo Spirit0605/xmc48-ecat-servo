@@ -466,12 +466,16 @@ __RAM_FUNC void Motor0_SpdReg(void)
 			}
 			u8StartupDonePrev = Motor0_stcRunPar.u8StartupCompleteFlag;
 
-			/* 误差突变(正反转/急加减速)时预置E1, 消除P项尖峰 */
+			/* 误差突变时预置E1消除P项尖峰: 仅在加减速ramp期间生效, 稳态不触发 */
 			if (Motor0_stcRunPar.u8StartupCompleteFlag == 1)
 			{
-				int32_t delta = TempSpeedError - Motor0_stcPidQ15_SpdReg.i32_E1;
-				if (delta > Q8(0.5f) || delta < -Q8(0.5f))
-					Motor0_stcPidQ15_SpdReg.i32_E1 = TempSpeedError;
+				/* CmdSpdHz≠TargetSpeedWmHz → 正在ramp加减速 → 需要P尖峰抑制 */
+				if (Motor0_stcRunPar.i32Q8_CmdSpdHz != Motor0_stcRunPar.i32Q8_TargetSpeedWmHz)
+				{
+					int32_t delta = TempSpeedError - Motor0_stcPidQ15_SpdReg.i32_E1;
+					if (delta > Q8(0.5f) || delta < -Q8(0.5f))
+						Motor0_stcPidQ15_SpdReg.i32_E1 = TempSpeedError;
+				}
 			}
 
 			Pid_Inc(TempSpeedError, &Motor0_stcPidQ15_SpdReg, 15);
@@ -482,16 +486,21 @@ __RAM_FUNC void Motor0_SpdReg(void)
 				Motor0_stcIdqRef.i32Q8_Xq = Motor0_stcPidQ15_SpdReg.i32_Out + i32Ff;
 			}
 
-			/* Vq饱和时压速度环IqRef: 仅速度模式, 实际转速已>3000rpm仍追不上 → 电压极限 */
+			/* Vq饱和时线性压低IqRef上限: 仅速度模式, Vq>85%即触发(不限转速) */
+			/* Vq 85%→100% 连续映射: IqRef上限 100%→25%, 无硬切换, 消除极限环 */
 			if (Motor0_stcPosSet.i32PosCtrlEn == 0
 				&& CV0_stcLimit.i32Q8_VqMax > 0
 				&& Motor0_stcRunPar.u8StartupCompleteFlag == 1)
 			{
-				int32_t i32VqTh90 = (CV0_stcLimit.i32Q8_VqMax * Q8(0.90)) >> 8;
-				int32_t i32ActualRpm = Motor0_stcRunPar.i32SpdRpmLpf;
-				if (CV0_stcLimit.i32Q8_Vqf > i32VqTh90 && i32ActualRpm > Q8(3000))
+				int32_t i32VqTh85 = (CV0_stcLimit.i32Q8_VqMax * Q8(0.85)) >> 8;
+				if (CV0_stcLimit.i32Q8_Vqf > i32VqTh85)
 				{
-					int32_t i32IqLimit = CV0_stcLimit.i32Q8_IqMax >> 2; // 25% IqMax
+					int32_t i32Excess  = CV0_stcLimit.i32Q8_Vqf - i32VqTh85;
+					int32_t i32Range  = CV0_stcLimit.i32Q8_VqMax - i32VqTh85; // VqMax*0.15
+					/* ratio: 256(100%)@85%Vq → 64(25%)@100%Vq, 线性递减 */
+					int32_t i32RatioQ8 = Q8(1) - (i32Excess * Q8(0.75)) / i32Range;
+					if (i32RatioQ8 < Q8(0.25)) i32RatioQ8 = Q8(0.25);
+					int32_t i32IqLimit = (CV0_stcLimit.i32Q8_IqMax * i32RatioQ8) >> 8;
 					if (Motor0_stcIdqRef.i32Q8_Xq > i32IqLimit)
 						Motor0_stcIdqRef.i32Q8_Xq = i32IqLimit;
 					else if (Motor0_stcIdqRef.i32Q8_Xq < -i32IqLimit)
@@ -578,11 +587,13 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 		Motor0_stcSoftTimer.u32Timer0 &= 0x03;
 		if(0 == Motor0_stcSoftTimer.u32Timer0) 
 		{
-		/* 堵转保护: 启动完成+转速低+电流大 → 运行堵转检测 */
+		/* 堵转保护: 启动完成+追不上目标+电流大+转速低 → 真堵转 */
 			if (Motor0_stcRunPar.u8StartupCompleteFlag == 1)
 			{
 				int32_t pos_err = Motor0_stcPosSet.i32PosAngleTargetValue - Motor0_stcAngleSensor.i32MechAngleValue;
+				int32_t spd_err = Motor0_stcRunPar.i32CmdSpdRpm - Motor0_stcRunPar.i32SpdRpmLpf; // Q8
 				if ((Motor0_stcPosSet.i32PosCtrlEn == 0 || abs(pos_err) > (int32_t)(ui_M0_u16LockRotorRpm << 8))
+					&& (spd_err >= Q8(50) || Motor0_stcPosSet.i32PosCtrlEn == 1)
 					&& abs(CV0_stcLimit.i32Q8_Iqf) > Q8(ui_M0_f32LockRotorMinCurrentA))
 				{
 					Protect_LockRotor0(Motor0_stcRunPar.i32SpdRpmLpf, 0, 0, &Motor0_stcProtectLock);

@@ -122,7 +122,7 @@ float ui_M0_f32qKp           = 0.9/8;//0.9/2;//0.3f;    // q PI Kp
 	float ui_M0_f32RatedTorqueNm = 75.0f;  // 额定75Nm, CiA402 CST per-mille基准
 #elif (MOTOR_TYPE == 2)
 	float ui_M0_f32spdKi         = 0.0002;  // spd PI ki (积分减半，减少变速超调)
-	float ui_M0_f32spdKp         = 0.4;    // spd PI Kp (降低振荡)
+	float ui_M0_f32spdKp         = 0.8;    // spd PI Kp (降低振荡)
 	float ui_M0_f32spdKi_start   = 0.00005;   // spd Ki when motor in startup process
 	float ui_M0_f32spdKp_start   = 0.05;   // spd Kp when motor in startup process (同步降低)
 	float ui_M0_f32spdKp_pos     = 0.8;
@@ -241,8 +241,8 @@ uint16_t ui_M0_u16StopInvDirEndDelayTimeMs  = 35;//1000;//35;//2000;  // (ms) Co
 /*******************************************************************************
  * motor estimate speed hz low pass filter parameters set
  ******************************************************************************/
-float ui_M0_f32SpdHzFiterCutoffFreqRatio = 1.0f;   // N * actual motor speed hz
-float ui_M0_f32SpdHzFiterCutoffFreqMin   = 5.0f;    // (hz) 低速5Hz降噪, 随转速自适应升至150Hz
+float ui_M0_f32SpdHzFiterCutoffFreqRatio = 0.5f;   // 1.0→0.5: 加重滤波, 压制电周期纹波(10对极=10次/圈)
+float ui_M0_f32SpdHzFiterCutoffFreqMin   = 15.0f;    // 5→15Hz: 减少LPF相位滞后
 float ui_M0_f32SpdHzFiterCutoffFreqMax   = 150.0f;  // (hz) 高速上限, 适配4400rpm(73Hz)
 
 /*******************************************************************************
