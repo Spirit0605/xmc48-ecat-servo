@@ -28,6 +28,14 @@
 #define RV_QUERY_FEEDBACK_KP       0x08u
 #define RV_QUERY_FEEDBACK_KD       0x09u
 
+#define RV_MONITOR_POSITION_ACTUAL 0x40u
+#define RV_MONITOR_SPEED_ACTUAL    0x41u
+#define RV_MONITOR_DC_BUS_VOLTAGE  0x42u
+#define RV_MONITOR_PHASE_CURRENT   0x43u
+#define RV_MONITOR_TEMPERATURE     0x44u
+#define RV_MONITOR_CIA402_ENABLED  0x45u
+#define RV_MONITOR_ECAT_STATE      0x46u
+
 #define RV_ACK_NONE                0u
 #define RV_ACK_TYPE_1              1u
 #define RV_ACK_TYPE_2              2u
@@ -58,6 +66,14 @@ static void RV_WriteU16BE(uint8_t *data, uint16_t value)
 {
     data[0] = (uint8_t)(value >> 8);
     data[1] = (uint8_t)value;
+}
+
+static void RV_WriteU32BE(uint8_t *data, uint32_t value)
+{
+    data[0] = (uint8_t)(value >> 24);
+    data[1] = (uint8_t)(value >> 16);
+    data[2] = (uint8_t)(value >> 8);
+    data[3] = (uint8_t)value;
 }
 
 static float RV_ReadFloatBE(const uint8_t *data)
@@ -218,6 +234,7 @@ static uint8_t RV_BuildResponseType5(RV_CAN_MSG_T *tx_message, uint8_t query_cod
 {
     uint8_t *data = tx_message->data.can_data_byte;
     uint16_t value_u16 = 0u;
+    uint32_t value_u32 = 0u;
     float value_f32 = 0.0f;
 
     RV_ClearTx(tx_message);
@@ -263,6 +280,34 @@ static uint8_t RV_BuildResponseType5(RV_CAN_MSG_T *tx_message, uint8_t query_cod
             value_u16 = g_rv_motor.parameter.feedback_kd;
             break;
 
+        case RV_MONITOR_POSITION_ACTUAL:
+            value_u32 = (uint32_t)g_rv_motor.feedback.monitor_position_actual_q19;
+            break;
+
+        case RV_MONITOR_SPEED_ACTUAL:
+            value_u32 = (uint32_t)g_rv_motor.feedback.monitor_speed_actual_rpm;
+            break;
+
+        case RV_MONITOR_DC_BUS_VOLTAGE:
+            value_u32 = g_rv_motor.feedback.monitor_dc_bus_voltage_v;
+            break;
+
+        case RV_MONITOR_PHASE_CURRENT:
+            value_u32 = (uint32_t)g_rv_motor.feedback.monitor_phase_current_q8;
+            break;
+
+        case RV_MONITOR_TEMPERATURE:
+            value_u32 = (uint32_t)g_rv_motor.feedback.monitor_mos_temperature_c;
+            break;
+
+        case RV_MONITOR_CIA402_ENABLED:
+            value_u32 = g_rv_motor.feedback.monitor_cia402_enabled;
+            break;
+
+        case RV_MONITOR_ECAT_STATE:
+            value_u16 = g_rv_motor.feedback.monitor_ecat_al_state;
+            break;
+
         default:
             return 0u;
     }
@@ -272,10 +317,16 @@ static uint8_t RV_BuildResponseType5(RV_CAN_MSG_T *tx_message, uint8_t query_cod
         tx_message->can_data_length = 6u;
         RV_WriteFloatBE(&data[2], value_f32);
     }
-    else
+    else if ((query_code <= RV_QUERY_FEEDBACK_KD) ||
+             (query_code == RV_MONITOR_ECAT_STATE))
     {
         tx_message->can_data_length = 4u;
         RV_WriteU16BE(&data[2], value_u16);
+    }
+    else
+    {
+        tx_message->can_data_length = 6u;
+        RV_WriteU32BE(&data[2], value_u32);
     }
 
     return 1u;
@@ -644,11 +695,13 @@ static RV_CAN_RESULT_E RV_ProcessQuery(const RV_CAN_MSG_T *rx_message,
 {
     uint8_t query_code;
 
-    if (rx_message->can_data_length != 2u)
+    if ((rx_message->can_data_length < 2u) ||
+        (rx_message->can_data_length > 8u))
     {
         return RV_CAN_IGNORED;
     }
 
+    /* Byte2..Byte7 are reserved for future query parameters. */
     query_code = rx_message->data.can_data_byte[1];
     if (RV_BuildResponseType5(tx_message, query_code) == 0u)
     {
@@ -881,6 +934,13 @@ void RV_Motor_Init(uint16_t motor_id)
     g_rv_motor.feedback.motor_temperature_c = 0.0f;
     g_rv_motor.feedback.mos_temperature_c = 25.0f;
     g_rv_motor.feedback.error_code = 0u;
+    g_rv_motor.feedback.monitor_position_actual_q19 = 0;
+    g_rv_motor.feedback.monitor_speed_actual_rpm = 0;
+    g_rv_motor.feedback.monitor_dc_bus_voltage_v = 0u;
+    g_rv_motor.feedback.monitor_phase_current_q8 = 0;
+    g_rv_motor.feedback.monitor_mos_temperature_c = 25;
+    g_rv_motor.feedback.monitor_cia402_enabled = 0u;
+    g_rv_motor.feedback.monitor_ecat_al_state = 0u;
 
     g_rv_motor.parameter.acceleration = 2000u;
     g_rv_motor.parameter.linkage_kp = 1200u;

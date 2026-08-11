@@ -139,6 +139,15 @@ typedef struct
     float motor_temperature_c;
     float mos_temperature_c;
     uint8_t error_code;
+
+    /* Query indexes 64..70: project-native monitoring values. */
+    int32_t monitor_position_actual_q19;
+    int32_t monitor_speed_actual_rpm;
+    uint32_t monitor_dc_bus_voltage_v;
+    int32_t monitor_phase_current_q8;
+    int32_t monitor_mos_temperature_c;
+    uint32_t monitor_cia402_enabled;
+    uint16_t monitor_ecat_al_state;
 } RV_MOTOR_FEEDBACK_T;
 
 typedef struct

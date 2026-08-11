@@ -9,6 +9,7 @@
 #include "h02_app\protect.h"
 #include "h03_user\customer_interface.h"
 #include "h03_user\hardware_config.h"
+#include "SSC\Src\ecatslv.h"
 
 #define RV_BRIDGE_Q8_SCALE             256.0f
 #define RV_BRIDGE_DEG_TO_RAD           0.01745329251994329577f
@@ -359,6 +360,19 @@ void RV_MotorBridge_UpdateFeedback(void)
     feedback.mos_temperature_c =
         (float)Motor0_stcProtectIpmTemp.i16Temperature;
     feedback.error_code = RV_Bridge_MapError(Motor0_stcRunPar.u32ErrorType);
+
+    feedback.monitor_position_actual_q19 =
+        Motor0_stcAngleSensor.i32MechAngleValue;
+    feedback.monitor_speed_actual_rpm = Motor0_stcRunPar.i32SpdRpmLpf;
+    feedback.monitor_dc_bus_voltage_v =
+        (Motor0_stcRunPar.i32Q0_Vbus > 0) ?
+        (uint32_t)Motor0_stcRunPar.i32Q0_Vbus : 0u;
+    feedback.monitor_phase_current_q8 = CV0_stcLimit.i32Q8_IsUse;
+    feedback.monitor_mos_temperature_c =
+        (int32_t)Motor0_stcProtectIpmTemp.i16Temperature;
+    feedback.monitor_cia402_enabled =
+        (g_rv_motor_bridge_status.ethercat_operation_enabled != 0u) ? 1u : 0u;
+    feedback.monitor_ecat_al_state = (uint16_t)(nAlStatus & STATE_MASK);
 
     /* CAN responses can read this object in an interrupt: publish atomically. */
     primask = __get_PRIMASK();
