@@ -69,10 +69,9 @@
 #define ADC_CH_BOARD_TEMP    		4 	// P15.4, G2.CH4  
 #define ADC_GRP_BOARD_TEMP   	   VADC2_GROUP_PTR
 #define ADC_GRP_BOARD_TEMP_NUM     VADC2_GROUP_NUM
-/*
-#define ADC_CH_MOTOR_TEMP    		7 	// P15.15, G3.CH7  
+#define ADC_CH_MOTOR_TEMP    		6 	// P15.14, G3.CH6, 电机NTC
 #define ADC_GRP_MOTOR_TEMP   	   VADC3_GROUP_PTR
-#define ADC_GRP_MOTOR_TEMP_NUM     VADC3_GROUP_NUM*/
+#define ADC_GRP_MOTOR_TEMP_NUM     VADC3_GROUP_NUM
 
 #if (SHUNT_M0_NUM == 1)
     #define ADC_M0_CH_IDC        		1 /** P2.7, G1.CH1                    */

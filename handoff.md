@@ -4,7 +4,7 @@
 > 日期：2026-08-10
 > 作者：QXZ.030079
 > 分支：**master** (基于 `定位精度以及各种修改` → 7.23J 起)
-> 当前版本：**8.10C**
+> 当前版本：**8.11A**
 
 ---
 
@@ -1268,6 +1268,59 @@ if (OverCnt >= 3 || UnderCnt >= 3) → u8DcLatched = 1
 
 ---
 
+## 30. 8.10C 修改汇总（2026-08-10）
+
+### 30.1 编码器零位校准未保存到 Flash（Bug 修复）
+
+**问题**：`EleAngle_Zero_Align()` 校准完只更新 RAM 变量 `ui_M0_i32AngleSenOffsetAngleCW`，未调用 `E_EEPROM_XMC4_WriteArray`。掉电后 Flash 读到 0，校准丢失。
+
+**修复**（`motor_SetRunMode.c:317`）：校准成功后立即写 Flash。
+
+```c
+E_EEPROM_XMC4_WriteArray(0x800, (uint8_t*)&ui_M0_i32AngleSenOffsetAngleCW, 4);
+```
+
+### 30.2 Flash 布局
+
+| 地址 | 大小 | 内容 |
+|------|------|------|
+| `0x000~0x7FF` | 2048B | EtherCAT SSC SII 数据 (`ESC_EEPROM_SIZE=0x800`) |
+| `0x800~0x803` | 4B | 编码器零位偏移 (`ui_M0_i32AngleSenOffsetAngleCW`) |
+| `0x804` 起 | 可用 | 预留（回零 Home Offset 等） |
+
+> Flash 是 XMC4800 片内 Flash 模拟 EEPROM（`E_EEPROM_XMC4`），位于 `0x10000~0x24000`，通过逻辑偏移 0x000~0xFFF 寻址。
+
+### 30.3 位置模式堵转/缺相保护修正
+
+| 文件 | 修改 |
+|------|------|
+| `protect.c` | 缺相检测：位置模式 (`i32PosCtrlEn==1`) 直接跳过，堵转兜底 |
+| `motor_ctrl.c` | 堵转检测：位置模式用 180°+速度误差>50rpm+电流>4A，500ms延迟；速度模式保持原逻辑 |
+
+### 30.4 电机功率计算修正
+
+| 版本 | 公式 | 问题 |
+|------|------|------|
+| 旧 | `1.5×(\|IaVa\|+\|IbVb\|)` | `abs`虚高，`>>16`截断小功率 |
+| 新 | `1.5×(Ia×Va+Ib×Vb)`, int64 | 去abs、用VabReal实际电压、全精度 |
+
+### 30.5 PP 虚拟目标 Q 格式修正
+
+`Motor_Pp1CalcVirtualTarget`：`*16` → `*8`，对齐 `Motor0_PosReg` 中 `/Q2(1)=/4` 的缩放。
+
+### 30.6 参数变更
+
+| 参数 | 旧值 | 新值 | 原因 |
+|------|------|------|------|
+| `ui_M0_u8SwOcPwmCycle` | 2 | 3 | 过滤 ADC 毛刺误报过流 |
+| `ui_M0_f32PosKp` (MOTOR_TYPE=2) | 0.4 | 0.8→**0.4** | CSP 阶跃过流, 回退 |
+| `ui_M0_f32PosKi` (MOTOR_TYPE=2) | 0.001 | **0.01** | 10x 加速积分对抗重力矩 |
+| `ui_M0_f32spdKp` (MOTOR_TYPE=2) | 0.8 | 0.2→**已回退 0.8** | 0.2 响应太慢 |
+
+### 30.7 遗留问题
+
+- **速度环 3000rpm 空载输出周期性纹波**（§29.2）：LPF/PI速率/输出滤波均无效，待用探针示波器定位原始速度信号
+
 ## 29. 速度环振荡调优（8.10A 部分解决，遗留问题）
 
 ### 29.1 已完成的修复
@@ -1346,3 +1399,67 @@ IqRef 上限
 ```
 
 公式：`ratio = 256 - (Vq-85%)/(15%) × 192`，下限 25%。
+
+---
+
+## 31. 8.11A 修改汇总（2026-08-11）
+
+### 31.1 电机温度保护新增
+
+| 文件 | 修改 |
+|------|------|
+| `hardware_config.h` | 取消注释 `ADC_CH_MOTOR_TEMP=6` → P15.14, VADC3 G3.CH6 |
+| `chip_init.c` | 取消注释电机温度 ADC 读数 |
+| `protect.h` | 声明 `Motor0_stcProtectMotorTemp` + `Protect_MotorTemperature0` |
+| `protect.c` | 新增 `Motor_NTC_table` + 温度保护函数（开路>4080/短路=0 跳过） |
+| `timer_event.c` | 50ms 定时器调用电机温度保护 |
+| `motor_ctrlInit.c` | 变量声明 + 初始化（默认25°C, 120°C保护/110°C恢复） |
+| `motor_Ecat2Ctrl.c` | `sMotorTemp` 从 0→实际温度 |
+| `customer_interface.c/.h` | 新增 `ui_M0_u8MotorTempProtectEn=0`（默认关）、阈值参数 |
+
+**经验**：
+- 电机温度默认**关闭**（`u8En=0`），NTC 接好 + 标定表后改 1
+- 当前 `Motor_NTC_table` 是占位表（抄 IPM 的），需要根据实际 NTC 分压电路重新标定
+- ADC 读数 7~10 说明 NTC 正常但分压电路不同，需更换 NTC 表
+- 开路（>4080）和短路（0）有过滤保护，不会误报故障
+
+### 31.2 Vq 限幅只限正不限负（减速慢修复）
+
+`motor_ctrl.c` Vq 饱和 IqRef 限幅器：去掉 `else if (Xq < -limit) Xq = -limit`，制动方向不限流。
+
+**原因**：高速减速时 Vq 高（反电动势），限幅把制动 IqRef 也压了→制动转矩不足→减速慢。再生制动不需要电压余量。
+
+### 31.3 ramp 期间清零 I 累加器
+
+`motor_ctrl.c`：E1 预设时同步清 `i32QN_Iout=0`，加速积分从新工作点开始积累。
+
+### 31.4 E_EEPROM_XMC4 Block Size 扩容
+
+| 项目 | 旧值 | 新值 |
+|------|------|------|
+| DAVE `E_EEPROM_XMC4` Data Block Size | 2048 | **4096** |
+| EtherCAT SII | 0x000~0x7FF (占满) | 0x000~0x7FF |
+| 零位偏移 | 0x800 (越界!) | 0x800~0x803 ✅ |
+
+**经验**：
+- 2048 时 ESC_EEPROM_SIZE=0x800 刚好占满，0x800 越界写不进
+- 扩容到 4096 后 0x800~0xFFF 都是空闲区域
+- `E_EEPROM_XMC4_WriteArray` 有断言 `offset+length < DATA_BLOCK_SIZE`，debug 模式下越界会 crash
+
+### 31.5 零位偏移校准写 Flash（Bug 修复）
+
+`motor_SetRunMode.c`：`EleAngle_Zero_Align` 校准成功后调用 `E_EEPROM_XMC4_WriteArray(0x800, ...)` 写 Flash。
+
+**根因**：之前只更新 RAM 变量 `ui_M0_i32AngleSenOffsetAngleCW`，没写 Flash，掉电丢失。
+
+### 31.6 电机功率计算修正
+
+`motor_ctrl.c`：从 `|IaVa_ref|+|IbVb_ref|`（abs 虚高）→ `1.5×(Ia×Va+Ib×Vb)`，用实际 VabReal + 去 abs + int64 全精度。
+
+### 31.7 参数变更
+
+| 参数 | 旧值 | 新值 |
+|------|------|------|
+| `ui_M0_u8MotorTempProtectEn` | 无 | 0（待标定后改1） |
+| `ui_M0_u8MotorTempMax` | 无 | 120°C |
+| `ui_M0_u8MotorTempExtHigh` | 无 | 110°C |

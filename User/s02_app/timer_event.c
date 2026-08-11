@@ -166,7 +166,8 @@ void Timer0_Event(void)
 			}
         }
 		
-		Protect_IpmTemperature0(Adc_i16RsltOfAdc[ADC_GRP_BOARD_TEMP_NUM][ADC_CH_BOARD_TEMP], &Motor0_stcProtectIpmTemp);//温度检测已经保护
+		Protect_IpmTemperature0(Adc_i16RsltOfAdc[ADC_GRP_BOARD_TEMP_NUM][ADC_CH_BOARD_TEMP], &Motor0_stcProtectIpmTemp);
+		Protect_MotorTemperature0(Adc_i16RsltOfAdc[ADC_GRP_MOTOR_TEMP_NUM][ADC_CH_MOTOR_TEMP], &Motor0_stcProtectMotorTemp);
 
 		DemoRun();
 

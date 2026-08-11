@@ -80,7 +80,8 @@ stc_ProtectDcVoltage_t Motor0_stcProtectDc;      // dc voltage protect
 stc_ProtectOC_t        Motor0_stcProtectOc;      // over current protect 
 stc_ProtectLock_t      Motor0_stcProtectLock;    // lock rotor or stall or lose step protect 
 stc_ProtectLosePhase_t Motor0_stcProtectLose;    // lose phase protect 
-stc_ProtectIpm_t       Motor0_stcProtectIpmTemp; // IPM temperature protect 
+stc_ProtectIpm_t       Motor0_stcProtectIpmTemp;   // IPM temperature protect
+stc_ProtectIpm_t       Motor0_stcProtectMotorTemp; // Motor temperature protect 
 stc_ledstate_t         Motor0_stcLedCtrl;        // Led flick control 
 
 //power speed limitation
@@ -169,6 +170,15 @@ void Motor0_ProtectInit(int32_t sample_freq)
 		Motor0_stcProtectIpmTemp.i16DerateEndTemp    = ui_M0_u8IpmTempMax;  // 降额终止温度 = 过温保护阈值
 		Motor0_stcProtectIpmTemp.u8DerateMinPercent  = ui_M0_u8TempDerateMinPct;
 		Motor0_stcProtectIpmTemp.i16DerateFactorQ8   = Q8(1.0f);  // 初始不降额
+
+		/* 电机温度保护初始化 */
+		Motor0_stcProtectMotorTemp.i16Temperature = 25;
+		Motor0_stcProtectMotorTemp.cTempOver = 0;
+		Motor0_stcProtectMotorTemp.i16MaxTemperature = ui_M0_u8MotorTempMax;
+		Motor0_stcProtectMotorTemp.i16RecoverTemperature = ui_M0_u8MotorTempExtHigh;
+		Motor0_stcProtectMotorTemp.stcTempAdLpfPar.i32Q12_LPFK = Q12(2*PI*1/(1000/20));
+		Motor0_stcProtectMotorTemp.stcTempAdLpfPar.i32Q20_LowBits = 0;
+		Motor0_stcProtectMotorTemp.u8En = ui_M0_u8MotorTempProtectEn;
 
 		/* 从 Flash EEPROM 恢复零位偏移（偏移 0x800，避开 EtherCAT SII 区域） */
 		{

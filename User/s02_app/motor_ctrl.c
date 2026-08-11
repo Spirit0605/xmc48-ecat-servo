@@ -471,12 +471,15 @@ __RAM_FUNC void Motor0_SpdReg(void)
 			/* 误差突变时预置E1消除P项尖峰: 仅在加减速ramp期间生效, 稳态不触发 */
 			if (Motor0_stcRunPar.u8StartupCompleteFlag == 1)
 			{
-				/* CmdSpdHz≠TargetSpeedWmHz → 正在ramp加减速 → 需要P尖峰抑制 */
+				/* CmdSpdHz≠TargetSpeedWmHz → 正在ramp加减速 → 需要P尖峰抑制+I清零 */
 				if (Motor0_stcRunPar.i32Q8_CmdSpdHz != Motor0_stcRunPar.i32Q8_TargetSpeedWmHz)
 				{
 					int32_t delta = TempSpeedError - Motor0_stcPidQ15_SpdReg.i32_E1;
 					if (delta > Q8(0.5f) || delta < -Q8(0.5f))
+					{
 						Motor0_stcPidQ15_SpdReg.i32_E1 = TempSpeedError;
+						Motor0_stcPidQ15_SpdReg.i32QN_Iout = 0;  // 清I累加, 避免高速稳态I拖慢减速
+					}
 				}
 			}
 
@@ -505,8 +508,7 @@ __RAM_FUNC void Motor0_SpdReg(void)
 					int32_t i32IqLimit = (CV0_stcLimit.i32Q8_IqMax * i32RatioQ8) >> 8;
 					if (Motor0_stcIdqRef.i32Q8_Xq > i32IqLimit)
 						Motor0_stcIdqRef.i32Q8_Xq = i32IqLimit;
-					else if (Motor0_stcIdqRef.i32Q8_Xq < -i32IqLimit)
-						Motor0_stcIdqRef.i32Q8_Xq = -i32IqLimit;
+					/* 不限制动: 减速时再生制动不需要电压余量 */
 				}
 			}
 

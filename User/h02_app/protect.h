@@ -194,6 +194,10 @@ extern void Protect_IpmTemperature(int16_t i32IpmTempAd, stc_ProtectIpm_t* pstcI
 extern void LedAlarmFlickControl(stc_ledstate_t* pstc);
 extern void LedAlarmFlickControl0(stc_ledstate_t* pstc);
 extern __RAM_FUNC void Protect_SwOverAverCurrent(stc_dq_t stc_Idq, stc_ProtectOC_t* pstc);
+extern __RAM_FUNC void Protect_SwOverAverCurrent0(stc_dq_t stc_Idq, stc_ProtectOC_t* pstc);
+
+extern stc_ProtectIpm_t Motor0_stcProtectMotorTemp;
+extern void Protect_MotorTemperature0(int16_t i32MotorTempAd, stc_ProtectIpm_t* pstc);
 
 
 extern __RAM_FUNC void Protect_DcVoltage0(uint16_t u16DCVoltageV, stc_ProtectDcVoltage_t* pstc);

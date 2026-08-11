@@ -323,8 +323,7 @@ void ManufacturerObj_Update(void)
     sDCBusVoltage    = (UINT16)Motor0_stcRunPar.i32Q0_Vbus;
     sMotorPower      = Motor0_stcPowerPar.i32PowerLpf;
 
-    /* motorTemp: 当前无电机温度传感器, 保留为 0 */
-    /* sMotorTemp = 0;  (默认即 0) */
+    sMotorTemp = Motor0_stcProtectMotorTemp.i16Temperature;
 
     /* ---- FOC 调试数据 (0x2020~0x2023) ---- */
     sElecAngle = Motor0_stcRunPar.i32Q22_ElecAngle;

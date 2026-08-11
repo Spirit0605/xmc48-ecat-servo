@@ -753,6 +753,45 @@ void Protect_LosePhaseErrorClear0(stc_ProtectLosePhase_t* pstc) //5ms timer
 ** \param [in] pstc: IPM temperature protect structure
 ** \retval	 Motor0_stcRunPar.u32ErrorType, IPM temperature: i16Temperature
 *******************************************************************************/
+/* 电机温度NTC表 */
+static const uint16_t Motor_NTC_table[35] =
+{ 0xFE0,0xF10,0xDE0,0xCE0,0xC00,0xB20,0xA60,0x9B0,0x900,0x870,0x7E0,0x760,0x6F0,0x680,0x610,0x5B0,
+  0x550,0x4F0,0x4A0,0x450,0x400,0x3C0,0x380,0x340,0x310,0x2E0,0x2B0,0x290,0x260,0x240,0x220,0x200,
+  0x1E0,0x1D0,0x1C0};
+
+void Protect_MotorTemperature0(int16_t i32MotorTempAd, stc_ProtectIpm_t* pstc)
+{
+    if(i32MotorTempAd == 0 || i32MotorTempAd > 4080) return;  // 短路/开路跳过
+	if(pstc->i32TempAdLpf == 0)
+		pstc->i32TempAdLpf = i32MotorTempAd;
+    
+	Filter_OneOderLpf(i32MotorTempAd, &pstc->i32TempAdLpf, &pstc->stcTempAdLpfPar);
+    
+	uint8_t i;
+	for(i=0; i<= 25;)
+	{
+		if(pstc->i32TempAdLpf > Motor_NTC_table[i]) i++;
+		else break;
+	}
+	if(i == 0 || i == 25)
+		pstc->i16Temperature = i*5;
+	else
+		pstc->i16Temperature = (i*5)-(((pstc->i32TempAdLpf-Motor_NTC_table[i])*5)/(Motor_NTC_table[i-1]-Motor_NTC_table[i]));
+    
+	if(pstc->u8En == 0) return;
+    
+	if(pstc->i16Temperature >= pstc->i16MaxTemperature)
+	{
+		pstc->cTempOver = 1;
+		Motor0_stcRunPar.u32ErrorType |= ERROR_MOTORTEMP_OVER;
+		Motor0_stcRunPar.u32ErrorTypeBack = ERROR_MOTORTEMP_OVER;
+	}
+	else if(pstc->i16Temperature <= pstc->i16RecoverTemperature)
+	{
+		pstc->cTempOver = 0;
+	}
+}
+
 void Protect_IpmTemperature0(int16_t i32IpmTempAd, stc_ProtectIpm_t* pstc)
 {
     if(i32IpmTempAd == 0) return;

@@ -343,6 +343,11 @@ uint8_t  ui_M0_u8IpmTempMax               = 100;  // (celsius degree) max protec
 uint8_t  ui_M0_u8IpmTempExtHigh           = 90;   // (celsius degree) recover temperature
 uint8_t  ui_M0_u8IpmTempWarn              = 90;   // (celsius degree) 
 
+/* motor temperature error */
+uint8_t  ui_M0_u8MotorTempProtectEn       = 0;    // 待NTC接好后改1
+uint8_t  ui_M0_u8MotorTempMax             = 120;  // (celsius degree) max protect temperature
+uint8_t  ui_M0_u8MotorTempExtHigh         = 110;  // (celsius degree) recover temperature
+
 /* 温度降额: 温度超过起始值后线性降低 Iq 电流限幅 */
 int16_t  ui_M0_i16TempDerateStart         = 90;   // (℃) 降额起始温度, ≤此温度不降额
 uint8_t  ui_M0_u8TempDerateMinPct         = 50;   // (%)  最低电流百分比, 温度≥MaxTemp 时降至该比例
