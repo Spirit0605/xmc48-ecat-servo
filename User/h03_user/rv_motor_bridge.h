@@ -24,9 +24,27 @@
 #define RV_BRIDGE_CURRENT_DIRECTION         1.0f
 #endif
 
-/* Set to 49.0f only if the protocol uses reducer-output speed. */
+/* Current mechanism: motor side to reducer output side is 49:1. */
+#ifndef RV_BRIDGE_REDUCTION_RATIO
+#define RV_BRIDGE_REDUCTION_RATIO            49.0f
+#endif
+
+/* Protocol speed commands are output-side values; motor API uses motor rpm. */
+#ifndef RV_BRIDGE_SPEED_COMMAND_MULTIPLIER
+#define RV_BRIDGE_SPEED_COMMAND_MULTIPLIER  RV_BRIDGE_REDUCTION_RATIO
+#endif
+
 #ifndef RV_BRIDGE_SPEED_FEEDBACK_DIVISOR
-#define RV_BRIDGE_SPEED_FEEDBACK_DIVISOR    1.0f
+#define RV_BRIDGE_SPEED_FEEDBACK_DIVISOR    RV_BRIDGE_REDUCTION_RATIO
+#endif
+
+/* Protocol acceleration raw 0..2000 represents 0..20 rad/s^2. */
+#ifndef RV_BRIDGE_ACCELERATION_RAW_PER_RAD_S2
+#define RV_BRIDGE_ACCELERATION_RAW_PER_RAD_S2  100.0f
+#endif
+
+#ifndef RV_BRIDGE_ACCELERATION_COMMAND_MULTIPLIER
+#define RV_BRIDGE_ACCELERATION_COMMAND_MULTIPLIER RV_BRIDGE_REDUCTION_RATIO
 #endif
 
 /* Current project approximation: reducer-output torque per motor Iq ampere. */

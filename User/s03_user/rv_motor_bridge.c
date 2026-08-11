@@ -8,6 +8,7 @@
 #include "h02_app\motor_SetRunMode.h"
 #include "h02_app\protect.h"
 #include "h03_user\customer_interface.h"
+#include "h03_user\hardware_config.h"
 
 #define RV_BRIDGE_Q8_SCALE             256.0f
 #define RV_BRIDGE_DEG_TO_RAD           0.01745329251994329577f
@@ -112,7 +113,8 @@ static int32_t RV_Bridge_SpeedRpmToProject(float speed_rpm)
 {
     float max_speed_rpm = (float)ui_M0_i32SpdRpmMax / RV_BRIDGE_Q8_SCALE;
 
-    speed_rpm *= RV_BRIDGE_SPEED_DIRECTION;
+    speed_rpm *= RV_BRIDGE_SPEED_DIRECTION *
+                 RV_BRIDGE_SPEED_COMMAND_MULTIPLIER;
     if (max_speed_rpm > 0.0f)
     {
         speed_rpm = RV_Bridge_LimitFloat(speed_rpm,
@@ -127,13 +129,30 @@ static uint32_t RV_Bridge_SpeedLimitRpmToProject(float speed_rpm)
 {
     float max_speed_rpm = (float)ui_M0_i32SpdRpmMax / RV_BRIDGE_Q8_SCALE;
 
-    speed_rpm = RV_Bridge_AbsFloat(speed_rpm);
+    speed_rpm = RV_Bridge_AbsFloat(speed_rpm) *
+                RV_BRIDGE_SPEED_COMMAND_MULTIPLIER;
     if (max_speed_rpm > 0.0f)
     {
         speed_rpm = RV_Bridge_LimitFloat(speed_rpm, 0.0f, max_speed_rpm);
     }
 
     return (uint32_t)RV_Bridge_FloatToI32(speed_rpm);
+}
+
+static uint32_t RV_Bridge_AccelerationToProject(uint16_t acceleration_raw)
+{
+    float raw_per_rad_s2 = RV_BRIDGE_ACCELERATION_RAW_PER_RAD_S2;
+    float acceleration_rpm_s;
+
+    if (raw_per_rad_s2 <= 0.0f)
+    {
+        raw_per_rad_s2 = 100.0f;
+    }
+
+    acceleration_rpm_s = ((float)acceleration_raw / raw_per_rad_s2) *
+                         RV_BRIDGE_RAD_S_TO_RPM *
+                         RV_BRIDGE_ACCELERATION_COMMAND_MULTIPLIER;
+    return (uint32_t)RV_Bridge_FloatToI32(acceleration_rpm_s);
 }
 
 static float RV_Bridge_GetFeedbackSpeedRpm(void)
@@ -151,21 +170,35 @@ static float RV_Bridge_GetFeedbackSpeedRpm(void)
 
 static uint8_t RV_Bridge_MapError(uint32_t error_type)
 {
-    uint8_t bit_index = 0u;
-
     if (error_type == 0u)
     {
-        return 0u;
+        return (uint8_t)RV_MOTOR_ERR_NONE;
     }
 
-    /* Generic and deterministic mapping: motor error bit N -> protocol N+1. */
-    while (((error_type & 1u) == 0u) && (bit_index < 30u))
+    /* The protocol has compact categories, not project fault-bit indexes. */
+    if ((error_type & (ERROR_IPM_TEMP_OVER | ERROR_MOTORTEMP_OVER)) != 0u)
     {
-        error_type >>= 1;
-        bit_index++;
+        return (uint8_t)RV_MOTOR_ERR_OVER_TEMPERATURE;
+    }
+    if ((error_type & (ERROR_SWOC | ERROR_HWOC |
+                       ERROR_CLASSB_ERROR | ERROR_AVER_SWOC)) != 0u)
+    {
+        return (uint8_t)RV_MOTOR_ERR_OVER_CURRENT;
+    }
+    if ((error_type & (ERROR_DCUNDER | ERROR_VAC_UNDER)) != 0u)
+    {
+        return (uint8_t)RV_MOTOR_ERR_UNDER_VOLTAGE;
+    }
+    if ((error_type & ERROR_ANGLE_SENSOR) != 0u)
+    {
+        return (uint8_t)RV_MOTOR_ERR_ENCODER;
+    }
+    if ((error_type & ERROR_DCOVER) != 0u)
+    {
+        return (uint8_t)RV_MOTOR_ERR_BRAKE_OVER_VOLTAGE;
     }
 
-    return (uint8_t)(bit_index + 1u);
+    return (uint8_t)RV_MOTOR_ERR_DRIVER;
 }
 
 static void RV_Bridge_ReadProtocolSnapshot(RV_MOTOR_COMMAND_T *command,
@@ -241,7 +274,8 @@ static uint8_t RV_Bridge_ApplyMit(const RV_MOTOR_COMMAND_T *command)
 
 static uint8_t RV_Bridge_ApplyCommand(const RV_MOTOR_COMMAND_T *command)
 {
-    uint32_t acceleration = g_rv_motor.parameter.acceleration;
+    uint32_t acceleration = RV_Bridge_AccelerationToProject(
+                                g_rv_motor.parameter.acceleration);
     uint32_t target_speed_rpm;
 
     switch (command->mode)
@@ -304,7 +338,7 @@ void RV_MotorBridge_UpdateFeedback(void)
 {
     RV_MOTOR_FEEDBACK_T feedback;
     uint32_t primask;
-    float current_a;
+    float torque_current_a;
 
     feedback.position_deg = RV_Bridge_PositionQ19ToDeg(
                                 Motor0_stcAngleSensor.i32MechAngleValue);
@@ -312,13 +346,18 @@ void RV_MotorBridge_UpdateFeedback(void)
     feedback.speed_rpm = RV_Bridge_GetFeedbackSpeedRpm();
     feedback.speed_rad_s = feedback.speed_rpm / RV_BRIDGE_RAD_S_TO_RPM;
 
-    /* Signed filtered Iq is used; IsUse is RMS magnitude and loses direction. */
-    current_a = (float)CV0_stcLimit.i32Q8_Iqf /
-                RV_BRIDGE_Q8_SCALE * RV_BRIDGE_CURRENT_DIRECTION;
-    feedback.current_a = current_a;
-    feedback.torque_nm = current_a * RV_BRIDGE_TORQUE_NM_PER_AMP;
+    /* Type 1 requires motor phase RMS current, while auto mode requires Iq. */
+    feedback.phase_current_a = (float)CV0_stcLimit.i32Q8_IsUse /
+                               RV_BRIDGE_Q8_SCALE;
+    torque_current_a = (float)CV0_stcLimit.i32Q8_Iqf /
+                       RV_BRIDGE_Q8_SCALE * RV_BRIDGE_CURRENT_DIRECTION;
+    feedback.torque_current_a = torque_current_a;
+    feedback.torque_nm = torque_current_a * RV_BRIDGE_TORQUE_NM_PER_AMP;
     feedback.power_w = (float)Motor0_stcPowerPar.i32PowerLpf;
-    feedback.temperature_c = (float)Motor0_stcProtectIpmTemp.i16Temperature;
+    /* No motor winding sensor is present; keep its explicit placeholder at 0 C. */
+    feedback.motor_temperature_c = 0.0f;
+    feedback.mos_temperature_c =
+        (float)Motor0_stcProtectIpmTemp.i16Temperature;
     feedback.error_code = RV_Bridge_MapError(Motor0_stcRunPar.u32ErrorType);
 
     /* CAN responses can read this object in an interrupt: publish atomically. */

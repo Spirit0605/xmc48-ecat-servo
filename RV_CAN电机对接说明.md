@@ -43,8 +43,8 @@ CAN RX 中断
 
 | RV 模式 | 当前实际控制 | 当前换算/说明 |
 |---|---|---|
-| `RV_CTRL_POSITION` | `Motor_SetPpTarget1` | 位置 `deg -> Q19`；报文速度作为轮廓速度；`acceleration` 同时作为加/减速度 |
-| `RV_CTRL_SPEED` | `Motor_SetPvTarget` | rpm 取整并按工程最大速度限幅；`acceleration` 同时作为加/减速度 |
+| `RV_CTRL_POSITION` | `Motor_SetPpTarget1` | 输出端位置 `deg -> Q19`；输出端轮廓速度乘 49 转成电机侧 rpm；`acceleration` 同时作为加/减速度 |
+| `RV_CTRL_SPEED` | `Motor_SetPvTarget` | 输出端 rpm 乘 49 转成电机侧 rpm，再按工程最大速度限幅 |
 | 电流子模式 | `Motor_SetCstTarget` | `A -> Q8`，即 `Iq = A * 256`，并按工程峰值电流限幅 |
 | 转矩子模式 | `Motor_SetCstTarget` | `Iq = torque / torque_constant * 256` |
 | `RV_CTRL_MIT` | 1 ms MIT 外环 + CST | `torque = kp*(pd-p)+kd*(vd-v)+torque_ff`，再转换为 Iq |
@@ -56,6 +56,15 @@ CAN RX 中断
 target_q19 = target_deg * 524288 / 360 * position_direction + zero_offset_q19
 ```
 
+速度和加速度换算：
+
+```text
+motor_speed_rpm = protocol_output_speed_rpm * 49
+motor_acceleration_rpm_s = acceleration_raw / 100 * 60 / (2*pi) * 49
+```
+
+协议加速度 `0～2000` 按原文解释为输出端 `0～20 rad/s²`。默认值 2000 因此约等于电机侧 `9358 rpm/s`。这项量纲若后续协议确认有变化，只需修改桥接层宏和换算函数。
+
 注意：`angle_sensor.h` 中存在“Q22”旧注释，但位置控制、EtherCAT 接口和 `position_set.c` 实际均按一圈 `524288` 的 Q19 使用。本桥接层按实际实现使用 Q19。
 
 速度斜坡使能现在由目标接口决定：`Motor_SetPvTarget()` 启用斜坡，`Motor_SetCsvTarget()` 关闭斜坡，`FOC_SPEED` 通用分支不再每个 PWM 周期覆盖该选择。因此 CAN 速度模式使用的 `acceleration` 能进入原工程的 1 ms 速度斜坡。
@@ -65,12 +74,53 @@ target_q19 = target_deg * 524288 / 360 * position_direction + zero_offset_q19
 | 协议反馈 | 工程实时变量 | 当前语义 |
 |---|---|---|
 | `position_deg/rad` | `Motor0_stcAngleSensor.i32MechAngleValue` | Q19 多圈机械位置，减去 CAN 零位偏置后换算 |
-| `speed_rpm/rad_s` | `Motor0_stcRunPar.i32SpdRpmLpf` | 滤波机械转速 |
-| `current_a` | `CV0_stcLimit.i32Q8_Iqf` | 有正负方向的滤波 Iq，而不是无符号 RMS 电流 |
+| `speed_rpm/rad_s` | `Motor0_stcRunPar.i32SpdRpmLpf / 49` | 电机侧滤波机械转速换算为减速器输出端速度 |
+| `phase_current_a` | `CV0_stcLimit.i32Q8_IsUse / 256` | 电机相电流有效值，用于类型 1/2/3 和“当前电流”查询 |
+| `torque_current_a` | `CV0_stcLimit.i32Q8_Iqf / 256` | 有符号滤波 Iq，用于自动报文的“实际转矩电流” |
 | `torque_nm` | `Iq * RV_BRIDGE_TORQUE_NM_PER_AMP` | 当前为估算值 |
 | `power_w` | `Motor0_stcPowerPar.i32PowerLpf` | 工程滤波功率 |
-| `temperature_c` | `Motor0_stcProtectIpmTemp.i16Temperature` | 当前是板/IPM 温度，不是绕组温度 |
-| `error_code` | `Motor0_stcRunPar.u32ErrorType` | 当前采用“最低有效故障位序号 + 1”的临时映射 |
+| `motor_temperature_c` | 暂无传感器 | 明确置 0 ℃，编码值为 50；不再拿板温冒充电机温度 |
+| `mos_temperature_c` | `Motor0_stcProtectIpmTemp.i16Temperature` | 当前板上 NTC/IPM 温度，作为 MOS 温度反馈 |
+| `error_code` | `Motor0_stcRunPar.u32ErrorType` | 按协议 0～7 的故障类别显式映射，5 保留不用 |
+
+### 4.1 当前基准：问答返回报文类型 1
+
+以最新提供的 64 位版式为准，CAN ID 为 `MotorID`，DLC 固定为 8：
+
+| 字节 | 位 | 内容 | 编码 |
+|---|---|---|---|
+| Byte0 | [7:5] | 报文类 | 固定 `0x01` |
+| Byte0 | [4:0] | 错误信息 | 当前有效值 0、1、2、3、4、6、7 |
+| Byte1～2 | 16 bit | 输出端位置 | `0～65535 <-> -12.5～12.5 rad`，大端 |
+| Byte3 + Byte4[7:4] | 12 bit | 输出端速度 | `0～4095 <-> -18～18 rad/s` |
+| Byte4[3:0] + Byte5 | 12 bit | 电机相电流 | `0～4095 <-> -30～30 A` |
+| Byte6 | 8 bit | 电机温度 | `Raw = T(℃) * 2 + 50` |
+| Byte7 | 8 bit | MOS 温度 | `Raw = T(℃) * 2 + 50` |
+
+12 位速度和电流共用 Byte4，具体打包关系为：
+
+```text
+Byte3 = speed_raw[11:4]
+Byte4 = speed_raw[3:0] << 4 | current_raw[11:8]
+Byte5 = current_raw[7:0]
+```
+
+当前相电流取 RMS 幅值，因此正常值非负；协议仍保留双极性 `-30～30 A` 编码，0 A 位于量程中点附近。若后续表 9-1 修改电流范围，只修改 `RV_FBD_CURRENT_MIN/MAX`，无需改位打包。
+
+### 4.2 错误信息映射
+
+协议错误字段是类别码，不是工程错误位序号。多个故障同时存在时按下表从上到下选择一个返回：
+
+| 协议码 | 协议含义 | 当前工程故障 |
+|---:|---|---|
+| 0 | 无错误 | `ERROR_NONE` |
+| 1 | 过热 | `ERROR_IPM_TEMP_OVER`、`ERROR_MOTORTEMP_OVER` |
+| 2 | 过流 | `ERROR_SWOC`、`ERROR_HWOC`、`ERROR_CLASSB_ERROR`、`ERROR_AVER_SWOC` |
+| 3 | 欠压 | `ERROR_DCUNDER`、`ERROR_VAC_UNDER` |
+| 4 | 编码器 | `ERROR_ANGLE_SENSOR` |
+| 5 | 保留 | 永不主动输出 |
+| 6 | 刹车电压高 | 暂映射 `ERROR_DCOVER`（直流母线过压） |
+| 7 | DRV 驱动错误 | 其余非零工程故障的兜底类别 |
 
 ## 5. 集中配置项
 
@@ -82,10 +132,14 @@ target_q19 = target_deg * 524288 / 360 * position_direction + zero_offset_q19
 | `RV_BRIDGE_POSITION_DIRECTION` | 1 | CAN 正方向与编码器正方向相反时改为 -1 |
 | `RV_BRIDGE_SPEED_DIRECTION` | 1 | CAN 正转与工程正转相反时改为 -1 |
 | `RV_BRIDGE_CURRENT_DIRECTION` | 1 | CAN 正电流/正转矩与工程正 Iq 相反时改为 -1 |
-| `RV_BRIDGE_SPEED_FEEDBACK_DIVISOR` | 1 | 协议需要减速器输出速度且当前速度为电机侧时可改为 49 |
+| `RV_BRIDGE_REDUCTION_RATIO` | 49 | 机械减速比变化时修改 |
+| `RV_BRIDGE_SPEED_COMMAND_MULTIPLIER` | 49 | 输出端速度指令转电机侧速度 |
+| `RV_BRIDGE_SPEED_FEEDBACK_DIVISOR` | 49 | 电机侧速度反馈转输出端速度 |
+| `RV_BRIDGE_ACCELERATION_RAW_PER_RAD_S2` | 100 | 协议加速度原始值标度变化时修改 |
+| `RV_BRIDGE_ACCELERATION_COMMAND_MULTIPLIER` | 49 | 输出端加速度转电机侧加速度 |
 | `RV_BRIDGE_TORQUE_NM_PER_AMP` | 5 | 根据实测转矩常数、减速比和效率重新标定 |
 
-不要仅因为工程里存在减速比 49 就直接修改速度除数。应先确认编码器安装位置、`i32SpdRpmLpf` 表示电机侧还是输出侧，以及协议期望值。
+当前工程 `OVelo2Ivelo_Factor` 明确为 49，`i32SpdRpmLpf` 和速度控制接口均是电机侧 rpm，而协议控制/反馈文字均指输出端速度，因此命令和反馈分别乘、除 49。若后续实机确认速度估算已经是输出侧，应同时把命令乘数、反馈除数和加速度乘数改为 1。
 
 ## 6. EtherCAT/CAN 控制权仲裁
 

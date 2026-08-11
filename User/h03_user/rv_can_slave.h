@@ -97,6 +97,19 @@ typedef enum
     RV_BRAKE_REGENERATIVE   = 4
 } RV_CURRENT_CTRL_E;
 
+/* Byte0[4:0] compact error code used by response frames. */
+typedef enum
+{
+    RV_MOTOR_ERR_NONE                = 0,
+    RV_MOTOR_ERR_OVER_TEMPERATURE    = 1,
+    RV_MOTOR_ERR_OVER_CURRENT        = 2,
+    RV_MOTOR_ERR_UNDER_VOLTAGE       = 3,
+    RV_MOTOR_ERR_ENCODER             = 4,
+    RV_MOTOR_ERR_RESERVED_5          = 5,
+    RV_MOTOR_ERR_BRAKE_OVER_VOLTAGE  = 6,
+    RV_MOTOR_ERR_DRIVER              = 7
+} RV_MOTOR_ERROR_E;
+
 typedef struct
 {
     RV_CONTROL_MODE_E mode;
@@ -119,10 +132,12 @@ typedef struct
     float position_deg;
     float speed_rad_s;
     float speed_rpm;
-    float current_a;
+    float phase_current_a;
+    float torque_current_a;
     float torque_nm;
     float power_w;
-    float temperature_c;
+    float motor_temperature_c;
+    float mos_temperature_c;
     uint8_t error_code;
 } RV_MOTOR_FEEDBACK_T;
 
@@ -172,8 +187,10 @@ uint8_t RV_Motor_SetFeedbackGain(uint16_t feedback_kp, uint16_t feedback_kd);
 /* 仅用于当前无真实电机时的联调。 */
 void RV_Motor_TestSetFeedback(float position_deg,
                               float speed_rpm,
-                              float current_a,
-                              float temperature_c,
+                              float phase_current_a,
+                              float torque_current_a,
+                              float motor_temperature_c,
+                              float mos_temperature_c,
                               uint8_t error_code);
 
 #endif

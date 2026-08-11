@@ -145,25 +145,33 @@ static void RV_BuildResponseType1(RV_CAN_MSG_T *tx_message)
                               RV_MIT_POS_MIN, RV_MIT_POS_MAX, 16u);
     speed = RV_FloatToUint(g_rv_motor.feedback.speed_rad_s,
                            RV_MIT_SPD_MIN, RV_MIT_SPD_MAX, 12u);
-    current = RV_FloatToUint(g_rv_motor.feedback.current_a,
+    current = RV_FloatToUint(g_rv_motor.feedback.phase_current_a,
                              RV_FBD_CURRENT_MIN, RV_FBD_CURRENT_MAX, 12u);
 
     RV_ClearTx(tx_message);
     tx_message->can_id = g_rv_motor.motor_id;
-    tx_message->can_data_length = 7u;
+    tx_message->can_data_length = 8u;
 
+    /*
+     * Byte0: type[7:5] + error[4:0]
+     * Byte1..2: output position uint16
+     * Byte3 + Byte4[7:4]: output speed uint12
+     * Byte4[3:0] + Byte5: phase current uint12
+     * Byte6: motor temperature; Byte7: MOS temperature
+     */
     data[0] = (uint8_t)((1u << 5) | (g_rv_motor.feedback.error_code & 0x1Fu));
     data[1] = (uint8_t)(position >> 8);
     data[2] = (uint8_t)position;
     data[3] = (uint8_t)(speed >> 4);
     data[4] = (uint8_t)(((speed & 0x0Fu) << 4) | (current >> 8));
     data[5] = (uint8_t)current;
-    data[6] = RV_EncodeTemperature(g_rv_motor.feedback.temperature_c);
+    data[6] = RV_EncodeTemperature(g_rv_motor.feedback.motor_temperature_c);
+    data[7] = RV_EncodeTemperature(g_rv_motor.feedback.mos_temperature_c);
 }
 
 static void RV_BuildResponseType2(RV_CAN_MSG_T *tx_message)
 {
-    int16_t current_raw = RV_ScaleToI16(g_rv_motor.feedback.current_a, 100.0f);
+    int16_t current_raw = RV_ScaleToI16(g_rv_motor.feedback.phase_current_a, 100.0f);
     uint8_t *data = tx_message->data.can_data_byte;
 
     RV_ClearTx(tx_message);
@@ -173,12 +181,12 @@ static void RV_BuildResponseType2(RV_CAN_MSG_T *tx_message)
     data[0] = (uint8_t)((2u << 5) | (g_rv_motor.feedback.error_code & 0x1Fu));
     RV_WriteFloatBE(&data[1], g_rv_motor.feedback.position_deg);
     RV_WriteU16BE(&data[5], (uint16_t)current_raw);
-    data[7] = RV_EncodeTemperature(g_rv_motor.feedback.temperature_c);
+    data[7] = RV_EncodeTemperature(g_rv_motor.feedback.motor_temperature_c);
 }
 
 static void RV_BuildResponseType3(RV_CAN_MSG_T *tx_message)
 {
-    int16_t current_raw = RV_ScaleToI16(g_rv_motor.feedback.current_a, 100.0f);
+    int16_t current_raw = RV_ScaleToI16(g_rv_motor.feedback.phase_current_a, 100.0f);
     uint8_t *data = tx_message->data.can_data_byte;
 
     RV_ClearTx(tx_message);
@@ -188,7 +196,7 @@ static void RV_BuildResponseType3(RV_CAN_MSG_T *tx_message)
     data[0] = (uint8_t)((3u << 5) | (g_rv_motor.feedback.error_code & 0x1Fu));
     RV_WriteFloatBE(&data[1], g_rv_motor.feedback.speed_rpm);
     RV_WriteU16BE(&data[5], (uint16_t)current_raw);
-    data[7] = RV_EncodeTemperature(g_rv_motor.feedback.temperature_c);
+    data[7] = RV_EncodeTemperature(g_rv_motor.feedback.motor_temperature_c);
 }
 
 static void RV_BuildResponseType4(RV_CAN_MSG_T *tx_message,
@@ -228,7 +236,7 @@ static uint8_t RV_BuildResponseType5(RV_CAN_MSG_T *tx_message, uint8_t query_cod
             break;
 
         case RV_QUERY_CURRENT:
-            value_f32 = g_rv_motor.feedback.current_a;
+            value_f32 = g_rv_motor.feedback.phase_current_a;
             break;
 
         case RV_QUERY_POWER:
@@ -739,12 +747,12 @@ void RV_CAN_Slave_BuildAutoFeedback(RV_CAN_MSG_T *tx_message)
     position_raw = RV_ScaleToI16(RV_LimitFloat(g_rv_motor.feedback.position_deg,
                                                -180.0f, 180.0f), 100.0f);
     speed_raw = RV_ScaleToI16(g_rv_motor.feedback.speed_rpm, 10.0f);
-    current_raw = RV_ScaleToI16(g_rv_motor.feedback.current_a, 100.0f);
+    current_raw = RV_ScaleToI16(g_rv_motor.feedback.torque_current_a, 100.0f);
 
     RV_WriteU16BE(&data[0], (uint16_t)position_raw);
     RV_WriteU16BE(&data[2], (uint16_t)speed_raw);
     RV_WriteU16BE(&data[4], (uint16_t)current_raw);
-    data[6] = RV_EncodeTemperature(g_rv_motor.feedback.temperature_c);
+    data[6] = RV_EncodeTemperature(g_rv_motor.feedback.motor_temperature_c);
     data[7] = g_rv_motor.feedback.error_code;
 }
 
@@ -866,10 +874,12 @@ void RV_Motor_Init(uint16_t motor_id)
     g_rv_motor.feedback.position_deg = 0.0f;
     g_rv_motor.feedback.speed_rad_s = 0.0f;
     g_rv_motor.feedback.speed_rpm = 0.0f;
-    g_rv_motor.feedback.current_a = 0.0f;
+    g_rv_motor.feedback.phase_current_a = 0.0f;
+    g_rv_motor.feedback.torque_current_a = 0.0f;
     g_rv_motor.feedback.torque_nm = 0.0f;
     g_rv_motor.feedback.power_w = 0.0f;
-    g_rv_motor.feedback.temperature_c = 25.0f;
+    g_rv_motor.feedback.motor_temperature_c = 0.0f;
+    g_rv_motor.feedback.mos_temperature_c = 25.0f;
     g_rv_motor.feedback.error_code = 0u;
 
     g_rv_motor.parameter.acceleration = 2000u;
@@ -1028,16 +1038,20 @@ uint8_t RV_Motor_SetFeedbackGain(uint16_t feedback_kp, uint16_t feedback_kd)
 
 void RV_Motor_TestSetFeedback(float position_deg,
                               float speed_rpm,
-                              float current_a,
-                              float temperature_c,
+                              float phase_current_a,
+                              float torque_current_a,
+                              float motor_temperature_c,
+                              float mos_temperature_c,
                               uint8_t error_code)
 {
     g_rv_motor.feedback.position_deg = position_deg;
     g_rv_motor.feedback.position_rad = position_deg * RV_DEG_TO_RAD;
     g_rv_motor.feedback.speed_rpm = speed_rpm;
     g_rv_motor.feedback.speed_rad_s = speed_rpm * 6.2831853071795864769f / 60.0f;
-    g_rv_motor.feedback.current_a = current_a;
-    g_rv_motor.feedback.temperature_c = temperature_c;
+    g_rv_motor.feedback.phase_current_a = phase_current_a;
+    g_rv_motor.feedback.torque_current_a = torque_current_a;
+    g_rv_motor.feedback.motor_temperature_c = motor_temperature_c;
+    g_rv_motor.feedback.mos_temperature_c = mos_temperature_c;
     g_rv_motor.feedback.error_code = error_code;
-    g_rv_motor.feedback.power_w = 48.0f * current_a;
+    g_rv_motor.feedback.power_w = 48.0f * torque_current_a;
 }
