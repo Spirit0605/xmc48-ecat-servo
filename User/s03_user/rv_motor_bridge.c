@@ -156,6 +156,39 @@ static uint32_t RV_Bridge_AccelerationToProject(uint16_t acceleration_raw)
     return (uint32_t)RV_Bridge_FloatToI32(acceleration_rpm_s);
 }
 
+static int32_t RV_Bridge_TrialSpeedToProject(uint16_t speed_pulse_s,
+                                             int8_t direction)
+{
+    float output_speed_rpm;
+
+    output_speed_rpm = (float)speed_pulse_s * 60.0f /
+                       RV_BRIDGE_TRIAL_PULSES_PER_REV;
+    if (direction < 0)
+    {
+        output_speed_rpm = -output_speed_rpm;
+    }
+
+    return RV_Bridge_SpeedRpmToProject(output_speed_rpm);
+}
+
+static int32_t RV_Bridge_TrialAccelerationToProject(uint16_t pulse_s2)
+{
+    float motor_acceleration_rpm_s;
+    int32_t acceleration;
+
+    motor_acceleration_rpm_s = (float)pulse_s2 * 60.0f /
+                               RV_BRIDGE_TRIAL_PULSES_PER_REV *
+                               RV_BRIDGE_ACCELERATION_COMMAND_MULTIPLIER;
+    acceleration = RV_Bridge_FloatToI32(motor_acceleration_rpm_s);
+
+    /* Preserve a non-zero configured ramp after conversion to integer rpm/s. */
+    if ((pulse_s2 != 0u) && (acceleration == 0))
+    {
+        acceleration = 1;
+    }
+    return acceleration;
+}
+
 static float RV_Bridge_GetFeedbackSpeedRpm(void)
 {
     float divisor = RV_BRIDGE_SPEED_FEEDBACK_DIVISOR;
@@ -273,6 +306,35 @@ static uint8_t RV_Bridge_ApplyMit(const RV_MOTOR_COMMAND_T *command)
     return 1u;
 }
 
+static uint8_t RV_Bridge_ApplyTrialRun(const RV_MOTOR_COMMAND_T *command)
+{
+    int32_t target_speed_rpm = 0;
+    int32_t acceleration_rpm_s;
+    int32_t deceleration_rpm_s;
+
+    if (command->sub_mode > (uint8_t)RV_TRIAL_JOG_REVERSE)
+    {
+        return 0u;
+    }
+
+    if (command->sub_mode != (uint8_t)RV_TRIAL_STOP)
+    {
+        target_speed_rpm = RV_Bridge_TrialSpeedToProject(
+                               command->trial_target_speed_pulse_s,
+                               (command->sub_mode ==
+                                (uint8_t)RV_TRIAL_JOG_REVERSE) ? -1 : 1);
+    }
+
+    acceleration_rpm_s = RV_Bridge_TrialAccelerationToProject(
+                             command->trial_acceleration_pulse_s2);
+    deceleration_rpm_s = RV_Bridge_TrialAccelerationToProject(
+                             command->trial_deceleration_pulse_s2);
+    Motor_SetPvTarget(target_speed_rpm,
+                      acceleration_rpm_s,
+                      deceleration_rpm_s);
+    return 1u;
+}
+
 static uint8_t RV_Bridge_ApplyCommand(const RV_MOTOR_COMMAND_T *command)
 {
     uint32_t acceleration = RV_Bridge_AccelerationToProject(
@@ -303,6 +365,9 @@ static uint8_t RV_Bridge_ApplyCommand(const RV_MOTOR_COMMAND_T *command)
 
         case RV_CTRL_CURRENT_TORQUE:
             return RV_Bridge_ApplyCurrentTorque(command);
+
+        case RV_CTRL_TRIAL_RUN:
+            return RV_Bridge_ApplyTrialRun(command);
 
         case RV_CTRL_STOP:
             Motor_CommandStop();
@@ -468,6 +533,18 @@ void RV_MotorBridge_1msTask(void)
             g_rv_motor_bridge_status.applied_command_count = command_count;
             g_rv_motor_bridge_status.last_control_mode = (uint8_t)command.mode;
             g_rv_motor_bridge_status.last_control_sub_mode = command.sub_mode;
+
+            if ((command.mode == RV_CTRL_TRIAL_RUN) &&
+                (command.sub_mode == (uint8_t)RV_TRIAL_STOP) &&
+                (Motor0_stcRunPar.i32SpdRpmLpf <=
+                 (int32_t)ui_M0_u16StopNormalDownSpdRpm) &&
+                (Motor0_stcRunPar.i32SpdRpmLpf >=
+                 -(int32_t)ui_M0_u16StopNormalDownSpdRpm))
+            {
+                Motor_CommandStop();
+                s_can_control_active = 0u;
+                g_rv_motor_bridge_status.applied_stop_count++;
+            }
         }
     }
 

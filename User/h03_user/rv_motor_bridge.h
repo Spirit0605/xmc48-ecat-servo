@@ -12,6 +12,11 @@
 #define RV_BRIDGE_POSITION_COUNTS_PER_REV   524288.0f
 #endif
 
+/* Pulse base used by trial-run speed/acceleration fields. */
+#ifndef RV_BRIDGE_TRIAL_PULSES_PER_REV
+#define RV_BRIDGE_TRIAL_PULSES_PER_REV      RV_BRIDGE_POSITION_COUNTS_PER_REV
+#endif
+
 #ifndef RV_BRIDGE_POSITION_DIRECTION
 #define RV_BRIDGE_POSITION_DIRECTION        1.0f
 #endif

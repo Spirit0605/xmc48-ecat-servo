@@ -18,6 +18,8 @@
 #define RV_CONFIG_OBSERVER         0x02u
 #define RV_CONFIG_FEEDBACK_GAIN    0x03u
 
+#define RV_TRIAL_RESERVED_BYTE     0x00u
+
 #define RV_QUERY_POSITION          0x01u
 #define RV_QUERY_SPEED             0x02u
 #define RV_QUERY_CURRENT           0x03u
@@ -628,6 +630,39 @@ static RV_CAN_RESULT_E RV_ProcessCurrentTorque(const RV_CAN_MSG_T *rx_message,
     return RV_ReturnAck(ack_status, tx_message);
 }
 
+static RV_CAN_RESULT_E RV_ProcessTrialRun(const RV_CAN_MSG_T *rx_message,
+                                          RV_CAN_MSG_T *tx_message)
+{
+    const uint8_t *data = rx_message->data.can_data_byte;
+    uint8_t control_status;
+    uint8_t ack_status;
+
+    if (rx_message->can_data_length != 8u)
+    {
+        return RV_CAN_IGNORED;
+    }
+
+    control_status = (data[0] >> 2) & 0x07u;
+    ack_status = data[0] & 0x03u;
+    if ((control_status > (uint8_t)RV_TRIAL_JOG_REVERSE) ||
+        (ack_status > 1u) ||
+        (data[1] != RV_TRIAL_RESERVED_BYTE))
+    {
+        return RV_CAN_IGNORED;
+    }
+
+    (void)RV_Motor_SetTrialRun(control_status,
+                               RV_ReadU16BE(&data[2]),
+                               RV_ReadU16BE(&data[4]),
+                               RV_ReadU16BE(&data[6]));
+    s_heartbeat_ms = 0u;
+    s_control_active =
+        (control_status == (uint8_t)RV_TRIAL_STOP) ? 0u : 1u;
+
+    /* This is a response-mode control command: ACK=1 returns type 1. */
+    return RV_ReturnAck(ack_status, tx_message);
+}
+
 static RV_CAN_RESULT_E RV_ProcessConfig(const RV_CAN_MSG_T *rx_message,
                                         RV_CAN_MSG_T *tx_message)
 {
@@ -739,13 +774,15 @@ static RV_CAN_RESULT_E RV_ProcessResponseMode(const RV_CAN_MSG_T *rx_message,
         case RV_CTRL_CURRENT_TORQUE:
             return RV_ProcessCurrentTorque(rx_message, tx_message);
 
+        case RV_CTRL_TRIAL_RUN:
+            return RV_ProcessTrialRun(rx_message, tx_message);
+
         case RV_CTRL_CONFIG:
             return RV_ProcessConfig(rx_message, tx_message);
 
         case RV_CTRL_QUERY:
             return RV_ProcessQuery(rx_message, tx_message);
 
-        case RV_CTRL_RESERVED_1:
         case RV_CTRL_RESERVED_2:
         default:
             return RV_CAN_IGNORED;
@@ -914,6 +951,9 @@ static void RV_Motor_ClearCommand(void)
     g_rv_motor.command.target_speed_rpm = 0.0f;
     g_rv_motor.command.target_current_a = 0.0f;
     g_rv_motor.command.target_torque_nm = 0.0f;
+    g_rv_motor.command.trial_acceleration_pulse_s2 = 0u;
+    g_rv_motor.command.trial_deceleration_pulse_s2 = 0u;
+    g_rv_motor.command.trial_target_speed_pulse_s = 0u;
 }
 
 void RV_Motor_Init(uint16_t motor_id)
@@ -1050,6 +1090,28 @@ void RV_Motor_SetCurrentTorque(uint8_t control_status, float value)
     }
 
     g_rv_motor.command_count++;
+}
+
+uint8_t RV_Motor_SetTrialRun(uint8_t control_status,
+                             uint16_t acceleration_pulse_s2,
+                             uint16_t deceleration_pulse_s2,
+                             uint16_t target_speed_pulse_s)
+{
+    if (control_status > (uint8_t)RV_TRIAL_JOG_REVERSE)
+    {
+        return 0u;
+    }
+
+    g_rv_motor.command.mode = RV_CTRL_TRIAL_RUN;
+    g_rv_motor.command.sub_mode = control_status;
+    g_rv_motor.command.trial_acceleration_pulse_s2 =
+        acceleration_pulse_s2;
+    g_rv_motor.command.trial_deceleration_pulse_s2 =
+        deceleration_pulse_s2;
+    g_rv_motor.command.trial_target_speed_pulse_s =
+        target_speed_pulse_s;
+    g_rv_motor.command_count++;
+    return 1u;
 }
 
 void RV_Motor_Stop(void)
