@@ -576,8 +576,8 @@ __RAM_FUNC void Protect_LosePhase0(stc_uvw_t stcIuvw, int32_t i32Q8_IqRef, stc_P
                 pstc->u8ErrorFlg = 1;
                 pstc->u8LoseFlgRe = 1;
 				pstc->u8ClearErrorCnt5ms = 0;
-                Motor0_stcRunPar.u32ErrorType |= ERROR_LOSE;
-                Motor0_stcRunPar.u32ErrorTypeBack = ERROR_LOSE;
+                // Motor0_stcRunPar.u32ErrorType |= ERROR_LOSE;
+                // Motor0_stcRunPar.u32ErrorTypeBack = ERROR_LOSE;
             }
             else
             {
