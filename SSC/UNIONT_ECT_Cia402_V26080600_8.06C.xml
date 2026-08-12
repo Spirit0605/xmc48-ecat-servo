@@ -2177,6 +2177,20 @@
 								</Flags>
 							</Object>
 							<Object>
+								<Index>#x2050</Index>
+								<Name>I2t Overload Accum</Name>
+								<Type>DINT</Type>
+								<BitSize>32</BitSize>
+								<Info>
+									<DefaultData>00000000</DefaultData>
+								</Info>
+								<Flags>
+									<Access>ro</Access>
+									<Category>o</Category>
+									<PdoMapping>t</PdoMapping>
+								</Flags>
+							</Object>
+							<Object>
 								<Index>#x2030</Index>
 								<Name>Speed Loop Kp</Name>
 								<Type>DINT</Type>
@@ -3715,14 +3729,6 @@
 						<Name>ModeOfOperationDisplay</Name>
 						<Comment>object 0x6061:0</Comment>
 						<DataType>USINT</DataType>
-					</Entry>
-					<Entry>
-						<Index DependOnSlot="true">#x60F4</Index>
-						<SubIndex>0</SubIndex>
-						<BitLen>32</BitLen>
-						<Name>Following Error Actual Value</Name>
-						<Comment>object 0x60F4:0</Comment>
-						<DataType>DINT</DataType>
 					</Entry>
 					<!-- QXZ.030079: Manufacturer debug objects, optional in TxPDO -->
 					<!-- 临时调试: 0x2021 Iq Reference + 0x2025 Speed Loop Out 加入 PDO (0x2024 仍 SDO-only) -->

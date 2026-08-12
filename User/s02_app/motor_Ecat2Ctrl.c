@@ -185,7 +185,7 @@ void CiA402_RealMotionFeedBack(TCiA402Axis *axis)
 {
       axis->Objects.objPositionActualValue = Motor_GetPosition();
     axis->Objects.objVelocityActualValue = Motor_GetVelocity();
-    axis->Objects.objTorqueActualValue   = (INT16)(((int64_t)Motor_GetTorque() * 1000) / Q0(ui_M0_f32RatedTorqueNm)); // Nm→‰
+    axis->Objects.objTorqueActualValue   = (INT16)(((int64_t)Motor_GetTorque() * 1000 / 256) / Q0(ui_M0_f32RatedTorqueNm)); // Nm→‰, /256修正Q8
     axis->Objects.objCurrentActualValue  = Motor_GetCurrent();
   
     /* 同步更新厂商自定义诊断对象 */
@@ -400,5 +400,6 @@ void ManufacturerObj_Update(void)
 
     /* 电流环输出Vq (Q8) */
     sVqOut         = Motor0_stcPidQ12_IqReg.i32_Out;
+    sI2tAccum      = Motor0_stcProtectOverload.i32Accum;
 }
 

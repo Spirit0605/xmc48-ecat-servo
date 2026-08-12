@@ -210,5 +210,17 @@ extern void Protect_LockRotorErrorClear0(stc_ProtectLock_t * pstc);
 extern __RAM_FUNC void Protect_LosePhase0(stc_uvw_t stcIuvw, int32_t i32Q8_IqRef, stc_ProtectLosePhase_t* pstc);
 extern void Protect_LosePhaseErrorClear0(stc_ProtectLosePhase_t* pstc);
 
+/** I²t overload protect structure */
+typedef struct {
+    uint8_t  u8EnFlg;           // enable flag
+    uint8_t  u8ErrorFlg;        // error flag
+    int32_t  i32Accum;          // I²t accumulator (Q8)
+    int32_t  i32TripThreshold;  // trip threshold (Q8)
+    int32_t  i32CoolDownRate;   // cool-down rate per call (Q8)
+    int32_t  i32RatedIqQ8;      // rated Iq current (Q8 A)
+} stc_ProtectOverload_t;
+
+extern void Protect_Overload0(int32_t i32Q8_Iq, stc_ProtectOverload_t* pstc);
+
 #endif 
 

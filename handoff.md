@@ -4,7 +4,7 @@
 > 日期：2026-08-12
 > 作者：QXZ.030079
 > 分支：**master** (基于 `定位精度以及各种修改` → 7.23J 起)
-> 当前版本：**8.12E**
+> 当前版本：**8.12F**
 
 ---
 
@@ -1600,3 +1600,130 @@ void Motor_SetCspTarget(int32_t TargetPosition)
 | `motor_SetRunMode.h` | 新增 `Motor_PpTargetReached1/Any` 声明 |
 | `motor_ctrl.c` | 位置环诊断代码（已回退干净） |
 | `customer_interface.c` | PosKi 0.001→0.005；PosPiCycleMs 20→1；PosKp2 0.0005→0.05 |
+
+---
+
+## 33. 0x6077 扭矩显示校准（8.12F）
+
+> QXZ.030079, 2026-08-12
+
+### 33.1 问题
+
+`0x6077`（Torque Actual Value）显示值比扭矩传感器高 50%+。根因：`Motor_GetTorque()` 用了 Q8 格式的 `i32Q8_Iqf` 直接乘 `Iq2TorqueFactor`，没除 256。
+
+### 33.2 修复
+
+**修复 1**：`motor_Ecat2Ctrl.c` — 加 `/256` 去 Q8：
+```c
+axis->Objects.objTorqueActualValue = (INT16)(((int64_t)Motor_GetTorque() * 1000 / 256) / Q0(ui_M0_f32RatedTorqueNm));
+```
+
+**修复 2**：`motor_Ecat2Ctrl.h` — 根据扭矩传感器实测校正因子：
+```c
+#define Iq2Torque_Factor  3.3f  // 5→3.3: 扭矩传感器实测: 30Nm≈1000‰
+```
+
+**校准依据**：
+| 转速 | 修正前 0x6077 | 扭矩传感器 | 修正后 0x6077 |
+|------|:--:|:--:|:--:|
+| 1000rpm | -1442‰ (≈43Nm) | 30Nm | ~990‰ |
+| 3000rpm | -1546‰ (≈46Nm) | 30Nm | ~990‰ |
+
+### 33.3 涉及文件
+
+| 文件 | 改动 |
+|------|------|
+| `motor_Ecat2Ctrl.c` | 0x6077 公式 + `/256` |
+| `motor_Ecat2Ctrl.h` | `Iq2Torque_Factor` 5→3.3 |
+
+---
+
+## 34. Vq 饱和限流门槛调整（8.12F）
+
+### 34.1 问题
+
+48V 满载 3000rpm 正常，60V 满载 3000rpm 速度环振荡、电机抖动。
+
+### 34.2 根因
+
+| | 48V | 60V |
+|---|---|---|
+| VqMax | 27.7V | 34.6V |
+| 原 85% 阈值 | 23.5V | 29.4V |
+| 实际 Vq (3000rpm) | ~25V → **触发限流** | ~25V → **不触发** |
+
+48V 时限流压住振荡，60V 时不限流 → 自由振荡。
+
+### 34.3 修复
+
+`motor_ctrl.c` — Vq 饱和线性限流门槛从 **85%→75%**：
+
+```c
+int32_t i32VqTh75 = (CV0_stcLimit.i32Q8_VqMax * Q8(0.75)) >> 8;
+// Vq 75%→100% 连续映射: IqRef 上限 100%→25%
+```
+
+### 34.4 涉及文件
+
+| 文件 | 改动 |
+|------|------|
+| `motor_ctrl.c` | Vq 限流门槛 85%→75% |
+
+---
+
+## 35. I²t 过载保护（8.12F）
+
+### 35.1 设计依据
+
+基于实测过载曲线（48V 供电，扭矩传感器标定）：
+
+| 过载倍数 | 最大时间 | 备注 |
+|------|------|------|
+| 1.0× (9A) | 连续 | 实测 30Nm 时 Iq≈9A |
+| 1.1× | ~200s | |
+| 1.2× | ~124s | |
+| 1.5× | ~76s | |
+| 2.0× | ~15s | 30s 轻微损害 |
+| 3.0× | ~1s | 5s 严重损害 |
+
+### 35.2 实现
+
+`protect.c` → `Protect_Overload0()`，每 1ms 调用一次（启动完成后）：
+
+```
+Iq ≥ 1.0× → 累积: accum += ((Iq/9.0)² - 1) × 256
+              2.0× 加 1.5× 权重, 2.8× 以上 3× 权重
+Iq < 1.0× → 冷却: <0.5×满速, 0.5~0.7×半速, 0.7~1.0×1/4速
+accum > 10,752,000 → 报 ERROR_OVERLOAD (0x00010000)
+```
+
+### 35.3 参数
+
+| 参数 | 值 | 含义 |
+|------|------|------|
+| `ui_M0_u8OverloadProtectEn` | 1 | 使能 |
+| `ui_M0_f32OverloadRatedIqA` | 9.0 | 实测 30Nm 对应 Iq |
+| `ui_M0_f32OverloadTripS` | 200 | 1.0× 基准过载时间 |
+| `ui_M0_f32OverloadCoolDownS` | 300 | 满→0 冷却约 5 分钟 |
+
+### 35.4 监控
+
+| 方式 | 地址/变量 |
+|------|------|
+| TwinCAT SDO | `0x2050:0` "I2t Overload Accum" (INT32) |
+| IAR watch | `Motor0_stcProtectOverload.i32Accum` |
+
+### 35.5 涉及文件
+
+| 文件 | 改动 |
+|------|------|
+| `protect.h` | `stc_ProtectOverload_t` 结构 + 声明 |
+| `protect.c` | `Protect_Overload0()` 实现 |
+| `customer_interface.c/h` | 4 个配置参数 |
+| `motor_ctrl.c` | ISR 调用（`u8StartupCompleteFlag` 后） |
+| `motor_ctrlInit.c/h` | 变量声明 + 初始化 |
+| `hardware_config.h` | `ERROR_OVERLOAD` (0x00010000) |
+| `cia402appl.h` | SDO 0x2050 注册 |
+| `union402appl.h` | `sI2tAccum` 声明 |
+| `motor_Ecat2Ctrl.c` | `sI2tAccum` 实时更新 |
+| `*.xml` | SDO 0x2050 对象 |

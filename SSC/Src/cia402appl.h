@@ -1304,6 +1304,7 @@ PROTO TOBJECT    OBJMEM ApplicationObjDic[]
    {NULL,NULL, 0x2024, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2024, aName0x2024, &sPosOutRpm, NULL, NULL, 0x0000 },
    {NULL,NULL, 0x2025, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2025, aName0x2025, &sSpdLoopOut, NULL, NULL, 0x0000 },
    {NULL,NULL, 0x2040, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2040, aName0x2040, &sVqOut, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x2050, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2050, aName0x2050, &sI2tAccum, NULL, NULL, 0x0000 },
    /* PID Monitor: 0x2030~0x2039 (RO, reads live PI registers in Q15/Q12 format) */
    {NULL,NULL, 0x2030, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2030, aName0x2030, &sSpdKpMon, NULL, NULL, 0x0000 },
    {NULL,NULL, 0x2031, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2031, aName0x2031, &sSpdKiMon, NULL, NULL, 0x0000 },

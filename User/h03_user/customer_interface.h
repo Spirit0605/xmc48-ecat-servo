@@ -308,6 +308,12 @@ extern uint8_t  ui_M0_u8MotorTempProtectEn;
 extern uint8_t  ui_M0_u8MotorTempMax;
 extern uint8_t  ui_M0_u8MotorTempExtHigh;
 
+/* I²t overload protection */
+extern uint8_t  ui_M0_u8OverloadProtectEn;
+extern float    ui_M0_f32OverloadRatedIqA;
+extern float    ui_M0_f32OverloadTripS;     // 1.0x额定时的trip时间(s)
+extern float    ui_M0_f32OverloadCoolDownS; // 冷却时间常数(s)
+
 /* 温度降额 (Temperature Derating) */
 extern int16_t  ui_M0_i16TempDerateStart;    // (℃) 降额起始温度
 extern uint8_t  ui_M0_u8TempDerateMinPct;    // (%)  最低电流百分比

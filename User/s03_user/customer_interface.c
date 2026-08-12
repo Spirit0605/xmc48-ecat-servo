@@ -148,7 +148,7 @@ float ui_M0_f32PosKp         = 0.4;   // CSP阶跃需要温和P, 0.8会过流失
 
 float ui_M0_f32PosKi2         = 0.000031;//0.00025f*8;  // position loop PI ki
 float ui_M0_f32PosKp2         = 0.05;//0.002;;//0.001 0.06f*4;    // position loop PI Kp
-uint8_t ui_M0_u8PosPiCycleMs = 1;        // 20→1: 位置环1ms一次, I项累积20x加速
+uint8_t ui_M0_u8PosPiCycleMs = 20;        // 1→20: 回退, 避免低速振荡
 /*******************************************************************************
  * motor startup parameters
  ******************************************************************************/
@@ -348,6 +348,10 @@ uint8_t  ui_M0_u8MotorTempProtectEn       = 0;    // 待NTC接好后改1
 uint8_t  ui_M0_u8MotorTempMax             = 120;  // (celsius degree) max protect temperature
 uint8_t  ui_M0_u8MotorTempExtHigh         = 110;  // (celsius degree) recover temperature
 
-/* 温度降额: 温度超过起始值后线性降低 Iq 电流限幅 */
+/* I²t overload: 基于实测曲线, 1.0x额定可长时间(208s), 3.0x额定仅1s */
+uint8_t  ui_M0_u8OverloadProtectEn  = 1;  // I²t过载保护开启
+float    ui_M0_f32OverloadRatedIqA  = 9.0f;   // 实测30Nm时Iq≈9A, 以此为基准
+float    ui_M0_f32OverloadTripS      = 200.0f; // 1.0x基准过载时间(s)
+float    ui_M0_f32OverloadCoolDownS  = 300.0f; // 5分钟冷却回零
 int16_t  ui_M0_i16TempDerateStart         = 90;   // (℃) 降额起始温度, ≤此温度不降额
 uint8_t  ui_M0_u8TempDerateMinPct         = 50;   // (%)  最低电流百分比, 温度≥MaxTemp 时降至该比例

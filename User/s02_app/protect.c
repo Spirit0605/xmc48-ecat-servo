@@ -1002,3 +1002,61 @@ void LedAlarmFlickControl0(stc_ledstate_t* pstc)
 	}
 }
 
+/*******************************************************************************
+ * I²t overload protection
+ * 基于实测过载曲线: (I/I_rated)² × time = trip_threshold
+ *   1.0×额定: 可长时间(208s)
+ *   1.5×额定: 76s
+ *   2.0×额定: 15s (30s轻微损害)
+ *   3.0×额定: 1s  (5s严重损害)
+ *   低于额定时自然冷却
+ ******************************************************************************/
+void Protect_Overload0(int32_t i32Q8_Iq, stc_ProtectOverload_t* pstc)
+{
+    if (pstc->u8EnFlg == 0) return;
+
+    int32_t i32IqAbs = (i32Q8_Iq >= 0) ? i32Q8_Iq : -i32Q8_Iq;
+
+    /* 电流超过额定 → 累积过载 */
+    if (i32IqAbs >= pstc->i32RatedIqQ8)
+    {
+        /* overload = ((Iq/I_rated)² - 1) × Q8(1.0) */
+        int64_t ratio = ((int64_t)i32IqAbs << 8) / pstc->i32RatedIqQ8; // Q8 ratio
+        int64_t ratio_sq = (ratio * ratio) >> 8;                         // Q8
+        int32_t overload = (int32_t)(ratio_sq - Q8(1));                  // Q8, >0
+
+        if (overload < 0) overload = 0;
+        pstc->i32Accum += overload;  // Q8累积
+
+        /* 根据过载倍率加权: 高倍率累积更快 */
+        if (ratio > Q8(2.8))
+            pstc->i32Accum += (overload * 2);  // 3×以上: 3x
+        else if (ratio > Q8(1.8))
+            pstc->i32Accum += (overload >> 1); // 2×: 1.5x
+    }
+    else
+    {
+        /* 分级冷却: <0.5×满速, 0.5~0.7×半速, 0.7~1.0×1/4速 */
+        if (pstc->i32Accum > 0)
+        {
+            int32_t i32Cool = pstc->i32CoolDownRate;
+            int32_t i32Th50 = (pstc->i32RatedIqQ8 >> 1);           // Q8(0.5)
+            int32_t i32Th70 = (pstc->i32RatedIqQ8 * Q8(0.7)) >> 8; // Q8(0.7)
+            if (i32IqAbs >= i32Th70)
+                i32Cool >>= 2;  // 1/4
+            else if (i32IqAbs >= i32Th50)
+                i32Cool >>= 1;  // 1/2
+            pstc->i32Accum -= i32Cool;
+            if (pstc->i32Accum < 0) pstc->i32Accum = 0;
+        }
+    }
+
+    /* 判故 */
+    if (pstc->i32Accum > pstc->i32TripThreshold)
+    {
+        pstc->u8ErrorFlg = 1;
+        Motor0_stcRunPar.u32ErrorType |= ERROR_OVERLOAD;
+        Motor0_stcRunPar.u32ErrorTypeBack = ERROR_OVERLOAD;
+    }
+}
+

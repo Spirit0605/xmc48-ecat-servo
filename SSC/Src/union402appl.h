@@ -377,6 +377,18 @@ UNION402_PROTO INT32 sVqOut
 #endif
 ;
 
+/* QXZ.030079: 0x2050 I²t过载累积值(PRO, 只读) */
+#ifdef _CiA402_
+OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x2050[] = {
+   {DEFTYPE_INTEGER32, 32, ACCESS_READ}};
+OBJCONST UCHAR OBJMEM aName0x2050[] = "I2t Overload Accum\000\377";
+#endif
+UNION402_PROTO INT32 sI2tAccum
+#ifdef _CiA402_
+= 0
+#endif
+;
+
 /******************************************************************************/
 /* 0x2030~0x2039: PID Monitor Objects (RO, reads live PI registers)          */
 /******************************************************************************/

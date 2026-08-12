@@ -198,6 +198,7 @@
 #define ERROR_AVER_SWOC            0x2000 /** motor software over aver current*/
 #define ERROR_OVER_SPEED           0x4000 /** motor over speed protection     */
 #define ERROR_ANGLE_SENSOR         0x8000 /** angle sensor protection         */
+#define ERROR_OVERLOAD            0x00010000 /** I²t overload protection        */
 #define ERROR_REPEATED_DC           0      /** DC反复故障锁存(非bit位,独立标志) */
 
 /*******************************************************************************
