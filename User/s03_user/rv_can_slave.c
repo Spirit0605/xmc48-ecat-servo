@@ -300,31 +300,31 @@ static uint8_t RV_BuildResponseType5(RV_CAN_MSG_T *tx_message, uint8_t query_cod
             break;
 
         case RV_MONITOR_POSITION_ACTUAL:
-            value_u32 = (uint32_t)g_rv_motor.feedback.monitor_position_actual_q19;
+            value_u32 = (uint32_t)g_rv_motor.parameter.monitor_position_actual_pos;
             break;
 
         case RV_MONITOR_SPEED_ACTUAL:
-            value_u32 = (uint32_t)g_rv_motor.feedback.monitor_speed_actual_rpm;
+            value_u32 = (uint32_t)g_rv_motor.parameter.monitor_speed_actual_pos_s;
             break;
 
         case RV_MONITOR_DC_BUS_VOLTAGE:
-            value_u32 = g_rv_motor.feedback.monitor_dc_bus_voltage_v;
+            value_u32 = g_rv_motor.parameter.monitor_dc_bus_voltage_mv;
             break;
 
         case RV_MONITOR_PHASE_CURRENT:
-            value_u32 = (uint32_t)g_rv_motor.feedback.monitor_phase_current_q8;
+            value_u32 = (uint32_t)g_rv_motor.parameter.monitor_phase_current_ma;
             break;
 
         case RV_MONITOR_TEMPERATURE:
-            value_u32 = (uint32_t)g_rv_motor.feedback.monitor_mos_temperature_c;
+            value_u32 = (uint32_t)g_rv_motor.parameter.monitor_temperature_c;
             break;
 
         case RV_MONITOR_CIA402_ENABLED:
-            value_u32 = g_rv_motor.feedback.monitor_cia402_enabled;
+            value_u32 = g_rv_motor.parameter.monitor_cia402_enabled;
             break;
 
         case RV_MONITOR_ECAT_STATE:
-            value_u16 = g_rv_motor.feedback.monitor_ecat_al_state;
+            value_u16 = g_rv_motor.parameter.monitor_ecat_al_state;
             break;
 
         case RV_PARAMETER_ACCELERATION:
@@ -1102,19 +1102,19 @@ void RV_Motor_Init(uint16_t motor_id)
     g_rv_motor.feedback.motor_temperature_c = 0.0f;
     g_rv_motor.feedback.mos_temperature_c = 25.0f;
     g_rv_motor.feedback.error_code = 0u;
-    g_rv_motor.feedback.monitor_position_actual_q19 = 0;
-    g_rv_motor.feedback.monitor_speed_actual_rpm = 0;
-    g_rv_motor.feedback.monitor_dc_bus_voltage_v = 0u;
-    g_rv_motor.feedback.monitor_phase_current_q8 = 0;
-    g_rv_motor.feedback.monitor_mos_temperature_c = 25;
-    g_rv_motor.feedback.monitor_cia402_enabled = 0u;
-    g_rv_motor.feedback.monitor_ecat_al_state = 0u;
 
     g_rv_motor.parameter.acceleration = 2000u;
     g_rv_motor.parameter.linkage_kp = 1200u;
     g_rv_motor.parameter.speed_ki = 80u;
     g_rv_motor.parameter.feedback_kp = 50u;
     g_rv_motor.parameter.feedback_kd = 0u;
+    g_rv_motor.parameter.monitor_position_actual_pos = 0;
+    g_rv_motor.parameter.monitor_speed_actual_pos_s = 0;
+    g_rv_motor.parameter.monitor_dc_bus_voltage_mv = 0u;
+    g_rv_motor.parameter.monitor_phase_current_ma = 0;
+    g_rv_motor.parameter.monitor_temperature_c = 25;
+    g_rv_motor.parameter.monitor_cia402_enabled = 0u;
+    g_rv_motor.parameter.monitor_ecat_al_state = 0u;
     g_rv_motor.parameter.profile_acceleration_pos_s2 = 0u;
     g_rv_motor.parameter.profile_deceleration_pos_s2 = 0u;
     g_rv_motor.parameter.target_speed_pos_s = 0u;

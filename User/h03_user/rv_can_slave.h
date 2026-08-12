@@ -150,15 +150,6 @@ typedef struct
     float motor_temperature_c;
     float mos_temperature_c;
     uint8_t error_code;
-
-    /* Query indexes 64..70: project-native monitoring values. */
-    int32_t monitor_position_actual_q19;
-    int32_t monitor_speed_actual_rpm;
-    uint32_t monitor_dc_bus_voltage_v;
-    int32_t monitor_phase_current_q8;
-    int32_t monitor_mos_temperature_c;
-    uint32_t monitor_cia402_enabled;
-    uint16_t monitor_ecat_al_state;
 } RV_MOTOR_FEEDBACK_T;
 
 typedef struct
@@ -168,6 +159,15 @@ typedef struct
     uint16_t speed_ki;
     uint16_t feedback_kp;
     uint16_t feedback_kd;
+
+    /* Read-only dynamic parameter indexes 64..70. */
+    int32_t monitor_position_actual_pos;
+    int32_t monitor_speed_actual_pos_s;
+    uint32_t monitor_dc_bus_voltage_mv;
+    int32_t monitor_phase_current_ma;
+    int32_t monitor_temperature_c;
+    uint32_t monitor_cia402_enabled;
+    uint16_t monitor_ecat_al_state;
 
     /* Read/write parameter indexes 71..78; values retain protocol units. */
     uint32_t profile_acceleration_pos_s2;

@@ -404,6 +404,13 @@ void RV_MotorBridge_UpdateFeedback(void)
 {
     RV_MOTOR_FEEDBACK_T feedback;
     uint32_t primask;
+    uint32_t dc_bus_voltage_mv;
+    int32_t position_actual_pos;
+    int32_t speed_actual_pos_s;
+    int32_t phase_current_ma;
+    int32_t temperature_c;
+    uint32_t cia402_enabled;
+    uint16_t ecat_al_state;
     float torque_current_a;
 
     feedback.position_deg = RV_Bridge_PositionQ19ToDeg(
@@ -426,23 +433,29 @@ void RV_MotorBridge_UpdateFeedback(void)
         (float)Motor0_stcProtectIpmTemp.i16Temperature;
     feedback.error_code = RV_Bridge_MapError(Motor0_stcRunPar.u32ErrorType);
 
-    feedback.monitor_position_actual_q19 =
-        Motor0_stcAngleSensor.i32MechAngleValue;
-    feedback.monitor_speed_actual_rpm = Motor0_stcRunPar.i32SpdRpmLpf;
-    feedback.monitor_dc_bus_voltage_v =
-        (Motor0_stcRunPar.i32Q0_Vbus > 0) ?
-        (uint32_t)Motor0_stcRunPar.i32Q0_Vbus : 0u;
-    feedback.monitor_phase_current_q8 = CV0_stcLimit.i32Q8_IsUse;
-    feedback.monitor_mos_temperature_c =
-        (int32_t)Motor0_stcProtectIpmTemp.i16Temperature;
-    feedback.monitor_cia402_enabled =
+    position_actual_pos = Motor0_stcAngleSensor.i32MechAngleValue;
+    speed_actual_pos_s = RV_Bridge_FloatToI32(
+                             feedback.speed_rpm *
+                             RV_BRIDGE_POSITION_COUNTS_PER_REV / 60.0f);
+    dc_bus_voltage_mv = (Motor0_stcRunPar.i32Q0_Vbus > 0) ?
+                        (uint32_t)Motor0_stcRunPar.i32Q0_Vbus * 1000u : 0u;
+    phase_current_ma = RV_Bridge_FloatToI32(feedback.phase_current_a * 1000.0f);
+    temperature_c = (int32_t)Motor0_stcProtectIpmTemp.i16Temperature;
+    cia402_enabled =
         (g_rv_motor_bridge_status.ethercat_operation_enabled != 0u) ? 1u : 0u;
-    feedback.monitor_ecat_al_state = (uint16_t)(nAlStatus & STATE_MASK);
+    ecat_al_state = (uint16_t)(nAlStatus & STATE_MASK);
 
     /* CAN responses can read this object in an interrupt: publish atomically. */
     primask = __get_PRIMASK();
     __disable_irq();
     g_rv_motor.feedback = feedback;
+    g_rv_motor.parameter.monitor_position_actual_pos = position_actual_pos;
+    g_rv_motor.parameter.monitor_speed_actual_pos_s = speed_actual_pos_s;
+    g_rv_motor.parameter.monitor_dc_bus_voltage_mv = dc_bus_voltage_mv;
+    g_rv_motor.parameter.monitor_phase_current_ma = phase_current_ma;
+    g_rv_motor.parameter.monitor_temperature_c = temperature_c;
+    g_rv_motor.parameter.monitor_cia402_enabled = cia402_enabled;
+    g_rv_motor.parameter.monitor_ecat_al_state = ecat_al_state;
     if (primask == 0u)
     {
         __enable_irq();

@@ -161,10 +161,10 @@ Byte2..     = 查询值，大端
 
 | index | 监控内容 | 回复数据 | DLC | 当前工程数据源与量纲 |
 |---:|---|---|---:|---|
-| 64 (`0x40`) | 位置实际值 | int32 | 6 | `i32MechAngleValue`，输出编码器 Q19，一圈 524288 |
-| 65 (`0x41`) | 速度实际值 | int32 | 6 | `i32SpdRpmLpf`，电机侧 rpm |
-| 66 (`0x42`) | 母线电压 | uint32 | 6 | `i32Q0_Vbus`，Q0，单位 V；负数钳制为 0 |
-| 67 (`0x43`) | 电流 | int32 | 6 | `i32Q8_IsUse`，相电流 RMS，Q8，实际 A=`Raw/256` |
+| 64 (`0x40`) | 位置实际值 | int32 | 6 | pos；来自 `i32MechAngleValue`，一圈 524288 pos |
+| 65 (`0x41`) | 速度实际值 | int32 | 6 | pos/s；输出端 rpm × 524288 / 60 |
+| 66 (`0x42`) | 母线电压 | uint32 | 6 | mV；`i32Q0_Vbus × 1000`，负数钳制为 0 |
+| 67 (`0x43`) | 电流 | int32 | 6 | mA；相电流 RMS `i32Q8_IsUse × 1000 / 256` |
 | 68 (`0x44`) | 温度 | int32 | 6 | 板载 NTC/IPM（MOS）温度，单位 ℃ |
 | 69 (`0x45`) | CiA402 使能状态 | uint32 | 6 | 0=未 Operation Enabled，1=Operation Enabled |
 | 70 (`0x46`) | EtherCAT 状态 | uint16 | 4 | AL 状态：1=INIT、2=PREOP、4=SAFEOP、8=OP |
@@ -195,7 +195,7 @@ Byte2..5    = uint32 参数，大端；此时报文 DLC=6
 Byte2..3    = uint16 参数，大端；此时报文 DLC=4
 ```
 
-写入成功后，类型 4 应答的 Byte2 为 `1`；长度错误或不支持的 index 返回 `0`。这些字段当前保存在 `g_rv_motor.parameter` 的 RAM 对象中并置位 `parameter_dirty`，尚未换算或写入实际电机轨迹控制参数，也尚未掉电保存。
+写入成功后，类型 4 应答的 Byte2 为 `1`；长度错误或不支持的 index 返回 `0`。64～70 的动态监控值和 71～78 的可读写值均放在 `g_rv_motor.parameter`。64～70 由电机桥接层周期刷新且不会置位 `parameter_dirty`；71～78 写入成功后会置位 `parameter_dirty`，当前尚未换算或写入实际电机轨迹控制参数，也尚未掉电保存。
 
 ### 4.4 电机试运行配置指令：手动点动模式
 
