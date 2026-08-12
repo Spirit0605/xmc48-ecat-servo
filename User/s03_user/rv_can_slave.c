@@ -725,6 +725,32 @@ static RV_CAN_RESULT_E RV_ProcessTrialRun(const RV_CAN_MSG_T *rx_message,
     return RV_ReturnAck(ack_status, tx_message);
 }
 
+static RV_CAN_RESULT_E RV_ProcessPointToPoint(const RV_CAN_MSG_T *rx_message,
+                                              RV_CAN_MSG_T *tx_message)
+{
+    uint8_t control_status;
+    uint8_t ack_status;
+
+    if (rx_message->can_data_length != 1u)
+    {
+        return RV_CAN_IGNORED;
+    }
+
+    control_status = (rx_message->data.can_data_byte[0] >> 2) & 0x07u;
+    ack_status = rx_message->data.can_data_byte[0] & 0x03u;
+    if ((control_status > (uint8_t)RV_PTP_CONTINUOUS) ||
+        (ack_status > 1u))
+    {
+        return RV_CAN_IGNORED;
+    }
+
+    (void)RV_Motor_SetPointToPoint(control_status);
+    s_heartbeat_ms = 0u;
+    s_control_active =
+        (control_status == (uint8_t)RV_PTP_STOP) ? 0u : 1u;
+    return RV_ReturnAck(ack_status, tx_message);
+}
+
 static RV_CAN_RESULT_E RV_ProcessConfig(const RV_CAN_MSG_T *rx_message,
                                         RV_CAN_MSG_T *tx_message)
 {
@@ -916,13 +942,15 @@ static RV_CAN_RESULT_E RV_ProcessResponseMode(const RV_CAN_MSG_T *rx_message,
         case RV_CTRL_TRIAL_RUN:
             return RV_ProcessTrialRun(rx_message, tx_message);
 
+        case RV_CTRL_POINT_TO_POINT:
+            return RV_ProcessPointToPoint(rx_message, tx_message);
+
         case RV_CTRL_CONFIG:
             return RV_ProcessConfig(rx_message, tx_message);
 
         case RV_CTRL_QUERY:
             return RV_ProcessQuery(rx_message, tx_message);
 
-        case RV_CTRL_RESERVED_2:
         default:
             return RV_CAN_IGNORED;
     }
@@ -1258,6 +1286,24 @@ uint8_t RV_Motor_SetTrialRun(uint8_t control_status,
     g_rv_motor.command.trial_target_speed_pulse_s =
         target_speed_pulse_s;
     g_rv_motor.command_count++;
+    return 1u;
+}
+
+uint8_t RV_Motor_SetPointToPoint(uint8_t control_status)
+{
+    if (control_status > (uint8_t)RV_PTP_CONTINUOUS)
+    {
+        return 0u;
+    }
+
+    /* Repeated frames are heartbeat refreshes; do not restart continuous PTP. */
+    if ((g_rv_motor.command.mode != RV_CTRL_POINT_TO_POINT) ||
+        (g_rv_motor.command.sub_mode != control_status))
+    {
+        g_rv_motor.command.mode = RV_CTRL_POINT_TO_POINT;
+        g_rv_motor.command.sub_mode = control_status;
+        g_rv_motor.command_count++;
+    }
     return 1u;
 }
 
