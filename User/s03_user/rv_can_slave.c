@@ -81,6 +81,17 @@ static uint32_t RV_ReadU32BE(const uint8_t *data)
            (uint32_t)data[3];
 }
 
+static int32_t RV_ReadI32BE(const uint8_t *data)
+{
+    uint32_t value = RV_ReadU32BE(data);
+
+    if (value <= 0x7FFFFFFFu)
+    {
+        return (int32_t)value;
+    }
+    return -1 - (int32_t)(0xFFFFFFFFu - value);
+}
+
 static void RV_WriteU16BE(uint8_t *data, uint16_t value)
 {
     data[0] = (uint8_t)(value >> 8);
@@ -352,11 +363,11 @@ static uint8_t RV_BuildResponseType5(RV_CAN_MSG_T *tx_message, uint8_t query_cod
             break;
 
         case RV_PARAMETER_TARGET_POS1:
-            value_u32 = g_rv_motor.parameter.target_position1_pos;
+            value_u32 = (uint32_t)g_rv_motor.parameter.target_position1_pos;
             break;
 
         case RV_PARAMETER_TARGET_POS2:
-            value_u32 = g_rv_motor.parameter.target_position2_pos;
+            value_u32 = (uint32_t)g_rv_motor.parameter.target_position2_pos;
             break;
 
         default:
@@ -820,7 +831,7 @@ static RV_CAN_RESULT_E RV_ProcessConfig(const RV_CAN_MSG_T *rx_message,
             if (rx_message->can_data_length == 6u)
             {
                 g_rv_motor.parameter.target_position1_pos =
-                    RV_ReadU32BE(&data[2]);
+                    RV_ReadI32BE(&data[2]);
                 success = 1u;
             }
             break;
@@ -829,7 +840,7 @@ static RV_CAN_RESULT_E RV_ProcessConfig(const RV_CAN_MSG_T *rx_message,
             if (rx_message->can_data_length == 6u)
             {
                 g_rv_motor.parameter.target_position2_pos =
-                    RV_ReadU32BE(&data[2]);
+                    RV_ReadI32BE(&data[2]);
                 success = 1u;
             }
             break;
@@ -1121,8 +1132,8 @@ void RV_Motor_Init(uint16_t motor_id)
     g_rv_motor.parameter.acceleration_time_ms = 0u;
     g_rv_motor.parameter.deceleration_time_ms = 0u;
     g_rv_motor.parameter.stop_time_ms = 0u;
-    g_rv_motor.parameter.target_position1_pos = 0u;
-    g_rv_motor.parameter.target_position2_pos = 0u;
+    g_rv_motor.parameter.target_position1_pos = 0;
+    g_rv_motor.parameter.target_position2_pos = 0;
 
     g_rv_motor.command_count = 0u;
     g_rv_motor.stop_count = 0u;
