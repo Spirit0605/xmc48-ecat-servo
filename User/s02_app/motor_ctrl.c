@@ -526,6 +526,9 @@ __RAM_FUNC void Motor0_PosReg(void)
 	*/
 	if(Motor0_stcPosSet.i32PosCtrlEn == 1)
 	{ 
+		Motor0_stcRunPar.u8SpeedPiEn = 1;  // 确保速度环在跑
+		Motor0_stcPidQ15_SpdReg.i32QN_Kp = Q15(ui_M0_f32spdKp_pos); // 强制用pos增益
+		Motor0_stcPidQ15_SpdReg.i32QN_Ki = Q15(ui_M0_f32spdKi_pos);
 		Motor0_PosLoopCtrl.LoopCnt++;
 		if(Motor0_PosLoopCtrl.LoopCnt >= Motor0_PosLoopCtrl.LoopCyl) 
 		{
@@ -538,6 +541,8 @@ __RAM_FUNC void Motor0_PosReg(void)
 
 			// Motor0_stcRunPar.i32Q8_CmdSpdHz = -Motor0_stcPidQ15_PosReg.i32_Out;
 			Motor0_stcRunPar.i32CmdSpdRpm = Motor0_stcPidQ15_PosReg.i32_Out << 8;// PID Q0→i32CmdSpdRpm Q8
+			Motor0_stcRunPar.i32Q8_CmdSpdHz = Motor0_stcRunPar.i32CmdSpdRpm / 60;
+			Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Motor0_stcRunPar.i32Q8_CmdSpdHz;
 
 		}
 	}

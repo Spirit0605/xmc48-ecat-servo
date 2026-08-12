@@ -2,6 +2,8 @@
 #include "SSC\Src\cia402appl.h"
 #include "SSC\Src\union402appl.h"
 
+uint8_t g_u8PpTargetReached = 0;  // PP到位, motor_SetRunMode置位
+
 extern uint8_t g_u8FaultRecoveryCnt;  // 全局故障恢复计数, 定义在protect.c
 
 /////////////////////////////////////////////////////////////////////////////////////////
@@ -53,12 +55,42 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
 //            break;
 
         case PROFILE_POSITION_MODE:
+        {
+            static int32_t s32NudgeOrigTarget = 0;
+            static uint8_t s8NudgeActive = 0;
+            int32_t target = axis->Objects.objTargetPosition;
+            int32_t pos_err = target - Motor_GetPosition();
+            if (pos_err < 0) pos_err = -pos_err;
+
+            /* 主站换目标 → 取消nudge */
+            if (s8NudgeActive && target != s32NudgeOrigTarget)
+                s8NudgeActive = 0;
+
+            /* 到位或误差<500 → 取消nudge */
+            if (s8NudgeActive && (g_u8PpTargetReached || pos_err < 500))
+                s8NudgeActive = 0;
+
+            /* 500<误差<3000 且未到位 → 启动nudge */
+            if (!s8NudgeActive && !g_u8PpTargetReached && pos_err > 500 && pos_err < 3000)
+            {
+                s32NudgeOrigTarget = target;
+                s8NudgeActive = 1;
+            }
+
+            /* nudge活跃 → 每周期用原始值±1, 不受PDI覆盖影响 */
+            if (s8NudgeActive)
+            {
+                int32_t dir = (s32NudgeOrigTarget >= Motor_GetPosition()) ? 1 : -1;
+                target = s32NudgeOrigTarget + dir;
+            }
+
             Motor_SetPpTarget1
-              (axis->Objects.objTargetPosition, 
+              (target, 
                 axis->Objects.objProfileVelocity, 
                 axis->Objects.objProfileAcceleration, 
                 axis->Objects.objProfileDeceleration);
             break;
+        }
 
         // case VELOCITY_MODE:
         //     Motor_SetVlTarget(axis->Objects.objTargetVelocity);
@@ -128,7 +160,7 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
     }
 
 
-    // QXZ.030079: PP1无独立target_reached, 统一用通用判断
+    // PP到位: PP0/PP1各自维护target_reached, Motor_IsTargetReached统一判断
     // 7.30C: FAULT状态下不清除/设置bit10(TargetReached),由CiA402_StateMachine统一管理
     if (axis->i16State != STATE_FAULT && axis->i16State != STATE_FAULT_REACTION_ACTIVE)
     {
@@ -138,6 +170,14 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
             axis->Objects.objStatusWord &= ~STATUSWORD_TARGET_REACHED;
     }
 
+}
+
+
+uint8_t Motor_IsTargetReached(void)
+{
+    if (Set_CtrlMode == FOC_POS)
+        return g_u8PpTargetReached;
+    return 1;
 }
 
 
@@ -166,6 +206,15 @@ void CiA402_RealMotionFeedBack(TCiA402Axis *axis)
         axis->Objects.objStatusWord |= 0x0800;
     else
         axis->Objects.objStatusWord &= ~0x0800;
+
+    {
+        int32_t pos_err = axis->Objects.objTargetPosition - axis->Objects.objPositionActualValue;
+        if (pos_err < 0) pos_err = -pos_err;
+        if (pos_err <= 100)  // 100 Q19 ≈ 0.07°
+            axis->Objects.objStatusWord |= STATUSWORD_TARGET_REACHED;
+        else
+            axis->Objects.objStatusWord &= ~STATUSWORD_TARGET_REACHED;
+    }
     
 }
 

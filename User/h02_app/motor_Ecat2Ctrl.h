@@ -36,7 +36,7 @@
 #define Motor_GetCurrent() (CV0_stcLimit.i32Q8_IsUse) //电流有效值Q8格式
 #define Motor_HasFault() (Motor0_stcRunPar.u32ErrorType != 0)   
 
-#define Motor_IsTargetReached() (1)   //需要根据实际的误差值百分比，情况进行判断
+uint8_t Motor_IsTargetReached(void);
 UINT16 Motor_MapFaultToCia402(); //需要根据实际错误类型进行映射
 /*****************************************************************************/
 /* Global type definitions ('typedef')                                       */

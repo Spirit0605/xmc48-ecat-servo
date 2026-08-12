@@ -1,10 +1,10 @@
 # 工程交接文档
 
 > 项目：`ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3`
-> 日期：2026-08-10
+> 日期：2026-08-12
 > 作者：QXZ.030079
 > 分支：**master** (基于 `定位精度以及各种修改` → 7.23J 起)
-> 当前版本：**8.11A**
+> 当前版本：**8.12E**
 
 ---
 
@@ -1463,3 +1463,140 @@ IqRef 上限
 | `ui_M0_u8MotorTempProtectEn` | 无 | 0（待标定后改1） |
 | `ui_M0_u8MotorTempMax` | 无 | 120°C |
 | `ui_M0_u8MotorTempExtHigh` | 无 | 110°C |
+
+---
+
+## 32. StatusWord bit10 + PP 定位精度修复（8.12E）
+
+> 日期：2026-08-12
+> 核心问题：空载/重载 PP 小位置移动后 StatusWord 永远 4919（bit10=0），主站误判未到位；重载下小位置有残余误差，位置 PI 不追赶。
+
+### 32.1 根因分析
+
+**问题 1：StatusWord bit10 永远为 0**
+
+`motor_Ecat2Ctrl.h:39` 原来写死 `#define Motor_IsTargetReached() (1)`，永远返回 true。但 `CiA402_RealMotionControl` 中设置 bit10 的代码被 `cia402appl.c` 状态机在 `CiA402_RealMotionControl` 之后覆盖了。
+
+**修复**：将 bit10 更新移到 `CiA402_RealMotionFeedBack`（每 EtherCAT 周期无条件执行），直接计算位置误差：
+
+```c
+/* CiA402_RealMotionFeedBack, motor_Ecat2Ctrl.c */
+int32_t pos_err = axis->Objects.objTargetPosition - axis->Objects.objPositionActualValue;
+if (pos_err < 0) pos_err = -pos_err;
+if (pos_err <= 100)  // 100 Q19 ≈ 0.07°
+    axis->Objects.objStatusWord |= STATUSWORD_TARGET_REACHED;
+else
+    axis->Objects.objStatusWord &= ~STATUSWORD_TARGET_REACHED;
+```
+
+- CSP 模式：`Motor_SetCspTarget` 设置 `g_u8PpTargetReached = 1`（CSP 始终跟随指令）
+- PP 模式：`Motor_SetPpTarget1` arrival 分支设置 `g_u8PpTargetReached = 1`，new_plan 清零
+
+**问题 2：重载小位置 I 项不累积**
+
+三层根因叠加：
+
+| 层次 | 原因 | 修复 |
+|------|------|------|
+| ① PID 被反复清零 | `new_plan` 在 profile 参数微变时也触发 `Motor_PpResetPositionPid()` | 只 `pos_changed` 时才复位 |
+| ② I 项限幅太低 | `Motor_PpApplySpeedLimit(profile_velocity)` 把 `i32_IOutMax` 限在 profile velocity | 下限设为 `MaxRpm/2` |
+| ③ 位置环跑太慢 | `PosPiCycleMs=20`（每 20ms 一次）→ I 累积 20× 慢 | 改为 `1`（每 1ms 一次） |
+
+**问题 3：PP 内部 PI 推不动（最终方案）**
+
+即使 I 项能累积，小位移时速度规划已停（`plan_speed_rpm=0`），位置 PI 输出的速度指令受 `profile_velocity` 限幅，恒定电流不够克服静摩擦。
+
+**最终方案——内部 nudge ±1**：
+
+在 `CiA402_RealMotionControl` 的 `PROFILE_POSITION_MODE` 分支中，当 `500 < 位置误差 < 3000` 且 `g_u8PpTargetReached=0` 时，内部将传给 `Motor_SetPpTarget1` 的 target ±1。这触发跟主站发 ±1 完全相同的 `new_plan → PID复位 → 速度规划` 流程。误差 <500 时恢复原目标。
+
+```c
+/* motor_Ecat2Ctrl.c, PROFILE_POSITION_MODE 分支 */
+static int32_t s32NudgeOrigTarget = 0;
+static uint8_t s8NudgeActive = 0;
+int32_t target = axis->Objects.objTargetPosition;
+
+/* 主站换目标 → 取消 nudge */
+if (s8NudgeActive && target != s32NudgeOrigTarget)
+    s8NudgeActive = 0;
+
+/* 到位或误差<500 → 取消 nudge */
+if (s8NudgeActive && (g_u8PpTargetReached || pos_err < 500))
+    s8NudgeActive = 0;
+
+/* 500<误差<3000 且未到位 → 启动 nudge */
+if (!s8NudgeActive && !g_u8PpTargetReached && pos_err > 500 && pos_err < 3000)
+{
+    s32NudgeOrigTarget = target;
+    s8NudgeActive = 1;
+}
+
+/* nudge 活跃 → 每周期用原始值 ±1，不受 PDI 覆盖影响 */
+if (s8NudgeActive)
+{
+    int32_t dir = (s32NudgeOrigTarget >= Motor_GetPosition()) ? 1 : -1;
+    target = s32NudgeOrigTarget + dir;
+}
+
+Motor_SetPpTarget1(target, ...);
+```
+
+**关键设计点**：
+- 改的是局部变量 `target`，**不动** `axis->Objects.objTargetPosition`，PDI 每周期覆盖不了
+- `Motor_SetPpTarget1` 收到的参数和主站直接发 ±1 **完全一样**（target, ProfileVelocity, acc, dec）
+- nudge 活跃期间每周期从 `s32NudgeOrigTarget` 重新计算，不受 PDI 覆盖影响
+- 主站换目标或到位后自动取消
+
+### 32.2 参数变更
+
+| 参数 | 旧值 | 新值 | 原因 |
+|------|------|------|------|
+| `ui_M0_f32PosKi` | 0.001 | **0.005** | I 项累积 5× 加速 |
+| `ui_M0_u8PosPiCycleMs` | 20 | **1** | 位置环 20× 加速 |
+| `Motor0_stcPidQ15_PosReg.i32_IOutMax` 下限 | profile_velocity | **MaxRpm/2** | 小误差时 I 项有空间涨 |
+| `Motor0_stcPidQ15_PosReg.i32_OutMax` 下限 | profile_velocity | **MaxRpm/2** | 同上 |
+
+### 32.3 PP1 PID 复位条件收紧
+
+```c
+/* motor_SetRunMode.c, Motor_SetPpTarget1 */
+if (new_plan)
+{
+    uint8_t pos_changed = (Motor0_stcPpPlan1.target_position != TargetPosition);
+    // ... 更新 plan 参数 ...
+    if (pos_changed)
+        Motor_PpResetPositionPid();   // 只有目标位置变了才复位 PID
+}
+```
+
+### 32.4 CSP 到位标志
+
+```c
+/* motor_SetRunMode.c, Motor_SetCspTarget */
+void Motor_SetCspTarget(int32_t TargetPosition)
+{
+    // ...
+    g_u8PpTargetReached = 1;   // CSP 始终跟随指令，视为到位
+}
+```
+
+### 32.5 IAR 编译踩坑记录
+
+| 问题 | 现象 | 根因 | 解决 |
+|------|------|------|------|
+| 新增函数符号找不到 | `Error[Li005]: no definition for "Motor_PpTargetReached1"` | IAR ICF 把 `Motor_PpTargetReached1` 和 `Motor_PpTargetReached0` 合并（机器码相同） | 改函数体使字节码不同；或移到不同 .c 文件 |
+| 新增全局变量找不到 | `Error[Li005]: no definition for "g_u8PpTargetReached"` | `motor_SetRunMode.o` 拒绝生成新符号（.pbi 预编译缓存） | 变量定义移到 `motor_Ecat2Ctrl.c`（该文件能正常生成新符号），原文件用 `extern` 引用 |
+| 只 Linking 不编译 | Build 输出无 .c 文件 | IAR 增量编译缓存（.pbi, .pbi.dep）未更新 | 删 `Debug\Obj\*`、`Debug\Exe\*`、`Debug\List\*`，再 Rebuild All |
+
+**核心教训**：`motor_SetRunMode.c` 的 IAR 编译产物对新增符号极度不友好。新增全局符号优先放在 `motor_Ecat2Ctrl.c` 或 `customer_interface.c`。
+
+### 32.6 涉及文件
+
+| 文件 | 改动 |
+|------|------|
+| `motor_Ecat2Ctrl.c` | bit10 直接位置误差判断；PP nudge ±1 逻辑；`g_u8PpTargetReached` 定义 |
+| `motor_Ecat2Ctrl.h` | `#define Motor_IsTargetReached() (1)` → `uint8_t Motor_IsTargetReached(void);` |
+| `motor_SetRunMode.c` | PP1 PID 只 pos_changed 复位；`Motor_SetCspTarget` 设到位标志；IOutMax/OutMax 下限 |
+| `motor_SetRunMode.h` | 新增 `Motor_PpTargetReached1/Any` 声明 |
+| `motor_ctrl.c` | 位置环诊断代码（已回退干净） |
+| `customer_interface.c` | PosKi 0.001→0.005；PosPiCycleMs 20→1；PosKp2 0.0005→0.05 |

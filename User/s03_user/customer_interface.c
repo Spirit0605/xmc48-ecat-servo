@@ -125,7 +125,7 @@ float ui_M0_f32qKp           = 0.9/8;//0.9/2;//0.3f;    // q PI Kp
 	float ui_M0_f32spdKp         = 0.8;    // spd PI Kp (降低振荡)
 	float ui_M0_f32spdKi_start   = 0.00005;   // spd Ki when motor in startup process
 	float ui_M0_f32spdKp_start   = 0.05;   // spd Kp when motor in startup process (同步降低)
-	float ui_M0_f32spdKp_pos     = 0.8;
+	float ui_M0_f32spdKp_pos     = 0.2;   // 0.2→0.8: 提速位置模式速度环响应
 	float ui_M0_f32spdKi_pos     = 0.0004;
 	float ui_M0_f32RatedTorqueNm = 30.0f;  // 额定30Nm, CiA402 CST per-mille基准
 #endif
@@ -143,12 +143,12 @@ int32_t ui_M0_i32PosPISwitchPoint  = 20000;//if current angle - set angle> the v
 
 int32_t ui_M0_i32PosPISwitchPoint2 = 1000;//if current angle - set angle< the value will use ui_M1_f32PosKi2,Kp=0
 
-float ui_M0_f32PosKi         = 0.01;  // 0.001→0.01: 10x加速积分, 对抗25Nm重力矩
+float ui_M0_f32PosKi         = 0.005;  // 0.001→0.005: 5x加速积分, 对抗25Nm重力矩
 float ui_M0_f32PosKp         = 0.4;   // CSP阶跃需要温和P, 0.8会过流失控
 
 float ui_M0_f32PosKi2         = 0.000031;//0.00025f*8;  // position loop PI ki
-float ui_M0_f32PosKp2         = 0.0005;//0.002;;//0.001 0.06f*4;    // position loop PI Kp
-uint8_t ui_M0_u8PosPiCycleMs = 20;        // (n * 50us) position PI regulate cycle
+float ui_M0_f32PosKp2         = 0.05;//0.002;;//0.001 0.06f*4;    // position loop PI Kp
+uint8_t ui_M0_u8PosPiCycleMs = 1;        // 20→1: 位置环1ms一次, I项累积20x加速
 /*******************************************************************************
  * motor startup parameters
  ******************************************************************************/

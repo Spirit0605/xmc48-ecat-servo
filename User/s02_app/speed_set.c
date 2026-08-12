@@ -25,6 +25,7 @@
 #include "h02_app\motor_ctrlInit.h"
 #include "h02_app\Timer_Event.h"
 #include "h02_app\angle_sensor.h"
+#include "h02_app\position_set.h"
 
 
 /*****************************************************************************/
@@ -139,6 +140,9 @@ void Motor0_SpdSetCmd(void)
 	Motor0_stcSpdSet.i32CommandNotZeroSpdPre = Motor0_stcRunPar.i32CmdSpdRpm;
 
 	Motor0_stcRunPar.i32Q8_CmdSpdHz = Motor0_stcRunPar.i32CmdSpdRpm/60; // Q8_RPM/60 = Q8_Hz
+	/* 位置模式: 由Motor0_PosReg直接设TargetSpeedWmHz, 主循环不覆盖 */
+	if (Motor0_stcPosSet.i32PosCtrlEn == 1)
+		return;
 
 
 	Motor0_stcSpdSet.i32CmdSpd = Motor0_stcRunPar.i32CmdSpdRpm;//这个是不是多余的
