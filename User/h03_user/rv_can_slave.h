@@ -168,6 +168,16 @@ typedef struct
     uint16_t speed_ki;
     uint16_t feedback_kp;
     uint16_t feedback_kd;
+
+    /* Read/write parameter indexes 71..78; values retain protocol units. */
+    uint32_t profile_acceleration_pos_s2;
+    uint32_t profile_deceleration_pos_s2;
+    uint32_t target_speed_pos_s;
+    uint16_t acceleration_time_ms;
+    uint16_t deceleration_time_ms;
+    uint16_t stop_time_ms;
+    uint32_t target_position1_pos;
+    uint32_t target_position2_pos;
 } RV_MOTOR_PARAMETER_T;
 
 typedef struct

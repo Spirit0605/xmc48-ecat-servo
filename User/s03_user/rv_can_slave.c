@@ -38,6 +38,15 @@
 #define RV_MONITOR_CIA402_ENABLED  0x45u
 #define RV_MONITOR_ECAT_STATE      0x46u
 
+#define RV_PARAMETER_ACCELERATION  0x47u
+#define RV_PARAMETER_DECELERATION  0x48u
+#define RV_PARAMETER_TARGET_SPEED  0x49u
+#define RV_PARAMETER_ACCEL_TIME    0x4Au
+#define RV_PARAMETER_DECEL_TIME    0x4Bu
+#define RV_PARAMETER_STOP_TIME     0x4Cu
+#define RV_PARAMETER_TARGET_POS1   0x4Du
+#define RV_PARAMETER_TARGET_POS2   0x4Eu
+
 #define RV_ACK_NONE                0u
 #define RV_ACK_TYPE_1              1u
 #define RV_ACK_TYPE_2              2u
@@ -62,6 +71,14 @@ static uint16_t RV_ReadU16BE(const uint8_t *data)
 static int16_t RV_ReadI16BE(const uint8_t *data)
 {
     return (int16_t)RV_ReadU16BE(data);
+}
+
+static uint32_t RV_ReadU32BE(const uint8_t *data)
+{
+    return ((uint32_t)data[0] << 24) |
+           ((uint32_t)data[1] << 16) |
+           ((uint32_t)data[2] << 8) |
+           (uint32_t)data[3];
 }
 
 static void RV_WriteU16BE(uint8_t *data, uint16_t value)
@@ -310,6 +327,38 @@ static uint8_t RV_BuildResponseType5(RV_CAN_MSG_T *tx_message, uint8_t query_cod
             value_u16 = g_rv_motor.feedback.monitor_ecat_al_state;
             break;
 
+        case RV_PARAMETER_ACCELERATION:
+            value_u32 = g_rv_motor.parameter.profile_acceleration_pos_s2;
+            break;
+
+        case RV_PARAMETER_DECELERATION:
+            value_u32 = g_rv_motor.parameter.profile_deceleration_pos_s2;
+            break;
+
+        case RV_PARAMETER_TARGET_SPEED:
+            value_u32 = g_rv_motor.parameter.target_speed_pos_s;
+            break;
+
+        case RV_PARAMETER_ACCEL_TIME:
+            value_u16 = g_rv_motor.parameter.acceleration_time_ms;
+            break;
+
+        case RV_PARAMETER_DECEL_TIME:
+            value_u16 = g_rv_motor.parameter.deceleration_time_ms;
+            break;
+
+        case RV_PARAMETER_STOP_TIME:
+            value_u16 = g_rv_motor.parameter.stop_time_ms;
+            break;
+
+        case RV_PARAMETER_TARGET_POS1:
+            value_u32 = g_rv_motor.parameter.target_position1_pos;
+            break;
+
+        case RV_PARAMETER_TARGET_POS2:
+            value_u32 = g_rv_motor.parameter.target_position2_pos;
+            break;
+
         default:
             return 0u;
     }
@@ -320,7 +369,9 @@ static uint8_t RV_BuildResponseType5(RV_CAN_MSG_T *tx_message, uint8_t query_cod
         RV_WriteFloatBE(&data[2], value_f32);
     }
     else if ((query_code <= RV_QUERY_FEEDBACK_KD) ||
-             (query_code == RV_MONITOR_ECAT_STATE))
+             (query_code == RV_MONITOR_ECAT_STATE) ||
+             ((query_code >= RV_PARAMETER_ACCEL_TIME) &&
+              (query_code <= RV_PARAMETER_STOP_TIME)))
     {
         tx_message->can_data_length = 4u;
         RV_WriteU16BE(&data[2], value_u16);
@@ -711,9 +762,86 @@ static RV_CAN_RESULT_E RV_ProcessConfig(const RV_CAN_MSG_T *rx_message,
             }
             break;
 
+        case RV_PARAMETER_ACCELERATION:
+            if (rx_message->can_data_length == 6u)
+            {
+                g_rv_motor.parameter.profile_acceleration_pos_s2 =
+                    RV_ReadU32BE(&data[2]);
+                success = 1u;
+            }
+            break;
+
+        case RV_PARAMETER_DECELERATION:
+            if (rx_message->can_data_length == 6u)
+            {
+                g_rv_motor.parameter.profile_deceleration_pos_s2 =
+                    RV_ReadU32BE(&data[2]);
+                success = 1u;
+            }
+            break;
+
+        case RV_PARAMETER_TARGET_SPEED:
+            if (rx_message->can_data_length == 6u)
+            {
+                g_rv_motor.parameter.target_speed_pos_s =
+                    RV_ReadU32BE(&data[2]);
+                success = 1u;
+            }
+            break;
+
+        case RV_PARAMETER_ACCEL_TIME:
+            if (rx_message->can_data_length == 4u)
+            {
+                g_rv_motor.parameter.acceleration_time_ms =
+                    RV_ReadU16BE(&data[2]);
+                success = 1u;
+            }
+            break;
+
+        case RV_PARAMETER_DECEL_TIME:
+            if (rx_message->can_data_length == 4u)
+            {
+                g_rv_motor.parameter.deceleration_time_ms =
+                    RV_ReadU16BE(&data[2]);
+                success = 1u;
+            }
+            break;
+
+        case RV_PARAMETER_STOP_TIME:
+            if (rx_message->can_data_length == 4u)
+            {
+                g_rv_motor.parameter.stop_time_ms =
+                    RV_ReadU16BE(&data[2]);
+                success = 1u;
+            }
+            break;
+
+        case RV_PARAMETER_TARGET_POS1:
+            if (rx_message->can_data_length == 6u)
+            {
+                g_rv_motor.parameter.target_position1_pos =
+                    RV_ReadU32BE(&data[2]);
+                success = 1u;
+            }
+            break;
+
+        case RV_PARAMETER_TARGET_POS2:
+            if (rx_message->can_data_length == 6u)
+            {
+                g_rv_motor.parameter.target_position2_pos =
+                    RV_ReadU32BE(&data[2]);
+                success = 1u;
+            }
+            break;
+
         default:
             success = 0u;
             break;
+    }
+
+    if (success != 0u)
+    {
+        g_rv_motor.parameter_dirty = 1u;
     }
 
     if (ack_status == 1u)
@@ -987,6 +1115,14 @@ void RV_Motor_Init(uint16_t motor_id)
     g_rv_motor.parameter.speed_ki = 80u;
     g_rv_motor.parameter.feedback_kp = 50u;
     g_rv_motor.parameter.feedback_kd = 0u;
+    g_rv_motor.parameter.profile_acceleration_pos_s2 = 0u;
+    g_rv_motor.parameter.profile_deceleration_pos_s2 = 0u;
+    g_rv_motor.parameter.target_speed_pos_s = 0u;
+    g_rv_motor.parameter.acceleration_time_ms = 0u;
+    g_rv_motor.parameter.deceleration_time_ms = 0u;
+    g_rv_motor.parameter.stop_time_ms = 0u;
+    g_rv_motor.parameter.target_position1_pos = 0u;
+    g_rv_motor.parameter.target_position2_pos = 0u;
 
     g_rv_motor.command_count = 0u;
     g_rv_motor.stop_count = 0u;
