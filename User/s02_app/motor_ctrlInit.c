@@ -160,6 +160,7 @@ void Motor0_ProtectInit(int32_t sample_freq)
 		Motor0_stcProtectIpmTemp.i16Temperature = 25;
 		Motor0_stcProtectIpmTemp.cTempOver = 0;
 		Motor0_stcProtectIpmTemp.cTempWarn = 0;
+		Motor0_stcProtectIpmTemp.u8En = ui_M0_u8IpmTempProtectEn;  /* 8.13: 补上漏掉的使能赋值, 否则整个IPM温度保护失效 */
 		Motor0_stcProtectIpmTemp.i16WarnTemperature = ui_M0_u8IpmTempWarn;
 		Motor0_stcProtectIpmTemp.stcTempAdLpfPar.i32Q12_LPFK = Q12(2*PI*1/(1000/20));
 		Motor0_stcProtectIpmTemp.stcTempAdLpfPar.i32Q20_LowBits = 0;
@@ -186,8 +187,8 @@ void Motor0_ProtectInit(int32_t sample_freq)
 		Motor0_stcProtectOverload.u8ErrorFlg = 0;
 		Motor0_stcProtectOverload.i32Accum = 0;
 		Motor0_stcProtectOverload.i32RatedIqQ8 = Q8(ui_M0_f32OverloadRatedIqA);
-		/* trip = (1.1²-1) × TripS × 1000 × 256: Q8单位 */
-		Motor0_stcProtectOverload.i32TripThreshold = (int32_t)(0.21f * ui_M0_f32OverloadTripS * 1000.0f * 256.0f);
+		/* trip = Q8(TripS×1000): 1.0×额定满载 TripS 秒跳闸, Q8单位 */
+		Motor0_stcProtectOverload.i32TripThreshold = (int32_t)(ui_M0_f32OverloadTripS * 1000.0f * 256.0f);
 		/* 冷却: 从满累积回到0约 CoolDownS 秒, Q8单位 */
 		Motor0_stcProtectOverload.i32CoolDownRate = Motor0_stcProtectOverload.i32TripThreshold
 			/ (int32_t)(ui_M0_f32OverloadCoolDownS * 1000.0f);

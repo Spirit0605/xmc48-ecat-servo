@@ -4,7 +4,7 @@
 > 日期：2026-08-12
 > 作者：QXZ.030079
 > 分支：**master** (基于 `定位精度以及各种修改` → 7.23J 起)
-> 当前版本：**8.12F**
+> 当前版本：**8.13A**
 
 ---
 
@@ -34,12 +34,12 @@
 | `0x1000` Device Type | `ecat_def.h` | `0x00000402` | CiA 402 驱动 |
 | `0x1008` Device Name | `ecat_def.h` | `"UNION_DRIVE"` | 设备名称 |
 | `0x1009` Hardware Version | `ecat_def.h` | `"1.0"` | 硬件版本 |
-| **0x100A** Software Version | `ecat_def.h` → `DEVICE_SW_VERSION` | **`"8.05B"`** | 固件版本 |
+| **0x100A** Software Version | `ecat_def.h` → `DEVICE_SW_VERSION` | **`"8.13A"`** | 固件版本 |
 | `0x1018:01` Vendor ID | `ecat_def.h` | `0x00001555` | 不可修改 |
 | `0x1018:02` Product Code | `ecat_def.h` | `0x00004800` | 英飞凌 0x4800 |
 | `0x1018:03` Revision Number | `ecat_def.h` | `0x1` | 7.30A PDO 布局含 CST |
 | `0x1018:04` Serial Number | `ecat_def.h` | `0x0` | 量产时逐台写入 |
-| Manufacturer SW Version (SSC internal) | `ecat_def.h` → `DEVICE_SW_VERSION` | `"8.05B"` | 同上 0x100A |
+| Manufacturer SW Version (SSC internal) | `ecat_def.h` → `DEVICE_SW_VERSION` | `"8.13A"` | 同上 0x100A |
 
 ### 2.2 版本递增规则（何金辉提供）
 

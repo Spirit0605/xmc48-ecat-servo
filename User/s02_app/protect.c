@@ -60,6 +60,18 @@ const uint16_t Board_NTC_table[35]=	 // IPM NTC table
     3900,// >125
 };
 
+/* I²t 过载曲线查表: ratio(Q8) → 每ms等效过载时间权重 weight(Q8)
+ * weight = Q8(基准时间 / 允许时间), 基准 = 1.0×额定允许时间(208s)
+ * 实测(48V): 0.7×连续 / 0.85×=296s / 1.0×=208s / 1.1×=169s / 1.2×=124s
+ *            1.5×=76s / 2.0×=15s / 3.0×=1s */
+static const int32_t I2tRatioTbl[] = {
+    Q8(0.70), Q8(0.85), Q8(1.00), Q8(1.10), Q8(1.20), Q8(1.50), Q8(2.00), Q8(3.00)
+};
+static const int32_t I2tWeightTbl[] = {
+    0, 180, 256, 315, 429, 701, 3550, 53248
+};
+#define I2T_TBL_NUM  8
+
 /*****************************************************************************/
 /* Local function prototypes ('static')                                      */
 /*****************************************************************************/
@@ -755,9 +767,12 @@ void Protect_LosePhaseErrorClear0(stc_ProtectLosePhase_t* pstc) //5ms timer
 *******************************************************************************/
 /* 电机温度NTC表 */
 static const uint16_t Motor_NTC_table[35] =
-{ 0xFE0,0xF10,0xDE0,0xCE0,0xC00,0xB20,0xA60,0x9B0,0x900,0x870,0x7E0,0x760,0x6F0,0x680,0x610,0x5B0,
-  0x550,0x4F0,0x4A0,0x450,0x400,0x3C0,0x380,0x340,0x310,0x2E0,0x2B0,0x290,0x260,0x240,0x220,0x200,
-  0x1E0,0x1D0,0x1C0};
+{ 638,  774,  923,  1085, 1358, // 0~20
+  1568, 1788, 2000, 2208, 2396, // 25~45
+  2591, 2731, 2919, 3060, 3174, // 50~70
+  3256, 3386, 3479, 3527, 3577, // 75~95
+  3680, 3735, 3790, 3790, 3848, // 100~120
+  3900};// >125
 
 void Protect_MotorTemperature0(int16_t i32MotorTempAd, stc_ProtectIpm_t* pstc)
 {
@@ -1017,37 +1032,49 @@ void Protect_Overload0(int32_t i32Q8_Iq, stc_ProtectOverload_t* pstc)
 
     int32_t i32IqAbs = (i32Q8_Iq >= 0) ? i32Q8_Iq : -i32Q8_Iq;
 
-    /* 电流超过额定 → 累积过载 */
-    if (i32IqAbs >= pstc->i32RatedIqQ8)
+    /* 当前过载倍数 ratio = |Iq| / 额定Iq, Q8 */
+    int64_t ratio = ((int64_t)i32IqAbs << 8) / pstc->i32RatedIqQ8; // Q8
+
+    /* 查表插值累积权重: ratio≤0.7×连续(weight=0), 越高累积越快 */
+    int32_t weight = 0;
+    if (ratio > I2tRatioTbl[0])
     {
-        /* overload = ((Iq/I_rated)² - 1) × Q8(1.0) */
-        int64_t ratio = ((int64_t)i32IqAbs << 8) / pstc->i32RatedIqQ8; // Q8 ratio
-        int64_t ratio_sq = (ratio * ratio) >> 8;                         // Q8
-        int32_t overload = (int32_t)(ratio_sq - Q8(1));                  // Q8, >0
+        if (ratio >= I2tRatioTbl[I2T_TBL_NUM - 1])
+        {
+            weight = I2tWeightTbl[I2T_TBL_NUM - 1];
+        }
+        else
+        {
+            int32_t i;
+            for (i = 0; i < I2T_TBL_NUM - 1; i++)
+            {
+                if (ratio >= I2tRatioTbl[i] && ratio <= I2tRatioTbl[i + 1])
+                {
+                    int32_t i32RSpan = I2tRatioTbl[i + 1] - I2tRatioTbl[i];
+                    int32_t i32WSpan = I2tWeightTbl[i + 1] - I2tWeightTbl[i];
+                    weight = I2tWeightTbl[i]
+                           + (int32_t)(((int64_t)(ratio - I2tRatioTbl[i]) * i32WSpan) / i32RSpan);
+                    break;
+                }
+            }
+        }
+    }
 
-        if (overload < 0) overload = 0;
-        pstc->i32Accum += overload;  // Q8累积
-
-        /* 根据过载倍率加权: 高倍率累积更快 */
-        if (ratio > Q8(2.8))
-            pstc->i32Accum += (overload * 2);  // 3×以上: 3x
-        else if (ratio > Q8(1.8))
-            pstc->i32Accum += (overload >> 1); // 2×: 1.5x
+    if (weight > 0)
+    {
+        /* 过载: 按权重累积等效时间 */
+        pstc->i32Accum += weight;
     }
     else
     {
-        /* 分级冷却: <0.5×满速, 0.5~0.7×半速, 0.7~1.0×1/4速 */
-        if (pstc->i32Accum > 0)
+        /* weight==0 → ratio≤0.7×: ≤0.5×满速冷却, 0.5~0.7×热平衡保持(不累积也不冷却) */
+        if (i32IqAbs <= (pstc->i32RatedIqQ8 >> 1))  /* ≤0.5×额定 */
         {
-            int32_t i32Cool = pstc->i32CoolDownRate;
-            int32_t i32Th50 = (pstc->i32RatedIqQ8 >> 1);           // Q8(0.5)
-            int32_t i32Th70 = (pstc->i32RatedIqQ8 * Q8(0.7)) >> 8; // Q8(0.7)
-            if (i32IqAbs >= i32Th70)
-                i32Cool >>= 2;  // 1/4
-            else if (i32IqAbs >= i32Th50)
-                i32Cool >>= 1;  // 1/2
-            pstc->i32Accum -= i32Cool;
-            if (pstc->i32Accum < 0) pstc->i32Accum = 0;
+            if (pstc->i32Accum > 0)
+            {
+                pstc->i32Accum -= pstc->i32CoolDownRate;
+                if (pstc->i32Accum < 0) pstc->i32Accum = 0;
+            }
         }
     }
 

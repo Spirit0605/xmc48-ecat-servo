@@ -145,7 +145,7 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
             
            Iq_target = (Iq_target > Motor0_stcPidQ12_IqReg.i32_E0Max)? Motor0_stcPidQ12_IqReg.i32_E0Max: Iq_target;
            Iq_target = (Iq_target < Motor0_stcPidQ12_IqReg.i32_E0Min)? Motor0_stcPidQ12_IqReg.i32_E0Min: Iq_target;
-            
+
            Motor_SetCstTarget(Iq_target);
             break;
             
@@ -201,8 +201,9 @@ void CiA402_RealMotionFeedBack(TCiA402Axis *axis)
         axis->Objects.objErrorCode = 0;
     }
 
-    /* 过温警告: ≥90°C 置 StatusWord bit11, <90°C 清除 */
-    if (Motor0_stcProtectIpmTemp.cTempWarn)
+    /* 温度降额激活(电流<100%)或过温警告 → StatusWord bit11 置位 */
+    if (Motor0_stcProtectIpmTemp.cTempWarn ||
+        Motor0_stcProtectIpmTemp.i16DerateFactorQ8 < Q8(1.0f))
         axis->Objects.objStatusWord |= 0x0800;
     else
         axis->Objects.objStatusWord &= ~0x0800;

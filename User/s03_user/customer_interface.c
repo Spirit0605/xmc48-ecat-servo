@@ -130,8 +130,8 @@ float ui_M0_f32qKp           = 0.9/8;//0.9/2;//0.3f;    // q PI Kp
 	float ui_M0_f32RatedTorqueNm = 30.0f;  // 额定30Nm, CiA402 CST per-mille基准
 #endif
 
-int32_t ui_M0_i32Q8SpdLow    = Q8(0.5f);    // speed threshold 1, 低增益区收窄: 2→1Hz(60rpm)
-int32_t ui_M0_i32Q8SpdHigh   = Q8(10.0f);   // speed threshold 2, 10Hz(600rpm)即满增益
+int32_t ui_M0_i32Q8SpdLow    = Q8(0.5f);    // speed threshold 1, 低速段起点 0.5Hz(30rpm)
+int32_t ui_M0_i32Q8SpdHigh   = Q8(6.74f);   // speed threshold 2, 6.74Hz(404rpm)满增益: 恢复低速段Kp斜率(=0.4时代), 高速封顶0.28
 uint8_t ui_M0_u8SpdPiCycleMs = 1;        // (1/20(CarryFreq khz) ms) spd PI regulate cycle
 float   ui_M0_f32SpdFfK      = 0.1f;     // (A/Hz) 速度前馈系数: 目标速度→前馈电流，分担PI减少启动尖峰
 
@@ -344,14 +344,14 @@ uint8_t  ui_M0_u8IpmTempExtHigh           = 90;   // (celsius degree) recover te
 uint8_t  ui_M0_u8IpmTempWarn              = 90;   // (celsius degree) 
 
 /* motor temperature error */
-uint8_t  ui_M0_u8MotorTempProtectEn       = 0;    // 待NTC接好后改1
+uint8_t  ui_M0_u8MotorTempProtectEn       = 1;    // 使能电机过温保护(NTC已接)
 uint8_t  ui_M0_u8MotorTempMax             = 120;  // (celsius degree) max protect temperature
 uint8_t  ui_M0_u8MotorTempExtHigh         = 110;  // (celsius degree) recover temperature
 
 /* I²t overload: 基于实测曲线, 1.0x额定可长时间(208s), 3.0x额定仅1s */
 uint8_t  ui_M0_u8OverloadProtectEn  = 1;  // I²t过载保护开启
 float    ui_M0_f32OverloadRatedIqA  = 9.0f;   // 实测30Nm时Iq≈9A, 以此为基准
-float    ui_M0_f32OverloadTripS      = 200.0f; // 1.0x基准过载时间(s)
+float    ui_M0_f32OverloadTripS      = 208.0f; // 1.0×额定满载允许208s(实测48V)
 float    ui_M0_f32OverloadCoolDownS  = 300.0f; // 5分钟冷却回零
 int16_t  ui_M0_i16TempDerateStart         = 90;   // (℃) 降额起始温度, ≤此温度不降额
 uint8_t  ui_M0_u8TempDerateMinPct         = 50;   // (%)  最低电流百分比, 温度≥MaxTemp 时降至该比例
