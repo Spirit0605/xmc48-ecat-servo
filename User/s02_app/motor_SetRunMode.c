@@ -687,6 +687,31 @@ void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
   Motor0_stcRunPar.i32Q22_TargetWmDecTs = Q22(((float)dec / 60.0f) / 1000.0f);
   Motor_PpApplySpeedLimit(profile_velocity_limit);
 
+  /*
+   * 轨迹速度、加速度或减速度为0时无法生成有效轨迹。该情况不能按
+   * “已经到位”处理，否则大位置偏差会在恢复全速限幅后把位置环输出
+   * 推到最大值。此处取消轨迹、锁定当前反馈位置并立即清零速度给定。
+   */
+  if((profile_velocity_limit == 0) || (acc == 0) || (dec == 0))
+  {
+    Motor0_stcPpPlan1.active = 0;
+    Motor0_stcPpPlan1.plan_speed_rpm = 0.0f;
+    Motor0_stcPpPlan1.peak_speed_rpm = 0.0f;
+    Set_MechPos = (float)actual_position / 524288.0f;
+    Motor0_u8PosModeTargetValid = 1;
+    Motor_PpApplySpeedLimit(0);
+    Motor0_stcRunPar.i32Q22_TargetWmIncTs = 0;
+    Motor0_stcRunPar.i32Q22_TargetWmDecTs = 0;
+    Motor_PpResetPositionPid();
+    Motor0_stcRunPar.i32CmdSpdRpm = 0;
+    Motor0_stcRunPar.u32CmdSpdRpm = 0;
+    Motor0_stcRunPar.i32Q8_CmdSpdHz = 0;
+    Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = 0;
+    Motor0_stcRunPar.i32Q22_TargetSpeedWmHz = 0;
+    Motor0_stcRunPar.i32TargetSpdRpm = 0;
+    return;
+  }
+
   if(new_plan)
   {
     Motor0_stcPpPlan1.active = 1;
@@ -703,8 +728,7 @@ void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
     Motor_PpResetPositionPid();
   }
 
-  if((profile_velocity_limit == 0) || (acc == 0) || (dec == 0) ||
-     (Motor_PpAbsDiffI32(TargetPosition, actual_position) <= PP_ARRIVE_THRESHOLD))
+  if(Motor_PpAbsDiffI32(TargetPosition, actual_position) <= PP_ARRIVE_THRESHOLD)
   {
     Motor0_stcPpPlan1.plan_speed_rpm = 0.0f;
     Set_MechPos = (float)TargetPosition / 524288.0f;
