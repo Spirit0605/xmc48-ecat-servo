@@ -129,17 +129,8 @@ __RAM_FUNC void Pid_Inc(int32_t Error, stc_pid_t *pstcPid, uint8_t Qn)
 	pstcPid->i32_Pout = (pstcPid->i32_E0 - pstcPid->i32_E1) * pstcPid->i32QN_Kp;
 	pstcPid->i32_Iout = pstcPid->i32_E0 * pstcPid->i32QN_Ki;
 
-	/* 条件积分抗饱和: 输出已饱和且误差与饱和同向 → 跳过I累加, 只累加P(让P拉回) */
-	if (!((pstcPid->i32_OutPre >= pstcPid->i32_OutMax && pstcPid->i32_E0 > 0) ||
-		  (pstcPid->i32_OutPre <= pstcPid->i32_OutMin && pstcPid->i32_E0 < 0)))
-	{
-		pstcPid->i32QN_Iout += (pstcPid->i32_Pout + pstcPid->i32_Iout);
-	}
-	else
-	{
-		/* 仅累加P项: 让比例项把输出拉回线性区, 避免I项延迟退出饱和 */
-		pstcPid->i32QN_Iout += pstcPid->i32_Pout;
-	}
+	/* 简单的输出限幅抗饱和: 仅限制最终输出, 允许I项自由累积 */
+	pstcPid->i32QN_Iout += (pstcPid->i32_Pout + pstcPid->i32_Iout);
 
 	i32_Temp = pstcPid->i32QN_Iout >> Qn;
 	pstcPid->i32QN_Iout -= (i32_Temp << Qn);

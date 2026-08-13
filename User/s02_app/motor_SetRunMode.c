@@ -24,6 +24,7 @@
 #define PP_ARRIVE_THRESHOLD  50  // 到位阈值 Q19, 50≈0.034°
 
 CONTROL_MOTOR_TYPE_ENUM Set_CtrlMode = NONE_MODE;
+extern uint8_t g_u8PpTargetReached;  // 定义在motor_Ecat2Ctrl.c
 
 //stc_motor_ctrl_t Motor0_stcCtrlPar = {0};
 
@@ -382,6 +383,7 @@ typedef struct
 typedef struct
 {
   uint8_t active;
+  uint8_t target_reached;
   int32_t target_position;
   int32_t start_position;
   int32_t total_distance;
@@ -637,6 +639,7 @@ void Motor_SetPpTarget0(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
   {
     Motor0_stcPpPlan0.active = 1;
     Motor0_stcPpPlan0.target_reached = 0;
+    g_u8PpTargetReached = 0;
     Motor0_stcPpPlan0.target_position = TargetPosition;
     Motor0_stcPpPlan0.start_position = Motor0_stcAngleSensor.i32MechAngleValue;
     Motor0_stcPpPlan0.total_distance = Motor_PpAbsDiffI32(TargetPosition, Motor0_stcPpPlan0.start_position);
@@ -649,10 +652,12 @@ void Motor_SetPpTarget0(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
   if(Motor_PpAbsDiffI32(TargetPosition, Motor0_stcAngleSensor.i32MechAngleValue) <= PP_ARRIVE_THRESHOLD)
   {
     Motor0_stcPpPlan0.target_reached = 1;
+    g_u8PpTargetReached = 1;
   }
   else
   {
     Motor0_stcPpPlan0.target_reached = 0;
+    g_u8PpTargetReached = 0;
   }
 
   Motor_PpApplySpeedLimit(Motor_PpCalcSpeedLimit(Motor0_stcAngleSensor.i32MechAngleValue));
@@ -662,7 +667,20 @@ void Motor_SetPpTarget0(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
 
 uint8_t Motor_PpTargetReached0(void)
 {
-  return Motor0_stcPpPlan0.target_reached;
+  return Motor0_stcPpPlan0.target_reached || Motor0_stcPpPlan1.target_reached;
+}
+
+uint8_t Motor_PpTargetReached1(void)
+{
+  return Motor0_stcPpPlan1.target_reached;
+}
+
+static uint8_t Motor_PpTargetReachedN(int n)
+{
+  if (n == 0)
+    return Motor0_stcPpPlan0.target_reached;
+  else
+    return Motor0_stcPpPlan1.target_reached;
 }
 
 // PP模式实验版1：规划速度，再反推位置环虚拟目标位置，使位置环输出接近规划速度
@@ -686,10 +704,25 @@ void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
   Motor0_stcRunPar.i32Q22_TargetWmIncTs = Q22(((float)acc / 60.0f) / 1000.0f);
   Motor0_stcRunPar.i32Q22_TargetWmDecTs = Q22(((float)dec / 60.0f) / 1000.0f);
   Motor_PpApplySpeedLimit(profile_velocity_limit);
+  /* I项+输出限幅不低于最大转速的50%, 确保小误差时I项有足够空间累积克服静摩擦 */
+  {
+    int32_t i_min = (ui_M0_i32SpdRpmMax >> 1);
+    if (Motor0_stcPidQ15_PosReg.i32_IOutMax < i_min)
+      Motor0_stcPidQ15_PosReg.i32_IOutMax = i_min;
+    if (Motor0_stcPidQ15_PosReg.i32_IOutMin > -i_min)
+      Motor0_stcPidQ15_PosReg.i32_IOutMin = -i_min;
+    if (Motor0_stcPidQ15_PosReg.i32_OutMax < i_min)
+      Motor0_stcPidQ15_PosReg.i32_OutMax = i_min;
+    if (Motor0_stcPidQ15_PosReg.i32_OutMin > -i_min)
+      Motor0_stcPidQ15_PosReg.i32_OutMin = -i_min;
+  }
 
   if(new_plan)
   {
+    uint8_t pos_changed = (Motor0_stcPpPlan1.target_position != TargetPosition);
     Motor0_stcPpPlan1.active = 1;
+    Motor0_stcPpPlan1.target_reached = 0;
+    g_u8PpTargetReached = 0;
     Motor0_stcPpPlan1.target_position = TargetPosition;
     Motor0_stcPpPlan1.start_position = actual_position;
     Motor0_stcPpPlan1.total_distance = Motor_PpAbsDiffI32(TargetPosition, actual_position);
@@ -700,24 +733,26 @@ void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
     Motor0_stcPpPlan1.plan_speed_rpm = 0.0f;
     Motor0_stcPpPlan1.peak_speed_rpm =
       Motor_PpCalcPeakSpeedRpm(Motor0_stcPpPlan1.total_distance, profile_velocity_limit, acc, dec);
-    Motor_PpResetPositionPid();
+    if (pos_changed)
+      Motor_PpResetPositionPid();
   }
 
   if((profile_velocity_limit == 0) || (acc == 0) || (dec == 0) ||
      (Motor_PpAbsDiffI32(TargetPosition, actual_position) <= PP_ARRIVE_THRESHOLD))
   {
+    Motor0_stcPpPlan1.target_reached = 1;
+    g_u8PpTargetReached = 1;
     Motor0_stcPpPlan1.plan_speed_rpm = 0.0f;
     Set_MechPos = (float)TargetPosition / 524288.0f;
     Motor0_u8PosModeTargetValid = 1;
-    /* 到位后恢复全速限幅。u8ChangeSpeedEn=0 已跳过标准斜坡，无需设 IncTs/DecTs */
     Motor_PpApplySpeedLimit(ui_M0_i32SpdRpmMax >> 8);
-    /* 清位置PID积分器，防止轨迹追踪累积的I项造成到位瞬间抽动 */
     Motor_PpClearPositionIntegral();
     return;
   }
 
   Motor_Pp1UpdateSpeed(actual_position);
   virtual_target = Motor_Pp1CalcVirtualTarget(actual_position);
+
   Set_MechPos = (float)virtual_target / 524288.0f;
   /* 不清积分: 让I项自然累积消除稳态误差, CSP模式准就是因为没清 */
 }
@@ -751,6 +786,7 @@ void Motor_SetCspTarget(int32_t TargetPosition)
   Set_CtrlMode = FOC_POS;
   Set_MechPos =  (float)(TargetPosition)/524288.0f;
   Motor0_u8PosModeTargetValid = 1;//Q19转float，即0~1为0~2pi或0~360的物理位置
+  g_u8PpTargetReached = 1;        // CSP始终跟随指令, 视为到位
 }
 void Motor_SetCsvTarget(int32_t TargetVelocity)
 {

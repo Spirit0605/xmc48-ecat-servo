@@ -1058,5 +1058,13 @@ void Protect_Overload0(int32_t i32Q8_Iq, stc_ProtectOverload_t* pstc)
         Motor0_stcRunPar.u32ErrorType |= ERROR_OVERLOAD;
         Motor0_stcRunPar.u32ErrorTypeBack = ERROR_OVERLOAD;
     }
+    /* 自动恢复: 冷却到阈值30%以下且电流低于额定时, 清除故障 */
+    else if (pstc->u8ErrorFlg == 1
+             && pstc->i32Accum < (pstc->i32TripThreshold * 3 / 10)
+             && i32IqAbs < pstc->i32RatedIqQ8)
+    {
+        pstc->u8ErrorFlg = 0;
+        Motor0_stcRunPar.u32ErrorType &= ~ERROR_OVERLOAD;
+    }
 }
 

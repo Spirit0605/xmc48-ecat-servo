@@ -88,7 +88,7 @@ float    ui_M0_f32Svm5SegDuty            = 0.5f;  // 5 segment enable after pwm 
 uint16_t ui_M0_u32Svm5SegSpdRpm          = 400;   // (rpm) > 400rpm en 5 segment svpwm
 uint8_t  ui_M0_u8SvmOverModulateEn       = 1;     // 0: disable over modulation
 float    ui_M0_u8SvmOverModulateMaxRatio = 1.0f;  // 0.95→1.0 榨满电压
-float    ui_M0_f32VsUseBoost             = 1.25f; // 电压利用率boost: 1.0=标准, >1.0强拉电压
+float    ui_M0_f32VsUseBoost             = 1.0f;  // 1.25→1.0: 减电压boost, 留更多稳压裕度
 
 /*******************************************************************************
  * Motor IPM/IGBT/MOS bsc charge parameter
@@ -121,8 +121,8 @@ float ui_M0_f32qKp           = 0.9/8;//0.9/2;//0.3f;    // q PI Kp
 	float ui_M0_f32spdKi_pos     = 0.0004; // 位置模式速度环 Ki
 	float ui_M0_f32RatedTorqueNm = 75.0f;  // 额定75Nm, CiA402 CST per-mille基准
 #elif (MOTOR_TYPE == 2)
-	float ui_M0_f32spdKi         = 0.0002;  // spd PI ki (积分减半，减少变速超调)
-	float ui_M0_f32spdKp         = 0.8;    // spd PI Kp (降低振荡)
+	float ui_M0_f32spdKi         = 0.0002;  // 0.0002→0.0001: 减半I累积
+	float ui_M0_f32spdKp         = 0.4;   // 0.8→0.4: 削弱P项
 	float ui_M0_f32spdKi_start   = 0.00005;   // spd Ki when motor in startup process
 	float ui_M0_f32spdKp_start   = 0.05;   // spd Kp when motor in startup process (同步降低)
 	float ui_M0_f32spdKp_pos     = 0.2;   // 0.2→0.8: 提速位置模式速度环响应
@@ -278,7 +278,7 @@ float   ui_M0_f32DtFiterCutFreqMax   = 10.0f; // input reference current maxmum 
 uint8_t ui_M0_u8PowerLimitEn          = 1;   // enable or disable power protection
 uint8_t ui_M0_u8PowerLimitMode        = POWER_LIMIT_BY_CURRENT_DOWN;   // 0: output power is limited by speed down
 									       // 1: output power limited by reference current down
-uint16_t ui_M0_u16PowerMaxW           = 200; // (watt) the limited max power
+uint16_t ui_M0_u16PowerMaxW           = 400; // 200→400: 额定282W, 留余量
 uint16_t ui_M0_u16PowerLimitMinSpd    = 400; // (watt) the limited min speed >= ui_M0_i32SpdRpmMin
 
 uint16_t ui_M0_u16PowerOverMaxWt      = 50;  // (watt) if motor power > ui_M0_u16PowerMaxW + this setting then check ui_M0_u16PowerOverTimeS

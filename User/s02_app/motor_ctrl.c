@@ -492,17 +492,17 @@ __RAM_FUNC void Motor0_SpdReg(void)
 			}
 
 			/* Vq饱和时线性压低IqRef上限: 仅速度模式, Vq>85%即触发(不限转速) */
-			/* Vq 70%→100% 连续映射: IqRef上限 100%→25%, 无硬切换, 消除极限环 */
+			/* Vq 85%→100% 连续映射: IqRef上限 100%→25% */
 			if (Motor0_stcPosSet.i32PosCtrlEn == 0
 				&& CV0_stcLimit.i32Q8_VqMax > 0
 				&& Motor0_stcRunPar.u8StartupCompleteFlag == 1)
 			{
-				int32_t i32VqTh75 = (CV0_stcLimit.i32Q8_VqMax * Q8(0.75)) >> 8;
-				if (CV0_stcLimit.i32Q8_Vqf > i32VqTh75)
+				int32_t i32VqTh85 = (CV0_stcLimit.i32Q8_VqMax * Q8(0.85)) >> 8;
+				if (CV0_stcLimit.i32Q8_Vqf > i32VqTh85)
 				{
-					int32_t i32Excess  = CV0_stcLimit.i32Q8_Vqf - i32VqTh75;
-					int32_t i32Range  = CV0_stcLimit.i32Q8_VqMax - i32VqTh75; // VqMax*0.25
-					/* ratio: 256(100%)@75%Vq → 64(25%)@100%Vq, 线性递减 */
+					int32_t i32Excess  = CV0_stcLimit.i32Q8_Vqf - i32VqTh85;
+					int32_t i32Range  = CV0_stcLimit.i32Q8_VqMax - i32VqTh85;
+					/* ratio: 256(100%)@85%Vq → 64(25%)@100%Vq */
 					int32_t i32RatioQ8 = Q8(1) - (i32Excess * Q8(0.75)) / i32Range;
 					if (i32RatioQ8 < Q8(0.25)) i32RatioQ8 = Q8(0.25);
 					int32_t i32IqLimit = (CV0_stcLimit.i32Q8_IqMax * i32RatioQ8) >> 8;
