@@ -20,8 +20,10 @@ volatile RV_MOTOR_BRIDGE_STATUS_T g_rv_motor_bridge_status;
 static uint32_t s_last_command_count;
 static uint32_t s_last_stop_count;
 static uint32_t s_last_zero_count;
+static uint32_t s_last_authority_change_count;
 static uint8_t s_can_control_active;
 static uint8_t s_ethercat_operation_enabled;
+static uint8_t s_control_authority;
 static int32_t s_position_zero_q19;
 static uint8_t s_ptp_target_select;
 static uint8_t s_ptp_dwelling;
@@ -321,7 +323,9 @@ static void RV_Bridge_ReadProtocolSnapshot(RV_MOTOR_COMMAND_T *command,
                                            RV_MOTOR_PARAMETER_T *parameter,
                                            uint32_t *command_count,
                                            uint32_t *stop_count,
-                                           uint32_t *zero_count)
+                                           uint32_t *zero_count,
+                                           uint8_t *control_authority,
+                                           uint32_t *authority_change_count)
 {
     uint32_t primask = __get_PRIMASK();
 
@@ -331,10 +335,34 @@ static void RV_Bridge_ReadProtocolSnapshot(RV_MOTOR_COMMAND_T *command,
     *command_count = g_rv_motor.command_count;
     *stop_count = g_rv_motor.stop_count;
     *zero_count = g_rv_motor.zero_count;
+    *control_authority = g_rv_motor.control_authority;
+    *authority_change_count = g_rv_motor.authority_change_count;
     if (primask == 0u)
     {
         __enable_irq();
     }
+}
+
+static void RV_Bridge_PublishControlOwner(void)
+{
+    uint8_t owner = (uint8_t)RV_CONTROL_OWNER_NONE;
+
+    if (s_can_control_active != 0u)
+    {
+        owner = (uint8_t)RV_CONTROL_OWNER_CAN;
+    }
+    else if ((s_control_authority == (uint8_t)RV_CONTROL_AUTHORITY_ETHERCAT) &&
+             (s_ethercat_operation_enabled != 0u))
+    {
+        owner = (uint8_t)RV_CONTROL_OWNER_ETHERCAT;
+    }
+
+    g_rv_motor_bridge_status.can_control_active = s_can_control_active;
+    g_rv_motor_bridge_status.ethercat_operation_enabled =
+        s_ethercat_operation_enabled;
+    g_rv_motor_bridge_status.configured_control_authority =
+        s_control_authority;
+    g_rv_motor_bridge_status.active_control_owner = owner;
 }
 
 static uint8_t RV_Bridge_ApplyCurrentTorque(const RV_MOTOR_COMMAND_T *command)
@@ -558,8 +586,10 @@ void RV_MotorBridge_Init(void)
     s_last_command_count = g_rv_motor.command_count;
     s_last_stop_count = g_rv_motor.stop_count;
     s_last_zero_count = g_rv_motor.zero_count;
+    s_last_authority_change_count = g_rv_motor.authority_change_count;
     s_can_control_active = 0u;
     s_ethercat_operation_enabled = 0u;
+    s_control_authority = g_rv_motor.control_authority;
     s_position_zero_q19 = 0;
     s_ptp_target_select = 2u;
     s_ptp_dwelling = 0u;
@@ -567,14 +597,19 @@ void RV_MotorBridge_Init(void)
 
     g_rv_motor_bridge_status.can_control_active = 0u;
     g_rv_motor_bridge_status.ethercat_operation_enabled = 0u;
+    g_rv_motor_bridge_status.configured_control_authority =
+        s_control_authority;
+    g_rv_motor_bridge_status.active_control_owner =
+        (uint8_t)RV_CONTROL_OWNER_NONE;
     g_rv_motor_bridge_status.last_control_mode = (uint8_t)RV_CTRL_STOP;
     g_rv_motor_bridge_status.last_control_sub_mode = 0u;
     g_rv_motor_bridge_status.applied_command_count = 0u;
     g_rv_motor_bridge_status.applied_stop_count = 0u;
     g_rv_motor_bridge_status.applied_zero_count = 0u;
-    g_rv_motor_bridge_status.rejected_by_ethercat_count = 0u;
+    g_rv_motor_bridge_status.rejected_by_authority_count = 0u;
     g_rv_motor_bridge_status.rejected_not_ready_count = 0u;
     g_rv_motor_bridge_status.unsupported_command_count = 0u;
+    g_rv_motor_bridge_status.applied_authority_change_count = 0u;
     g_rv_motor_bridge_status.position_zero_q19 = 0;
 }
 
@@ -648,13 +683,36 @@ void RV_MotorBridge_1msTask(void)
     uint32_t command_count;
     uint32_t stop_count;
     uint32_t zero_count;
+    uint32_t authority_change_count;
+    uint8_t control_authority;
     uint8_t new_command;
 
     RV_Bridge_ReadProtocolSnapshot(&command,
                                    &parameter,
                                    &command_count,
                                    &stop_count,
-                                   &zero_count);
+                                   &zero_count,
+                                   &control_authority,
+                                   &authority_change_count);
+
+    if (authority_change_count != s_last_authority_change_count)
+    {
+        s_last_authority_change_count = authority_change_count;
+        if ((s_can_control_active != 0u) ||
+            ((s_control_authority == (uint8_t)RV_CONTROL_AUTHORITY_ETHERCAT) &&
+             (s_ethercat_operation_enabled != 0u)))
+        {
+            Motor_CommandStop();
+            g_rv_motor_bridge_status.applied_stop_count++;
+        }
+        s_can_control_active = 0u;
+        s_ptp_dwelling = 0u;
+        s_ptp_dwell_remaining_ms = 0u;
+        s_control_authority = control_authority;
+        g_rv_motor_bridge_status.applied_authority_change_count =
+            authority_change_count;
+        RV_Bridge_PublishControlOwner();
+    }
 
     if (zero_count != s_last_zero_count)
     {
@@ -691,10 +749,10 @@ void RV_MotorBridge_1msTask(void)
     if (new_command != 0u)
     {
         s_last_command_count = command_count;
-        if (s_ethercat_operation_enabled != 0u)
+        if (s_control_authority != (uint8_t)RV_CONTROL_AUTHORITY_CAN)
         {
             s_can_control_active = 0u;
-            g_rv_motor_bridge_status.rejected_by_ethercat_count++;
+            g_rv_motor_bridge_status.rejected_by_authority_count++;
         }
         else if ((Set_RunMode != RUN_MODE) ||
                  (Motor0_stcRunPar.u32ErrorType != 0u))
@@ -761,15 +819,19 @@ void RV_MotorBridge_1msTask(void)
         }
     }
 
-    g_rv_motor_bridge_status.can_control_active = s_can_control_active;
+    RV_Bridge_PublishControlOwner();
     RV_MotorBridge_UpdateFeedback();
 }
 
 uint8_t RV_MotorBridge_EthercatControlAllowed(uint8_t operation_enabled)
 {
     s_ethercat_operation_enabled = (operation_enabled != 0u) ? 1u : 0u;
-    g_rv_motor_bridge_status.ethercat_operation_enabled =
-        s_ethercat_operation_enabled;
+
+    if (s_control_authority != (uint8_t)RV_CONTROL_AUTHORITY_ETHERCAT)
+    {
+        RV_Bridge_PublishControlOwner();
+        return 0u;
+    }
 
     if (s_ethercat_operation_enabled != 0u)
     {
@@ -779,10 +841,10 @@ uint8_t RV_MotorBridge_EthercatControlAllowed(uint8_t operation_enabled)
             g_rv_motor_bridge_status.can_control_active = 0u;
             Motor_CommandStop();
         }
-        return 1u;
     }
 
-    return (s_can_control_active != 0u) ? 0u : 1u;
+    RV_Bridge_PublishControlOwner();
+    return 1u;
 }
 
 uint8_t RV_MotorBridge_CanControlActive(void)

@@ -65,14 +65,17 @@ typedef struct
 {
     uint8_t can_control_active;
     uint8_t ethercat_operation_enabled;
+    uint8_t configured_control_authority;
+    uint8_t active_control_owner;
     uint8_t last_control_mode;
     uint8_t last_control_sub_mode;
     uint32_t applied_command_count;
     uint32_t applied_stop_count;
     uint32_t applied_zero_count;
-    uint32_t rejected_by_ethercat_count;
+    uint32_t rejected_by_authority_count;
     uint32_t rejected_not_ready_count;
     uint32_t unsupported_command_count;
+    uint32_t applied_authority_change_count;
     int32_t position_zero_q19;
 } RV_MOTOR_BRIDGE_STATUS_T;
 
@@ -92,8 +95,8 @@ void RV_MotorBridge_UpdateFeedback(void);
 
 /*
  * Called by the CiA402 control path every control cycle.
- * Return 0 while CAN owns the motor so CiA402 does not overwrite Set_*.
- * EtherCAT Operation Enabled always preempts CAN and returns 1.
+ * Return 1 only when EtherCAT is the configured control interface.
+ * Disabled/CAN authority returns 0 so CiA402 cannot overwrite Set_*.
  */
 uint8_t RV_MotorBridge_EthercatControlAllowed(uint8_t operation_enabled);
 

@@ -11,8 +11,10 @@
 #define RV_SETTING_ZERO            0x03u
 #define RV_SETTING_ID              0x04u
 #define RV_SETTING_ID_RESET        0x05u
+#define RV_SETTING_CONTROL_AUTHORITY 0x06u
 #define RV_QUERY_COMM_MODE         0x81u
 #define RV_QUERY_MOTOR_ID          0x82u
+#define RV_QUERY_CONTROL_AUTHORITY 0x83u
 
 #define RV_CONFIG_ACCELERATION     0x01u
 #define RV_CONFIG_OBSERVER         0x02u
@@ -506,8 +508,23 @@ static RV_CAN_RESULT_E RV_ProcessSetting(const RV_CAN_MSG_T *rx_message,
                                  success ? RV_SETTING_ID : 0u);
             return RV_CAN_REPLY_READY;
 
+        case RV_SETTING_CONTROL_AUTHORITY:
+            if (rx_message->can_data_length == 5u)
+            {
+                (void)RV_Motor_SetControlAuthority(data[4]);
+            }
+            /* Byte3 always reports the authority that is currently configured. */
+            RV_BuildSettingReply(tx_message, old_id,
+                                 g_rv_motor.control_authority);
+            return RV_CAN_REPLY_READY;
+
         case RV_QUERY_COMM_MODE:
             RV_BuildSettingReply(tx_message, old_id, g_rv_motor.communication_mode);
+            return RV_CAN_REPLY_READY;
+
+        case RV_QUERY_CONTROL_AUTHORITY:
+            RV_BuildSettingReply(tx_message, old_id,
+                                 g_rv_motor.control_authority);
             return RV_CAN_REPLY_READY;
 
         default:
@@ -1127,6 +1144,8 @@ void RV_Motor_Init(uint16_t motor_id)
 {
     g_rv_motor.motor_id = motor_id;
     g_rv_motor.communication_mode = RV_COMM_RESPONSE_MODE;
+    g_rv_motor.control_authority =
+        (uint8_t)RV_CONTROL_AUTHORITY_CAN;
 
     RV_Motor_ClearCommand();
 
@@ -1166,6 +1185,7 @@ void RV_Motor_Init(uint16_t motor_id)
     g_rv_motor.command_count = 0u;
     g_rv_motor.stop_count = 0u;
     g_rv_motor.zero_count = 0u;
+    g_rv_motor.authority_change_count = 0u;
     g_rv_motor.parameter_dirty = 0u;
 }
 
@@ -1179,6 +1199,22 @@ uint8_t RV_Motor_SetCommunicationMode(uint8_t communication_mode)
 
     g_rv_motor.communication_mode = communication_mode;
     g_rv_motor.parameter_dirty = 1u;
+    return 1u;
+}
+
+uint8_t RV_Motor_SetControlAuthority(uint8_t control_authority)
+{
+    if (control_authority > (uint8_t)RV_CONTROL_AUTHORITY_ETHERCAT)
+    {
+        return 0u;
+    }
+
+    if (g_rv_motor.control_authority != control_authority)
+    {
+        g_rv_motor.control_authority = control_authority;
+        g_rv_motor.authority_change_count++;
+        g_rv_motor.parameter_dirty = 1u;
+    }
     return 1u;
 }
 

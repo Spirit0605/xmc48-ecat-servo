@@ -74,6 +74,21 @@ void RV_CAN_Slave_BuildAutoFeedback(RV_CAN_MSG_T *tx_message);
 #define RV_COMM_RESPONSE_MODE     0x02u
 #define RV_COMM_AUTO_MODE         0x01u
 
+/* CAN/EtherCAT motion-control authority. Power-on default is disabled. */
+typedef enum
+{
+    RV_CONTROL_AUTHORITY_DISABLED  = 0u,
+    RV_CONTROL_AUTHORITY_CAN       = 1u,
+    RV_CONTROL_AUTHORITY_ETHERCAT  = 2u
+} RV_CONTROL_AUTHORITY_E;
+
+typedef enum
+{
+    RV_CONTROL_OWNER_NONE      = 0u,
+    RV_CONTROL_OWNER_CAN       = 1u,
+    RV_CONTROL_OWNER_ETHERCAT  = 2u
+} RV_CONTROL_OWNER_E;
+
 /* 与协议中的 3 bit 电机模式一致。 */
 typedef enum
 {
@@ -192,6 +207,7 @@ typedef struct
 {
     uint16_t motor_id;
     uint8_t communication_mode;
+    uint8_t control_authority;
 
     RV_MOTOR_COMMAND_T command;
     RV_MOTOR_FEEDBACK_T feedback;
@@ -200,6 +216,7 @@ typedef struct
     uint32_t command_count;
     uint32_t stop_count;
     uint32_t zero_count;
+    uint32_t authority_change_count;
     uint8_t parameter_dirty;
 } RV_MOTOR_OBJECT_T;
 
@@ -208,6 +225,7 @@ extern RV_MOTOR_OBJECT_T g_rv_motor;
 void RV_Motor_Init(uint16_t motor_id);
 
 uint8_t RV_Motor_SetCommunicationMode(uint8_t communication_mode);
+uint8_t RV_Motor_SetControlAuthority(uint8_t control_authority);
 uint8_t RV_Motor_SetId(uint16_t new_motor_id);
 uint8_t RV_Motor_SetZero(void);
 

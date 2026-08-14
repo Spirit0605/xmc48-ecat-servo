@@ -311,6 +311,48 @@ A0  停止，不返回
 
 持续运行时上位机应在500ms心跳超时前重复发送 `AC`。重复的相同状态帧只刷新心跳，不会重新开始轨迹或把往复目标强制重置为位置2。
 
+### 4.6 CAN/EtherCAT通信控制权配置（新增）
+
+通信控制权使用现有通用设置CAN ID `0x7FF`，不占用已经用满的3 bit电机模式。上电默认值为0，配置完成前两个通信接口都不能控制电机运动。
+
+控制权定义：
+
+| 值 | 定义 |
+|---:|---|
+| 0 | 无法控制：CAN和EtherCAT运动控制均被屏蔽 |
+| 1 | 仅CAN可以控制 |
+| 2 | 仅EtherCAT可以控制 |
+
+设置请求DLC固定为5：
+
+| 字节 | 内容 |
+|---:|---|
+| Byte0～1 | 目标MotorID，uint16大端 |
+| Byte2 | 控制器发送固定为`0x00` |
+| Byte3 | 控制权设置代码固定为`0x06` |
+| Byte4 | 控制权配置值：0、1或2 |
+
+查询请求DLC固定为4：Byte0～1为目标MotorID，Byte2为`0x00`，Byte3为`0x83`。
+
+设置和查询都使用同一种回复，CAN ID为`0x7FF`、DLC固定为4：
+
+| 字节 | 内容 |
+|---:|---|
+| Byte0～1 | MotorID，uint16大端 |
+| Byte2 | 电机回复固定为`0x01` |
+| Byte3 | 当前配置控制权：0无、1 CAN、2 EtherCAT |
+
+MotorID=1示例：
+
+```text
+禁止两路控制：   请求 00 01 00 06 00    回复 00 01 01 00
+设置仅CAN：      请求 00 01 00 06 01    回复 00 01 01 01
+设置仅EtherCAT： 请求 00 01 00 06 02    回复 00 01 01 02
+查询控制权：     请求 00 01 00 83       回复 00 01 01 xx
+```
+
+设置值大于2或DLC错误时不改变原控制权，回复Byte3仍返回当前有效配置。控制权发生变化时，1 ms桥接任务先停止当前控制者并清除旧运动命令；切换后需要由新接口重新发送使能和运动指令。当前配置只保存在RAM，重新上电恢复为0。
+
 ## 5. 集中配置项
 
 配置位于 `User/h03_user/rv_motor_bridge.h`：
@@ -337,13 +379,13 @@ CAN 与 CiA402 最终都会写入 `Set_CtrlMode`、`Set_MechPos`、`Set_Spd` 和
 
 当前规则：
 
-1. EtherCAT 已进入 `STATE_OPERATION_ENABLED` 时，CAN 新运动命令不接管电机。
-2. EtherCAT 未 Operation Enabled、上电零位校准已经完成且电机无故障时，新的 CAN 运动命令取得控制权。
-3. CAN 控制有效期间，`CiA402_RealMotionControl()` 不再覆盖 `Set_*`，CiA402 非使能状态和 EtherCAT 输出丢失路径也不会用自己的停机逻辑覆盖 CAN。
-4. EtherCAT 后续进入 Operation Enabled 时，先停止 CAN 控制，再允许 EtherCAT 控制。
-5. CAN 心跳超时、未支持命令、电机故障或进入停止流程时，执行真实停机并释放 CAN 控制权。
+1. 控制权为0时，CAN运动命令和EtherCAT运动控制都不能写入底层`Set_*`。
+2. 控制权为1时，仅CAN运动命令可以取得控制权，EtherCAT即使进入`STATE_OPERATION_ENABLED`也不能覆盖CAN给定。
+3. 控制权为2时，仅EtherCAT可以控制；CAN运动命令只增加`rejected_by_authority_count`，不会执行，也不会停止EtherCAT电机。
+4. 控制权配置改变时先停止并释放旧控制者，禁止携带旧速度、位置或转矩命令直接切换接口。
+5. CAN心跳超时、电机故障或进入停止流程时，执行真实停机并释放CAN实际控制状态，但不会改变配置控制权。
 
-可通过 `g_rv_motor_bridge_status` 在 IAR Watch 中观察仲裁状态和计数。
+可通过`g_rv_motor_bridge_status.configured_control_authority`和`active_control_owner`在IAR Watch中区分“配置给谁”和“当前谁正在控制”。
 
 ## 7. 当前明确没有强行映射的字段
 
@@ -382,7 +424,7 @@ CAN 与 CiA402 最终都会写入 `Set_CtrlMode`、`Set_MechPos`、`Set_Spd` 和
 - 设置零位会先停止并释放正在进行的 CAN 控制，防止旧的相对目标在新坐标系下引起跳动；设置后需要重新发送运动命令。
 - CAN 目标位置和反馈位置使用同一个零位坐标系。
 - 重新上电后零位恢复为 0，尚未写 Flash。
-- 电机 ID、通信模式和配置参数目前也只在 RAM 中修改，`parameter_dirty` 仅表示存在待保存数据。
+- 电机ID、通信模式、通信控制权和配置参数目前都只在RAM中修改，`parameter_dirty`仅表示存在待保存数据。
 - Flash 保存应放在主循环低优先级后台任务中，禁止在 CAN 中断里擦写 Flash。
 
 ## 9. 协议层当前限制
@@ -400,7 +442,7 @@ CAN 与 CiA402 最终都会写入 `Set_CtrlMode`、`Set_MechPos`、`Set_Spd` 和
 2. 发送查询报文，检查位置、速度、温度、故障反馈。
 3. 手动转动轴，确认位置和速度方向。
 4. 检查设置零位后反馈接近 0，重新上电后恢复未保存状态。
-5. EtherCAT Operation Enabled 时发送 CAN 命令，确认 `rejected_by_ethercat_count` 增长且电机不动作。
+5. 控制权配置为0或2时发送CAN运动命令，确认`rejected_by_authority_count`增长且电机不动作。
 
 ### 阶段 B：低电流、脱载
 
