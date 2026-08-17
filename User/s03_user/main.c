@@ -42,6 +42,7 @@
 #include "h03_user\chip_init.h"
 #include "h03_user\hardware_config.h"
 #include "h03_user\customer_interface.h"
+#include "h03_user\rv_can_xmc.h"
 //#include "h03_user\tse_calibration.h"
 #include "h02_app\position_set.h"
 #include "SSC/Bootloader/firmwareupdate_SSC.h"
@@ -80,6 +81,7 @@ volatile uint8_t classb_error; // for debug watch
 /* Local variable definitions ('static')                                      */
 /******************************************************************************/
 static uint8_t Systick1msFlag = 0; // systick 1ms timer cycle flag
+static uint8_t RvCan1msMainFlag = 0; // run CAN/motor bridge outside SysTick ISR
 static uint8_t Systick100msCnt = 0; // systick 100ms timer cycle flag
 static uint8_t WDT_TimerFlag = 0; // watch dog timer cycle flag
 
@@ -147,7 +149,14 @@ static void FirmwareUpdate_ResetToBootloader(void)
  * code.
  */ 
 
-int main(void) // XMC4800-2048   
+
+void CAN_node_IRQHandler(void)
+{
+    RV_CAN_XMC_IRQHandler();
+}
+
+
+ int main(void) // XMC4800-2048   
 {
   DAVE_STATUS_t status;
 
@@ -168,7 +177,11 @@ int main(void) // XMC4800-2048
 
     }
   }
+
   __disable_irq();
+  RV_CAN_XMC_Init(1u);
+
+  XMC_GPIO_SetOutputLevel(XMC_GPIO_PORT0,15U,XMC_GPIO_OUTPUT_LEVEL_LOW);
   //XMC_MATH_Enable();    //clock enable
  // MATH->GLBCON = 0x00U; //no MATH result chaining is selected
   
@@ -256,6 +269,7 @@ int main(void) // XMC4800-2048
 	if(Systick1msFlag == 1) 
 	{
 		Systick1msFlag = 0;
+		RvCan1msMainFlag = 1;
 		
 		/* class B clcok 1ms counter */
 		#if defined (__ICCARM__)
@@ -286,6 +300,11 @@ int main(void) // XMC4800-2048
 
 	/* 1ms systick timer event for low priority foc function */
 	Timer0_Event();
+	if(RvCan1msMainFlag != 0u)
+	{
+		RvCan1msMainFlag = 0u;
+		RV_CAN_XMC_1msTask();
+	}
 	
 	/* user set speed command variable: Motor0_stcRunPar.i32CmdSpdRpm */
   

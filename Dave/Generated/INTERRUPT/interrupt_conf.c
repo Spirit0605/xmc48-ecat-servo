@@ -134,3 +134,17 @@ const INTERRUPT_t INTERRUPT_M0_Trap =
   .enable_at_init = false
 
 };
+const INTERRUPT_t INTERRUPT_CAN =
+{
+#if(UC_SERIES == XMC14)
+ .irqctrl = (XMC_SCU_IRQCTRL_t)0U,
+#endif
+  .node = (IRQn_Type)77,
+  .priority = 15,  
+#if(UC_FAMILY == XMC4)  
+  .subpriority = 0,
+#endif  
+
+  .enable_at_init = true
+
+};

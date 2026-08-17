@@ -175,6 +175,21 @@ DAVE_STATUS_t DAVE_Init(void)
   {
 	 /**  Initialization of INTERRUPT APP instance INTERRUPT_M0_Trap */
 	 init_status = (DAVE_STATUS_t)INTERRUPT_Init(&INTERRUPT_M0_Trap); 
+   } 
+  if (init_status == DAVE_STATUS_SUCCESS)
+  {
+	 /**  Initialization of CAN_NODE APP instance CAN_NODE_0 */
+	 init_status = (DAVE_STATUS_t)CAN_NODE_Init(&CAN_NODE_0); 
+   } 
+  if (init_status == DAVE_STATUS_SUCCESS)
+  {
+	 /**  Initialization of DIGITAL_IO APP instance CAN_IO_0 */
+	 init_status = (DAVE_STATUS_t)DIGITAL_IO_Init(&CAN_IO_0); 
+   } 
+  if (init_status == DAVE_STATUS_SUCCESS)
+  {
+	 /**  Initialization of INTERRUPT APP instance INTERRUPT_CAN */
+	 init_status = (DAVE_STATUS_t)INTERRUPT_Init(&INTERRUPT_CAN); 
    }  
   return init_status;
 } /**  End of function DAVE_Init */

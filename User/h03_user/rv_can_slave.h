@@ -1,0 +1,257 @@
+#ifndef RV_CAN_SLAVE_H
+#define RV_CAN_SLAVE_H
+
+#include <stdint.h>
+
+#define RV_CAN_ID_SETTING            0x7FFu
+#define RV_CAN_ID_AUTO_CURRENT_1_4   0x1FFu
+#define RV_CAN_ID_AUTO_CURRENT_5_8   0x2FFu
+#define RV_CAN_ID_AUTO_FEEDBACK_BASE 0x204u
+
+#define RV_HEARTBEAT_TIMEOUT_MS      500u
+#define RV_AUTO_FEEDBACK_PERIOD_MS   1u
+
+/* 厂家例程实际使用 KD_MAX=5.0f，虽然注释/协议部分位置写成 50。 */
+#define RV_MIT_KP_MIN                0.0f
+#define RV_MIT_KP_MAX                500.0f
+#define RV_MIT_KD_MIN                0.0f
+#define RV_MIT_KD_MAX                5.0f
+#define RV_MIT_POS_MIN              -12.5f
+#define RV_MIT_POS_MAX               12.5f
+#define RV_MIT_SPD_MIN              -18.0f
+#define RV_MIT_SPD_MAX               18.0f
+#define RV_MIT_TOR_MIN              -30.0f
+#define RV_MIT_TOR_MAX               30.0f
+#define RV_FBD_CURRENT_MIN           -30.0f
+#define RV_FBD_CURRENT_MAX            30.0f
+
+typedef enum
+{
+    RV_CAN_IGNORED = 0,
+    RV_CAN_ACCEPTED,
+    RV_CAN_REPLY_READY
+} RV_CAN_RESULT_E;
+
+typedef union
+{
+    uint8_t  can_data_byte[8];
+    uint16_t can_data_word[4];
+    uint32_t can_data[2];
+    uint64_t can_data_long;
+} RV_CAN_DATA_U;
+
+typedef struct
+{
+    uint16_t can_id;          /* 11 位标准 CAN ID，范围 0x000~0x7FF */
+    uint8_t  can_data_length; /* DLC，范围 0~8 */
+    RV_CAN_DATA_U data;
+} RV_CAN_MSG_T;
+
+
+void RV_CAN_Slave_Init(uint16_t motor_id);
+
+/*
+ * 输入一帧接收报文。
+ * 返回 RV_CAN_REPLY_READY 时，tx_message 中有一帧待发送数据。
+ */
+RV_CAN_RESULT_E RV_CAN_Slave_Process(const RV_CAN_MSG_T *rx_message,
+                                    RV_CAN_MSG_T *tx_message);
+
+/*
+ * 每 1 ms 调用一次：
+ * 1. 实现 500 ms 控制心跳保护；
+ * 2. 自动报文模式下按周期构造反馈帧。
+ * 返回 1 表示 auto_tx_message 需要发送。
+ */
+uint8_t RV_CAN_Slave_1msTask(RV_CAN_MSG_T *auto_tx_message);
+
+/* 单独构造自动反馈，便于测试。 */
+void RV_CAN_Slave_BuildAutoFeedback(RV_CAN_MSG_T *tx_message);
+
+#define RV_MOTOR_ID_MIN          0x001u
+#define RV_MOTOR_ID_MAX          0x7FEu
+
+#define RV_COMM_RESPONSE_MODE     0x02u
+#define RV_COMM_AUTO_MODE         0x01u
+
+/* CAN/EtherCAT motion-control authority. Power-on default is disabled. */
+typedef enum
+{
+    RV_CONTROL_AUTHORITY_DISABLED  = 0u,
+    RV_CONTROL_AUTHORITY_CAN       = 1u,
+    RV_CONTROL_AUTHORITY_ETHERCAT  = 2u
+} RV_CONTROL_AUTHORITY_E;
+
+typedef enum
+{
+    RV_CONTROL_OWNER_NONE      = 0u,
+    RV_CONTROL_OWNER_CAN       = 1u,
+    RV_CONTROL_OWNER_ETHERCAT  = 2u
+} RV_CONTROL_OWNER_E;
+
+/* 与协议中的 3 bit 电机模式一致。 */
+typedef enum
+{
+    RV_CTRL_MIT             = 0x00,
+    RV_CTRL_POSITION        = 0x01,
+    RV_CTRL_SPEED           = 0x02,
+    RV_CTRL_CURRENT_TORQUE  = 0x03,
+    RV_CTRL_TRIAL_RUN       = 0x04,
+    RV_CTRL_POINT_TO_POINT  = 0x05,
+    RV_CTRL_CONFIG          = 0x06,
+    RV_CTRL_QUERY           = 0x07,
+    RV_CTRL_STOP            = 0xFF
+} RV_CONTROL_MODE_E;
+
+typedef enum
+{
+    RV_BRAKE_CURRENT        = 0,
+    RV_BRAKE_TORQUE         = 1,
+    RV_BRAKE_VARIABLE_DAMP  = 2,
+    RV_BRAKE_DYNAMIC        = 3,
+    RV_BRAKE_REGENERATIVE   = 4
+} RV_CURRENT_CTRL_E;
+
+typedef enum
+{
+    RV_TRIAL_STOP            = 0,
+    RV_TRIAL_JOG_FORWARD     = 1,
+    RV_TRIAL_JOG_REVERSE     = 2
+} RV_TRIAL_RUN_STATUS_E;
+
+typedef enum
+{
+    RV_PTP_STOP              = 0,
+    RV_PTP_TO_POSITION2      = 1,
+    RV_PTP_TO_POSITION1      = 2,
+    RV_PTP_CONTINUOUS        = 3
+} RV_POINT_TO_POINT_STATUS_E;
+
+/* Byte0[4:0] compact error code used by response frames. */
+typedef enum
+{
+    RV_MOTOR_ERR_NONE                = 0,
+    RV_MOTOR_ERR_OVER_TEMPERATURE    = 1,
+    RV_MOTOR_ERR_OVER_CURRENT        = 2,
+    RV_MOTOR_ERR_UNDER_VOLTAGE       = 3,
+    RV_MOTOR_ERR_ENCODER             = 4,
+    RV_MOTOR_ERR_RESERVED_5          = 5,
+    RV_MOTOR_ERR_BRAKE_OVER_VOLTAGE  = 6,
+    RV_MOTOR_ERR_DRIVER              = 7
+} RV_MOTOR_ERROR_E;
+
+typedef struct
+{
+    RV_CONTROL_MODE_E mode;
+    uint8_t sub_mode;
+
+    float kp;
+    float kd;
+
+    float target_position_rad;
+    float target_position_deg;
+    float target_speed_rad_s;
+    float target_speed_rpm;
+    float target_current_a;
+    float target_torque_nm;
+
+    uint16_t trial_acceleration_pulse_s2;
+    uint16_t trial_deceleration_pulse_s2;
+    uint16_t trial_target_speed_pulse_s;
+} RV_MOTOR_COMMAND_T;
+
+typedef struct
+{
+    float position_rad;
+    float position_deg;
+    float speed_rad_s;
+    float speed_rpm;
+    float phase_current_a;
+    float torque_current_a;
+    float torque_nm;
+    float power_w;
+    float motor_temperature_c;
+    float mos_temperature_c;
+    uint8_t error_code;
+} RV_MOTOR_FEEDBACK_T;
+
+typedef struct
+{
+    uint16_t acceleration;
+    uint16_t linkage_kp;
+    uint16_t speed_ki;
+    uint16_t feedback_kp;
+    uint16_t feedback_kd;
+
+    /* Read-only dynamic parameter indexes 64..70. */
+    int32_t monitor_position_actual_pos;
+    int32_t monitor_speed_actual_pos_s;
+    uint32_t monitor_dc_bus_voltage_mv;
+    int32_t monitor_phase_current_ma;
+    int32_t monitor_temperature_c;
+    uint32_t monitor_cia402_enabled;
+    uint16_t monitor_ecat_al_state;
+
+    /* Read/write parameter indexes 71..78; values retain protocol units. */
+    uint32_t profile_acceleration_pos_s2;
+    uint32_t profile_deceleration_pos_s2;
+    uint32_t target_speed_pos_s;
+    uint16_t acceleration_time_ms;
+    uint16_t deceleration_time_ms;
+    uint16_t stop_time_ms;
+    int32_t target_position1_pos;
+    int32_t target_position2_pos;
+} RV_MOTOR_PARAMETER_T;
+
+typedef struct
+{
+    uint16_t motor_id;
+    uint8_t communication_mode;
+    uint8_t control_authority;
+
+    RV_MOTOR_COMMAND_T command;
+    RV_MOTOR_FEEDBACK_T feedback;
+    RV_MOTOR_PARAMETER_T parameter;
+
+    uint32_t command_count;
+    uint32_t stop_count;
+    uint32_t zero_count;
+    uint32_t authority_change_count;
+    uint8_t parameter_dirty;
+} RV_MOTOR_OBJECT_T;
+
+extern RV_MOTOR_OBJECT_T g_rv_motor;
+
+void RV_Motor_Init(uint16_t motor_id);
+
+uint8_t RV_Motor_SetCommunicationMode(uint8_t communication_mode);
+uint8_t RV_Motor_SetControlAuthority(uint8_t control_authority);
+uint8_t RV_Motor_SetId(uint16_t new_motor_id);
+uint8_t RV_Motor_SetZero(void);
+
+void RV_Motor_SetMit(float kp, float kd, float position_rad,
+                     float speed_rad_s, float torque_nm);
+void RV_Motor_SetPosition(float position_deg, float speed_rpm, float current_a);
+void RV_Motor_SetSpeed(float speed_rpm, float current_a);
+void RV_Motor_SetCurrentTorque(uint8_t control_status, float value);
+uint8_t RV_Motor_SetTrialRun(uint8_t control_status,
+                             uint16_t acceleration_pulse_s2,
+                             uint16_t deceleration_pulse_s2,
+                             uint16_t target_speed_pulse_s);
+uint8_t RV_Motor_SetPointToPoint(uint8_t control_status);
+void RV_Motor_Stop(void);
+
+uint8_t RV_Motor_SetAcceleration(uint16_t acceleration);
+uint8_t RV_Motor_SetObserver(uint16_t linkage_kp, uint16_t speed_ki);
+uint8_t RV_Motor_SetFeedbackGain(uint16_t feedback_kp, uint16_t feedback_kd);
+
+/* 仅用于当前无真实电机时的联调。 */
+void RV_Motor_TestSetFeedback(float position_deg,
+                              float speed_rpm,
+                              float phase_current_a,
+                              float torque_current_a,
+                              float motor_temperature_c,
+                              float mos_temperature_c,
+                              uint8_t error_code);
+
+#endif

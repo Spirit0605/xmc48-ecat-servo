@@ -2383,6 +2383,15 @@
         <group>
             <name>Header Files</name>
             <file>
+                <name>$PROJ_DIR$\Dave\Generated\CAN_NODE\can_node.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\CAN_NODE\can_node_conf.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\CAN_NODE\can_node_extern.h</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\Dave\Generated\CLOCK_XMC4\clock_xmc4.h</name>
             </file>
             <file>
@@ -2450,6 +2459,15 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\EVENT_GENERATOR\event_generator_extern.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\GLOBAL_CAN\global_can.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\GLOBAL_CAN\global_can_conf.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\GLOBAL_CAN\global_can_extern.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\GLOBAL_CCU4\global_ccu4.h</name>
@@ -2539,6 +2557,12 @@
         <group>
             <name>Source Files</name>
             <file>
+                <name>$PROJ_DIR$\Dave\Generated\CAN_NODE\can_node.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\CAN_NODE\can_node_conf.c</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\Dave\Generated\CLOCK_XMC4\clock_xmc4.c</name>
             </file>
             <file>
@@ -2582,6 +2606,12 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\EVENT_GENERATOR\event_generator_conf.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\GLOBAL_CAN\global_can.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\GLOBAL_CAN\global_can_conf.c</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\GLOBAL_CCU4\global_ccu4.c</name>
@@ -2960,9 +2990,36 @@
     <group>
         <name>SSC</name>
         <group>
+            <name>Bootloader</name>
+            <file>
+                <name>$PROJ_DIR$\SSC\Bootloader\firmwareupdate_SSC.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\SSC\Bootloader\firmwareupdate_SSC.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\SSC\Bootloader\flashprog.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\SSC\Bootloader\flashprog.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\SSC\Bootloader\linker_script_IAP_reference.ld</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\SSC\Bootloader\README.md</name>
+            </file>
+        </group>
+        <group>
             <name>Src</name>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\applInterface.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\SSC\Src\bootmode.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\SSC\Src\bootmode.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\cia402appl.c</name>
@@ -3004,6 +3061,12 @@
                 <name>$PROJ_DIR$\SSC\Src\ecatcoe.h</name>
             </file>
             <file>
+                <name>$PROJ_DIR$\SSC\Src\ecatfoe.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\SSC\Src\ecatfoe.h</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\SSC\Src\ecatslv.c</name>
                 <configuration>
                     <name>Debug</name>
@@ -3017,6 +3080,12 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\esc.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\SSC\Src\foeappl.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\SSC\Src\foeappl.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\SSC\Src\mailbox.c</name>
@@ -3129,6 +3198,12 @@
             <file>
                 <name>$PROJ_DIR$\User\h03_user\isr.h</name>
             </file>
+            <file>
+                <name>$PROJ_DIR$\User\h03_user\rv_can_slave.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\User\h03_user\rv_can_xmc.h</name>
+            </file>
         </group>
         <group>
             <name>s01_module</name>
@@ -3198,6 +3273,12 @@
             <file>
                 <name>$PROJ_DIR$\User\s03_user\main.c</name>
             </file>
+            <file>
+                <name>$PROJ_DIR$\User\s03_user\rv_can_slave.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\User\s03_user\rv_can_xmc.c</name>
+            </file>
         </group>
         <file>
             <name>$PROJ_DIR$\User\define.h</name>
@@ -3205,5 +3286,8 @@
     </group>
     <file>
         <name>$PROJ_DIR$\Dave\Generated\Config.xml</name>
+    </file>
+    <file>
+        <name>$PROJ_DIR$\XMC4800xxxxx2048_IAP.icf</name>
     </file>
 </project>

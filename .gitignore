@@ -32,7 +32,7 @@ settings/
 *.custom_argvars
 
 # DAVE generated
-Dave/Generated/
+# Dave/Generated/
 
 # Backup / temp
 *.bak

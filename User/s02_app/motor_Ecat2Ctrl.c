@@ -1,6 +1,7 @@
 #include "h02_app\motor_Ecat2Ctrl.h"
 #include "SSC\Src\cia402appl.h"
 #include "SSC\Src\union402appl.h"
+#include "h03_user\rv_motor_bridge.h"
 
 uint8_t g_u8PpTargetReached = 0;  // PP到位, motor_SetRunMode置位
 extern uint8_t g_u8FaultRecoveryCnt;  // 全局故障恢复计数, 定义在protect.c
@@ -12,6 +13,13 @@ extern uint8_t g_u8FaultRecoveryCnt;  // 全局故障恢复计数, 定义在prot
 *////////////////////////////////////////////////////////////////////////////////////////
 void CiA402_RealMotionControl(TCiA402Axis *axis)
 {
+
+    if (RV_MotorBridge_EthercatControlAllowed(
+            (axis->i16State == STATE_OPERATION_ENABLED) ? 1u : 0u) == 0u)
+    {
+        /* CAN currently owns Set_CtrlMode/Set_Spd/Set_Iq/Set_MechPos. */
+        return;
+    }
 
     
     if (axis->Objects.objModesOfOperationDisplay != axis->Objects.objModesOfOperation)

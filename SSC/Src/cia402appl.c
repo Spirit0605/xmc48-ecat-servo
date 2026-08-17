@@ -63,6 +63,7 @@ V4.30 : create file (state machine; handling state transition options; input fee
 #undef _CiA402_
 
 #include "h02_app\motor_Ecat2Ctrl.h"
+#include "h03_user\rv_motor_bridge.h"
 
 extern uint8_t g_u8FaultRecoveryCnt; // protect.c, FaultReset清零
 
@@ -111,7 +112,10 @@ static void CiA402_StopAxesOnOutputLoss(void)
         pAxis->Objects.objStatusWord |= STATUSWORD_STATE_SWITCHEDONDISABLED;
     }
 
-    Motor_CommandStop();
+    if (RV_MotorBridge_CanControlActive() == 0u)
+    {
+        Motor_CommandStop();
+    }
 }
 
 /*-----------------------------------------------------------------------------------------
@@ -960,6 +964,10 @@ void CiA402_Application(TCiA402Axis *pCiA402Axis)
         }
         break;
     }
+    /* Keep CAN/EtherCAT ownership current even when no DC motion cycle runs. */
+    (void)RV_MotorBridge_EthercatControlAllowed(
+        (pCiA402Axis->i16State == STATE_OPERATION_ENABLED) ? 1u : 0u);
+
     if(bDcSyncActive
         && (pCiA402Axis->u32CycleTime != 0)
         && ((pCiA402Axis->Objects.objSupportedDriveModes >> (pCiA402Axis->Objects.objModesOfOperation - 1)) & 0x1)) //Mode of Operation (0x6060) - 1 specifies the Bit within Supported Drive Modes (0x6502)
@@ -972,7 +980,9 @@ void CiA402_Application(TCiA402Axis *pCiA402Axis)
     CiA402_RealMotionFeedBack(pCiA402Axis);
 
     //防止切换模式后模式没有正确归零 YQYQ.030035_260414
-    if(pCiA402Axis->i16State != STATE_OPERATION_ENABLED && CIA402_Debug_Close)
+    if((pCiA402Axis->i16State != STATE_OPERATION_ENABLED) &&
+       CIA402_Debug_Close &&
+       (RV_MotorBridge_CanControlActive() == 0u))
     {
         /*clear target values if the drive is not in operation enabled state*/
         Motor_CommandStop();
