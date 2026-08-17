@@ -1,10 +1,10 @@
 # 工程交接文档
 
 > 项目：`ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3`
-> 日期：2026-08-12
+> 日期：2026-08-17
 > 作者：QXZ.030079
 > 分支：**master** (基于 `定位精度以及各种修改` → 7.23J 起)
-> 当前版本：**8.13A**
+> 当前版本：**8.17A**
 
 ---
 
@@ -34,12 +34,12 @@
 | `0x1000` Device Type | `ecat_def.h` | `0x00000402` | CiA 402 驱动 |
 | `0x1008` Device Name | `ecat_def.h` | `"UNION_DRIVE"` | 设备名称 |
 | `0x1009` Hardware Version | `ecat_def.h` | `"1.0"` | 硬件版本 |
-| **0x100A** Software Version | `ecat_def.h` → `DEVICE_SW_VERSION` | **`"8.13A"`** | 固件版本 |
+| **0x100A** Software Version | `ecat_def.h` → `DEVICE_SW_VERSION` | **`"8.17A"`** | 固件版本 |
 | `0x1018:01` Vendor ID | `ecat_def.h` | `0x00001555` | 不可修改 |
 | `0x1018:02` Product Code | `ecat_def.h` | `0x00004800` | 英飞凌 0x4800 |
 | `0x1018:03` Revision Number | `ecat_def.h` | `0x1` | 7.30A PDO 布局含 CST |
 | `0x1018:04` Serial Number | `ecat_def.h` | `0x0` | 量产时逐台写入 |
-| Manufacturer SW Version (SSC internal) | `ecat_def.h` → `DEVICE_SW_VERSION` | `"8.13A"` | 同上 0x100A |
+| Manufacturer SW Version (SSC internal) | `ecat_def.h` → `DEVICE_SW_VERSION` | `"8.17A"` | 同上 0x100A |
 
 ### 2.2 版本递增规则（何金辉提供）
 
@@ -458,7 +458,7 @@ else if (三相电流均 < 检测上限 且 Iq参考 > 检测上限)
 | `ui_M0_u8LoseProtectEn` | **1** | 缺相保护使能 |
 | `ui_M0_LoseShiftBit` | 13 | 检测周期 = 2^13 次采样 |
 | `ui_M0_LoseDetectDelayMs` | 1000 ms | 上电后延迟检测时间 |
-| `ui_M0_LoseDetectLowLimtA` | Q8(0.05) | 电流检测下限 |
+| `ui_M0_LoseDetectLowLimtA` | Q8(0.3) | 电流检测下限(8.13A: 0.3A以下跳过,防空载低速误报) |
 | `ui_M0_LoseDetectUpLimtA` | Q8(0.3) | 电流检测上限 |
 | `ui_M0_u8LoseRetryTimes` | 5 | 自动重试次数 |
 
@@ -1005,12 +1005,14 @@ CiA402_RealMotionControl() [每个 EtherCAT 周期]
 
 **影响**：不影响功能，NC 轴仍能正常进入 OP。仅日志报错。
 
-**处理方案**：待固件实现后再启用。当前保留 XML 声明（不注释），等固件侧在 `union402appl.h` + `cia402appl.h` 中注册后自然消失。
+**状态**：✅ 已在 8.17A 修复（2026-08-17）。固件已注册 0x2016/0x2017，TwinCAT InitUp abort 消除。
 
-**需补充的固件代码**（后续）：
-- `union402appl.h`: 声明 `sFaultCount` (UINT16), `sFaultRetryLimit` (UINT16)
-- `cia402appl.h`: 在 `SDO_Entry` 数组中注册 0x2016/0x2017
-- `protect.c`: 故障触发时递增 `sFaultCount`
+**处理方案（已实现）**：
+- `union402appl.h`: 已声明 `sFaultCount` (UINT16, RO, 默认0) 与 `sFaultRetryLimit` (UINT16, RW, 默认10)
+- `cia402appl.h`: 已在 SDO 数组注册 0x2016/0x2017（DEFTYPE_UNSIGNED16）
+- `motor_Ecat2Ctrl.c` `CiA402_RealMotionFeedBack`: 新故障上升沿 `sFaultCount++`，0x2016 实时反映故障累计次数
+
+**验证**：重新编译烧录后 TwinCAT InitUp 读 0x2016/0x2017 不再 SDO Abort；0x2016 返回故障累计次数，0x2017 可写重试上限（默认 10）。
 
 ---
 
@@ -1635,7 +1637,7 @@ axis->Objects.objTorqueActualValue = (INT16)(((int64_t)Motor_GetTorque() * 1000 
 
 **修复 2**：`motor_Ecat2Ctrl.h` — 根据扭矩传感器实测校正因子：
 ```c
-#define Iq2Torque_Factor  3.3f  // 5→3.3: 扭矩传感器实测: 30Nm≈1000‰
+#define Iq2Torque_Factor  2.9255f  // 8.13A扭矩机实测: 30Nm≈1000‰ (3.3/2.75时显示偏高→×1000/940)
 ```
 
 **校准依据**：
@@ -1649,7 +1651,7 @@ axis->Objects.objTorqueActualValue = (INT16)(((int64_t)Motor_GetTorque() * 1000 
 | 文件 | 改动 |
 |------|------|
 | `motor_Ecat2Ctrl.c` | 0x6077 公式 + `/256` |
-| `motor_Ecat2Ctrl.h` | `Iq2Torque_Factor` 5→3.3 |
+| `motor_Ecat2Ctrl.h` | `Iq2Torque_Factor` 8.13A→2.9255 (扭矩机实测) |
 
 ---
 
@@ -1717,8 +1719,8 @@ accum > 10,752,000 → 报 ERROR_OVERLOAD (0x00010000)
 | 参数 | 值 | 含义 |
 |------|------|------|
 | `ui_M0_u8OverloadProtectEn` | 1 | 使能 |
-| `ui_M0_f32OverloadRatedIqA` | 9.0 | 实测 30Nm 对应 Iq |
-| `ui_M0_f32OverloadTripS` | 200 | 1.0× 基准过载时间 |
+| `ui_M0_f32OverloadRatedIqA` | 10.25 | 实测 30Nm 对应 Iq (Kt=2.9255) |
+| `ui_M0_f32OverloadTripS` | 208 | 1.0× 基准过载时间 |
 | `ui_M0_f32OverloadCoolDownS` | 300 | 满→0 冷却约 5 分钟 |
 
 ### 35.4 监控
@@ -1742,3 +1744,80 @@ accum > 10,752,000 → 报 ERROR_OVERLOAD (0x00010000)
 | `union402appl.h` | `sI2tAccum` 声明 |
 | `motor_Ecat2Ctrl.c` | `sI2tAccum` 实时更新 |
 | `*.xml` | SDO 0x2050 对象 |
+
+---
+
+## 36. 8.13A 版本改动汇总
+
+> 记录本次 8.13A 的关键改动（2026-08）。涉及启动序列、CST 模式、转矩标定、缺相保护、电机过温、零位校准持久化。
+
+### 36.1 改动清单
+
+| # | 改动 | 文件 | 说明 |
+|---|------|------|------|
+| 1 | **CiA402 启动序列严格化** | `cia402appl.c` | 删除 `skip transition 1/2` 逻辑。启动必须 `6→7→15(0x0F)`，直接写 15 无法使能（符合 CiA402 标准）。主站一键使能（只写 15）会失败。 |
+| 2 | **CST 限速撤销** | `motor_Ecat2Ctrl.c` + `customer_interface.c/h` | 删除 CST 限速状态机（`s8CstSpdLimit/s8CstSpdHold`）及 `ui_M0_i32CstMaxSpdRpm`。CST 恢复纯转矩模式：`0x6071→Iq→限幅→降额→Motor_SetCstTarget`。空载大转矩会飞车，注意限流。 |
+| 3 | **转矩系数标定** | `motor_Ecat2Ctrl.h` + `customer_interface.c` | `Iq2Torque_Factor`: 2.75→**2.9255**（扭矩机实测 30Nm≈1000‰）；`OverloadRatedIqA`: 10.91→**10.25**（配套）。 |
+| 4 | **缺相检测下限** | `customer_interface.c` | `ui_M0_LoseDetectLowLimtA`: Q8(0.03)→**Q8(0.3)**。空载低速（RMS<0.3A）跳过缺相检测，防齿槽/采样噪声误报。轻载真断相检测不到，由堵转/过流兜底。 |
+| 5 | **电机过温故障位清除** | `protect.c` | `Protect_MotorTemperature0`：保护关闭(`u8En==0`)或温度恢复时清除 `ERROR_MOTORTEMP_OVER`，解决 0x603F 锁存 0x4210。 |
+| 6 | **零位校准 Flash 持久化** | `motor_SetRunMode.c` + `motor_ctrlInit.c` | 见 36.2 |
+| 7 | **校准采样数增加** | `motor_SetRunMode.c` | `EleAngle_Zero_Align` 5 点→**15 点**（5 位置×3 次，`CALIB_SAMPLES_PER_POS=3`），平均值更稳。 |
+| 8 | **校准强拖增强** | `motor_SetRunMode.c` | `Set_Ud`: 622→**800**，增强 D 轴强拖定位，减小校准值波动。 |
+
+### 36.2 零位校准 Flash 持久化（关键）
+
+**背景**：原 `EleAngle_Zero_Align` 校准只更新 RAM 变量，掉电丢失；且 EEPROM `DATA_BLOCK_SIZE=2048`，0x800 越界写不进（handoff.md 旧记录"扩容到 4096"未生效）。
+
+**修复**：
+
+1. **DAVE 扩容**：`E_EEPROM_XMC4` Data block size 2048→**4096**（`DATA_BLOCK_SIZE=4096U`，`ACTUAL_FLASH_BLOCK_SIZE=8192U`）。清空 EEPROM 模拟区一次（`0xC0010000~0xC0020000` 填 0xFF），否则旧结构不兼容导致读不到。
+
+2. **校准成功写 Flash**（`motor_SetRunMode.c`）：
+```c
+E_EEPROM_XMC4_WriteArray(0x800, (uint8_t*)&ui_M0_i32AngleSenOffsetAngleCW, 4);
+E_EEPROM_XMC4_UpdateFlashContents();  /* 关键: RAM→Flash 刷写, 否则掉电丢失 */
+```
+
+3. **上电偏移有效则跳过校准**（`motor_ctrlInit.c`）：
+```c
+if (saved_offset > 0 && saved_offset <= Q22(1))  // 0=从未标定, 必须校准
+{
+    ui_M0_i32AngleSenOffsetAngleCW = saved_offset;
+    Set_RunMode = 0;  // 跳过上电强拖校准(带抱闸安全, 上电不转)
+}
+```
+
+4. **写后读回验证**：`sVerifyOffset`（全局变量，IAR watch）——校准写 Flash 后读回，非 0 且=偏移值即写成功。
+
+**工作流程**：
+```
+首次上电(Flash=0) → 释放抱闸 → 上电校准(Set_Ud=800强拖) → 写Flash(0x800)
+                                                              ↓
+后续每次上电(Flash>0) → 直接读偏移, Set_RunMode=0, 上电不转, 抱闸安全
+```
+
+**注意**：校准的是**电角度**偏移（`ui_M0_i32AngleSenOffsetAngleCW`，Q22，0~360°电），不是机械零点。10 对极，1 机械圈=10 电周期，机械零点未标定。0x6064 位置对象 = 电机轴机械角度（Q19，524288=电机轴1圈），输出端 = ÷49。
+
+### 36.3 关键参数现状
+
+| 参数 | 值 | 说明 |
+|------|-----|------|
+| `Iq2Torque_Factor` | 2.9255 | 30Nm≈1000‰（扭矩机实测） |
+| `ui_M0_f32OverloadRatedIqA` | 10.25 | 30Nm 对应 Iq |
+| `ui_M0_LoseDetectLowLimtA` | Q8(0.3) | 缺相检测下限 |
+| `Set_Ud`（校准强拖） | 800 | D 轴电压 |
+| `CALIB_SAMPLES_PER_POS` | 3 | 校准每位置采样次数 |
+| `ui_M0_u8MotorTempProtectEn` | 0 | 电机过温保护关闭(NTC未标定) |
+| `ui_M0_i32AngleSenOffsetAngleCW` | Flash 恢复 | 电角度偏移, Q22 |
+
+### 36.4 校准值波动说明
+
+连续校准 `ui_M0_i32AngleSenOffsetAngleCW` 有 ±2~4°电波动（0.2~0.4°机械），属正常强拖定位误差（容差 9°/点），对 FOC 运行无碍，无需处理。若波动突然变大（几十度机械），检查编码器机械装配。
+
+### 36.5 待办/注意
+
+- 机械零点未标定：如需 0x6064 精确对应关节 0 位，需另做机械零点偏移标定
+- 0x6091/0x6092 齿轮比对象未实现：主站需自行按减速比 49 折算关节端
+- 首次校准须释放抱闸（`sBrakeCtrl=1` 或 `g_u8BkCtrl=1`）
+- 若 DAVE 重新生成会覆盖 `e_eeprom_xmc4_conf.h`，需重新确认 `DATA_BLOCK_SIZE=4096`
+

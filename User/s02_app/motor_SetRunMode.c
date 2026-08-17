@@ -20,6 +20,7 @@
 
 #include "h02_app\motor_Ecat2Ctrl.h"
 #include "SSC\Src\cia402appl.h"
+#include "E_EEPROM_XMC4/e_eeprom_xmc4.h"
 
 #define PP_ARRIVE_THRESHOLD  50  // 到位阈值 Q19, 50≈0.034°
 
@@ -34,6 +35,9 @@ float Set_F = 0,Set_Pos = 0;//freq of ele (HZ)
 int32_t Set_Id = 0,Set_Iq = 0;//Q8格式1A为256
 
 int32_t Set_Spd = 0;//RPM
+
+/* 写后读回验证: 校准写Flash(0x800)后读回, IAR watch 看是否与偏移一致且非0 */
+int32_t sVerifyOffset = 0;
 
 static uint8_t Motor0_u8PosModeTargetValid = 0;
 static uint8_t Motor0_u8PosModeEnabledLast = 0;
@@ -215,6 +219,20 @@ RUN_MOTOR_TYPE_ENUM Set_RunMode = 1;//设为1上电校0
 //RUN IN 1ms TimerEvent
 void Motor0_SetRunMode()
 {
+  /* 主站触发电角度校准: 0x2016(sElecCalib) 写1 → Set_RunMode=1 执行校准 */
+  if (sElecCalib == 1)
+  {
+      if (Set_RunMode != 1)
+      {
+          Set_RunMode = 1;
+      }
+      sElecCalib = 2;  // 2=校准中
+  }
+  else if (sElecCalib == 2 && Set_RunMode != 1)
+  {
+      sElecCalib = 0;  // 校准结束(回停机) → 空闲
+  }
+
   switch(Set_RunMode)
   {
     case 0:
@@ -223,7 +241,7 @@ void Motor0_SetRunMode()
       break;
     case  1://对齐电角度，触发式
       Set_CtrlMode = VPos;
-      Set_Ud = 622;
+      Set_Ud = 800;//622→800: 增强强拖定位, 减校准值波动
 
       break;
     case 2://停机 ，触发式 
@@ -314,6 +332,15 @@ void EleAngle_Zero_Align(void)
               ui_M0_i32AngleSenOffsetAngleCW += average_offst;
               ui_M0_i32AngleSenOffsetAngleCW -= (ui_M0_i32AngleSenOffsetAngleCW > Q22(1))?Q22(1):0;//范围保持在0-360电角度
               
+              /* 8.13A: 校准成功写 Flash(0x800)持久化, 下次上电直接读偏移跳过强拖校准(带抱闸安全) */
+              E_EEPROM_XMC4_WriteArray(0x800, (uint8_t*)&ui_M0_i32AngleSenOffsetAngleCW, 4);
+              /* 关键: RAM→Flash 刷写, 否则 WriteArray 只写RAM缓冲区, 掉电丢失 */
+              E_EEPROM_XMC4_UpdateFlashContents();
+
+              /* 写后读回验证: 读回Flash, 确认真的写进去了 */
+              sVerifyOffset = 0;
+              E_EEPROM_XMC4_ReadArray(0x800, (uint8_t*)&sVerifyOffset, 4);
+
               CIA402_Debug_Close = 1; //yqy030035 临时使用的
           }
           else

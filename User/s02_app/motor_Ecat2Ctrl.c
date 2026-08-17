@@ -191,6 +191,17 @@ void CiA402_RealMotionFeedBack(TCiA402Axis *axis)
     /* 同步更新厂商自定义诊断对象 */
     ManufacturerObj_Update();
 
+    /* QXZ.030079: 0x2016 Fault Count 计数 —— 新故障上升沿 sFaultCount++ (每周期检测) */
+    {
+        static UINT8 sPrevHasFault = 0;
+        UINT8 curHasFault = (UINT8)(Motor0_stcRunPar.u32ErrorType != 0);
+        if (curHasFault && !sPrevHasFault)
+        {
+            sFaultCount++;
+        }
+        sPrevHasFault = curHasFault;
+    }
+
     if (Motor_HasFault())
     {
         CiA402_LocalError(Motor_MapFaultToCia402());

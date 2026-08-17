@@ -64,9 +64,9 @@
 #define E_EEPROM_XMC4_MINOR_VERSION (0U) /**< Minor version number of E_EEPROM_XMC4 APP*/
 #define E_EEPROM_XMC4_PATCH_VERSION (20U) /**< Patch version number of E_EEPROM_XMC4 APP*/
  
-#define E_EEPROM_XMC4_DATA_BLOCK_SIZE 2048U /**< Data size defined in the UI interface "Data block size"*/
+#define E_EEPROM_XMC4_DATA_BLOCK_SIZE 4096U /**< Data size defined in the UI interface "Data block size"*/
 
-#define E_EEPROM_XMC4_ACTUAL_FLASH_BLOCK_SIZE 4096U /**< Internally assigned data block size by the APP
+#define E_EEPROM_XMC4_ACTUAL_FLASH_BLOCK_SIZE 8192U /**< Internally assigned data block size by the APP
                                                                      Only allow multiples of 512 bytes till 8192*/
 
 #define E_EEPROM_XMC4_FCE_KERNEL_BASE (FCE_KE0_BASE)  /**< FCE kernel number used for CRC calculation*/

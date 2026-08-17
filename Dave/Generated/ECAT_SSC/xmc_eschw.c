@@ -219,7 +219,7 @@ UINT16 HW_Init(void)
   port_control.port1.rx_err = XMC_ECAT_PORT1_CTRL_RX_ERR_P8_9;
   port_control.port1.link = XMC_ECAT_PORT1_CTRL_LINK_P9_11;
   port_control.port1.tx_clk = XMC_ECAT_PORT1_CTRL_TX_CLK_P9_0;
-  port_control.port1.tx_shift = XMC_ECAT_PORT1_CTRL_TX_SHIFT_0NS;
+  port_control.port1.tx_shift = XMC_ECAT_PORT1_CTRL_TX_SHIFT_10NS;
   XMC_ECAT_SetPortControl(port_control);
 
   /* EtherCAT slave enable and intialization using LLD function */

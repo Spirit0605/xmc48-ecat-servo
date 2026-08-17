@@ -350,7 +350,7 @@ uint8_t  ui_M0_u8MotorTempExtHigh         = 110;  // (celsius degree) recover te
 
 /* I²t overload: 基于实测曲线, 1.0x额定可长时间(208s), 3.0x额定仅1s */
 uint8_t  ui_M0_u8OverloadProtectEn  = 1;  // I²t过载保护开启
-float    ui_M0_f32OverloadRatedIqA  = 10.91f;   // 实测30Nm时Iq≈10.91A(Kt=2.75), 以此为基准
+float    ui_M0_f32OverloadRatedIqA  = 10.25f;   // 实测30Nm时Iq≈10.25A(Kt=2.9255), 以此为基准
 float    ui_M0_f32OverloadTripS      = 208.0f; // 1.0×额定满载允许208s(实测48V)
 float    ui_M0_f32OverloadCoolDownS  = 300.0f; // 5分钟冷却回零
 int16_t  ui_M0_i16TempDerateStart         = 90;   // (℃) 降额起始温度, ≤此温度不降额

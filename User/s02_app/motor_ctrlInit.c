@@ -199,10 +199,12 @@ void Motor0_ProtectInit(int32_t sample_freq)
 		{
 			int32_t saved_offset = 0;
 			E_EEPROM_XMC4_ReadArray(0x800, (uint8_t*)&saved_offset, 4);
-			/* 校验: 偏移应在 0~Q22(1) 范围内, 否则视为无效 */
-			if (saved_offset >= 0 && saved_offset <= Q22(1))
+			/* 校验: 偏移 0=从未标定(无效,必须校准), 有效范围 0<偏移≤Q22(1) */
+			if (saved_offset > 0 && saved_offset <= Q22(1))
 			{
 				ui_M0_i32AngleSenOffsetAngleCW = saved_offset;
+				/* 8.13A: 偏移有效 → 跳过上电强拖校准(带抱闸安全, 上电不转) */
+				Set_RunMode = 0;
 			}
 		}
 	}

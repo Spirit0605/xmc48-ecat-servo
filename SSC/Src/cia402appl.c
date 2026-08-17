@@ -448,11 +448,6 @@ void CiA402_StateMachine(void)
         {
             return;
         }
-        /*skip transition 1 and 2*/
-        if (pCiA402Axis->i16State < STATE_READY_TO_SWITCH_ON && nAlStatus == STATE_OP)
-        {
-            pCiA402Axis->i16State = STATE_READY_TO_SWITCH_ON;
-        }
 
         switch(pCiA402Axis->i16State)
         {
@@ -856,7 +851,7 @@ BOOL CiA402_TransitionAction(INT16 Characteristic,TCiA402Axis *pCiA402Axis)
  \brief check if a state transition is pending and pass desired ramp-code to CiA402TransitionAction()
  \brief if this functions returns true the state transition is finished.
 *////////////////////////////////////////////////////////////////////////////////////////
-uint16_t CIA402_Debug_Close = 0;//临时使用的YQY.030035_260414
+uint16_t CIA402_Debug_Close = 1;//临时使用的YQY.030035_260414
 void CiA402_Application(TCiA402Axis *pCiA402Axis)
 {
     /*clear "Drive follows the command value" flag if the target values from the master overwritten by the local application*/

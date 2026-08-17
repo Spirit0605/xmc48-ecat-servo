@@ -293,6 +293,44 @@ UNION402_PROTO UINT16 sUnderVoltageThr
 #endif
 ;
 
+/* QXZ.030079: 0x2016 故障计数 (RO, UINT16) / 0x2017 故障重试上限 (RW, UINT16)
+ * 补注册以消除 TwinCAT InitUp 读取 0x2016/0x2017 的 SDO Abort (XML 已声明) */
+#ifdef _CiA402_
+OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x2016[] = {
+   {DEFTYPE_UNSIGNED16, 16, ACCESS_READ}};
+OBJCONST UCHAR OBJMEM aName0x2016[] = "Fault Count\000\377";
+#endif
+UNION402_PROTO UINT16 sFaultCount
+#ifdef _CiA402_
+= 0
+#endif
+;
+
+#ifdef _CiA402_
+OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x2017[] = {
+   {DEFTYPE_UNSIGNED16, 16, ACCESS_READ | ACCESS_WRITE}};
+OBJCONST UCHAR OBJMEM aName0x2017[] = "Fault Retry Limit\000\377";
+#endif
+UNION402_PROTO UINT16 sFaultRetryLimit
+#ifdef _CiA402_
+= 10
+#endif
+;
+
+/* QXZ.030079: 0x2018 电角度校准触发 (RW, UINT8). 注意: 0x2016/0x2017 已被 Fault Count/Retry Limit 占用.
+ * 写1 → 触发上电校准流程(同 Set_RunMode=1, 强拖校准);
+ * 读状态: 0=空闲/完成, 1=请求中, 2=校准中 */
+#ifdef _CiA402_
+OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x2018[] = {
+   {DEFTYPE_UNSIGNED8, 8, ACCESS_READ | ACCESS_WRITE}};
+OBJCONST UCHAR OBJMEM aName0x2018[] = "Elec Angle Calibrate\000\377";
+#endif
+UNION402_PROTO UINT8 sElecCalib
+#ifdef _CiA402_
+= 0
+#endif
+;
+
 /******************************************************************************/
 /* 0x2020~0x2023: FOC Debug Objects (PDO-mappable, RO)                        */
 /******************************************************************************/

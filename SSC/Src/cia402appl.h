@@ -1296,6 +1296,11 @@ PROTO TOBJECT    OBJMEM ApplicationObjDic[]
    /* Protection Thresholds: 0x2014~0x2015 (RW) */
    {NULL,NULL, 0x2014, {DEFTYPE_UNSIGNED16, 0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2014, aName0x2014, &sOverVoltageThr, NULL, NULL, 0x0000 },
    {NULL,NULL, 0x2015, {DEFTYPE_UNSIGNED16, 0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2015, aName0x2015, &sUnderVoltageThr, NULL, NULL, 0x0000 },
+   /* Fault Count/Retry: 0x2016~0x2017 (补注册消除TwinCAT InitUp SDO Abort) */
+   {NULL,NULL, 0x2016, {DEFTYPE_UNSIGNED16, 0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2016, aName0x2016, &sFaultCount, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x2017, {DEFTYPE_UNSIGNED16, 0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2017, aName0x2017, &sFaultRetryLimit, NULL, NULL, 0x0000 },
+   /* 0x2018: 电角度校准触发 (RW, UINT8). 0x2016/0x2017 已为 Fault Count/Retry */
+   {NULL,NULL, 0x2018, {DEFTYPE_UNSIGNED8,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2018, aName0x2018, &sElecCalib, NULL, NULL, 0x0000 },
    /* FOC Debug: 0x2020~0x2023 (PDO-mappable) */
    {NULL,NULL, 0x2020, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2020, aName0x2020, &sElecAngle, NULL, NULL, 0x0000 },
    {NULL,NULL, 0x2021, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2021, aName0x2021, &sIqRef, NULL, NULL, 0x0000 },
