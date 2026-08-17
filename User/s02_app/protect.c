@@ -793,7 +793,12 @@ void Protect_MotorTemperature0(int16_t i32MotorTempAd, stc_ProtectIpm_t* pstc)
 	else
 		pstc->i16Temperature = (i*5)-(((pstc->i32TempAdLpf-Motor_NTC_table[i])*5)/(Motor_NTC_table[i-1]-Motor_NTC_table[i]));
     
-	if(pstc->u8En == 0) return;
+	if(pstc->u8En == 0)
+	{
+		/* 保护关闭时清除残留故障位, 否则0x603F一直锁存0x4210 */
+		Motor0_stcRunPar.u32ErrorType &= ~ERROR_MOTORTEMP_OVER;
+		return;
+	}
     
 	if(pstc->i16Temperature >= pstc->i16MaxTemperature)
 	{
@@ -804,6 +809,7 @@ void Protect_MotorTemperature0(int16_t i32MotorTempAd, stc_ProtectIpm_t* pstc)
 	else if(pstc->i16Temperature <= pstc->i16RecoverTemperature)
 	{
 		pstc->cTempOver = 0;
+		Motor0_stcRunPar.u32ErrorType &= ~ERROR_MOTORTEMP_OVER;
 	}
 }
 

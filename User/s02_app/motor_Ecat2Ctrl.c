@@ -3,7 +3,6 @@
 #include "SSC\Src\union402appl.h"
 
 uint8_t g_u8PpTargetReached = 0;  // PP到位, motor_SetRunMode置位
-
 extern uint8_t g_u8FaultRecoveryCnt;  // 全局故障恢复计数, 定义在protect.c
 
 /////////////////////////////////////////////////////////////////////////////////////////
@@ -146,6 +145,7 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
            Iq_target = (Iq_target > Motor0_stcPidQ12_IqReg.i32_E0Max)? Motor0_stcPidQ12_IqReg.i32_E0Max: Iq_target;
            Iq_target = (Iq_target < Motor0_stcPidQ12_IqReg.i32_E0Min)? Motor0_stcPidQ12_IqReg.i32_E0Min: Iq_target;
 
+           /* 纯转矩模式: 直接输出给定转矩(不限速) */
            Motor_SetCstTarget(Iq_target);
             break;
             

@@ -88,7 +88,7 @@ float    ui_M0_f32Svm5SegDuty            = 0.5f;  // 5 segment enable after pwm 
 uint16_t ui_M0_u32Svm5SegSpdRpm          = 400;   // (rpm) > 400rpm en 5 segment svpwm
 uint8_t  ui_M0_u8SvmOverModulateEn       = 1;     // 0: disable over modulation
 float    ui_M0_u8SvmOverModulateMaxRatio = 1.0f;  // 0.95→1.0 榨满电压
-float    ui_M0_f32VsUseBoost             = 1.0f;  // 1.25→1.0: 减电压boost, 留更多稳压裕度
+float    ui_M0_f32VsUseBoost             = 1.25f; // 1.0→1.25: 榨满电压, VsUseRate≈0.80(方波极限)
 
 /*******************************************************************************
  * Motor IPM/IGBT/MOS bsc charge parameter
@@ -331,7 +331,7 @@ uint16_t  ui_M0_u16LockClearRetryTime5Ms  = 30000/5;  // (ms) time delay to clea
 uint8_t   ui_M0_u8LoseProtectEn           = 1;         // enable or disable lose phase protect
 uint8_t   ui_M0_LoseShiftBit              = 11;        // 2^11=2048次 ≈0.41s，抢在堵转(500ms)前报缺相
 uint16_t  ui_M0_LoseDetectDelayMs         = 0;         // (ms) delay 0ms 缺相检测立即启动，抢在堵转前报
-uint16_t  ui_M0_LoseDetectLowLimtA        = Q8(0.03);  // (A) detect lower current thold, 降低以覆盖空载
+uint16_t  ui_M0_LoseDetectLowLimtA        = Q8(0.3);  // (A) 缺相检测电流下限: 0.3A以下跳过, 防空载低速误报
 uint16_t  ui_M0_LoseDetectUpLimtA         = Q8(0.3);   // (A) detect up current thold
 uint8_t   ui_M0_u8LoseRetryTimes          = 5;         // (number of times) lose phase retry times when lose happened
 uint16_t  ui_M0_u16LoseRestartTime5Ms     = 0;         // time delay to restart motor if lose phase has been detected
@@ -344,13 +344,13 @@ uint8_t  ui_M0_u8IpmTempExtHigh           = 90;   // (celsius degree) recover te
 uint8_t  ui_M0_u8IpmTempWarn              = 90;   // (celsius degree) 
 
 /* motor temperature error */
-uint8_t  ui_M0_u8MotorTempProtectEn       = 1;    // 使能电机过温保护(NTC已接)
+uint8_t  ui_M0_u8MotorTempProtectEn       = 0;    // 关闭电机过温保护(NTC未标定)
 uint8_t  ui_M0_u8MotorTempMax             = 120;  // (celsius degree) max protect temperature
 uint8_t  ui_M0_u8MotorTempExtHigh         = 110;  // (celsius degree) recover temperature
 
 /* I²t overload: 基于实测曲线, 1.0x额定可长时间(208s), 3.0x额定仅1s */
 uint8_t  ui_M0_u8OverloadProtectEn  = 1;  // I²t过载保护开启
-float    ui_M0_f32OverloadRatedIqA  = 9.0f;   // 实测30Nm时Iq≈9A, 以此为基准
+float    ui_M0_f32OverloadRatedIqA  = 10.91f;   // 实测30Nm时Iq≈10.91A(Kt=2.75), 以此为基准
 float    ui_M0_f32OverloadTripS      = 208.0f; // 1.0×额定满载允许208s(实测48V)
 float    ui_M0_f32OverloadCoolDownS  = 300.0f; // 5分钟冷却回零
 int16_t  ui_M0_i16TempDerateStart         = 90;   // (℃) 降额起始温度, ≤此温度不降额
