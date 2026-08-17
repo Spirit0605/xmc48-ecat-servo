@@ -1,10 +1,10 @@
 # 工程交接文档
 
 > 项目：`ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3`
-> 日期：2026-08-03
+> 日期：2026-08-12
 > 作者：QXZ.030079
 > 分支：**master** (基于 `定位精度以及各种修改` → 7.23J 起)
-> 当前版本：**8.03B**
+> 当前版本：**8.13A**
 
 ---
 
@@ -34,12 +34,12 @@
 | `0x1000` Device Type | `ecat_def.h` | `0x00000402` | CiA 402 驱动 |
 | `0x1008` Device Name | `ecat_def.h` | `"UNION_DRIVE"` | 设备名称 |
 | `0x1009` Hardware Version | `ecat_def.h` | `"1.0"` | 硬件版本 |
-| **0x100A** Software Version | `ecat_def.h` → `DEVICE_SW_VERSION` | **`"7.30C"`** | 固件版本 |
+| **0x100A** Software Version | `ecat_def.h` → `DEVICE_SW_VERSION` | **`"8.13A"`** | 固件版本 |
 | `0x1018:01` Vendor ID | `ecat_def.h` | `0x00001555` | 不可修改 |
 | `0x1018:02` Product Code | `ecat_def.h` | `0x00004800` | 英飞凌 0x4800 |
 | `0x1018:03` Revision Number | `ecat_def.h` | `0x1` | 7.30A PDO 布局含 CST |
 | `0x1018:04` Serial Number | `ecat_def.h` | `0x0` | 量产时逐台写入 |
-| Manufacturer SW Version (SSC internal) | `ecat_def.h` → `DEVICE_SW_VERSION` | `"7.30B"` | 同上 0x100A |
+| Manufacturer SW Version (SSC internal) | `ecat_def.h` → `DEVICE_SW_VERSION` | `"8.13A"` | 同上 0x100A |
 
 ### 2.2 版本递增规则（何金辉提供）
 
@@ -271,6 +271,21 @@ padding 条目用 `0x00000008`，index=0 即无实际对象，纯粹凑字节对
 
 三处必须一致，否则 TwinCAT 无法匹配 ESI。
 
+### 6.5 CiA402 对象量纲基准（8.13A 确认）
+
+> 本关节（49:1 减速，额定输出 30Nm）CiA402 对象量纲基准如下，主站换算务必一致：
+
+| 对象 | 基准 | 说明 |
+|------|------|------|
+| `0x607A` Target Position | **电机轴** | Q19，524288 = 电机轴 1 圈 |
+| `0x6064` Position Actual Value | **电机轴** | Q19，同上 |
+| `0x60FF` Target Velocity | **电机轴** | rpm，电机轴转速 |
+| `0x606C` Velocity Actual Value | **电机轴** | rpm，同上 |
+| `0x6071` Target Torque | **输出端** | ‰，额定输出转矩 30Nm 的千分比 |
+| `0x6077` Torque Actual Value | **输出端** | ‰，同上 |
+
+**关节输出端换算**：输出位置 = 电机轴值 ÷ 49；输出转速 = 电机轴 rpm ÷ 49；输出转矩 = 对象值直接按 30Nm 的千分比。
+
 ---
 
 ## 7. 厂商自定义对象字典（0x2000~0x3FFF）
@@ -469,22 +484,22 @@ else if (三相电流均 < 检测上限 且 Iq参考 > 检测上限)
 | 内部故障码 | 值 | CiA 402 Error Code (0x603F) | TwinCAT 显示 | 说明 |
 |-----------|:--:|------|------|------|
 | `ERROR_NONE` | 0x0000 | 0x0000 | — | 无故障 |
-| `ERROR_SWOC` | 0x0004 | 0x2310 | Over Current | 软件瞬时过流 |
-| `ERROR_HWOC` | 0x0008 | 0xFF01 | Short Circuit | 硬件过流/短路 |
-| `ERROR_DCOVER` | 0x0020 | 0x3210 | DC Over Voltage | DC 母线过压 |
-| `ERROR_DCUNDER` | 0x0040 | 0x3220 | DC Under Voltage | DC 母线欠压 |
-| `ERROR_LOCK` | — | 0x7121 | Motor Blocked | 堵转 |
-| `ERROR_LOSE` | — | 0x3130 | Phase Failure | 缺相 |
-| `ERROR_ADOFFSET` | — | 0x5210 | Measurement Circuit | ADC 偏置异常 |
-| `ERROR_IPM_TEMP_OVER` | — | 0x4310 | Excess Temperature (Drive) | IPM 过温 |
-| `ERROR_MOTORTEMP_OVER` | — | 0x4311 | Excess Temperature (Motor) | 电机过温（预留） |
-| `ERROR_COM_LOSE` | — | 0x8100 | Communication | 通信丢失（预留） |
-| `ERROR_POWER_OVER` | — | 0xFF02 | Power Error | 功率超限 |
-| `ERROR_AVER_SWOC` | — | 0x2310 | Continuous Over Current | 软件平均过流 |
-| `ERROR_OVER_SPEED` | — | 0x8400 | Speed Error | 超速 |
+| `ERROR_SWOC` | 0x0004 | 0x2213 | Over Current (ramp) | 软件瞬时过流 |
+| `ERROR_HWOC` | 0x0008 | 0x2250 | Short Circuit (device) | 硬件过流/短路 |
+| `ERROR_ADOFFSET` | 0x0010 | 0x5210 | Measurement Circuit | ADC 偏置异常 |
+| `ERROR_DCOVER` | 0x0020 | 0x3210 | DC Link Over Voltage | DC 母线过压 |
+| `ERROR_DCUNDER` | 0x0040 | 0x3220 | DC Link Under Voltage | DC 母线欠压 |
+| `ERROR_IPM_TEMP_OVER` | 0x0080 | 0x4310 | Excess Temp (Drive) | IPM 过温 |
+| `ERROR_COM_LOSE` | 0x0100 | 0x7500 | Communication | 通信丢失 |
+| `ERROR_POWER_OVER` | 0x0200 | 0x7100 | Power Error | 功率超限 |
+| `ERROR_MOTORTEMP_OVER` | 0x0400 | 0x4210 | Excess Temp (Device) | 电机过温（预留） |
+| `ERROR_VAC_UNDER` | 0x0800 | 0x3120 | Mains Under Voltage | 交流欠压（预留） |
+| `ERROR_CLASSB_ERROR` | 0x1000 | 0x7400 | Computation Circuit | IEC 60730 B类安全 |
+| `ERROR_AVER_SWOC` | 0x2000 | 0x2310 | Continuous Over Current | 软件平均过流 |
+| `ERROR_OVER_SPEED` | 0x4000 | 0x7310 | Speed Error | 超速 |
 | `ERROR_ANGLE_SENSOR` | 0x8000 | 0x7300 | Sensor Error | 编码器故障（预留） |
-| `ERROR_CLASSB_ERROR` | — | 0x6100 | Computation Circuit | IEC 60730 B类安全 |
-| `ERROR_VAC_UNDER` | — | 0x3110 | Mains Under Voltage | 交流欠压（预留） |
+| `ERROR_LOCK` | 0x0001 | 0x7121 | Motor Blocked | 堵转 |
+| `ERROR_LOSE` | 0x0002 | 0x3130 | Phase Failure | 缺相 |
 
 ---
 
@@ -1023,3 +1038,707 @@ CiA402_RealMotionControl() [每个 EtherCAT 周期]
 | ③ | 先 `&= ~STATUSWORD_STATE_MASK` 再 `\|=` |
 | `protect.c` | DC 恢复: +check `!cDCError && !cDCUnder && !cDCOver` |
 | `protect.c` | OC 恢复: +check `!cSwOver && !cHwOver` |
+
+---
+
+## 24. 速度环启动超调修复（lings）
+
+### 24.1 现象
+
+CSV/PV 模式启动时，速度环输出 `i32_Out` 和 IqRef 同时冲高（约 2.5× 稳态值），调节 Kp/Ki 无效。
+
+### 24.2 诊断过程
+
+1. Scope 确认 **IqRef 先跳** → 问题在速度环上游
+2. Pout 监控显示 **极其高** → P 项 `(E0-E1)×Kp` 异常
+3. 排除速度环 PI 正常输出（Kp=0.2、Ki=0.0002 数学上不可能短时间推到观测值）
+4. 定位根因：**E1 预置时机错误**
+
+### 24.3 根因
+
+`Motor0_SetCtrlMode()` 在 main 循环中设置 `u8SpeedPiEn=1`，触发 E1 预置。但此时启动尚未开始。启动库 `Motor0_Startup()` 管理电机 100ms+ 后完成，速度环接管时 E1 已不等于当前误差，`(E0-E1)×Kp` 产生巨大 Pout。
+
+```
+时间轴：
+  T0: Motor0_SetCtrlMode → u8SpeedPiEn=1 → E1=误差A
+  T0~T100ms: 启动库管理电机（速度环输出被忽略，E1 过期）
+  T100ms: 启动完成，PI 接管 → 误差已变为 B ≠ A → Pout=(B-A)×Kp → 💥
+```
+
+### 24.4 修复
+
+`motor_ctrl.c` → `Motor0_SpdReg()`，在启动完成瞬间重新预置 E1：
+
+```c
+// 新增变量
+static uint8_t u8StartupDonePrev = 0;
+
+// Motor0_SpdReg() 内，Pid_Inc 之前：
+/* 启动完成瞬间重新预置E1 */
+if (u8StartupDonePrev == 0 && Motor0_stcRunPar.u8StartupCompleteFlag == 1)
+{
+    Motor0_stcPidQ15_SpdReg.i32_E1 = TempSpeedError;
+}
+u8StartupDonePrev = Motor0_stcRunPar.u8StartupCompleteFlag;
+```
+
+### 24.5 配套修复
+
+| 文件 | 修改 | 说明 |
+|------|------|------|
+| `motor_SetRunMode.c` | CSV 补斜坡参数 | `Motor_SetCsvTarget` 新增 IncTs/DecTs 设置，避免继承旧模式值 |
+| `motor_SetRunMode.c` | PP1 死代码清理 | 删除到达后无效的 `0x7FFFFFFF` 赋值（`u8ChangeSpeedEn=0` 已跳过标准斜坡） |
+| `motor_ctrlInit.c` | 停波清零电流 PI | `Motor0_Stop()` Stage 3 清零 Id/Iq PI 的 Out/OutPre/QN_Iout |
+
+### 24.6 后续优化（8.05A）
+
+**速度 LPF 自适应**：原 20Hz 固定截止在 3000rpm（50Hz）时严重衰减速度反馈，导致速度环振荡。改为 min=5Hz / max=150Hz，比例自适应。
+
+**增量 PID 抗积分饱和**：`pid.c` → `Pid_Inc()`，输出限幅时清零 `i32QN_Iout`，防止反向时积分"泄洪"延迟。
+
+**正反转 P 项尖峰**：`motor_ctrl.c` → `Motor0_SpdReg()`，误差突变 >0.5Hz 时预置 E1=当前误差，消除方向切换时的 Pout 冲击。
+
+**过温分级保护**：90°C 触发 StatusWord bit11 警告+降额，100°C 触发故障停机。
+
+**其他修复**：
+| 文件 | 修改 |
+|------|------|
+| `pid.c` | 抗积分饱和（限幅清零 i32QN_Iout） |
+| `motor_ctrl.c` | 误差突变 E1 预置（正反转保护） |
+| `customer_interface.c` | LPF 5~150Hz 自适应、功率上限 200→400W |
+| `motor_Ecat2Ctrl.c` | 过温警告 bit11、DC 过/欠压 SDO 同步 |
+| `protect.c` | 平均过流改用 IsUse(RMS)、缺相低电流门限 |
+| `motor_Ecat2Ctrl.c` | objCurrentActualValue 直写 IsUse（宏展开 bug） |
+
+### 24.7 硬件故障锁存（8.05A）
+
+**HWOC（硬件过流）锁存**：`protect.c` → `Protect_OverCurrentErrorClear0`，从自动清除列表中移除 ERROR_HWOC。FO 引脚触发 = 硬件短路，仅下电或 FaultReset 可清除。
+
+**LOCK（堵转）锁存**：`protect.c` → `Protect_LockRotorErrorClear0` 整函数 `#if 0` 禁用自动恢复。堵转 = 机械故障，仅下电或 FaultReset 可清除。
+
+**错误码对照表更新**：`错误码对照表_V2.xlsx`，17 个故障码全部对齐 CiA402 标准（含 hex/dec/恢复条件）。
+
+**CST per-mille 适配**：`motor_Ecat2Ctrl.c`，0x6071/0x6072/0x6077 按 CiA402 千分比额定转矩映射，MOTOR_TYPE 切换额定值。
+
+### 24.8 版本
+
+SW Version → `"8.06A"`
+
+---
+
+## 25. DC 反复故障锁存 + 缺相 2-Shunt 修复（8.05B）
+
+### 25.1 DC 过/欠压重试计数器拆分
+
+**问题**：`protect.h` 中 DC 保护结构体原来 `u8RetryCnt` 一个计数器被过压和欠压共用。过压 2 次 + 欠压 1 次 = 3 次 → 锁存，但过压和欠压性质不同，不应互相累加。
+
+**修复**：
+
+| 文件 | 修改 |
+|------|------|
+| `protect.h` | `u8RetryCnt` 拆为 `u8OverRetryCnt` + `u8UnderRetryCnt` |
+| `protect.c` | DC 恢复时根据 `ERROR_DCOVER`/`ERROR_DCUNDER` 分别递增对应计数器；任一 >= `u8RetryTimes` 即锁存 |
+| `motor_ctrlInit.c` | 初始化两个计数器为 0 |
+
+**逻辑**：
+```
+过压恢复 → u8OverRetryCnt++
+欠压恢复 → u8UnderRetryCnt++
+if (OverCnt >= 3 || UnderCnt >= 3) → u8DcLatched = 1
+```
+
+### 25.2 全局反复故障码 0xFF03
+
+**机制**：`g_u8FaultRecoveryCnt` 跨故障类型累加（DC/OC/温度恢复各 +1），>=5 时 `Motor_MapFaultToCia402()` 优先返回 `0xFF03`（Repeated Recoverable Fault）。
+
+**清除**：下电复位 或 上位机清 0x603F 时同步清零。
+
+### 25.3 缺相检测 2-Shunt 盲区修复
+
+**问题**：当前 `SHUNT_M0_NUM = 2`（双电阻采样），W 相电流由 KCL 计算 `Iw = -(Iu+Iv)`。缺相检测算法对三个 pairwise 差 `|Iu-Iv|, |Iu-Iw|, |Iv-Iw|` 做不平衡判断。
+
+2-Shunt 下的盲区：
+
+| 断相 | 数学特征 | 原算法结果 |
+|------|----------|-----------|
+| U 相 | Iu=0, Iv=I, Iw=-I → 差值为 I, I, 2I | `temp0==temp1` → `(temp1-temp0)>=temp0` 失败 |
+| V 相 | Iu=I, Iv=0, Iw=-I → 差值为 I, I, 2I | 同上 |
+| W 相 | Iw=-(Iu+Iv) 计算值，永远"平衡" | 算法完全看不见 |
+
+**修复**（`protect.c` → `Protect_LosePhase0`）：
+
+1. 排序改为三值全排（temp0=min, temp1=mid, temp2=max）
+2. 新增 2-Shunt 特判：`(temp1 - temp0) < temp0 && temp2 > (temp0 << 1) && temp0 > 0`
+   - min≈mid 且 max≈2×min → 一相电流为零的数学特征
+   - 记为 `LoseFlgRe = 3`
+3. 原通用判据保留（3-Shunt 兼容）
+
+**配套**：`ui_M0_LoseShiftBit` 从 12 改 11，检测窗口 819ms → 410ms，抢在堵转（500ms）前报缺相。
+
+### 25.4 经验教训
+
+1. **2-Shunt 架构下 KCL 计算值会"伪造"平衡**：任何依赖三相电流对称性的算法都要注意，被计算的那相永远符合 KCL，物理断线不可见。
+2. **共享计数器陷阱**：不同故障类型共享计数器会导致错误的锁存时机。DC 过/欠压拆分后，各自独立 3 次才锁存。
+3. **保护检测时序竞争**：缺相（410ms）vs 堵转（500ms），检测窗口必须短于可能的次级故障触发时间。
+
+---
+
+## 26. 缺相检测优化 + 48V 电压利用率 + Vq 饱和 IqRef 限幅（8.06B）
+
+### 26.1 缺相检测优化
+
+**2-Shunt pairwise 盲区修复**（`protect.c`）：
+- 排序改为三值全排（temp0=min, temp1=mid, temp2=max）
+- 新增 2-Shunt 特判：`(temp1-temp0) < temp0 && temp2 > (temp0<<1) && temp0 > 0`
+- `>`（严格大于）用于 AC 运行，噪声天然破精确 2:1 盲区
+
+**缺相开机无法检测**：VPos 校准期间 `CmdSpdRpm=0`，缺相检测被跳过。尝试启动窗口绕过 → 误报（校准角度 36° 时 Iv 自然小电流触发 U/V 对比误判）→ 已回退。当前**缺相开机依赖校准失败或其他保护链**（过流等）。
+
+**低电流门限**：`customer_interface.c` 0.05→0.03A，覆盖空载缺相运行。
+**低电流改用 RMS**：`i32Q8_IqRef` → `CV0_stcLimit.i32Q8_IsUse`（实际 RMS）。
+**配套**：`ui_M0_LoseShiftBit` 12→11，检测窗口 819ms→410ms，抢在堵转（500ms）前。
+
+### 26.2 48V 电压利用率优化
+
+**问题**：60V 可跑满 3000rpm 满载，48V 只能 ~2500rpm。
+
+| 参数 | 改前 | 改后 | 效果 |
+|------|:--:|:--:|------|
+| `VdUseRate` | 0.65 | 0.50 | VqMax +14%，Id 耦合 ~8.5V 仍有 2× 裕量 |
+| `VsUseBoost` | 1.10 | 1.25 | Vs +14%，PWM 比较值 0↔1800 满摆 = 方波极限 |
+
+**ADC 采样窗口测试**：双电阻相采样，T0 窗口 1.6→0.8→0μs 逐级测试，占空比 96.8%→100%。0μs 无异常。正式版保留 1.6μs。
+
+### 26.3 Vq 饱和时速度环 IqRef 限幅
+
+**问题**：空载设 4000rpm，速度环积分饱和推 IqRef 到 55A，IR 压降吃掉 Vq → 极速反降至 3500。
+
+**修复**（`motor_ctrl.c` → `Motor0_SpdReg`）：
+
+```
+实际 > 3000rpm + Vq > 90% → IqRef 压至 25% IqMax
+```
+
+仅速度模式。满载 48V 最大 ~2500rpm（<3000）不触发。CST/位置模式不经过。
+
+**失败方案记录**：全局 IsMax 降额（SpdErr 门槛）→ 满载时误触发恶性循环 → 已删除。
+
+### 26.4 经验教训
+
+1. **缺相启动窗口绕过速度门限不可行**：VPos 校准角度自然过零与断线数学特征相同，独立判据无法区分。
+2. **Vq 饱和降额要分场景**：全局降 IsMax 误伤满载；限速度环输出 + 高转速门槛才是正解。
+3. **48V 该电机已到物理极限**：PWM 0↔1800 满摆、VsUseRate=0.80、VdUseRate=0.50，再无可优化空间。
+
+---
+
+## 27. 0x60F4 跟随误差（8.06C，已回退）
+
+> **状态**：PDO 增加条目导致 EtherCAT 通信超时（0x1C13 timeout），已回退。`sFollowingError` 变量和 SDO 条目保留但注释，待后续用替换方式（不增条目数）重新加入。
+
+---
+
+## 28. 反复故障 0xFF03 修复 + 过载阈值（8.07A）
+
+### 28.1 DC 锁存时 g_u8FaultRecoveryCnt 漏计数
+
+**问题**：DC 过/欠压达到 `u8RetryTimes` 次数后锁存，`g_u8FaultRecoveryCnt` 不再递增。纯 DC 故障永远不会触发 0xFF03。
+
+**修复**（`protect.c`）：锁存分支也加 `g_u8FaultRecoveryCnt++`。
+
+### 28.2 extern 链接修正
+
+**问题**：`extern uint8_t g_u8FaultRecoveryCnt` 声明在 `Motor_MapFaultToCia402()` 函数体内部，IAR 可能链接不一致。
+
+**修复**（`motor_Ecat2Ctrl.c`）：`extern` 移到文件头。
+
+### 28.3 DC 锁存阈值调整
+
+`motor_ctrlInit.c`：`u8RetryTimes` 3→4。
+
+### 28.4 过载阈值调整
+
+`customer_interface.c`：`PowerMaxW` 200→50W。
+
+### 28.5 堵转/缺相互斥（抱闸误报缺相修复）
+
+**问题**：150rpm 运行时突然抱闸，缺相检测（410ms）先于堵转检测（500ms）触发，报 `ERROR_LOSE` 而非 `ERROR_LOCK`。根因：刹停瞬间转子卡在某角度，某相电流自然为零，pairwise 差与断相数学特征相同。
+
+**修复**（`protect.c` → `Protect_LosePhase0`）：判定缺相前加堵转互斥：
+
+```
+转速 < 100rpm + 实际Iq > 4A → 堵转特征 → 抑制缺相 → 让堵转接管
+```
+
+| 场景 | 结果 |
+|------|------|
+| 抱闸/机械堵转 | 互斥抑制缺相 → `ERROR_LOCK` ✅ |
+| 高速真断相（能维持转速） | 互斥不触发 → `ERROR_LOSE` ✅ |
+| 断相导致停转 | 本质是堵转 → `ERROR_LOCK` ✅ |
+
+### 28.6 经验教训
+
+1. **函数内 `extern` 不可靠**：IAR 编译器对函数体内 `extern` 的链接行为不确定，应统一放文件头或 `.h`。
+2. **锁存分支也需计入全局计数**：否则纯 DC 故障永远凑不够 5 次，0xFF03 形同虚设。
+3. **保护判据需互斥**：缺相和堵转的数学特征可能重叠，低速高电流时堵转优先，高速低电流时缺相优先。
+
+---
+
+## 30. 8.10C 修改汇总（2026-08-10）
+
+### 30.1 编码器零位校准未保存到 Flash（Bug 修复）
+
+**问题**：`EleAngle_Zero_Align()` 校准完只更新 RAM 变量 `ui_M0_i32AngleSenOffsetAngleCW`，未调用 `E_EEPROM_XMC4_WriteArray`。掉电后 Flash 读到 0，校准丢失。
+
+**修复**（`motor_SetRunMode.c:317`）：校准成功后立即写 Flash。
+
+```c
+E_EEPROM_XMC4_WriteArray(0x800, (uint8_t*)&ui_M0_i32AngleSenOffsetAngleCW, 4);
+```
+
+### 30.2 Flash 布局
+
+| 地址 | 大小 | 内容 |
+|------|------|------|
+| `0x000~0x7FF` | 2048B | EtherCAT SSC SII 数据 (`ESC_EEPROM_SIZE=0x800`) |
+| `0x800~0x803` | 4B | 编码器零位偏移 (`ui_M0_i32AngleSenOffsetAngleCW`) |
+| `0x804` 起 | 可用 | 预留（回零 Home Offset 等） |
+
+> Flash 是 XMC4800 片内 Flash 模拟 EEPROM（`E_EEPROM_XMC4`），位于 `0x10000~0x24000`，通过逻辑偏移 0x000~0xFFF 寻址。
+
+### 30.3 位置模式堵转/缺相保护修正
+
+| 文件 | 修改 |
+|------|------|
+| `protect.c` | 缺相检测：位置模式 (`i32PosCtrlEn==1`) 直接跳过，堵转兜底 |
+| `motor_ctrl.c` | 堵转检测：位置模式用 180°+速度误差>50rpm+电流>4A，500ms延迟；速度模式保持原逻辑 |
+
+### 30.4 电机功率计算修正
+
+| 版本 | 公式 | 问题 |
+|------|------|------|
+| 旧 | `1.5×(\|IaVa\|+\|IbVb\|)` | `abs`虚高，`>>16`截断小功率 |
+| 新 | `1.5×(Ia×Va+Ib×Vb)`, int64 | 去abs、用VabReal实际电压、全精度 |
+
+### 30.5 PP 虚拟目标 Q 格式修正
+
+`Motor_Pp1CalcVirtualTarget`：`*16` → `*8`，对齐 `Motor0_PosReg` 中 `/Q2(1)=/4` 的缩放。
+
+### 30.6 参数变更
+
+| 参数 | 旧值 | 新值 | 原因 |
+|------|------|------|------|
+| `ui_M0_u8SwOcPwmCycle` | 2 | 3 | 过滤 ADC 毛刺误报过流 |
+| `ui_M0_f32PosKp` (MOTOR_TYPE=2) | 0.4 | 0.8→**0.4** | CSP 阶跃过流, 回退 |
+| `ui_M0_f32PosKi` (MOTOR_TYPE=2) | 0.001 | **0.01** | 10x 加速积分对抗重力矩 |
+| `ui_M0_f32spdKp` (MOTOR_TYPE=2) | 0.8 | 0.2→**已回退 0.8** | 0.2 响应太慢 |
+
+### 30.7 遗留问题
+
+- **速度环 3000rpm 空载输出周期性纹波**（§29.2）：LPF/PI速率/输出滤波均无效，待用探针示波器定位原始速度信号
+
+## 29. 速度环振荡调优（8.10A 部分解决，遗留问题）
+
+### 29.1 已完成的修复
+
+| # | 文件 | 修改 | 效果 |
+|---|------|------|------|
+| 1 | `pid.c` | `Pid_Inc` 条件积分抗饱和 | 输出饱和且同向时冻结 I 累加，仅留 P 拉回 |
+| 2 | `motor_ctrl.c` | E1 预设仅 ramp 期间生效（CmdSpdHz≠TargetSpeedWmHz） | 稳态不误触发，瞬态保留 P 尖峰抑制 |
+| 3 | `motor_ctrl.c` | Vq→IqRef 硬钳位改为线性斜坡（85%~100% Vq） | 消除 Vq 饱和时的极限环振荡 |
+| 4 | `limitation.c` | IqReg OutMax 从 VqMax×1.2 改为 VqMax | 电流环 PI 限幅与外部 VqRef 钳位对齐，抗积分饱和生效 |
+| 5 | `motor_ctrl.c` | Vq 饱和 IqRef 限幅去掉 >3000rpm 条件 | 中高速（2000~3000rpm）也受 Vq 限幅保护 |
+
+### 29.2 当前问题：3000rpm 空载速度环输出周期性纹波
+
+**症状**：
+- 1500rpm：波形良好
+- 3000rpm 空载：TwinCAT ActualVelocity ±5.5rpm，速度环输出（IqRef）呈 10 次/周期三角波
+- Target Velocity 恒定（平的）
+- Kp=0.2（已从 0.8 降低测试）
+
+**已排除的原因**：
+
+| 诊断测试 | 结果 | 结论 |
+|----------|------|------|
+| 速度 LPF 压到 10Hz（ratio=0.2, min=5Hz） | 波形没变化 | 不是速度测量噪声 |
+| PI 执行率降到 2kHz（CycleMs=10） | 波形没变化 | 不是 PI 高频自激 |
+| IqRef 输出加 500Hz LPF | 波形没变化 | 纹波是低频（<500Hz），不是高频毛刺 |
+| Kp 0.8→0.2 | 待确认 | 待看波形是否变化 |
+
+**当前参数状态**（`customer_interface.c` MOTOR_TYPE=2）：
+
+```c
+float ui_M0_f32spdKi         = 0.0002;
+float ui_M0_f32spdKp         = 0.2;     // 从0.8降低测试中
+float ui_M0_f32spdKi_start   = 0.00005;
+float ui_M0_f32spdKp_start   = 0.05;
+float ui_M0_f32SpdHzFiterCutoffFreqRatio = 1.0f;   // 已回退
+float ui_M0_f32SpdHzFiterCutoffFreqMin   = 15.0f;
+float ui_M0_f32SpdHzFiterCutoffFreqMax   = 150.0f;
+uint8_t ui_M0_u8SpdPiCycleMs = 1;        // 已回退
+```
+
+**待查方向**：
+1. 编码器速度计算（`AngleSensor_SpeedCalculate` 在库中，无法直接调试）→ 用 Vofa 探针示波器捕获原始速度 `i32Q8_EstimWmHz` 看是否有 10 次/圈纹波
+2. 电流环 2-Shunt 采样在高调制比下可能丢相 → 尝试 `AdcMultiShuntSampleWindowUs` 从 0→1.5μs
+3. 弱磁未开启 → 3000rpm 时 Vq 已近物理极限，即使空载
+
+### 29.3 condition积分抗饱和详细说明（pid.c）
+
+`Pid_Inc` 原抗饱和只清零分数累加器 `i32QN_Iout`（Q15 分数部分），增量式 PI 积分固化在 `i32_Out` 中无法消除。修复后：
+
+```c
+// 输出已饱和且误差与饱和同向 → 跳过 I 累加，只累加 P（让 P 拉回）
+if (!((pstcPid->i32_OutPre >= pstcPid->i32_OutMax && pstcPid->i32_E0 > 0) ||
+      (pstcPid->i32_OutPre <= pstcPid->i32_OutMin && pstcPid->i32_E0 < 0)))
+{
+    pstcPid->i32QN_Iout += (pstcPid->i32_Pout + pstcPid->i32_Iout);
+}
+else
+{
+    pstcPid->i32QN_Iout += pstcPid->i32_Pout; // 仅累加 P
+}
+```
+
+### 29.4 Vq→IqRef 线性斜坡说明（motor_ctrl.c）
+
+```
+IqRef 上限
+  ↑
+100% ┤                      ● Vq<85%: 不限制
+     ┤                    ●
+ 62% ┤                  ●  ← Vq=92.5%
+ 25% ┤──────────────●  ← Vq=100%
+     └──────┬──────┬────→ Vq/VqMax
+           85%    100%
+```
+
+公式：`ratio = 256 - (Vq-85%)/(15%) × 192`，下限 25%。
+
+---
+
+## 31. 8.11A 修改汇总（2026-08-11）
+
+### 31.1 电机温度保护新增
+
+| 文件 | 修改 |
+|------|------|
+| `hardware_config.h` | 取消注释 `ADC_CH_MOTOR_TEMP=6` → P15.14, VADC3 G3.CH6 |
+| `chip_init.c` | 取消注释电机温度 ADC 读数 |
+| `protect.h` | 声明 `Motor0_stcProtectMotorTemp` + `Protect_MotorTemperature0` |
+| `protect.c` | 新增 `Motor_NTC_table` + 温度保护函数（开路>4080/短路=0 跳过） |
+| `timer_event.c` | 50ms 定时器调用电机温度保护 |
+| `motor_ctrlInit.c` | 变量声明 + 初始化（默认25°C, 120°C保护/110°C恢复） |
+| `motor_Ecat2Ctrl.c` | `sMotorTemp` 从 0→实际温度 |
+| `customer_interface.c/.h` | 新增 `ui_M0_u8MotorTempProtectEn=0`（默认关）、阈值参数 |
+
+**经验**：
+- 电机温度默认**关闭**（`u8En=0`），NTC 接好 + 标定表后改 1
+- 当前 `Motor_NTC_table` 是占位表（抄 IPM 的），需要根据实际 NTC 分压电路重新标定
+- ADC 读数 7~10 说明 NTC 正常但分压电路不同，需更换 NTC 表
+- 开路（>4080）和短路（0）有过滤保护，不会误报故障
+
+### 31.2 Vq 限幅只限正不限负（减速慢修复）
+
+`motor_ctrl.c` Vq 饱和 IqRef 限幅器：去掉 `else if (Xq < -limit) Xq = -limit`，制动方向不限流。
+
+**原因**：高速减速时 Vq 高（反电动势），限幅把制动 IqRef 也压了→制动转矩不足→减速慢。再生制动不需要电压余量。
+
+### 31.3 ramp 期间清零 I 累加器
+
+`motor_ctrl.c`：E1 预设时同步清 `i32QN_Iout=0`，加速积分从新工作点开始积累。
+
+### 31.4 E_EEPROM_XMC4 Block Size 扩容
+
+| 项目 | 旧值 | 新值 |
+|------|------|------|
+| DAVE `E_EEPROM_XMC4` Data Block Size | 2048 | **4096** |
+| EtherCAT SII | 0x000~0x7FF (占满) | 0x000~0x7FF |
+| 零位偏移 | 0x800 (越界!) | 0x800~0x803 ✅ |
+
+**经验**：
+- 2048 时 ESC_EEPROM_SIZE=0x800 刚好占满，0x800 越界写不进
+- 扩容到 4096 后 0x800~0xFFF 都是空闲区域
+- `E_EEPROM_XMC4_WriteArray` 有断言 `offset+length < DATA_BLOCK_SIZE`，debug 模式下越界会 crash
+
+### 31.5 零位偏移校准写 Flash（Bug 修复）
+
+`motor_SetRunMode.c`：`EleAngle_Zero_Align` 校准成功后调用 `E_EEPROM_XMC4_WriteArray(0x800, ...)` 写 Flash。
+
+**根因**：之前只更新 RAM 变量 `ui_M0_i32AngleSenOffsetAngleCW`，没写 Flash，掉电丢失。
+
+### 31.6 电机功率计算修正
+
+`motor_ctrl.c`：从 `|IaVa_ref|+|IbVb_ref|`（abs 虚高）→ `1.5×(Ia×Va+Ib×Vb)`，用实际 VabReal + 去 abs + int64 全精度。
+
+### 31.7 参数变更
+
+| 参数 | 旧值 | 新值 |
+|------|------|------|
+| `ui_M0_u8MotorTempProtectEn` | 无 | 0（待标定后改1） |
+| `ui_M0_u8MotorTempMax` | 无 | 120°C |
+| `ui_M0_u8MotorTempExtHigh` | 无 | 110°C |
+
+---
+
+## 32. StatusWord bit10 + PP 定位精度修复（8.12E）
+
+> 日期：2026-08-12
+> 核心问题：空载/重载 PP 小位置移动后 StatusWord 永远 4919（bit10=0），主站误判未到位；重载下小位置有残余误差，位置 PI 不追赶。
+
+### 32.1 根因分析
+
+**问题 1：StatusWord bit10 永远为 0**
+
+`motor_Ecat2Ctrl.h:39` 原来写死 `#define Motor_IsTargetReached() (1)`，永远返回 true。但 `CiA402_RealMotionControl` 中设置 bit10 的代码被 `cia402appl.c` 状态机在 `CiA402_RealMotionControl` 之后覆盖了。
+
+**修复**：将 bit10 更新移到 `CiA402_RealMotionFeedBack`（每 EtherCAT 周期无条件执行），直接计算位置误差：
+
+```c
+/* CiA402_RealMotionFeedBack, motor_Ecat2Ctrl.c */
+int32_t pos_err = axis->Objects.objTargetPosition - axis->Objects.objPositionActualValue;
+if (pos_err < 0) pos_err = -pos_err;
+if (pos_err <= 100)  // 100 Q19 ≈ 0.07°
+    axis->Objects.objStatusWord |= STATUSWORD_TARGET_REACHED;
+else
+    axis->Objects.objStatusWord &= ~STATUSWORD_TARGET_REACHED;
+```
+
+- CSP 模式：`Motor_SetCspTarget` 设置 `g_u8PpTargetReached = 1`（CSP 始终跟随指令）
+- PP 模式：`Motor_SetPpTarget1` arrival 分支设置 `g_u8PpTargetReached = 1`，new_plan 清零
+
+**问题 2：重载小位置 I 项不累积**
+
+三层根因叠加：
+
+| 层次 | 原因 | 修复 |
+|------|------|------|
+| ① PID 被反复清零 | `new_plan` 在 profile 参数微变时也触发 `Motor_PpResetPositionPid()` | 只 `pos_changed` 时才复位 |
+| ② I 项限幅太低 | `Motor_PpApplySpeedLimit(profile_velocity)` 把 `i32_IOutMax` 限在 profile velocity | 下限设为 `MaxRpm/2` |
+| ③ 位置环跑太慢 | `PosPiCycleMs=20`（每 20ms 一次）→ I 累积 20× 慢 | 改为 `1`（每 1ms 一次） |
+
+**问题 3：PP 内部 PI 推不动（最终方案）**
+
+即使 I 项能累积，小位移时速度规划已停（`plan_speed_rpm=0`），位置 PI 输出的速度指令受 `profile_velocity` 限幅，恒定电流不够克服静摩擦。
+
+**最终方案——内部 nudge ±1**：
+
+在 `CiA402_RealMotionControl` 的 `PROFILE_POSITION_MODE` 分支中，当 `500 < 位置误差 < 3000` 且 `g_u8PpTargetReached=0` 时，内部将传给 `Motor_SetPpTarget1` 的 target ±1。这触发跟主站发 ±1 完全相同的 `new_plan → PID复位 → 速度规划` 流程。误差 <500 时恢复原目标。
+
+```c
+/* motor_Ecat2Ctrl.c, PROFILE_POSITION_MODE 分支 */
+static int32_t s32NudgeOrigTarget = 0;
+static uint8_t s8NudgeActive = 0;
+int32_t target = axis->Objects.objTargetPosition;
+
+/* 主站换目标 → 取消 nudge */
+if (s8NudgeActive && target != s32NudgeOrigTarget)
+    s8NudgeActive = 0;
+
+/* 到位或误差<500 → 取消 nudge */
+if (s8NudgeActive && (g_u8PpTargetReached || pos_err < 500))
+    s8NudgeActive = 0;
+
+/* 500<误差<3000 且未到位 → 启动 nudge */
+if (!s8NudgeActive && !g_u8PpTargetReached && pos_err > 500 && pos_err < 3000)
+{
+    s32NudgeOrigTarget = target;
+    s8NudgeActive = 1;
+}
+
+/* nudge 活跃 → 每周期用原始值 ±1，不受 PDI 覆盖影响 */
+if (s8NudgeActive)
+{
+    int32_t dir = (s32NudgeOrigTarget >= Motor_GetPosition()) ? 1 : -1;
+    target = s32NudgeOrigTarget + dir;
+}
+
+Motor_SetPpTarget1(target, ...);
+```
+
+**关键设计点**：
+- 改的是局部变量 `target`，**不动** `axis->Objects.objTargetPosition`，PDI 每周期覆盖不了
+- `Motor_SetPpTarget1` 收到的参数和主站直接发 ±1 **完全一样**（target, ProfileVelocity, acc, dec）
+- nudge 活跃期间每周期从 `s32NudgeOrigTarget` 重新计算，不受 PDI 覆盖影响
+- 主站换目标或到位后自动取消
+
+### 32.2 参数变更
+
+| 参数 | 旧值 | 新值 | 原因 |
+|------|------|------|------|
+| `ui_M0_f32PosKi` | 0.001 | **0.005** | I 项累积 5× 加速 |
+| `ui_M0_u8PosPiCycleMs` | 20 | **1** | 位置环 20× 加速 |
+| `Motor0_stcPidQ15_PosReg.i32_IOutMax` 下限 | profile_velocity | **MaxRpm/2** | 小误差时 I 项有空间涨 |
+| `Motor0_stcPidQ15_PosReg.i32_OutMax` 下限 | profile_velocity | **MaxRpm/2** | 同上 |
+
+### 32.3 PP1 PID 复位条件收紧
+
+```c
+/* motor_SetRunMode.c, Motor_SetPpTarget1 */
+if (new_plan)
+{
+    uint8_t pos_changed = (Motor0_stcPpPlan1.target_position != TargetPosition);
+    // ... 更新 plan 参数 ...
+    if (pos_changed)
+        Motor_PpResetPositionPid();   // 只有目标位置变了才复位 PID
+}
+```
+
+### 32.4 CSP 到位标志
+
+```c
+/* motor_SetRunMode.c, Motor_SetCspTarget */
+void Motor_SetCspTarget(int32_t TargetPosition)
+{
+    // ...
+    g_u8PpTargetReached = 1;   // CSP 始终跟随指令，视为到位
+}
+```
+
+### 32.5 IAR 编译踩坑记录
+
+| 问题 | 现象 | 根因 | 解决 |
+|------|------|------|------|
+| 新增函数符号找不到 | `Error[Li005]: no definition for "Motor_PpTargetReached1"` | IAR ICF 把 `Motor_PpTargetReached1` 和 `Motor_PpTargetReached0` 合并（机器码相同） | 改函数体使字节码不同；或移到不同 .c 文件 |
+| 新增全局变量找不到 | `Error[Li005]: no definition for "g_u8PpTargetReached"` | `motor_SetRunMode.o` 拒绝生成新符号（.pbi 预编译缓存） | 变量定义移到 `motor_Ecat2Ctrl.c`（该文件能正常生成新符号），原文件用 `extern` 引用 |
+| 只 Linking 不编译 | Build 输出无 .c 文件 | IAR 增量编译缓存（.pbi, .pbi.dep）未更新 | 删 `Debug\Obj\*`、`Debug\Exe\*`、`Debug\List\*`，再 Rebuild All |
+
+**核心教训**：`motor_SetRunMode.c` 的 IAR 编译产物对新增符号极度不友好。新增全局符号优先放在 `motor_Ecat2Ctrl.c` 或 `customer_interface.c`。
+
+### 32.6 涉及文件
+
+| 文件 | 改动 |
+|------|------|
+| `motor_Ecat2Ctrl.c` | bit10 直接位置误差判断；PP nudge ±1 逻辑；`g_u8PpTargetReached` 定义 |
+| `motor_Ecat2Ctrl.h` | `#define Motor_IsTargetReached() (1)` → `uint8_t Motor_IsTargetReached(void);` |
+| `motor_SetRunMode.c` | PP1 PID 只 pos_changed 复位；`Motor_SetCspTarget` 设到位标志；IOutMax/OutMax 下限 |
+| `motor_SetRunMode.h` | 新增 `Motor_PpTargetReached1/Any` 声明 |
+| `motor_ctrl.c` | 位置环诊断代码（已回退干净） |
+| `customer_interface.c` | PosKi 0.001→0.005；PosPiCycleMs 20→1；PosKp2 0.0005→0.05 |
+
+---
+
+## 33. 0x6077 扭矩显示校准（8.12F）
+
+> QXZ.030079, 2026-08-12
+
+### 33.1 问题
+
+`0x6077`（Torque Actual Value）显示值比扭矩传感器高 50%+。根因：`Motor_GetTorque()` 用了 Q8 格式的 `i32Q8_Iqf` 直接乘 `Iq2TorqueFactor`，没除 256。
+
+### 33.2 修复
+
+**修复 1**：`motor_Ecat2Ctrl.c` — 加 `/256` 去 Q8：
+```c
+axis->Objects.objTorqueActualValue = (INT16)(((int64_t)Motor_GetTorque() * 1000 / 256) / Q0(ui_M0_f32RatedTorqueNm));
+```
+
+**修复 2**：`motor_Ecat2Ctrl.h` — 根据扭矩传感器实测校正因子：
+```c
+#define Iq2Torque_Factor  3.3f  // 5→3.3: 扭矩传感器实测: 30Nm≈1000‰
+```
+
+**校准依据**：
+| 转速 | 修正前 0x6077 | 扭矩传感器 | 修正后 0x6077 |
+|------|:--:|:--:|:--:|
+| 1000rpm | -1442‰ (≈43Nm) | 30Nm | ~990‰ |
+| 3000rpm | -1546‰ (≈46Nm) | 30Nm | ~990‰ |
+
+### 33.3 涉及文件
+
+| 文件 | 改动 |
+|------|------|
+| `motor_Ecat2Ctrl.c` | 0x6077 公式 + `/256` |
+| `motor_Ecat2Ctrl.h` | `Iq2Torque_Factor` 5→3.3 |
+
+---
+
+## 34. Vq 饱和限流门槛调整（8.12F）
+
+### 34.1 问题
+
+48V 满载 3000rpm 正常，60V 满载 3000rpm 速度环振荡、电机抖动。
+
+### 34.2 根因
+
+| | 48V | 60V |
+|---|---|---|
+| VqMax | 27.7V | 34.6V |
+| 原 85% 阈值 | 23.5V | 29.4V |
+| 实际 Vq (3000rpm) | ~25V → **触发限流** | ~25V → **不触发** |
+
+48V 时限流压住振荡，60V 时不限流 → 自由振荡。
+
+### 34.3 修复
+
+`motor_ctrl.c` — Vq 饱和线性限流门槛从 **85%→75%**：
+
+```c
+int32_t i32VqTh75 = (CV0_stcLimit.i32Q8_VqMax * Q8(0.75)) >> 8;
+// Vq 75%→100% 连续映射: IqRef 上限 100%→25%
+```
+
+### 34.4 涉及文件
+
+| 文件 | 改动 |
+|------|------|
+| `motor_ctrl.c` | Vq 限流门槛 85%→75% |
+
+---
+
+## 35. I²t 过载保护（8.12F）
+
+### 35.1 设计依据
+
+基于实测过载曲线（48V 供电，扭矩传感器标定）：
+
+| 过载倍数 | 最大时间 | 备注 |
+|------|------|------|
+| 1.0× (9A) | 连续 | 实测 30Nm 时 Iq≈9A |
+| 1.1× | ~200s | |
+| 1.2× | ~124s | |
+| 1.5× | ~76s | |
+| 2.0× | ~15s | 30s 轻微损害 |
+| 3.0× | ~1s | 5s 严重损害 |
+
+### 35.2 实现
+
+`protect.c` → `Protect_Overload0()`，每 1ms 调用一次（启动完成后）：
+
+```
+Iq ≥ 1.0× → 累积: accum += ((Iq/9.0)² - 1) × 256
+              2.0× 加 1.5× 权重, 2.8× 以上 3× 权重
+Iq < 1.0× → 冷却: <0.5×满速, 0.5~0.7×半速, 0.7~1.0×1/4速
+accum > 10,752,000 → 报 ERROR_OVERLOAD (0x00010000)
+```
+
+### 35.3 参数
+
+| 参数 | 值 | 含义 |
+|------|------|------|
+| `ui_M0_u8OverloadProtectEn` | 1 | 使能 |
+| `ui_M0_f32OverloadRatedIqA` | 9.0 | 实测 30Nm 对应 Iq |
+| `ui_M0_f32OverloadTripS` | 200 | 1.0× 基准过载时间 |
+| `ui_M0_f32OverloadCoolDownS` | 300 | 满→0 冷却约 5 分钟 |
+
+### 35.4 监控
+
+| 方式 | 地址/变量 |
+|------|------|
+| TwinCAT SDO | `0x2050:0` "I2t Overload Accum" (INT32) |
+| IAR watch | `Motor0_stcProtectOverload.i32Accum` |
+
+### 35.5 涉及文件
+
+| 文件 | 改动 |
+|------|------|
+| `protect.h` | `stc_ProtectOverload_t` 结构 + 声明 |
+| `protect.c` | `Protect_Overload0()` 实现 |
+| `customer_interface.c/h` | 4 个配置参数 |
+| `motor_ctrl.c` | ISR 调用（`u8StartupCompleteFlag` 后） |
+| `motor_ctrlInit.c/h` | 变量声明 + 初始化 |
+| `hardware_config.h` | `ERROR_OVERLOAD` (0x00010000) |
+| `cia402appl.h` | SDO 0x2050 注册 |
+| `union402appl.h` | `sI2tAccum` 声明 |
+| `motor_Ecat2Ctrl.c` | `sI2tAccum` 实时更新 |
+| `*.xml` | SDO 0x2050 对象 |

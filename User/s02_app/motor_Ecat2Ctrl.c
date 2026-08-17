@@ -3,6 +3,9 @@
 #include "SSC\Src\union402appl.h"
 #include "h03_user\rv_motor_bridge.h"
 
+uint8_t g_u8PpTargetReached = 0;  // PP到位, motor_SetRunMode置位
+extern uint8_t g_u8FaultRecoveryCnt;  // 全局故障恢复计数, 定义在protect.c
+
 /////////////////////////////////////////////////////////////////////////////////////////
 /**YQY.030035——260403
  \brief    CiA402_RealMotionControl
@@ -59,12 +62,42 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
 //            break;
 
         case PROFILE_POSITION_MODE:
+        {
+            static int32_t s32NudgeOrigTarget = 0;
+            static uint8_t s8NudgeActive = 0;
+            int32_t target = axis->Objects.objTargetPosition;
+            int32_t pos_err = target - Motor_GetPosition();
+            if (pos_err < 0) pos_err = -pos_err;
+
+            /* 主站换目标 → 取消nudge */
+            if (s8NudgeActive && target != s32NudgeOrigTarget)
+                s8NudgeActive = 0;
+
+            /* 到位或误差<500 → 取消nudge */
+            if (s8NudgeActive && (g_u8PpTargetReached || pos_err < 500))
+                s8NudgeActive = 0;
+
+            /* 500<误差<3000 且未到位 → 启动nudge */
+            if (!s8NudgeActive && !g_u8PpTargetReached && pos_err > 500 && pos_err < 3000)
+            {
+                s32NudgeOrigTarget = target;
+                s8NudgeActive = 1;
+            }
+
+            /* nudge活跃 → 每周期用原始值±1, 不受PDI覆盖影响 */
+            if (s8NudgeActive)
+            {
+                int32_t dir = (s32NudgeOrigTarget >= Motor_GetPosition()) ? 1 : -1;
+                target = s32NudgeOrigTarget + dir;
+            }
+
             Motor_SetPpTarget1
-              (axis->Objects.objTargetPosition, 
+              (target, 
                 axis->Objects.objProfileVelocity, 
                 axis->Objects.objProfileAcceleration, 
                 axis->Objects.objProfileDeceleration);
             break;
+        }
 
         // case VELOCITY_MODE:
         //     Motor_SetVlTarget(axis->Objects.objTargetVelocity);
@@ -89,7 +122,12 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
             break;
 
         case CYCLIC_SYNC_TORQUE_MODE:
-           int32_t Iq_target = (axis->Objects.objTargetTorqueValue/ Iq2Torque_Factor) ;
+           /* CiA402 per-mille → Iq Q8: ‰ × RatedTorque / 1000 / Iq2Torque */;
+           int32_t RatedTorqueQ8 = Q8(ui_M0_f32RatedTorqueNm);
+           int32_t Iq_target = ((int64_t)axis->Objects.objTargetTorqueValue * RatedTorqueQ8)
+                             / (1000 * Iq2Torque_Factor);
+           int32_t Iq_max    = ((int64_t)axis->Objects.objMaxTorque * RatedTorqueQ8)
+                             / (1000 * Iq2Torque_Factor);
            //判断补偿极性（没搞好）
            Iq_offset = (Iq_target > 0)? axis->Objects.objTorqueOffset : -axis->Objects.objTorqueOffset;
            Iq_offset /= Iq2Torque_Factor;
@@ -97,10 +135,10 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
            //判断补偿死区（没搞好）
            Iq_target += Iq_offset;
 
-           // 限幅处理 ui_M0_f32CloseLoopIpeakMaxA = Qn_Qm(axis->Objects.objMaxTorque / Iq2Torque_Factor,8,0);
-           ui_M0_f32CloseLoopIpeakMaxA = (float)(axis->Objects.objMaxTorque / Iq2Torque_Factor)/256.0f;//Q8转float
-           Motor0_stcPidQ12_IqReg.i32_E0Max = Q8(ui_M0_f32CloseLoopIpeakMaxA);
-           Motor0_stcPidQ12_IqReg.i32_E0Min = Q8(-ui_M0_f32CloseLoopIpeakMaxA);
+           // 限幅处理: MaxTorque → IqMax Q8
+           ui_M0_f32CloseLoopIpeakMaxA = (float)(Iq_max) / 256.0f;
+           Motor0_stcPidQ12_IqReg.i32_E0Max = Iq_max;
+           Motor0_stcPidQ12_IqReg.i32_E0Min = -Iq_max;
 
            /* 温度降额: 在 CST 限幅基础上叠加温度降额系数 */
            {
@@ -114,7 +152,8 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
             
            Iq_target = (Iq_target > Motor0_stcPidQ12_IqReg.i32_E0Max)? Motor0_stcPidQ12_IqReg.i32_E0Max: Iq_target;
            Iq_target = (Iq_target < Motor0_stcPidQ12_IqReg.i32_E0Min)? Motor0_stcPidQ12_IqReg.i32_E0Min: Iq_target;
-            
+
+           /* 纯转矩模式: 直接输出给定转矩(不限速) */
            Motor_SetCstTarget(Iq_target);
             break;
             
@@ -129,7 +168,7 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
     }
 
 
-    // QXZ.030079: PP1无独立target_reached, 统一用通用判断
+    // PP到位: PP0/PP1各自维护target_reached, Motor_IsTargetReached统一判断
     // 7.30C: FAULT状态下不清除/设置bit10(TargetReached),由CiA402_StateMachine统一管理
     if (axis->i16State != STATE_FAULT && axis->i16State != STATE_FAULT_REACTION_ACTIVE)
     {
@@ -142,11 +181,19 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
 }
 
 
+uint8_t Motor_IsTargetReached(void)
+{
+    if (Set_CtrlMode == FOC_POS)
+        return g_u8PpTargetReached;
+    return 1;
+}
+
+
 void CiA402_RealMotionFeedBack(TCiA402Axis *axis)
 {
       axis->Objects.objPositionActualValue = Motor_GetPosition();
     axis->Objects.objVelocityActualValue = Motor_GetVelocity();
-    axis->Objects.objTorqueActualValue   = Motor_GetTorque();
+    axis->Objects.objTorqueActualValue   = (INT16)(((int64_t)Motor_GetTorque() * 1000 / 256) / Q0(ui_M0_f32RatedTorqueNm)); // Nm→‰, /256修正Q8
     axis->Objects.objCurrentActualValue  = Motor_GetCurrent();
   
     /* 同步更新厂商自定义诊断对象 */
@@ -160,6 +207,22 @@ void CiA402_RealMotionFeedBack(TCiA402Axis *axis)
     {
         /* QXZ.030079: 故障恢复后清零 0x603F */
         axis->Objects.objErrorCode = 0;
+    }
+
+    /* 温度降额激活(电流<100%)或过温警告 → StatusWord bit11 置位 */
+    if (Motor0_stcProtectIpmTemp.cTempWarn ||
+        Motor0_stcProtectIpmTemp.i16DerateFactorQ8 < Q8(1.0f))
+        axis->Objects.objStatusWord |= 0x0800;
+    else
+        axis->Objects.objStatusWord &= ~0x0800;
+
+    {
+        int32_t pos_err = axis->Objects.objTargetPosition - axis->Objects.objPositionActualValue;
+        if (pos_err < 0) pos_err = -pos_err;
+        if (pos_err <= 100)  // 100 Q19 ≈ 0.07°
+            axis->Objects.objStatusWord |= STATUSWORD_TARGET_REACHED;
+        else
+            axis->Objects.objStatusWord &= ~STATUSWORD_TARGET_REACHED;
     }
     
 }
@@ -209,7 +272,12 @@ UINT16 cia402ErrorCode = 0x0000; //默认无错误
 UINT16 Motor_MapFaultToCia402(){
   errorType = Motor0_stcRunPar.u32ErrorType;
   errorType = errorType & (~errorType + 1);   /* 提取最右侧第一个置位的bit */
-    
+
+  /* 反复故障锁存: 任何可恢复故障自动恢复超5次后报专门的重复故障码 */
+  if(g_u8FaultRecoveryCnt >= 5)
+  {
+      return 0xFF03;  // Repeated Recoverable Fault
+  }
 
     //根据实际错误类型进行映射，以下是示例映射关系
     switch (errorType)
@@ -301,8 +369,10 @@ UINT16 Motor_MapFaultToCia402(){
 void ManufacturerObj_Update(void)
 {
     /* ---- 配置类 SDO → 保护结构体同步 (0x2014~0x2015) ---- */
-    Motor0_stcProtectDc.u16MaxV = sOverVoltageThr;
-    Motor0_stcProtectDc.u16MinV = sUnderVoltageThr;
+    Motor0_stcProtectDc.u16MaxV    = sOverVoltageThr;
+    Motor0_stcProtectDc.u16MaxEmgV = sOverVoltageThr;  // 紧急=正常, SDO控制过压点
+    Motor0_stcProtectDc.u16MinV    = sUnderVoltageThr;
+    Motor0_stcProtectDc.u16MinEmgV = sUnderVoltageThr;  // 紧急=正常, SDO控制欠压点
 
     /* ---- 诊断数据 (0x2008~0x200D) ---- */
     sEncoderRaw      = (UINT32)Motor0_stcAngleSensor.i32PosAngleValue;
@@ -311,8 +381,7 @@ void ManufacturerObj_Update(void)
     sDCBusVoltage    = (UINT16)Motor0_stcRunPar.i32Q0_Vbus;
     sMotorPower      = Motor0_stcPowerPar.i32PowerLpf;
 
-    /* motorTemp: 当前无电机温度传感器, 保留为 0 */
-    /* sMotorTemp = 0;  (默认即 0) */
+    sMotorTemp = Motor0_stcProtectMotorTemp.i16Temperature;
 
     /* ---- FOC 调试数据 (0x2020~0x2023) ---- */
     sElecAngle = Motor0_stcRunPar.i32Q22_ElecAngle;
@@ -337,5 +406,9 @@ void ManufacturerObj_Update(void)
 
     /* 位置环输出 (Q0 rpm) */
     sPosOutRpm     = Motor0_stcPidQ15_PosReg.i32_Out;
+
+    /* 电流环输出Vq (Q8) */
+    sVqOut         = Motor0_stcPidQ12_IqReg.i32_Out;
+    sI2tAccum      = Motor0_stcProtectOverload.i32Accum;
 }
 

@@ -189,6 +189,7 @@ extern stc_ProtectOC_t        Motor0_stcProtectOc;
 extern stc_ProtectLock_t      Motor0_stcProtectLock; 
 extern stc_ProtectLosePhase_t Motor0_stcProtectLose;
 extern stc_ProtectIpm_t       Motor0_stcProtectIpmTemp;
+extern stc_ProtectOverload_t  Motor0_stcProtectOverload;
 extern stc_ledstate_t         Motor0_stcLedCtrl;
 
 

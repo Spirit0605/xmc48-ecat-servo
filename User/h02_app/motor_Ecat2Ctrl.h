@@ -29,13 +29,14 @@
 #define OVelo2Ivelo_Factor  49 //减速比，输出转速转输入转速的系数
 #define Motor_GetVelocity() (Motor0_stcRunPar.i32SpdRpmLpf ) //rpm直发
 //Iq*转矩常数，实际转矩=交轴电流有效值*转矩常数*减速比，当前转矩常数约为0.14Nm/A
-#define Iq2Torque_Factor  5 //单位末端N·m
+#define Iq2Torque_Factor  2.75f // 扭矩传感器实测校正: 30Nm≈1000‰ (原3.3偏大, 30Nm实测显示1200‰→×1000/1200)
+// per-mille基准来自 customer_interface.c: ui_M0_f32RatedTorqueNm (MOTOR_TYPE切换)
 // //减速比为49,iq可视为为峰值电流，pp转rms需除以sqrt(2)，故整个系数为0.14*49/sqrt(2)约等于5，当前为了简化直接乘以5
 #define Motor_GetTorque() (CV0_stcLimit.i32Q8_Iqf * Iq2Torque_Factor) //单位末端N·m
-#define Motor_GetCurrent() (CV0_stcLimit.i32Q8_IsUse ) //电流有效值Q8格式
+#define Motor_GetCurrent() (CV0_stcLimit.i32Q8_IsUse) //电流有效值Q8格式
 #define Motor_HasFault() (Motor0_stcRunPar.u32ErrorType != 0)   
 
-#define Motor_IsTargetReached() (1)   //需要根据实际的误差值百分比，情况进行判断
+uint8_t Motor_IsTargetReached(void);
 UINT16 Motor_MapFaultToCia402(); //需要根据实际错误类型进行映射
 /*****************************************************************************/
 /* Global type definitions ('typedef')                                       */

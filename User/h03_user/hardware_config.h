@@ -69,10 +69,9 @@
 #define ADC_CH_BOARD_TEMP    		4 	// P15.4, G2.CH4  
 #define ADC_GRP_BOARD_TEMP   	   VADC2_GROUP_PTR
 #define ADC_GRP_BOARD_TEMP_NUM     VADC2_GROUP_NUM
-/*
-#define ADC_CH_MOTOR_TEMP    		7 	// P15.15, G3.CH7  
+#define ADC_CH_MOTOR_TEMP    		6 	// P15.14, G3.CH6, 电机NTC
 #define ADC_GRP_MOTOR_TEMP   	   VADC3_GROUP_PTR
-#define ADC_GRP_MOTOR_TEMP_NUM     VADC3_GROUP_NUM*/
+#define ADC_GRP_MOTOR_TEMP_NUM     VADC3_GROUP_NUM
 
 #if (SHUNT_M0_NUM == 1)
     #define ADC_M0_CH_IDC        		1 /** P2.7, G1.CH1                    */
@@ -199,6 +198,8 @@
 #define ERROR_AVER_SWOC            0x2000 /** motor software over aver current*/
 #define ERROR_OVER_SPEED           0x4000 /** motor over speed protection     */
 #define ERROR_ANGLE_SENSOR         0x8000 /** angle sensor protection         */
+#define ERROR_OVERLOAD            0x00010000 /** I²t overload protection        */
+#define ERROR_REPEATED_DC           0      /** DC反复故障锁存(非bit位,独立标志) */
 
 /*******************************************************************************
 ** System error warning led flick

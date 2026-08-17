@@ -189,7 +189,7 @@ void CAN_node_IRQHandler(void)
   Motor0_InitPar();
   AngleSensorMU200_Init();
   AngleSensorMU128_Init();
-  	TorqueSensor_Init();
+  TorqueSensor_Init();
   XMC_VADC_GROUP_BackgroundEnableArbitrationSlot(VADC2_GROUP_PTR);  // DAVE生成漏掉: BackgroundDisable后未重新Enable
   INTERRUPT_Enable(&INTERRUPT_M0_Ctrl); //enable PWM interrupt
   #if(MOTOR0_TRAP_EN == TRUE)   

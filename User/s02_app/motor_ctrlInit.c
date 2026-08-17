@@ -27,6 +27,8 @@
 #include "h02_app\position_set.h"
 #include "h02_app\motor_SetRunMode.h"
 
+extern uint8_t g_u8LoseConfirmCnt; // 定义在protect.c, 发波时清零
+
 
 /*****************************************************************************/
 /* Global variable definitions (declared in header file with 'extern')       */
@@ -78,7 +80,9 @@ stc_ProtectDcVoltage_t Motor0_stcProtectDc;      // dc voltage protect
 stc_ProtectOC_t        Motor0_stcProtectOc;      // over current protect 
 stc_ProtectLock_t      Motor0_stcProtectLock;    // lock rotor or stall or lose step protect 
 stc_ProtectLosePhase_t Motor0_stcProtectLose;    // lose phase protect 
-stc_ProtectIpm_t       Motor0_stcProtectIpmTemp; // IPM temperature protect 
+stc_ProtectIpm_t       Motor0_stcProtectIpmTemp;   // IPM temperature protect
+stc_ProtectIpm_t       Motor0_stcProtectMotorTemp; // Motor temperature protect 
+stc_ProtectOverload_t  Motor0_stcProtectOverload;   // I²t overload protect
 stc_ledstate_t         Motor0_stcLedCtrl;        // Led flick control 
 
 //power speed limitation
@@ -149,10 +153,15 @@ void Motor0_ProtectInit(int32_t sample_freq)
 		Motor0_stcProtectDc.u16ClearErrorTimeMs = ui_M0_u16VbusErrorClearTimeMs; 
 		Motor0_stcProtectDc.u16MaxClearV = ui_M0_u16VbusExitHighV;		
 		Motor0_stcProtectDc.u16MinClearV = ui_M0_u16VbusExitLowV;
-
-		Motor0_stcProtectIpmTemp.u8En = ui_M0_u8IpmTempProtectEn;
+	Motor0_stcProtectDc.u8OverRetryCnt   = 0;
+	Motor0_stcProtectDc.u8UnderRetryCnt  = 0;
+	Motor0_stcProtectDc.u8RetryTimes     = 4;  // DC故障自动恢复4次, 超次后锁存
+	Motor0_stcProtectDc.u8DcLatched      = 0;
 		Motor0_stcProtectIpmTemp.i16Temperature = 25;
 		Motor0_stcProtectIpmTemp.cTempOver = 0;
+		Motor0_stcProtectIpmTemp.cTempWarn = 0;
+		Motor0_stcProtectIpmTemp.u8En = ui_M0_u8IpmTempProtectEn;  /* 8.13: 补上漏掉的使能赋值, 否则整个IPM温度保护失效 */
+		Motor0_stcProtectIpmTemp.i16WarnTemperature = ui_M0_u8IpmTempWarn;
 		Motor0_stcProtectIpmTemp.stcTempAdLpfPar.i32Q12_LPFK = Q12(2*PI*1/(1000/20));
 		Motor0_stcProtectIpmTemp.stcTempAdLpfPar.i32Q20_LowBits = 0;
 		Motor0_stcProtectIpmTemp.i16MaxTemperature = ui_M0_u8IpmTempMax;
@@ -163,6 +172,28 @@ void Motor0_ProtectInit(int32_t sample_freq)
 		Motor0_stcProtectIpmTemp.i16DerateEndTemp    = ui_M0_u8IpmTempMax;  // 降额终止温度 = 过温保护阈值
 		Motor0_stcProtectIpmTemp.u8DerateMinPercent  = ui_M0_u8TempDerateMinPct;
 		Motor0_stcProtectIpmTemp.i16DerateFactorQ8   = Q8(1.0f);  // 初始不降额
+
+		/* 电机温度保护初始化 */
+		Motor0_stcProtectMotorTemp.i16Temperature = 25;
+		Motor0_stcProtectMotorTemp.cTempOver = 0;
+		Motor0_stcProtectMotorTemp.i16MaxTemperature = ui_M0_u8MotorTempMax;
+		Motor0_stcProtectMotorTemp.i16RecoverTemperature = ui_M0_u8MotorTempExtHigh;
+		Motor0_stcProtectMotorTemp.stcTempAdLpfPar.i32Q12_LPFK = Q12(2*PI*1/(1000/20));
+		Motor0_stcProtectMotorTemp.stcTempAdLpfPar.i32Q20_LowBits = 0;
+		Motor0_stcProtectMotorTemp.u8En = ui_M0_u8MotorTempProtectEn;
+
+		/* I²t 过载保护初始化 */
+		Motor0_stcProtectOverload.u8EnFlg = ui_M0_u8OverloadProtectEn;
+		Motor0_stcProtectOverload.u8ErrorFlg = 0;
+		Motor0_stcProtectOverload.i32Accum = 0;
+		Motor0_stcProtectOverload.i32RatedIqQ8 = Q8(ui_M0_f32OverloadRatedIqA);
+		/* trip = Q8(TripS×1000): 1.0×额定满载 TripS 秒跳闸, Q8单位 */
+		Motor0_stcProtectOverload.i32TripThreshold = (int32_t)(ui_M0_f32OverloadTripS * 1000.0f * 256.0f);
+		/* 冷却: 从满累积回到0约 CoolDownS 秒, Q8单位 */
+		Motor0_stcProtectOverload.i32CoolDownRate = Motor0_stcProtectOverload.i32TripThreshold
+			/ (int32_t)(ui_M0_f32OverloadCoolDownS * 1000.0f);
+		if (Motor0_stcProtectOverload.i32CoolDownRate < 20)
+			Motor0_stcProtectOverload.i32CoolDownRate = 20;
 
 		/* 从 Flash EEPROM 恢复零位偏移（偏移 0x800，避开 EtherCAT SII 区域） */
 		{
@@ -224,6 +255,7 @@ void Motor0_ProtectInit(int32_t sample_freq)
 	Motor0_stcProtectLose.u8LoseEnFlg = ui_M0_u8LoseProtectEn;
 	Motor0_stcProtectLose.u8ShiftBit = ui_M0_LoseShiftBit;
 	Motor0_stcProtectLose.u8StartFlg = 0;
+	Motor0_stcProtectLose.u16StartupCheckCnt = 0;
 	Motor0_stcProtectLose.u16DelayCnt = 0;
 	Motor0_stcProtectLose.u16DelayTimeMs = ui_M0_LoseDetectDelayMs*sample_freq/1000/4;
 	Motor0_stcProtectLose.u16DetectCnt = 0;
@@ -731,6 +763,7 @@ void Motor0_Start(void)
 				Motor0_stcRunPar.u8Status = MOTOR_RUNNING;
 				Motor0_stcRunPar.u8ControlDoingFlag = TRUE;
 			Motor0_stcProtectLose.u8StartFlg = 1;  // 发波时使能缺相检测
+			g_u8LoseConfirmCnt = 0; // 复位确认计数器(定义在protect.c)
 			}
 			else
 			{
@@ -858,6 +891,22 @@ void Motor0_Stop(void)
 	if(Motor0_stcRunPar.u8StopStage == 3)
 	{
 		Motor0_stcRunPar.u8ControlDoingFlag = 0;
+
+		/* 停波时清零电流PI内部状态，避免残留Vq冻结在PDO读数中 */
+		Motor0_stcPidQ12_IqReg.i32_Out    = 0;
+		Motor0_stcPidQ12_IqReg.i32_OutPre = 0;
+		Motor0_stcPidQ12_IqReg.i32QN_Iout = 0;
+		Motor0_stcPidQ12_IdReg.i32_Out    = 0;
+		Motor0_stcPidQ12_IdReg.i32_OutPre = 0;
+		Motor0_stcPidQ12_IdReg.i32QN_Iout = 0;
+
+		/* 清零Idq反馈和RMS电流，PDO 0x6078归零 */
+		Motor0_stcIdq.i32Q8_Xd = 0;
+		Motor0_stcIdq.i32Q8_Xq = 0;
+		CV0_stcLimit.i32Q8_Idf  = 0;
+		CV0_stcLimit.i32Q8_Iqf  = 0;
+		CV0_stcLimit.i32Q8_IsUse = 0;
+
 		if(Motor0_stcRunPar.u32ErrorType != 0)
 		{
 			if(ui_M0_u8StopFaultMode == MOTOR_STOP_BRAKE) 
@@ -901,7 +950,7 @@ void Motor0_Stop(void)
 		if(Motor0_stcRunPar.u32BrakeTime == 0)
 		{
 			PWM_M0_OutputDisable();
-			Motor0_stcRunPar.u8Status = MOTOR_STOP;		Motor0_stcProtectLose.u8StartFlg = 0;  // 停机关闭缺相检测			Motor0_stcRunPar.i32Q8_EstimWmHzf = 0;
+			Motor0_stcRunPar.u8Status = MOTOR_STOP;		Motor0_stcProtectLose.u8StartFlg = 0;  g_u8LoseConfirmCnt = 0; // 停机关闭缺相检测			Motor0_stcRunPar.i32Q8_EstimWmHzf = 0;
 			Motor0_stcRunPar.i32Q8_EstimWmHz = 0;
 			Motor0_stcRunPar.i32TargetSpdRpm  = 0;
 			Motor0_stcRunPar.i32SpdRpmLpf = 0;

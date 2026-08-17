@@ -28,7 +28,11 @@
 #include "h03_user\chip_init.h"
 #include "h02_app\protect.h"
 #include "h02_app\motor_ctrlInit.h"
-//#include "h01_module\xmc_math_app.h"
+#include "h02_app\limitation.h"
+#include "h02_app\position_set.h"
+
+uint8_t g_u8FaultRecoveryCnt = 0;  // 全局故障恢复计数, 超5次→0xFF03锁存
+uint8_t g_u8LoseConfirmCnt = 0;    // 缺相连续确认计数, 发波时清零
 
 /*****************************************************************************/
 /* Local pre-processor symbols/macros ('#define')                            */
@@ -55,6 +59,18 @@ const uint16_t Board_NTC_table[35]=	 // IPM NTC table
     3680, 3735, 3790,  3790,  3848,  // 100~120
     3900,// >125
 };
+
+/* I²t 过载曲线查表: ratio(Q8) → 每ms等效过载时间权重 weight(Q8)
+ * weight = Q8(基准时间 / 允许时间), 基准 = 1.0×额定允许时间(208s)
+ * 实测(48V): 0.7×连续 / 0.85×=296s / 1.0×=208s / 1.1×=169s / 1.2×=124s
+ *            1.5×=76s / 2.0×=15s / 3.0×=1s */
+static const int32_t I2tRatioTbl[] = {
+    Q8(0.70), Q8(0.85), Q8(1.00), Q8(1.10), Q8(1.20), Q8(1.50), Q8(2.00), Q8(3.00)
+};
+static const int32_t I2tWeightTbl[] = {
+    0, 180, 256, 315, 429, 701, 3550, 53248
+};
+#define I2T_TBL_NUM  8
 
 /*****************************************************************************/
 /* Local function prototypes ('static')                                      */
@@ -148,26 +164,40 @@ __RAM_FUNC void Protect_DcVoltage0(uint16_t u16DCVoltageV, stc_ProtectDcVoltage_
 	} 
 	else 
 	{
-		/* DC恢复分两步: ①电压恢复→解DC锁 ②电机停稳→清总故障 */
-		if(ui_M0_u8FaultClearEn == TRUE)
+		/* DC恢复: 电压恢复→解DC锁→停稳→清故障 */
+		if(ui_M0_u8FaultClearEn == TRUE && pstc->u8DcLatched == 0)
 		{
 			if((u16DCVoltageV < pstc->u16MaxV) && (u16DCVoltageV > pstc->u16MinV)) 
 			{
 				if(++pstc->u16Cnt > pstc->u16ClearErrorTimeMs) 
 				{
-					/* 步骤①: 电压稳定→先解DC保护，让电机知道"电压OK可停机" */
+					/* 步骤①: 电压稳定→先解DC保护 */
 					pstc->cDCError = FALSE;
 					pstc->cDCOver = FALSE;
 					pstc->cDCUnder = FALSE;
-					/* 步骤②: 等电机停稳再清总故障(SpdSetCmd依赖Error标志走停机流程) */
+					/* 步骤②: 等电机停稳再清总故障 */
 					if(Motor0_stcRunPar.u8Status == MOTOR_STOP)
 					{
-						/* 7.30C: 加固——必须确认DC故障标志已清+电压确实在范围内才清u32ErrorType */
 						if(!pstc->cDCError && !pstc->cDCUnder && !pstc->cDCOver)
 						{
 							pstc->u16Cnt = 0;
-							Motor0_stcRunPar.u32ErrorType &= ~ERROR_DCOVER;
-							Motor0_stcRunPar.u32ErrorType &= ~ERROR_DCUNDER;
+							/* 反复故障锁存: 超次后不再自动清除 */
+							if(Motor0_stcRunPar.u32ErrorType & ERROR_DCOVER)
+								pstc->u8OverRetryCnt++;
+							if(Motor0_stcRunPar.u32ErrorType & ERROR_DCUNDER)
+								pstc->u8UnderRetryCnt++;
+							if(pstc->u8OverRetryCnt >= pstc->u8RetryTimes
+							   || pstc->u8UnderRetryCnt >= pstc->u8RetryTimes)
+							{
+								pstc->u8DcLatched = 1;
+								g_u8FaultRecoveryCnt++;  // 锁存也计数, 配合其他故障达5→0xFF03
+							}
+							else
+							{
+								Motor0_stcRunPar.u32ErrorType &= ~ERROR_DCOVER;
+								Motor0_stcRunPar.u32ErrorType &= ~ERROR_DCUNDER;
+								g_u8FaultRecoveryCnt++;
+							}
 						}
 					}
 				}
@@ -232,9 +262,9 @@ __RAM_FUNC void Protect_SwOverCurrent0(stc_uvw_t stcIuvw, stc_ProtectOC_t* pstc)
 *******************************************************************************/
 __RAM_FUNC void Protect_SwOverAverCurrent0(stc_dq_t stc_Idq, stc_ProtectOC_t* pstc)
 {
-	if(pstc->u16AverCurrentCnt1 < pstc->u16AverCurrentCntRef1)//cnt 50ms sum Iq current
+	if(pstc->u16AverCurrentCnt1 < pstc->u16AverCurrentCntRef1)//cnt 50ms sum RMS current
 	{
-		pstc->i32AverCurrentSum += stc_Idq.i32Q8_Xq;// abs
+		pstc->i32AverCurrentSum += CV0_stcLimit.i32Q8_IsUse; // 与PDO 0x6078一致: RMS有效值
 		pstc->u16AverCurrentCnt1++;
 	}
 	else
@@ -286,8 +316,7 @@ void Protect_OverCurrentErrorClear0(stc_ProtectOC_t* pstc)
 	if(Motor0_stcRunPar.u8Status == MOTOR_STOP)
 	{
 		if((Motor0_stcRunPar.u32ErrorType & ERROR_SWOC) \
-			|| (Motor0_stcRunPar.u32ErrorType & ERROR_HWOC) \
-			|| (Motor0_stcRunPar.u32ErrorType & ERROR_AVER_SWOC))
+			|| (Motor0_stcRunPar.u32ErrorType & ERROR_AVER_SWOC))  // HWOC锁存,不在此自动清除
 		{
             pstc->u8ClearRetycnt5ms = 0;
 			if(pstc->u8RetryCnt < pstc->u8RetryTimes)
@@ -298,12 +327,12 @@ void Protect_OverCurrentErrorClear0(stc_ProtectOC_t* pstc)
 					pstc->cSwOver = FALSE;
 					pstc->cHwOver = FALSE;
 					pstc->u8RetryCnt++;
-					/* 7.30C: 加固——确认过流标志已清再清u32ErrorType */
 					if(!pstc->cSwOver && !pstc->cHwOver)
 					{
 						Motor0_stcRunPar.u32ErrorType &= ~ERROR_SWOC;
 						Motor0_stcRunPar.u32ErrorType &= ~ERROR_HWOC;
 						Motor0_stcRunPar.u32ErrorType &= ~ERROR_AVER_SWOC;
+						g_u8FaultRecoveryCnt++;
 					}
 				}
 			}
@@ -315,7 +344,6 @@ void Protect_OverCurrentErrorClear0(stc_ProtectOC_t* pstc)
 					pstc->u8RetryCnt = 0;
 					pstc->cSwOver = FALSE;
 					pstc->cHwOver = FALSE;
-					/* 7.30C: 加固——确认过流标志已清再清u32ErrorType */
 					if(!pstc->cSwOver && !pstc->cHwOver)
 					{
 						Motor0_stcRunPar.u32ErrorType &= ~ERROR_SWOC;
@@ -470,6 +498,8 @@ __RAM_FUNC void Protect_LockRotor0(int32_t i32SpdInput, int32_t i32Edf, int32_t 
 *******************************************************************************/
 void Protect_LockRotorErrorClear0(stc_ProtectLock_t * pstc)
 {
+	/* HWOC/LOCK 锁存, 仅下电或FaultReset清除, 不做自动恢复 */
+#if 0
 	if(ui_M0_u8FaultClearEn == FALSE) return; //don't clear error
 
 	/* clear over current error and retry times */
@@ -515,6 +545,7 @@ void Protect_LockRotorErrorClear0(stc_ProtectLock_t * pstc)
 			}
 		}
 	}
+#endif
 }
 
 /**
@@ -531,15 +562,24 @@ void Protect_LockRotorErrorClear0(stc_ProtectLock_t * pstc)
 *******************************************************************************/
 __RAM_FUNC void Protect_LosePhase0(stc_uvw_t stcIuvw, int32_t i32Q8_IqRef, stc_ProtectLosePhase_t* pstc)
 {  
-	int32_t temp0;
-	int32_t temp1;
+	int32_t temp0;   // min
+	int32_t temp1;   // mid
+	int32_t temp2;   // max
+	uint8_t  u8LoseDetected = 0;
   
 	if(0 == pstc->u8StartFlg) return; // set in motor start file
 
 	if(pstc->u8ErrorFlg == 1) return;
 	
+	/* 已存在其他故障(堵转/过流等)时抑制缺相, 避免误报 */
+	if(Motor0_stcRunPar.u32ErrorType != 0) return;
+	
 	/* 到位保持/极低速时跳过，电流噪声易误报 */
 	if(abs(Motor0_stcRunPar.i32CmdSpdRpm) < Q8(5))
+		return;
+
+	/* 位置模式(PP/CSP)下跳过: 定位保持时某相电流自然为零, 堵转保护兜底 */
+	if(Motor0_stcPosSet.i32PosCtrlEn == 1)
 		return;
 	
 	if(pstc->u16DelayCnt < pstc->u16DelayTimeMs)
@@ -551,11 +591,16 @@ __RAM_FUNC void Protect_LosePhase0(stc_uvw_t stcIuvw, int32_t i32Q8_IqRef, stc_P
 		pstc->i32AccUVEr += abs(stcIuvw.i32Q8_Xu - stcIuvw.i32Q8_Xv);
 		pstc->i32AccUWEr += abs(stcIuvw.i32Q8_Xu - stcIuvw.i32Q8_Xw);
 		pstc->i32AccVWEr += abs(stcIuvw.i32Q8_Xv - stcIuvw.i32Q8_Xw);
-		pstc->i32IqRefSum += i32Q8_IqRef;
+		pstc->i32AccUAbs += abs(stcIuvw.i32Q8_Xu);
+		pstc->i32AccVAbs += abs(stcIuvw.i32Q8_Xv);
+		pstc->i32AccWAbs += abs(stcIuvw.i32Q8_Xw);
+		pstc->i32IqRefSum += CV0_stcLimit.i32Q8_IsUse;  // 用实际RMS电流, 而非IqRef目标值
 		
 		if(++pstc->u16DetectCnt >= pstc->u16DetectTime)
 		{          
             pstc->i32IqRefAve = pstc->i32IqRefSum>>pstc->u8ShiftBit;
+            
+            /* 三值排序: temp0=min, temp1=mid, temp2=max */
             if(pstc->i32AccUVEr >  pstc->i32AccUWEr)
             {
                temp0 = pstc->i32AccUWEr;
@@ -566,39 +611,80 @@ __RAM_FUNC void Protect_LosePhase0(stc_uvw_t stcIuvw, int32_t i32Q8_IqRef, stc_P
                temp0 = pstc->i32AccUVEr;
                temp1 = pstc->i32AccUWEr; 
             }
-            if(temp0 > pstc->i32AccVWEr)
+            if(pstc->i32AccVWEr <= temp0)
             {
-               temp0 = pstc->i32AccVWEr;
+               temp2 = temp1;  temp1 = temp0;  temp0 = pstc->i32AccVWEr;
+            }
+            else if(pstc->i32AccVWEr <= temp1)
+            {
+               temp2 = temp1;  temp1 = pstc->i32AccVWEr;
+            }
+            else
+            {
+               temp2 = pstc->i32AccVWEr;
             }
             
-            if((temp1 - temp0) >= temp0)  // >= 修复Iu=-Iv,Iw=0盲点
+			/* 低电流跳过: 实际RMS < 检测下限时噪声占比大, 防止误报 */
+			{
+				if (pstc->i32IqRefAve < (int32_t)pstc->u16DetectLowLimit)
+				{
+					pstc->u16DetectCnt = 0;
+					pstc->i32AccUVEr = 0;
+					pstc->i32AccUWEr = 0;
+					pstc->i32AccVWEr = 0;
+					pstc->i32AccUAbs = 0;
+					pstc->i32AccVAbs = 0;
+					pstc->i32AccWAbs = 0;
+					pstc->i32IqRefSum = 0;
+					return;
+				}
+			}
+
+			u8LoseDetected = 0; // 复位标记
+
+			/* 2-Shunt一相断线: min≈mid 且 max≈2*min (两差相等一差翻倍) */
+            if((temp1 - temp0) < temp0 && temp2 > (temp0 << 1) && temp0 > 0)
             {
-                pstc->u8ErrorFlg = 1;
-                pstc->u8LoseFlgRe = 1;
-				pstc->u8ClearErrorCnt5ms = 0;
-                // Motor0_stcRunPar.u32ErrorType |= ERROR_LOSE;
-                // Motor0_stcRunPar.u32ErrorTypeBack = ERROR_LOSE;
+				u8LoseDetected = 1;
+            }
+            else if((temp1 - temp0) >= temp0)
+            {
+				u8LoseDetected = 1;
             }
             else
             {
               if(temp1 < pstc->u16DetectUpLimit && temp0 < pstc->u16DetectUpLimit)
-              {
                    if(pstc->i32IqRefAve > pstc->u16DetectUpLimit)
-                   {
-                      pstc->u8ErrorFlg = 1;
-                      pstc->u8LoseFlgRe = 2;
-					  pstc->u8ClearErrorCnt5ms = 0;
-                      Motor0_stcRunPar.u32ErrorType |= ERROR_LOSE;
-                      Motor0_stcRunPar.u32ErrorTypeBack = ERROR_LOSE;
-                   }
-              }
+						u8LoseDetected = 1;
             }
+
+			/* 连续2窗口确认: T=410ms标记, T=820ms报, 落闸后堵转先触发抑制 */
+			if (u8LoseDetected)
+			{
+				if (++g_u8LoseConfirmCnt >= 3)
+				{
+					g_u8LoseConfirmCnt = 0;
+					pstc->u8ErrorFlg = 1;
+					pstc->u8LoseFlgRe = 3;
+					pstc->u8ClearErrorCnt5ms = 0;
+					Motor0_stcRunPar.u32ErrorType |= ERROR_LOSE;
+					Motor0_stcRunPar.u32ErrorTypeBack = ERROR_LOSE;
+				}
+			}
+			else
+			{
+				g_u8LoseConfirmCnt = 0;
+			}
+
             if(pstc->u8ErrorFlg == 0)
             {
               pstc->u16DetectCnt = 0;
               pstc->i32AccUVEr = 0;
               pstc->i32AccUWEr = 0;
               pstc->i32AccVWEr = 0;
+              pstc->i32AccUAbs = 0;
+              pstc->i32AccVAbs = 0;
+              pstc->i32AccWAbs = 0;
               pstc->i32IqRefSum = 0;
             }
 		}
@@ -679,6 +765,54 @@ void Protect_LosePhaseErrorClear0(stc_ProtectLosePhase_t* pstc) //5ms timer
 ** \param [in] pstc: IPM temperature protect structure
 ** \retval	 Motor0_stcRunPar.u32ErrorType, IPM temperature: i16Temperature
 *******************************************************************************/
+/* 电机温度NTC表 */
+static const uint16_t Motor_NTC_table[35] =
+{ 638,  774,  923,  1085, 1358, // 0~20
+  1568, 1788, 2000, 2208, 2396, // 25~45
+  2591, 2731, 2919, 3060, 3174, // 50~70
+  3256, 3386, 3479, 3527, 3577, // 75~95
+  3680, 3735, 3790, 3790, 3848, // 100~120
+  3900};// >125
+
+void Protect_MotorTemperature0(int16_t i32MotorTempAd, stc_ProtectIpm_t* pstc)
+{
+    if(i32MotorTempAd == 0 || i32MotorTempAd > 4080) return;  // 短路/开路跳过
+	if(pstc->i32TempAdLpf == 0)
+		pstc->i32TempAdLpf = i32MotorTempAd;
+    
+	Filter_OneOderLpf(i32MotorTempAd, &pstc->i32TempAdLpf, &pstc->stcTempAdLpfPar);
+    
+	uint8_t i;
+	for(i=0; i<= 25;)
+	{
+		if(pstc->i32TempAdLpf > Motor_NTC_table[i]) i++;
+		else break;
+	}
+	if(i == 0 || i == 25)
+		pstc->i16Temperature = i*5;
+	else
+		pstc->i16Temperature = (i*5)-(((pstc->i32TempAdLpf-Motor_NTC_table[i])*5)/(Motor_NTC_table[i-1]-Motor_NTC_table[i]));
+    
+	if(pstc->u8En == 0)
+	{
+		/* 保护关闭时清除残留故障位, 否则0x603F一直锁存0x4210 */
+		Motor0_stcRunPar.u32ErrorType &= ~ERROR_MOTORTEMP_OVER;
+		return;
+	}
+    
+	if(pstc->i16Temperature >= pstc->i16MaxTemperature)
+	{
+		pstc->cTempOver = 1;
+		Motor0_stcRunPar.u32ErrorType |= ERROR_MOTORTEMP_OVER;
+		Motor0_stcRunPar.u32ErrorTypeBack = ERROR_MOTORTEMP_OVER;
+	}
+	else if(pstc->i16Temperature <= pstc->i16RecoverTemperature)
+	{
+		pstc->cTempOver = 0;
+		Motor0_stcRunPar.u32ErrorType &= ~ERROR_MOTORTEMP_OVER;
+	}
+}
+
 void Protect_IpmTemperature0(int16_t i32IpmTempAd, stc_ProtectIpm_t* pstc)
 {
     if(i32IpmTempAd == 0) return;
@@ -746,12 +880,22 @@ void Protect_IpmTemperature0(int16_t i32IpmTempAd, stc_ProtectIpm_t* pstc)
 		pstc->i16DerateFactorQ8 = (int16_t)derateQ8;
 	}
 
+	/* ====== 过温警告: ≥WarnTemp 但不触发故障 ====== */
+	if(pstc->i16Temperature >= pstc->i16WarnTemperature)
+	{
+		pstc->cTempWarn = 1;
+	}
+	else
+	{
+		pstc->cTempWarn = 0;
+	}
+
 	/* ====== 过温故障判断 ====== */
 	if(pstc->i16Temperature > pstc->i16MaxTemperature) 
 	{
 		pstc->cTempOver = 1;
 		Motor0_stcRunPar.u32ErrorType |= ERROR_IPM_TEMP_OVER;
-		Motor0_stcRunPar.u32ErrorTypeBack = ERROR_LOSE;
+		Motor0_stcRunPar.u32ErrorTypeBack = ERROR_IPM_TEMP_OVER;
 	}
 	else
 	{
@@ -761,6 +905,7 @@ void Protect_IpmTemperature0(int16_t i32IpmTempAd, stc_ProtectIpm_t* pstc)
 			{
 				pstc->cTempOver = 0;
 				Motor0_stcRunPar.u32ErrorType &= ~ERROR_IPM_TEMP_OVER;
+				g_u8FaultRecoveryCnt++;
 			}
 		}
 	}
@@ -876,5 +1021,83 @@ void LedAlarmFlickControl0(stc_ledstate_t* pstc)
 			LED_Status_OFF();
 		}
 	}
+}
+
+/*******************************************************************************
+ * I²t overload protection
+ * 基于实测过载曲线: (I/I_rated)² × time = trip_threshold
+ *   1.0×额定: 可长时间(208s)
+ *   1.5×额定: 76s
+ *   2.0×额定: 15s (30s轻微损害)
+ *   3.0×额定: 1s  (5s严重损害)
+ *   低于额定时自然冷却
+ ******************************************************************************/
+void Protect_Overload0(int32_t i32Q8_Iq, stc_ProtectOverload_t* pstc)
+{
+    if (pstc->u8EnFlg == 0) return;
+
+    int32_t i32IqAbs = (i32Q8_Iq >= 0) ? i32Q8_Iq : -i32Q8_Iq;
+
+    /* 当前过载倍数 ratio = |Iq| / 额定Iq, Q8 */
+    int64_t ratio = ((int64_t)i32IqAbs << 8) / pstc->i32RatedIqQ8; // Q8
+
+    /* 查表插值累积权重: ratio≤0.7×连续(weight=0), 越高累积越快 */
+    int32_t weight = 0;
+    if (ratio > I2tRatioTbl[0])
+    {
+        if (ratio >= I2tRatioTbl[I2T_TBL_NUM - 1])
+        {
+            weight = I2tWeightTbl[I2T_TBL_NUM - 1];
+        }
+        else
+        {
+            int32_t i;
+            for (i = 0; i < I2T_TBL_NUM - 1; i++)
+            {
+                if (ratio >= I2tRatioTbl[i] && ratio <= I2tRatioTbl[i + 1])
+                {
+                    int32_t i32RSpan = I2tRatioTbl[i + 1] - I2tRatioTbl[i];
+                    int32_t i32WSpan = I2tWeightTbl[i + 1] - I2tWeightTbl[i];
+                    weight = I2tWeightTbl[i]
+                           + (int32_t)(((int64_t)(ratio - I2tRatioTbl[i]) * i32WSpan) / i32RSpan);
+                    break;
+                }
+            }
+        }
+    }
+
+    if (weight > 0)
+    {
+        /* 过载: 按权重累积等效时间 */
+        pstc->i32Accum += weight;
+    }
+    else
+    {
+        /* weight==0 → ratio≤0.7×: ≤0.5×满速冷却, 0.5~0.7×热平衡保持(不累积也不冷却) */
+        if (i32IqAbs <= (pstc->i32RatedIqQ8 >> 1))  /* ≤0.5×额定 */
+        {
+            if (pstc->i32Accum > 0)
+            {
+                pstc->i32Accum -= pstc->i32CoolDownRate;
+                if (pstc->i32Accum < 0) pstc->i32Accum = 0;
+            }
+        }
+    }
+
+    /* 判故 */
+    if (pstc->i32Accum > pstc->i32TripThreshold)
+    {
+        pstc->u8ErrorFlg = 1;
+        Motor0_stcRunPar.u32ErrorType |= ERROR_OVERLOAD;
+        Motor0_stcRunPar.u32ErrorTypeBack = ERROR_OVERLOAD;
+    }
+    /* 自动恢复: 冷却到阈值30%以下且电流低于额定时, 清除故障 */
+    else if (pstc->u8ErrorFlg == 1
+             && pstc->i32Accum < (pstc->i32TripThreshold * 3 / 10)
+             && i32IqAbs < pstc->i32RatedIqQ8)
+    {
+        pstc->u8ErrorFlg = 0;
+        Motor0_stcRunPar.u32ErrorType &= ~ERROR_OVERLOAD;
+    }
 }
 

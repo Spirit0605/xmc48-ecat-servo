@@ -49,6 +49,11 @@ typedef struct {
 	uint16_t u16MaxClearV;      // (v) clear dc over error when dc voltage under this voltage
 	uint16_t u16MinClearV;      // (v) clear dc under error when dc voltage over this voltage
 	uint16_t u16ClearErrorTimeMs; // (1ms unit) clear dc error after this setting time when motor in stop status
+	/* 反复故障锁存 */
+	uint8_t  u8OverRetryCnt;    // 过压自动恢复次数
+	uint8_t  u8UnderRetryCnt;   // 欠压自动恢复次数
+	uint8_t  u8RetryTimes;      // 允许自动恢复次数, 超次后锁存
+	uint8_t  u8DcLatched;       // 反复DC故障锁存标志
 } stc_ProtectDcVoltage_t;
 
 /** software and Hardware over current protection structure */
@@ -124,11 +129,15 @@ typedef struct  {
 	uint16_t u16DetectTime;     // lose phase detect counter max cycle
 	uint16_t u16DetectLowLimit; // (A) current low limit value for lose phase 
 	uint16_t u16DetectUpLimit;  // (A) current upper limit value for lose phase 
+	uint16_t u16StartupCheckCnt;// 启动窗口快检计数器(5kHz递减), 发波后2s内不受速度限制
 	int32_t  i32IqRefAve;       // (A) reference torque current
 	int32_t  i32IqRefSum;       // (A) the integration of reference current
 	int32_t  i32AccUVEr;        // (A) U-V current error
 	int32_t  i32AccVWEr;        // (A) V-W current error
 	int32_t  i32AccUWEr;        // (A) U-W current error
+	int32_t  i32AccUAbs;        // (A) accumulated |Iu| for zero-phase verification
+	int32_t  i32AccVAbs;        // (A) accumulated |Iv|
+	int32_t  i32AccWAbs;        // (A) accumulated |Iw| (KCL计算值)
 
 	/* clear error */
 	uint16_t u16ClearErrorTime5Ms; // (5ms) clear error after this setting time when motor in stop status
@@ -148,6 +157,8 @@ typedef struct {
 	int16_t i16MaxTemperature;         // reference maximum temperature
 	int16_t i16RecoverTemperature;     // error clear when temperature smaller than this value
 	char_t  cTempOver;                 // (flag) temperature over flag
+	int16_t i16WarnTemperature;        // 过温警告阈值
+	char_t  cTempWarn;                 // (flag) 过温警告标志
 
 	/* ---- 温度降额 (Temperature Derating) ---- */
 	int16_t i16DerateStartTemp;        // (℃) 降额起始温度, 低于此温度不降额
@@ -183,6 +194,10 @@ extern void Protect_IpmTemperature(int16_t i32IpmTempAd, stc_ProtectIpm_t* pstcI
 extern void LedAlarmFlickControl(stc_ledstate_t* pstc);
 extern void LedAlarmFlickControl0(stc_ledstate_t* pstc);
 extern __RAM_FUNC void Protect_SwOverAverCurrent(stc_dq_t stc_Idq, stc_ProtectOC_t* pstc);
+extern __RAM_FUNC void Protect_SwOverAverCurrent0(stc_dq_t stc_Idq, stc_ProtectOC_t* pstc);
+
+extern stc_ProtectIpm_t Motor0_stcProtectMotorTemp;
+extern void Protect_MotorTemperature0(int16_t i32MotorTempAd, stc_ProtectIpm_t* pstc);
 
 
 extern __RAM_FUNC void Protect_DcVoltage0(uint16_t u16DCVoltageV, stc_ProtectDcVoltage_t* pstc);
@@ -194,6 +209,18 @@ extern __RAM_FUNC void Protect_LockRotor0(int32_t i32SpdInput, int32_t i32Edf, i
 extern void Protect_LockRotorErrorClear0(stc_ProtectLock_t * pstc);
 extern __RAM_FUNC void Protect_LosePhase0(stc_uvw_t stcIuvw, int32_t i32Q8_IqRef, stc_ProtectLosePhase_t* pstc);
 extern void Protect_LosePhaseErrorClear0(stc_ProtectLosePhase_t* pstc);
+
+/** I²t overload protect structure */
+typedef struct {
+    uint8_t  u8EnFlg;           // enable flag
+    uint8_t  u8ErrorFlg;        // error flag
+    int32_t  i32Accum;          // I²t accumulator (Q8)
+    int32_t  i32TripThreshold;  // trip threshold (Q8)
+    int32_t  i32CoolDownRate;   // cool-down rate per call (Q8)
+    int32_t  i32RatedIqQ8;      // rated Iq current (Q8 A)
+} stc_ProtectOverload_t;
+
+extern void Protect_Overload0(int32_t i32Q8_Iq, stc_ProtectOverload_t* pstc);
 
 #endif 
 

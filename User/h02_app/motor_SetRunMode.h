@@ -74,6 +74,7 @@ void Motor_SetPpTarget(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_
 void Motor_SetPpTarget0(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_t acc, uint32_t dec);
 void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_t acc, uint32_t dec);
 uint8_t Motor_PpTargetReached0(void);
+uint8_t Motor_PpTargetReached1(void);
 void Motor_SetVlTarget(int32_t TargetVelocity) ;
 void Motor_SetPvTarget(int32_t TargetVelocity,int32_t acc,int32_t dec) ;
 void Motor_SetPtTarget(int32_t TargetTorque)   ;

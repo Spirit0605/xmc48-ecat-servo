@@ -3749,6 +3749,13 @@
 						<Name>Speed Loop Output</Name>
 						<DataType>DINT</DataType>
 					</Entry>
+					<Entry>
+						<Index>#x2040</Index>
+						<SubIndex>0</SubIndex>
+						<BitLen>32</BitLen>
+						<Name>Iq Loop Vq Output</Name>
+						<DataType>DINT</DataType>
+					</Entry>
 					<!-- <Entry>
 						<Index>#x2024</Index>
 						<SubIndex>0</SubIndex>

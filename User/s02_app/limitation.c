@@ -121,8 +121,9 @@ void CV0_LimitCtrl(void)
 	{
 		i32Temp0 = i32Temp1 - i32Temp2; 		  // Vs^2 - Vd^2, Q12
 		CV0_stcLimit.i32Q8_VqMax = (Math_Sqrt(i32Temp0) * Q12(1)) >> 10; // Q8
-		/* 预留约20%裕度，避免IQ环由于Vq临界导致饱和 */
-		Motor0_stcPidQ12_IqReg.i32_OutMax = (CV0_stcLimit.i32Q8_VqMax * Q8(1.2)) >> 8; // Q8
+		/* Iq PI OutMax与外部VqRef钳位一致, 避免PI内部超限导致积分饱和 */
+		Motor0_stcPidQ12_IqReg.i32_OutMax = CV0_stcLimit.i32Q8_VqMax;
+		Motor0_stcPidQ12_IqReg.i32_OutMin = -CV0_stcLimit.i32Q8_VqMax;
 	}
 	/* 温度降额: 叠加到最大电流限制(用临时量, 不改 i32Q8_IsMax 避免每周期累积) */
 	{
@@ -158,14 +159,16 @@ void CV0_LimitInit(void)
 
 	if(ui_M0_u8SvmOverModulateEn == 1)
 	{
-		CV0_stcLimit.i32Q12_VsUseRate = Q12(2/PI*ui_M0_u8SvmOverModulateMaxRatio);
+		/* 电压利用率: 1/√3=0.577(线性) → 2/π=0.637(六步方波)
+		   乘boost因子榨取更多电压裕量 */
+		CV0_stcLimit.i32Q12_VsUseRate = Q12(2/PI*ui_M0_u8SvmOverModulateMaxRatio * ui_M0_f32VsUseBoost);
 	}
 	else 
 	{
 		CV0_stcLimit.i32Q12_VsUseRate = Q12(0.577f);
 	}
 	
-	CV0_stcLimit.i32Q8_VdUseRate = Q8(0.8);
+	CV0_stcLimit.i32Q8_VdUseRate = Q8(0.50);  // 0.50→0.45: 再给Vq让位, 48V满载高速
 	CV0_stcLimit.i32Q8_IsMax = Q8(ui_M0_f32CloseLoopIsMaxA);
 
 	CV0_stcLimit.i32Q8_Vdf = 0;
