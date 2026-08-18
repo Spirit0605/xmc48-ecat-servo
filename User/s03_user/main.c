@@ -231,7 +231,6 @@ void CAN_node_IRQHandler(void)
   while(1U)
   {
     MainLoop();
-    BK_CTRL();   // debug brake control: IAR watch window set g_u8BkCtrl=1/0
 	if(FWUPDATE_GetDownloadFinished() == 1U)
 	{
 		FirmwareUpdate_ResetToBootloader();

@@ -127,6 +127,7 @@ void Timer0_Event(void)
 			Motor0_SpeedRpmLpf();
 		}
 		Motor0_StopTimerDec();
+		Motor_BrakeManager1ms();
 		CV0_LimitCtrl();
 		// Protect_DcVoltage(Motor0_stcRunPar.i32Q0_Vbus, &Motor0_stcProtectDc);
 		Protect_DcVoltage0(Motor0_stcRunPar.i32Q0_Vbus, &Motor0_stcProtectDc);

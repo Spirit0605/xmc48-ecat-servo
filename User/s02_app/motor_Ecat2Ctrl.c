@@ -109,11 +109,21 @@ static uint8_t CiA402_CstSpeedHoldRequired(TCiA402Axis *axis, int32_t iq_target)
 *////////////////////////////////////////////////////////////////////////////////////////
 void CiA402_RealMotionControl(TCiA402Axis *axis)
 {
+    uint8_t ethercat_control_allowed = RV_MotorBridge_EthercatControlAllowed(
+            (axis->i16State == STATE_OPERATION_ENABLED) ? 1u : 0u);
 
-    if (RV_MotorBridge_EthercatControlAllowed(
-            (axis->i16State == STATE_OPERATION_ENABLED) ? 1u : 0u) == 0u)
+    Motor_BrakeSetEthercatRequest(ethercat_control_allowed,
+            (axis->bBrakeApplied == FALSE) ? 1U : 0U);
+
+    if (ethercat_control_allowed == 0u)
     {
         /* CAN currently owns Set_CtrlMode/Set_Spd/Set_Iq/Set_MechPos. */
+        CiA402_ResetCstSpeedGovernor();
+        return;
+    }
+
+    if (Motor_BrakeIsMotionAllowed() == 0U)
+    {
         CiA402_ResetCstSpeedGovernor();
         return;
     }

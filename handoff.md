@@ -2,7 +2,7 @@
 
 > 最后核对：2026-08-18
 > 工程：`ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3`
-> 当前软件版本：`8.18A`
+> 当前软件版本：`8.18C`
 > 本文件描述当前代码事实；历史细节通过 Git、`note.txt` 和专项文档查询。
 
 ---
@@ -13,7 +13,7 @@
 
 PP、PV、CSP、CSV、CST 已能运行，但当前还不能称为完整、量产成熟的 CiA 402 协议栈：
 
-1. 固件默认 PDO 与现有 8.17A ESI XML 不一致；8.18A ESI 尚待生成并对齐。
+1. 固件默认 PDO 与现有 8.17A ESI XML 不一致；8.18C ESI 尚待生成并对齐。
 2. Quick Stop、Shutdown、Disable Operation、Fault Reaction 仍调用 SSC 桩函数，没有真实减速行为。
 3. PP New set-point / Set-point acknowledge 标准握手未实现。
 4. Homing 和机械零点标定未实现。
@@ -56,13 +56,13 @@ PP、PV、CSP、CSV、CST 已能运行，但当前还不能称为完整、量产
 | 0x1000 Device Type | `0x00000402` |
 | 0x1008 Device Name | `UNIONT_Cia402` |
 | 0x1009 Hardware Version | `1.0` |
-| 0x100A Software Version | `8.18A` |
+| 0x100A Software Version | `8.18C` |
 | 0x1018:01 Vendor ID | `0x00001555` |
 | 0x1018:02 Product Code | `0x00004800` |
 | 0x1018:03 Revision | `0x00000001` |
 | 0x1018:04 Serial Number | `0` |
 
-### 3.1 8.18A 当前改动
+### 3.1 8.18C 当前改动
 
 - PP/CSP 接入 0x607D 软件位置限位。
 - CST 接入 0x6080 最大速度限制。
@@ -306,6 +306,28 @@ EEPROM 容量必须分层理解，不能把三个数机械地全部改成 4096�
 - `sElecCalib!=0` 或 `Set_RunMode` 为校准/退出停机状态时，`CiA402_RealMotionControl()` 不再下发 PP/PV/CSP/CSV/CST 运动指令。
 - 校准完成后必须等停机流程真正结束、`Set_RunMode==0`，才能清除 `sElecCalib` 并恢复 CiA 402 运动接管。
 - 推荐实机操作仍是先把目标速度置 0，再触发电角度校准。
+
+### 11.1 抱闸管理器（当前未提交改动）
+
+原实现由主循环中的 `BK_CTRL()` 根据 `sBrakeCtrl || g_u8BkCtrl` 直接写 `BK_IO`。这会使通信层请求直接变成硬件动作，无法完成运行中安全减速、低速锁闸和机械动作延时。当前未提交代码已改为：
+
+- `sBrakeCtrl` 仅表示请求：`1=请求释放`，`0=请求锁紧`；实际 GPIO 只能由 `Motor_BrakeManager1ms()` 操作。
+- 抱闸管理器由 1 ms 任务调用，状态包括锁紧、松闸准备、松闸等待、已释放、减速锁闸和锁闸保持。
+- 松闸时序当前为：请求释放 → 等待 50 ms → `BK_IO` 拉高 → 等待 250 ms → 才允许运动指令。
+- 锁闸时序当前为：屏蔽运动指令并调用 `Motor_CommandStop()` → 实际转速进入 ±30 rpm 或等待达到 500 ms → `BK_IO` 拉低 → 继续保持停机 150 ms。
+- CAN 有控制权时使用 `sBrakeCtrl`；EtherCAT 有控制权时使用 CiA 402 的 `bBrakeApplied` 请求，避免两个接口直接抢写 GPIO。
+- CAN 锁闸请求在电机旋转时允许受理，由状态机完成减速后锁闸；CAN 松闸仍要求电机已停、无故障且 EtherCAT 未处于 Operation Enabled。
+- CAN `0x84` 查询返回状态机实际输出状态，不再简单回显请求值。
+- 电角度校准自动请求松闸，并在抱闸完成 50+250 ms 松闸时序后才开始累计校准数据。
+- 电机存在故障时，管理器强制采用锁闸请求。
+
+抱闸逻辑尚未完成 IAR 编译和实机验证，并有以下限制必须继续处理：
+
+1. 当前 50 ms 阶段只是固定延时，尚未验证位置保持/励磁转矩已经真正建立；垂直轴不能直接据此量产。
+2. 没有机械抱闸反馈输入时，只能报告“抱闸输出命令状态”，不能声称机械抱闸已经实际动作。
+3. StatusWord bit8 目前仍来自 CiA 402 的 `bBrakeApplied`，后续应改为抱闸管理器实际状态。
+4. 500 ms 超时后强制锁闸可能磨损机械抱闸，必须根据最大负载、减速能力及安全要求实测确认。
+5. 需要分别验证正常使能/去使能、CAN运行中锁闸、故障停机、掉电、校准和垂直负载防下坠。
 
 ---
 

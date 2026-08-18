@@ -23,6 +23,26 @@
 #include "E_EEPROM_XMC4/e_eeprom_xmc4.h"
 
 #define PP_ARRIVE_THRESHOLD  50  // 到位阈值 Q19, 50≈0.034°
+#define BRAKE_MAGNETIZE_TIME_MS       50U
+#define BRAKE_RELEASE_DELAY_MS       250U
+#define BRAKE_ENGAGE_HOLD_TIME_MS    150U
+#define BRAKE_STOP_TIMEOUT_MS        500U
+#define BRAKE_ENGAGE_SPEED_RPM        30
+
+typedef enum
+{
+  MOTOR_BRAKE_ENGAGED = 0,
+  MOTOR_BRAKE_MAGNETIZING,
+  MOTOR_BRAKE_RELEASING,
+  MOTOR_BRAKE_RELEASED,
+  MOTOR_BRAKE_STOPPING,
+  MOTOR_BRAKE_ENGAGING
+} MOTOR_BRAKE_STATE_ENUM;
+
+static MOTOR_BRAKE_STATE_ENUM Motor0_eBrakeState = MOTOR_BRAKE_ENGAGED;
+static uint16_t Motor0_u16BrakeTimerMs = 0;
+static uint8_t Motor0_u8EthercatBrakeActive = 0;
+static uint8_t Motor0_u8EthercatBrakeRelease = 0;
 
 CONTROL_MOTOR_TYPE_ENUM Set_CtrlMode = NONE_MODE;
 extern uint8_t g_u8PpTargetReached;  // 定义在motor_Ecat2Ctrl.c
@@ -43,6 +63,106 @@ static uint8_t Motor0_u8PosModeTargetValid = 0;
 static uint8_t Motor0_u8PosModeEnabledLast = 0;
 
 float Set_MechPos = 0;//Q19格式一圈为2^19 = 524288
+
+void Motor_BrakeSetEthercatRequest(uint8_t active, uint8_t release)
+{
+  Motor0_u8EthercatBrakeActive = (active != 0U) ? 1U : 0U;
+  Motor0_u8EthercatBrakeRelease = (release != 0U) ? 1U : 0U;
+}
+
+uint8_t Motor_BrakeIsReleased(void)
+{
+  return (Motor0_eBrakeState == MOTOR_BRAKE_RELEASED) ? 1U : 0U;
+}
+
+uint8_t Motor_BrakeIsMotionAllowed(void)
+{
+  return Motor_BrakeIsReleased();
+}
+
+void Motor_BrakeManager1ms(void)
+{
+  uint8_t release_request;
+  int32_t speed_rpm = Motor0_stcRunPar.i32SpdRpmLpf;
+
+  if (Set_RunMode == ZERO_ALIGN_MODE)
+    release_request = 1U;
+  else if (Motor0_u8EthercatBrakeActive != 0U)
+    release_request = Motor0_u8EthercatBrakeRelease;
+  else
+    release_request = ((sBrakeCtrl != 0U) || (g_u8BkCtrl != 0U)) ? 1U : 0U;
+
+  if (Motor0_stcRunPar.u32ErrorType != ERROR_NONE)
+    release_request = 0U;
+
+  switch (Motor0_eBrakeState)
+  {
+    case MOTOR_BRAKE_ENGAGED:
+      DIGITAL_IO_SetOutputLow(&BK_IO);
+      if (release_request != 0U)
+      {
+        Motor0_u16BrakeTimerMs = BRAKE_MAGNETIZE_TIME_MS;
+        Motor0_eBrakeState = MOTOR_BRAKE_MAGNETIZING;
+      }
+      break;
+
+    case MOTOR_BRAKE_MAGNETIZING:
+      DIGITAL_IO_SetOutputLow(&BK_IO);
+      if (release_request == 0U)
+        Motor0_eBrakeState = MOTOR_BRAKE_ENGAGED;
+      else if ((Motor0_u16BrakeTimerMs == 0U) || (--Motor0_u16BrakeTimerMs == 0U))
+      {
+        DIGITAL_IO_SetOutputHigh(&BK_IO);
+        Motor0_u16BrakeTimerMs = BRAKE_RELEASE_DELAY_MS;
+        Motor0_eBrakeState = MOTOR_BRAKE_RELEASING;
+      }
+      break;
+
+    case MOTOR_BRAKE_RELEASING:
+      DIGITAL_IO_SetOutputHigh(&BK_IO);
+      if (release_request == 0U)
+      {
+        Motor0_u16BrakeTimerMs = BRAKE_STOP_TIMEOUT_MS;
+        Motor0_eBrakeState = MOTOR_BRAKE_STOPPING;
+      }
+      else if ((Motor0_u16BrakeTimerMs == 0U) || (--Motor0_u16BrakeTimerMs == 0U))
+        Motor0_eBrakeState = MOTOR_BRAKE_RELEASED;
+      break;
+
+    case MOTOR_BRAKE_RELEASED:
+      DIGITAL_IO_SetOutputHigh(&BK_IO);
+      if (release_request == 0U)
+      {
+        Motor0_u16BrakeTimerMs = BRAKE_STOP_TIMEOUT_MS;
+        Motor0_eBrakeState = MOTOR_BRAKE_STOPPING;
+      }
+      break;
+
+    case MOTOR_BRAKE_STOPPING:
+      DIGITAL_IO_SetOutputHigh(&BK_IO);
+      Motor_CommandStop();
+      if ((speed_rpm <= BRAKE_ENGAGE_SPEED_RPM && speed_rpm >= -BRAKE_ENGAGE_SPEED_RPM) ||
+          (Motor0_u16BrakeTimerMs == 0U) || (--Motor0_u16BrakeTimerMs == 0U))
+      {
+        DIGITAL_IO_SetOutputLow(&BK_IO);
+        Motor0_u16BrakeTimerMs = BRAKE_ENGAGE_HOLD_TIME_MS;
+        Motor0_eBrakeState = MOTOR_BRAKE_ENGAGING;
+      }
+      break;
+
+    case MOTOR_BRAKE_ENGAGING:
+      DIGITAL_IO_SetOutputLow(&BK_IO);
+      Motor_CommandStop();
+      if ((Motor0_u16BrakeTimerMs == 0U) || (--Motor0_u16BrakeTimerMs == 0U))
+        Motor0_eBrakeState = MOTOR_BRAKE_ENGAGED;
+      break;
+
+    default:
+      DIGITAL_IO_SetOutputLow(&BK_IO);
+      Motor0_eBrakeState = MOTOR_BRAKE_ENGAGED;
+      break;
+  }
+}
 
 static void Motor0_ResetPositionPidState(void)
 {
@@ -284,7 +404,7 @@ void EleAngle_Zero_Align(void)
 
   static uint8_t offset_num = 0;//记录偏差的次数，0~4
 
-  if(Set_RunMode != 1) return ;
+  if(Set_RunMode != 1 || Motor_BrakeIsMotionAllowed() == 0U) return ;
   
   if(alig_time_count++ >= 400)//每200ms记录一次数据，200*5ms=1000ms
   {

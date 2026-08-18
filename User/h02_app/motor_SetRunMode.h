@@ -68,6 +68,10 @@ extern void Motor0_SetCtrlMode(void);
 
 extern void Motor0_SetRunMode(void);
 extern void Motor_ResetPositionModeState(void);
+extern void Motor_BrakeManager1ms(void);
+extern void Motor_BrakeSetEthercatRequest(uint8_t active, uint8_t release);
+extern uint8_t Motor_BrakeIsReleased(void);
+extern uint8_t Motor_BrakeIsMotionAllowed(void);
 
 //ethercat_mode_of_operation(0x6060):pp/vl/pv/tq/./hm/./csp/csv/cst
 void Motor_SetPpTarget(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_t acc, uint32_t dec);
