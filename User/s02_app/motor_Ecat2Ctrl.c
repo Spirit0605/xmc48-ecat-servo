@@ -118,6 +118,17 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
         return;
     }
 
+    /*
+     * Electrical-angle calibration owns Set_CtrlMode until its stop sequence
+     * has completed.  In Operation Enabled, PV/PP/CSP/CSV/CST commands would
+     * otherwise overwrite VPos on every EtherCAT cycle and corrupt alignment.
+     */
+    if ((sElecCalib != 0) || (Set_RunMode == 1) || (Set_RunMode == 2))
+    {
+        CiA402_ResetCstSpeedGovernor();
+        return;
+    }
+
     
     if (axis->Objects.objModesOfOperationDisplay != axis->Objects.objModesOfOperation)
     {
@@ -222,15 +233,17 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
             break;
 
         case CYCLIC_SYNC_TORQUE_MODE:
+        {
            /* CiA402 per-mille → Iq Q8: ‰ × RatedTorque / 1000 / Iq2Torque */;
            int32_t RatedTorqueQ8 = Q8(ui_M0_f32RatedTorqueNm);
-           int32_t Iq_target = ((int64_t)axis->Objects.objTargetTorqueValue * RatedTorqueQ8)
-                             / (1000 * Iq2Torque_Factor);
-           int32_t Iq_max    = ((int64_t)axis->Objects.objMaxTorque * RatedTorqueQ8)
-                             / (1000 * Iq2Torque_Factor);
+           int32_t torque_factor_q16 = (int32_t)(Iq2Torque_Factor * 65536.0f + 0.5f);
+           int32_t Iq_target = (int32_t)(((int64_t)axis->Objects.objTargetTorqueValue * RatedTorqueQ8 * 65536LL) /
+                                         ((int64_t)1000 * torque_factor_q16));
+           int32_t Iq_max = (int32_t)(((int64_t)axis->Objects.objMaxTorque * RatedTorqueQ8 * 65536LL) /
+                                      ((int64_t)1000 * torque_factor_q16));
            //判断补偿极性（没搞好）
            Iq_offset = (Iq_target > 0)? axis->Objects.objTorqueOffset : -axis->Objects.objTorqueOffset;
-           Iq_offset /= Iq2Torque_Factor;
+           Iq_offset = (int32_t)((float)Iq_offset / Iq2Torque_Factor);
            Iq_offset = (abs(Iq_target) > abs(Iq_offset))? Iq_offset : 0; //当目标转矩小于补偿值时，不进行补偿，防止过度补偿反向
            //判断补偿死区（没搞好）
            Iq_target += Iq_offset;
@@ -268,7 +281,8 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
                Motor_SetCstTarget(Iq_target);
            }
             break;
-            
+        }
+
         default:
             Motor_CommandStop();
             break;

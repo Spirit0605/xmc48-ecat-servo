@@ -43,9 +43,9 @@ int32_t  ui_M0_i32SpdRpmMin = 0;     // (rpm Q8) motor min spd rpm
  * motor run max current
  */
  
-float   ui_M0_f32CloseLoopIpeakMaxA  = 55.0f; //20.0 (A) motor close loop run max current//电流环输入
-float   ui_M0_f32CloseLoopIsMaxA  = 55.0f; //20.0 (A) motor close loop run max current//转速环输出
-float   ui_M0_f32StartupIsMaxA    = 68.0f; //20.0 (A) motor startup run max current // 68→30 降低启动电流
+float   ui_M0_f32CloseLoopIpeakMaxA = 55.0f;
+float   ui_M0_f32CloseLoopIsMaxA    = 55.0f;
+float   ui_M0_f32StartupIsMaxA      = 68.0f;
 /*
  * motor accelerate and dec speed
  */
@@ -111,23 +111,22 @@ float ui_M0_f32dKp           = 0.9/8;//0.9/2;//0.3f;    // d PI Kp
 float ui_M0_f32qKi           = 0.05/4;//0.1/2;//0.05f;     // q PI Ki
 float ui_M0_f32qKp           = 0.9/8;//0.9/2;//0.3f;    // q PI Kp
 
-#if (MOTOR_TYPE == 1)
-	float ui_M0_f32spdKi         = 0.0004;   // 速度模式 spd PI ki
-	float ui_M0_f32spdKp         = 0.8;     // 速度模式 spd PI Kp
-	float ui_M0_f32spdKi_start   = 0.0001;
-	float ui_M0_f32spdKp_start   = 0.2;
-	/* 位置环模式下的速度环 PID (PP/CSP), 刚度可低于纯速度模式以避免过冲 */
-	float ui_M0_f32spdKp_pos     = 0.85;   // 位置模式速度环 Kp
-	float ui_M0_f32spdKi_pos     = 0.0004; // 位置模式速度环 Ki
-	float ui_M0_f32RatedTorqueNm = 75.0f;  // 额定75Nm, CiA402 CST per-mille基准
-#elif (MOTOR_TYPE == 2)
-	float ui_M0_f32spdKi         = 0.0002;  // 0.0002→0.0001: 减半I累积
-	float ui_M0_f32spdKp         = 0.4;   // 0.8→0.4: 削弱P项
-	float ui_M0_f32spdKi_start   = 0.00005;   // spd Ki when motor in startup process
-	float ui_M0_f32spdKp_start   = 0.05;   // spd Kp when motor in startup process (同步降低)
-	float ui_M0_f32spdKp_pos     = 0.2;   // 0.2→0.8: 提速位置模式速度环响应
-	float ui_M0_f32spdKi_pos     = 0.0004;
-	float ui_M0_f32RatedTorqueNm = 30.0f;  // 额定30Nm, CiA402 CST per-mille基准
+#if (MOTOR_TYPE == 1) /* 75 Nm */
+float ui_M0_f32spdKi         = 0.0002f;
+float ui_M0_f32spdKp         = 0.4f;
+float ui_M0_f32spdKi_start   = 0.00005f;
+float ui_M0_f32spdKp_start   = 0.05f;
+float ui_M0_f32spdKp_pos     = 0.2f;
+float ui_M0_f32spdKi_pos     = 0.0004f;
+float ui_M0_f32RatedTorqueNm = 75.0f;
+#elif (MOTOR_TYPE == 2) /* 30 Nm */
+float ui_M0_f32spdKi         = 0.0002f;
+float ui_M0_f32spdKp         = 0.4f;
+float ui_M0_f32spdKi_start   = 0.00005f;
+float ui_M0_f32spdKp_start   = 0.05f;
+float ui_M0_f32spdKp_pos     = 0.2f;
+float ui_M0_f32spdKi_pos     = 0.0004f;
+float ui_M0_f32RatedTorqueNm = 30.0f;
 #endif
 
 int32_t ui_M0_i32Q8SpdLow    = Q8(0.5f);    // speed threshold 1, 低速段起点 0.5Hz(30rpm)
@@ -143,8 +142,8 @@ int32_t ui_M0_i32PosPISwitchPoint  = 20000;//if current angle - set angle> the v
 
 int32_t ui_M0_i32PosPISwitchPoint2 = 1000;//if current angle - set angle< the value will use ui_M1_f32PosKi2,Kp=0
 
-float ui_M0_f32PosKi         = 0.005;  // 0.001→0.005: 5x加速积分, 对抗25Nm重力矩
-float ui_M0_f32PosKp         = 0.4;   // CSP阶跃需要温和P, 0.8会过流失控
+float ui_M0_f32PosKi         = 0.005f;
+float ui_M0_f32PosKp         = 0.4f;
 
 float ui_M0_f32PosKi2         = 0.000031;//0.00025f*8;  // position loop PI ki
 float ui_M0_f32PosKp2         = 0.05;//0.002;;//0.001 0.06f*4;    // position loop PI Kp
@@ -278,10 +277,14 @@ float   ui_M0_f32DtFiterCutFreqMax   = 10.0f; // input reference current maxmum 
 uint8_t ui_M0_u8PowerLimitEn          = 1;   // enable or disable power protection
 uint8_t ui_M0_u8PowerLimitMode        = POWER_LIMIT_BY_CURRENT_DOWN;   // 0: output power is limited by speed down
 									       // 1: output power limited by reference current down
-uint16_t ui_M0_u16PowerMaxW           = 400; // 200→400: 额定282W, 留余量
+#if (MOTOR_TYPE == 1) /* 75 Nm */
+uint16_t ui_M0_u16PowerMaxW           = 900;
+#else                 /* 30 Nm */
+uint16_t ui_M0_u16PowerMaxW           = 400;
+#endif
 uint16_t ui_M0_u16PowerLimitMinSpd    = 400; // (watt) the limited min speed >= ui_M0_i32SpdRpmMin
 
-uint16_t ui_M0_u16PowerOverMaxWt      = 50;  // (watt) if motor power > ui_M0_u16PowerMaxW + this setting then check ui_M0_u16PowerOverTimeS
+uint16_t ui_M0_u16PowerOverMaxWt      = 50;  // fault threshold: 75Nm=950W, 30Nm=450W
 uint16_t ui_M0_u16PowerOverTimeS      = 60;  // (s) when power over more than this setting time, motor stoped for safety protection 
 uint16_t ui_M0_u16PowerFultClearTimeS = 60;  // (s) when power over fault happen and motor stoped, hold 60s and clear fault code
 
@@ -309,18 +312,31 @@ uint16_t  ui_M0_u16VbusErrorClearTimeMs  = 2000;      // (ms) time delay to clea
 
 /* SW/HW over current error */
 uint8_t   ui_M0_u8SwOcProtectEn          = 1;         // enable or disable software over current protect
-float     ui_M0_f32CurrentMaxA           = 30.0;       // (A) software over current peak value  ←测试
+#if (MOTOR_TYPE == 1) /* 75 Nm: historical protection calibration */
+float     ui_M0_f32CurrentMaxA           = 45.0f;
+#else                 /* 30 Nm */
+float     ui_M0_f32CurrentMaxA           = 30.0f;
+#endif
 uint8_t   ui_M0_u8SwOcPwmCycle           = 3;         // 连续3次才报(600μs), 过滤ADC毛刺
 uint8_t   ui_M0_u8SWHwRetryTimes         = 5;         // (number of times) software and hardware over current retry times
 uint16_t  ui_M0_u16OcRestartTime5Ms      = 5*1000/5;  // (5ms) time delay to clear over current if oc happened
 uint16_t  ui_M0_u16OcClearRetryTime5Ms   = 30*1000/5; // (5ms) time delay to clear over current after retry counter reach max 
-float     ui_M0_f32CurrentAverMaxA	 = 25.0;		  // (A) software over average current value ←测试
+#if (MOTOR_TYPE == 1)
+float     ui_M0_f32CurrentAverMaxA	 = 55.0f;
+#else
+float     ui_M0_f32CurrentAverMaxA	 = 25.0f;
+#endif
 uint8_t   ui_M0_f32CurrentAverTimeAcc	 = 50;		  // (ms)software over average current time accuracy, 50ms record once
 /* lock rotor error */
 uint8_t   ui_M0_u8LockProtectEn           = 1;        // enable or disable lock rotor protect
-uint16_t  ui_M0_u16LockRotorRpm           = 100;      // (rpm) min speed to identify lock-rotor condition
-uint16_t  ui_M0_u16LockRotorTimeMs        = 500;      // (ms), lock rotor response time  快响: 2000→500
-float     ui_M0_f32LockRotorMinCurrentA   = 4.0f;     // (A) 堵转判定最小Iq电流: 转速低+电流大才算真堵转
+#if (MOTOR_TYPE == 1)
+uint16_t  ui_M0_u16LockRotorRpm           = 200;
+uint16_t  ui_M0_u16LockRotorTimeMs        = 1000;
+#else
+uint16_t  ui_M0_u16LockRotorRpm           = 100;
+uint16_t  ui_M0_u16LockRotorTimeMs        = 500;
+#endif
+float     ui_M0_f32LockRotorMinCurrentA   = 4.0f;
 uint16_t  ui_M0_u16StepOutTimeMs          = 400; 
 float     ui_M0_f32StepOutEmfRatio        = 0.8f;     // rotor step-out threshold: tan(theta_err)
 uint8_t   ui_M0_u8LockRetryTimes          = 5;        // (number of times) lock rotor retry times when lock happened
@@ -350,8 +366,12 @@ uint8_t  ui_M0_u8MotorTempExtHigh         = 110;  // (celsius degree) recover te
 
 /* I²t overload: 基于实测曲线, 1.0x额定可长时间(208s), 3.0x额定仅1s */
 uint8_t  ui_M0_u8OverloadProtectEn  = 1;  // I²t过载保护开启
-float    ui_M0_f32OverloadRatedIqA  = 10.25f;   // 实测30Nm时Iq≈10.25A(Kt=2.9255), 以此为基准
-float    ui_M0_f32OverloadTripS      = 208.0f; // 1.0×额定满载允许208s(实测48V)
-float    ui_M0_f32OverloadCoolDownS  = 300.0f; // 5分钟冷却回零
+#if (MOTOR_TYPE == 1)
+float    ui_M0_f32OverloadRatedIqA  = 15.0f; /* 75Nm / 5Nm/A; thermal test pending */
+#else
+float    ui_M0_f32OverloadRatedIqA  = 10.25f;
+#endif
+float    ui_M0_f32OverloadTripS      = 208.0f;
+float    ui_M0_f32OverloadCoolDownS  = 300.0f;
 int16_t  ui_M0_i16TempDerateStart         = 90;   // (℃) 降额起始温度, ≤此温度不降额
 uint8_t  ui_M0_u8TempDerateMinPct         = 50;   // (%)  最低电流百分比, 温度≥MaxTemp 时降至该比例

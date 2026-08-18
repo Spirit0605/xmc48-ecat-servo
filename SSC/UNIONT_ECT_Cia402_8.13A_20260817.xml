@@ -3570,7 +3570,7 @@
 					</Slot>
 				</Slots>
 				<Eeprom>
-					<ByteSize>4096</ByteSize>
+					<ByteSize>2048</ByteSize>
 					<ConfigData>003C0000FF0100000000</ConfigData>
 					<BootStrap>0010800080108000</BootStrap>
 				</Eeprom>
