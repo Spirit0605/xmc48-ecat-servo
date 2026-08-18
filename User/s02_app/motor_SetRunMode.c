@@ -62,6 +62,15 @@ void Motor_ResetPositionModeState(void)
   Motor0_stcPosSet.i32PosAngleTargetValue = 0;
   Motor0_ResetPositionPidState();
 }
+
+static void Motor_PreparePositionModeEntry(void)
+{
+  if(Set_CtrlMode != FOC_POS)
+  {
+    Motor0_ResetPositionPidState();
+    Motor0_ResetSpeedPidState();
+  }
+}
 /******************************************************************************/
 /* Global variable definitions (declared in header file with ('extern')       */
 /* definitions                                                                */
@@ -370,6 +379,7 @@ void EleAngle_Zero_Align(void)
 
 void Motor_SetPpTarget(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_t acc, uint32_t dec)
 {
+  Motor_PreparePositionModeEntry();
   Set_CtrlMode = FOC_POS;
   Motor0_stcRunPar.u8ChangeSpeedEn = 1;
   Set_MechPos =  (float)(TargetPosition)/524288.0f;
@@ -420,6 +430,9 @@ typedef struct
   uint32_t profile_dec;
   float plan_speed_rpm;
   float peak_speed_rpm;
+  uint8_t reversing;
+  int32_t reverse_direction;
+  float reverse_speed_rpm;
 } motor_pp1_plan_t;
 
 static motor_pp0_plan_t Motor0_stcPpPlan0 = {0};
@@ -618,7 +631,9 @@ static int32_t Motor_Pp1CalcVirtualTarget(int32_t actual_position)
   }
 
   pos_error_q15 = ((int64_t)speed_cmd_rpm * 32768LL) / (int64_t)kp;
-  virtual_target = (int64_t)actual_position + (pos_error_q15 * 8LL);  // *8对齐Motor0_PosReg中/Q2(1)=/4
+  /* Motor0_PosReg divides the Q19 position error by Q2(1)=4 before
+     Pid_Pos, so the inverse mapping factor is 4. */
+  virtual_target = (int64_t)actual_position + (pos_error_q15 * 4LL);
 
   if(Motor0_stcPpPlan1.direction > 0)
   {
@@ -657,6 +672,7 @@ void Motor_SetPpTarget0(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
     (Motor0_stcPpPlan0.profile_acc != acc) ||
     (Motor0_stcPpPlan0.profile_dec != dec);
 
+  Motor_PreparePositionModeEntry();
   Set_CtrlMode = FOC_POS;
   Motor0_stcRunPar.u8ChangeSpeedEn = 1;
   Set_MechPos = (float)TargetPosition / 524288.0f;
@@ -724,6 +740,7 @@ void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
     (Motor0_stcPpPlan1.profile_acc != acc) ||
     (Motor0_stcPpPlan1.profile_dec != dec);
 
+  Motor_PreparePositionModeEntry();
   Set_CtrlMode = FOC_POS;
   Motor0_u8PosModeTargetValid = 1;
   Set_Spd = 0;
@@ -772,17 +789,25 @@ void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
   if(new_plan)
   {
     uint8_t pos_changed = (Motor0_stcPpPlan1.target_position != TargetPosition);
+    int32_t new_direction = (TargetPosition >= actual_position) ? 1 : -1;
+    int32_t actual_speed_rpm = Motor0_stcRunPar.i32SpdRpmLpf;
     Motor0_stcPpPlan1.active = 1;
     Motor0_stcPpPlan1.target_reached = 0;
     g_u8PpTargetReached = 0;
     Motor0_stcPpPlan1.target_position = TargetPosition;
     Motor0_stcPpPlan1.start_position = actual_position;
     Motor0_stcPpPlan1.total_distance = Motor_PpAbsDiffI32(TargetPosition, actual_position);
-    Motor0_stcPpPlan1.direction = (TargetPosition >= actual_position) ? 1 : -1;
+    Motor0_stcPpPlan1.direction = new_direction;
     Motor0_stcPpPlan1.profile_velocity = ProfileVelocity;
     Motor0_stcPpPlan1.profile_acc = acc;
     Motor0_stcPpPlan1.profile_dec = dec;
     Motor0_stcPpPlan1.plan_speed_rpm = 0.0f;
+    Motor0_stcPpPlan1.reversing =
+      (((actual_speed_rpm > 5) && (new_direction < 0)) ||
+       ((actual_speed_rpm < -5) && (new_direction > 0))) ? 1U : 0U;
+    Motor0_stcPpPlan1.reverse_direction = (actual_speed_rpm >= 0) ? 1 : -1;
+    Motor0_stcPpPlan1.reverse_speed_rpm =
+      (actual_speed_rpm >= 0) ? (float)actual_speed_rpm : (float)(-actual_speed_rpm);
     Motor0_stcPpPlan1.peak_speed_rpm =
       Motor_PpCalcPeakSpeedRpm(Motor0_stcPpPlan1.total_distance, profile_velocity_limit, acc, dec);
     if (pos_changed)
@@ -798,6 +823,48 @@ void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
     Motor0_u8PosModeTargetValid = 1;
     Motor_PpApplySpeedLimit(ui_M0_i32SpdRpmMax >> 8);
     Motor_PpClearPositionIntegral();
+    return;
+  }
+
+  /* A new target on the opposite side must not flip the speed command while
+     the rotor is still moving in the old direction.  Ramp the old-direction
+     command to zero with 0x6084, wait for measured speed to settle, then let
+     the normal planner accelerate toward the new target with 0x6083. */
+  if(Motor0_stcPpPlan1.reversing)
+  {
+    float dec_step_rpm = (float)Motor0_stcPpPlan1.profile_dec / 1000.0f;
+    int32_t measured_speed_rpm = Motor0_stcRunPar.i32SpdRpmLpf;
+    int32_t kp = Motor0_stcPidQ15_PosReg.i32QN_Kp;
+    int32_t reverse_cmd_rpm;
+    int64_t reverse_error_q15;
+
+    if(Motor0_stcPpPlan1.reverse_speed_rpm > dec_step_rpm)
+      Motor0_stcPpPlan1.reverse_speed_rpm -= dec_step_rpm;
+    else
+      Motor0_stcPpPlan1.reverse_speed_rpm = 0.0f;
+
+    reverse_cmd_rpm = (int32_t)((float)Motor0_stcPpPlan1.reverse_direction *
+                                Motor0_stcPpPlan1.reverse_speed_rpm);
+    if(kp > 0)
+    {
+      reverse_error_q15 = ((int64_t)reverse_cmd_rpm * 32768LL) / (int64_t)kp;
+      virtual_target = (int32_t)((int64_t)actual_position + reverse_error_q15 * 4LL);
+    }
+    else
+    {
+      virtual_target = actual_position;
+    }
+
+    Set_MechPos = (float)virtual_target / 524288.0f;
+    Motor0_u8PosModeTargetValid = 1;
+
+    if(Motor0_stcPpPlan1.reverse_speed_rpm <= 0.0f &&
+       measured_speed_rpm <= 5 && measured_speed_rpm >= -5)
+    {
+      Motor0_stcPpPlan1.reversing = 0U;
+      Motor_PpResetPositionPid();
+      Motor0_ResetSpeedPidState();
+    }
     return;
   }
 
@@ -834,6 +901,7 @@ void Motor_SetPtTarget(int32_t TargetTorque)
 }
 void Motor_SetCspTarget(int32_t TargetPosition)
 {
+  Motor_PreparePositionModeEntry();
   Set_CtrlMode = FOC_POS;
   Set_MechPos =  (float)(TargetPosition)/524288.0f;
   Motor0_u8PosModeTargetValid = 1;//Q19转float，即0~1为0~2pi或0~360的物理位置

@@ -42,6 +42,8 @@ extern void Motor0_CtrlProcess(void);
 extern void Motor0_TimerEvent(void); 
 extern void Motor0_SpdReg(void);
 extern void Motor0_SpdReg1ms(void);
+extern void Motor0_SetCstSpeedIqLimit(uint8_t active, int32_t iq_limit_q8);
+extern void Motor0_ResetSpeedPidState(void);
 
 #endif
 
