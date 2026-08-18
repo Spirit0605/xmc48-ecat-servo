@@ -1,4 +1,8 @@
 #include "h03_user\rv_can_slave.h"
+#include "h03_user\rv_motor_bridge.h"
+#include "h02_app\Motor_ctrlInit.h"
+#include "h03_user\hardware_config.h"
+#include "define.h"
 
 
 #include <string.h>
@@ -12,9 +16,21 @@
 #define RV_SETTING_ID              0x04u
 #define RV_SETTING_ID_RESET        0x05u
 #define RV_SETTING_CONTROL_AUTHORITY 0x06u
+#define RV_SETTING_BRAKE_CONTROL   0x07u
 #define RV_QUERY_COMM_MODE         0x81u
 #define RV_QUERY_MOTOR_ID          0x82u
 #define RV_QUERY_CONTROL_AUTHORITY 0x83u
+#define RV_QUERY_BRAKE_STATUS      0x84u
+
+#define RV_BRAKE_ENGAGE            0x00u
+#define RV_BRAKE_RELEASE           0x01u
+
+#define RV_BRAKE_RESULT_OK                 0x00u
+#define RV_BRAKE_RESULT_INVALID_PARAMETER  0x01u
+#define RV_BRAKE_RESULT_ETHERCAT_OWNER     0x02u
+#define RV_BRAKE_RESULT_MOTOR_NOT_STOPPED  0x03u
+#define RV_BRAKE_RESULT_CIA402_ENABLED     0x04u
+#define RV_BRAKE_RESULT_SAFETY_REJECTED    0x05u
 
 #define RV_CONFIG_ACCELERATION     0x01u
 #define RV_CONFIG_OBSERVER         0x02u
@@ -180,6 +196,82 @@ static void RV_BuildSettingReply(RV_CAN_MSG_T *tx_message,
     RV_WriteU16BE(&tx_message->data.can_data_byte[0], motor_id);
     tx_message->data.can_data_byte[2] = RV_SETTING_SRC_MOTOR;
     tx_message->data.can_data_byte[3] = result;
+}
+
+/*
+ * 0x07 is intentionally not encoded with RV_BuildSettingReply(): its protocol
+ * defines a six-byte reply containing both the current brake command and the
+ * execution result.
+ */
+static void RV_BuildBrakeSettingReply(RV_CAN_MSG_T *tx_message,
+                                      uint16_t motor_id,
+                                      uint8_t brake_state,
+                                      uint8_t result)
+{
+    RV_ClearTx(tx_message);
+    tx_message->can_id = RV_CAN_ID_SETTING;
+    tx_message->can_data_length = 6u;
+    RV_WriteU16BE(&tx_message->data.can_data_byte[0], motor_id);
+    tx_message->data.can_data_byte[2] = RV_SETTING_SRC_MOTOR;
+    tx_message->data.can_data_byte[3] = RV_SETTING_BRAKE_CONTROL;
+    tx_message->data.can_data_byte[4] = brake_state;
+    tx_message->data.can_data_byte[5] = result;
+}
+
+/* 0x84 query response: Byte3 is the brake output command state. */
+static void RV_BuildBrakeQueryReply(RV_CAN_MSG_T *tx_message,
+                                    uint16_t motor_id,
+                                    uint8_t brake_state)
+{
+    RV_ClearTx(tx_message);
+    tx_message->can_id = RV_CAN_ID_SETTING;
+    tx_message->can_data_length = 4u;
+    RV_WriteU16BE(&tx_message->data.can_data_byte[0], motor_id);
+    tx_message->data.can_data_byte[2] = RV_SETTING_SRC_MOTOR;
+    tx_message->data.can_data_byte[3] = brake_state;
+}
+
+/*
+ * The protocol layer uses the existing raw brake request (sBrakeCtrl).  The
+ * future brake manager may replace this write with a queued request without
+ * changing CAN frame semantics.
+ */
+static uint8_t RV_GetBrakeRejectReason(uint8_t requested_state)
+{
+    if (requested_state > RV_BRAKE_RELEASE)
+    {
+        return RV_BRAKE_RESULT_INVALID_PARAMETER;
+    }
+
+    if (g_rv_motor.control_authority ==
+        (uint8_t)RV_CONTROL_AUTHORITY_ETHERCAT)
+    {
+        return RV_BRAKE_RESULT_ETHERCAT_OWNER;
+    }
+
+    /* Authority 0 is defined as no interface may control the motor. */
+    if (g_rv_motor.control_authority !=
+        (uint8_t)RV_CONTROL_AUTHORITY_CAN)
+    {
+        return RV_BRAKE_RESULT_SAFETY_REJECTED;
+    }
+
+    if (Motor0_stcRunPar.u8Status != MOTOR_STOP)
+    {
+        return RV_BRAKE_RESULT_MOTOR_NOT_STOPPED;
+    }
+
+    if (g_rv_motor_bridge_status.ethercat_operation_enabled != 0u)
+    {
+        return RV_BRAKE_RESULT_CIA402_ENABLED;
+    }
+
+    if (Motor0_stcRunPar.u32ErrorType != ERROR_NONE)
+    {
+        return RV_BRAKE_RESULT_SAFETY_REJECTED;
+    }
+
+    return RV_BRAKE_RESULT_OK;
 }
 
 static void RV_BuildResponseType1(RV_CAN_MSG_T *tx_message)
@@ -430,6 +522,8 @@ static RV_CAN_RESULT_E RV_ProcessSetting(const RV_CAN_MSG_T *rx_message,
     uint16_t new_id;
     uint8_t command;
     uint8_t success;
+    uint8_t brake_state;
+    uint8_t brake_result;
 
     if ((rx_message->can_data_length < 4u) ||
         (data[2] != RV_SETTING_SRC_CONTROLLER))
@@ -518,6 +612,24 @@ static RV_CAN_RESULT_E RV_ProcessSetting(const RV_CAN_MSG_T *rx_message,
                                  g_rv_motor.control_authority);
             return RV_CAN_REPLY_READY;
 
+        case RV_SETTING_BRAKE_CONTROL:
+            brake_state = (sBrakeCtrl != 0u) ? RV_BRAKE_RELEASE : RV_BRAKE_ENGAGE;
+            brake_result = RV_BRAKE_RESULT_INVALID_PARAMETER;
+
+            if (rx_message->can_data_length == 5u)
+            {
+                brake_result = RV_GetBrakeRejectReason(data[4]);
+                if (brake_result == RV_BRAKE_RESULT_OK)
+                {
+                    sBrakeCtrl = data[4];
+                    brake_state = data[4];
+                }
+            }
+
+            RV_BuildBrakeSettingReply(tx_message, old_id,
+                                      brake_state, brake_result);
+            return RV_CAN_REPLY_READY;
+
         case RV_QUERY_COMM_MODE:
             RV_BuildSettingReply(tx_message, old_id, g_rv_motor.communication_mode);
             return RV_CAN_REPLY_READY;
@@ -525,6 +637,11 @@ static RV_CAN_RESULT_E RV_ProcessSetting(const RV_CAN_MSG_T *rx_message,
         case RV_QUERY_CONTROL_AUTHORITY:
             RV_BuildSettingReply(tx_message, old_id,
                                  g_rv_motor.control_authority);
+            return RV_CAN_REPLY_READY;
+
+        case RV_QUERY_BRAKE_STATUS:
+            brake_state = (sBrakeCtrl != 0u) ? RV_BRAKE_RELEASE : RV_BRAKE_ENGAGE;
+            RV_BuildBrakeQueryReply(tx_message, old_id, brake_state);
             return RV_CAN_REPLY_READY;
 
         default:
