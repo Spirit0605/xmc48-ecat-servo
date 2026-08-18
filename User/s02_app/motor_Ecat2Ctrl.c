@@ -6,6 +6,102 @@
 uint8_t g_u8PpTargetReached = 0;  // PP到位, motor_SetRunMode置位
 extern uint8_t g_u8FaultRecoveryCnt;  // 全局故障恢复计数, 定义在protect.c
 
+/* CiA402 internal-limit state shared by the command and feedback paths. */
+static uint8_t s_u8PositionLimitActive = 0;
+static uint8_t s_u8CstSpeedLimitActive = 0;
+static int32_t s_i32EffectivePositionTarget = 0;
+static uint64_t s_u64FollowingErrorElapsedNs = 0;
+static uint8_t s_u8FollowingErrorActive = 0;
+
+#define CST_SPEED_REG_TARGET_RPM       3000U
+#define CST_SPEED_REG_ENTER_RPM        2980U
+
+static uint8_t s_u8CstSpeedRegActive = 0;
+static int8_t s_i8CstSpeedRegDirection = 0;
+
+static void CiA402_ResetCstSpeedGovernor(void)
+{
+    uint8_t was_active = s_u8CstSpeedRegActive;
+
+    s_u8CstSpeedRegActive = 0;
+    s_i8CstSpeedRegDirection = 0;
+    s_u8CstSpeedLimitActive = 0;
+    Motor0_SetCstSpeedIqLimit(0U, 0);
+    if (was_active)
+        Motor0_ResetSpeedPidState();
+}
+
+static int32_t CiA402_ClampPositionTarget(TCiA402Axis *axis, int32_t target)
+{
+    int32_t min_limit = axis->Objects.objSoftwarePositionLimit.i32MinLimit;
+    int32_t max_limit = axis->Objects.objSoftwarePositionLimit.i32MaxLimit;
+
+    s_u8PositionLimitActive = 0;
+    if (min_limit <= max_limit)
+    {
+        if (target < min_limit)
+        {
+            target = min_limit;
+            s_u8PositionLimitActive = 1;
+        }
+        else if (target > max_limit)
+        {
+            target = max_limit;
+            s_u8PositionLimitActive = 1;
+        }
+    }
+
+    s_i32EffectivePositionTarget = target;
+    return target;
+}
+
+static uint8_t CiA402_CstSpeedHoldRequired(TCiA402Axis *axis, int32_t iq_target)
+{
+    int32_t speed_rpm = Motor_GetVelocity();
+    uint32_t speed_abs = (speed_rpm < 0) ? (uint32_t)(-(int64_t)speed_rpm) : (uint32_t)speed_rpm;
+    uint32_t max_speed = axis->Objects.objMaxMotorSpeed;
+    uint32_t target_speed;
+    uint32_t enter_speed;
+    int8_t command_direction = (iq_target > 0) ? 1 : ((iq_target < 0) ? -1 : 0);
+    uint8_t accelerates_same_direction;
+
+    s_u8CstSpeedLimitActive = 0;
+    if (max_speed == 0U || command_direction == 0)
+    {
+        CiA402_ResetCstSpeedGovernor();
+        return 0U;
+    }
+
+    accelerates_same_direction = (uint8_t)(((speed_rpm > 0) && (iq_target > 0)) ||
+                                           ((speed_rpm < 0) && (iq_target < 0)));
+    if (!accelerates_same_direction)
+    {
+        /* Reverse/braking torque is never limited and resets the governor. */
+        CiA402_ResetCstSpeedGovernor();
+        return 0U;
+    }
+
+    target_speed = (max_speed < CST_SPEED_REG_TARGET_RPM) ? max_speed : CST_SPEED_REG_TARGET_RPM;
+    enter_speed = (target_speed > (CST_SPEED_REG_TARGET_RPM - CST_SPEED_REG_ENTER_RPM)) ?
+                  target_speed - (CST_SPEED_REG_TARGET_RPM - CST_SPEED_REG_ENTER_RPM) : 0U;
+    if (s_i8CstSpeedRegDirection != command_direction)
+    {
+        s_u8CstSpeedRegActive = 0;
+        s_i8CstSpeedRegDirection = command_direction;
+    }
+
+    if (!s_u8CstSpeedRegActive && speed_abs >= enter_speed)
+    {
+        /* Bumpless transfer into the project's already tuned speed PI. */
+        s_u8CstSpeedRegActive = 1;
+        Motor0_stcPidQ15_SpdReg.i32_OutPre = iq_target;
+        Motor0_stcPidQ15_SpdReg.i32_Out = iq_target;
+    }
+
+    s_u8CstSpeedLimitActive = s_u8CstSpeedRegActive;
+    return s_u8CstSpeedRegActive;
+}
+
 /////////////////////////////////////////////////////////////////////////////////////////
 /**YQY.030035——260403
  \brief    CiA402_RealMotionControl
@@ -18,6 +114,7 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
             (axis->i16State == STATE_OPERATION_ENABLED) ? 1u : 0u) == 0u)
     {
         /* CAN currently owns Set_CtrlMode/Set_Spd/Set_Iq/Set_MechPos. */
+        CiA402_ResetCstSpeedGovernor();
         return;
     }
 
@@ -42,6 +139,9 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
         }
     }
 
+    if (axis->Objects.objModesOfOperationDisplay != CYCLIC_SYNC_TORQUE_MODE)
+        CiA402_ResetCstSpeedGovernor();
+
     //需改成切换模式时先停机复位初始化后再传回当前模式，目前直接传回设置的模式
 
     int32_t Iq_offset;
@@ -65,7 +165,7 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
         {
             static int32_t s32NudgeOrigTarget = 0;
             static uint8_t s8NudgeActive = 0;
-            int32_t target = axis->Objects.objTargetPosition;
+            int32_t target = CiA402_ClampPositionTarget(axis, axis->Objects.objTargetPosition);
             int32_t pos_err = target - Motor_GetPosition();
             if (pos_err < 0) pos_err = -pos_err;
 
@@ -114,7 +214,7 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
         //     break;        
             
         case CYCLIC_SYNC_POSITION_MODE:
-            Motor_SetCspTarget(axis->Objects.objTargetPosition);
+            Motor_SetCspTarget(CiA402_ClampPositionTarget(axis, axis->Objects.objTargetPosition));
             break;
 
         case CYCLIC_SYNC_VELOCITY_MODE:
@@ -153,8 +253,20 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
            Iq_target = (Iq_target > Motor0_stcPidQ12_IqReg.i32_E0Max)? Motor0_stcPidQ12_IqReg.i32_E0Max: Iq_target;
            Iq_target = (Iq_target < Motor0_stcPidQ12_IqReg.i32_E0Min)? Motor0_stcPidQ12_IqReg.i32_E0Min: Iq_target;
 
-           /* 纯转矩模式: 直接输出给定转矩(不限速) */
-           Motor_SetCstTarget(Iq_target);
+           /* Above the CST supervision threshold, reuse the tuned PV speed
+              loop instead of switching a second custom PI around the motor. */
+           if (CiA402_CstSpeedHoldRequired(axis, Iq_target))
+           {
+               int32_t hold_speed = (axis->Objects.objMaxMotorSpeed < CST_SPEED_REG_TARGET_RPM) ?
+                                    (int32_t)axis->Objects.objMaxMotorSpeed :
+                                    (int32_t)CST_SPEED_REG_TARGET_RPM;
+               Motor0_SetCstSpeedIqLimit(1U, Iq_target);
+               Motor_SetCsvTarget((Iq_target >= 0) ? hold_speed : -hold_speed);
+           }
+           else
+           {
+               Motor_SetCstTarget(Iq_target);
+           }
             break;
             
         default:
@@ -164,6 +276,7 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
     }
     else
     {
+        CiA402_ResetCstSpeedGovernor();
         Motor_CommandStop();
     }
 
@@ -191,10 +304,60 @@ uint8_t Motor_IsTargetReached(void)
 
 void CiA402_RealMotionFeedBack(TCiA402Axis *axis)
 {
-      axis->Objects.objPositionActualValue = Motor_GetPosition();
+    axis->Objects.objPositionActualValue = Motor_GetPosition();
+    axis->Objects.objPositionActualInternalValue = axis->Objects.objPositionActualValue;
     axis->Objects.objVelocityActualValue = Motor_GetVelocity();
     axis->Objects.objTorqueActualValue   = (INT16)(((int64_t)Motor_GetTorque() * 1000 / 256) / Q0(ui_M0_f32RatedTorqueNm)); // Nm→‰, /256修正Q8
     axis->Objects.objCurrentActualValue  = Motor_GetCurrent();
+
+    /* 0x6062 is the demand actually presented to the position controller.
+       PP uses its virtual trajectory target here; CSP uses the clamped target. */
+    if (Motor0_stcPosSet.i32PosCtrlEn == 1)
+        axis->Objects.objPositionDemandValue = Motor0_stcPosSet.i32PosAngleTargetValue;
+    else
+        axis->Objects.objPositionDemandValue = axis->Objects.objPositionActualValue;
+
+    /* CiA402 0x6065/0x6066 following-error supervision. Both zero values keep
+       supervision disabled for backward compatibility. Sync0 cycle is in ns. */
+    if (axis->i16State == STATE_OPERATION_ENABLED &&
+        (axis->Objects.objModesOfOperationDisplay == PROFILE_POSITION_MODE ||
+         axis->Objects.objModesOfOperationDisplay == CYCLIC_SYNC_POSITION_MODE) &&
+        axis->Objects.objFollowingErrorWindow != 0U &&
+        axis->Objects.objFollowingErrorTimeOut != 0U &&
+        axis->u32CycleTime != 0U &&
+        (Motor0_stcRunPar.u32ErrorType & ERROR_FOLLOWING) == 0U)
+    {
+        int64_t following_error = (int64_t)axis->Objects.objPositionDemandValue -
+                                  (int64_t)axis->Objects.objPositionActualValue;
+        uint64_t timeout_ns = (uint64_t)axis->Objects.objFollowingErrorTimeOut * 1000000ULL;
+        if (following_error < 0)
+            following_error = -following_error;
+
+        if ((uint64_t)following_error > (uint64_t)axis->Objects.objFollowingErrorWindow)
+        {
+            s_u8FollowingErrorActive = 1;
+            if (s_u64FollowingErrorElapsedNs < timeout_ns)
+                s_u64FollowingErrorElapsedNs += (uint64_t)axis->u32CycleTime;
+
+            if (s_u64FollowingErrorElapsedNs >= timeout_ns)
+            {
+                s_u64FollowingErrorElapsedNs = timeout_ns;
+                Motor0_stcRunPar.u32ErrorType |= ERROR_FOLLOWING;
+                Motor0_stcRunPar.u32ErrorTypeBack = ERROR_FOLLOWING;
+            }
+        }
+        else
+        {
+            s_u8FollowingErrorActive = 0;
+            s_u64FollowingErrorElapsedNs = 0;
+        }
+    }
+    else
+    {
+        s_u8FollowingErrorActive = 0;
+        if ((Motor0_stcRunPar.u32ErrorType & ERROR_FOLLOWING) == 0U)
+            s_u64FollowingErrorElapsedNs = 0;
+    }
   
     /* 同步更新厂商自定义诊断对象 */
     ManufacturerObj_Update();
@@ -220,20 +383,40 @@ void CiA402_RealMotionFeedBack(TCiA402Axis *axis)
         axis->Objects.objErrorCode = 0;
     }
 
-    /* 温度降额激活(电流<100%)或过温警告 → StatusWord bit11 置位 */
+    /* Any active internal limitation shall set StatusWord bit11. */
     if (Motor0_stcProtectIpmTemp.cTempWarn ||
-        Motor0_stcProtectIpmTemp.i16DerateFactorQ8 < Q8(1.0f))
-        axis->Objects.objStatusWord |= 0x0800;
+        Motor0_stcProtectIpmTemp.i16DerateFactorQ8 < Q8(1.0f) ||
+        ((axis->Objects.objModesOfOperationDisplay == PROFILE_POSITION_MODE ||
+          axis->Objects.objModesOfOperationDisplay == CYCLIC_SYNC_POSITION_MODE) &&
+         s_u8PositionLimitActive) ||
+        (axis->Objects.objModesOfOperationDisplay == CYCLIC_SYNC_TORQUE_MODE &&
+         s_u8CstSpeedLimitActive))
+        axis->Objects.objStatusWord |= STATUSWORD_INTERNAL_LIMIT;
     else
-        axis->Objects.objStatusWord &= ~0x0800;
+        axis->Objects.objStatusWord &= ~STATUSWORD_INTERNAL_LIMIT;
 
+    /* PP/CSP StatusWord bit13: following error currently outside 0x6065. */
+    if ((axis->Objects.objModesOfOperationDisplay == PROFILE_POSITION_MODE ||
+         axis->Objects.objModesOfOperationDisplay == CYCLIC_SYNC_POSITION_MODE) &&
+        s_u8FollowingErrorActive)
+        axis->Objects.objStatusWord |= STATUSWORD_OP_MODE_SPECIFIC_13;
+    else
+        axis->Objects.objStatusWord &= ~STATUSWORD_OP_MODE_SPECIFIC_13;
+
+    if (axis->Objects.objModesOfOperationDisplay == PROFILE_POSITION_MODE ||
+        axis->Objects.objModesOfOperationDisplay == CYCLIC_SYNC_POSITION_MODE)
     {
-        int32_t pos_err = axis->Objects.objTargetPosition - axis->Objects.objPositionActualValue;
+        int64_t pos_err = (int64_t)s_i32EffectivePositionTarget -
+                          (int64_t)axis->Objects.objPositionActualValue;
         if (pos_err < 0) pos_err = -pos_err;
         if (pos_err <= 100)  // 100 Q19 ≈ 0.07°
             axis->Objects.objStatusWord |= STATUSWORD_TARGET_REACHED;
         else
             axis->Objects.objStatusWord &= ~STATUSWORD_TARGET_REACHED;
+    }
+    else
+    {
+        axis->Objects.objStatusWord |= STATUSWORD_TARGET_REACHED;
     }
     
 }
@@ -359,6 +542,10 @@ UINT16 Motor_MapFaultToCia402(){
 
       case ERROR_ANGLE_SENSOR:
           cia402ErrorCode = ERROR_SENSOR_ERROR;
+          break;
+
+      case ERROR_FOLLOWING:
+          cia402ErrorCode = ERROR_FOLLOWING_ERROR;
           break;
 
       default:

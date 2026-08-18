@@ -1144,8 +1144,10 @@ void RV_Motor_Init(uint16_t motor_id)
 {
     g_rv_motor.motor_id = motor_id;
     g_rv_motor.communication_mode = RV_COMM_RESPONSE_MODE;
+    /* QXZ.030079: 上电默认仅EtherCAT控制权(2), 否则EtherCAT运动命令被
+     * RV_MotorBridge_EthercatControlAllowed 拦截(控制权≠2直接return), 主站控制不了电机 */
     g_rv_motor.control_authority =
-        (uint8_t)RV_CONTROL_AUTHORITY_CAN;
+        (uint8_t)RV_CONTROL_AUTHORITY_ETHERCAT;
 
     RV_Motor_ClearCommand();
 
