@@ -33,7 +33,7 @@ PP、PV、CSP、CSV、CST 已能运行，但当前还不能称为完整、量产
 | EtherCAT | Beckhoff SSC V5.13 |
 | 协议 | CiA 402、CoE、FoE |
 | 同步 | 仅 DC；FreeRun 未支持 |
-| 当前电机 | `MOTOR_TYPE=2`，额定输出 30 Nm |
+| 当前电机 | `MOTOR_TYPE=1`，额定输出 75 Nm |
 | 减速比 | 49:1 |
 | 编码器 | MU128 多圈 + MU200 19-bit 单圈 |
 | PWM 死区 | 0.07 μs，约 69.4 ns，面向 GaN |
@@ -41,7 +41,7 @@ PP、PV、CSP、CSV、CST 已能运行，但当前还不能称为完整、量产
 
 关键配置位置：
 
-- `User/define.h`：`MOTOR_TYPE=2`
+- `User/define.h`：`MOTOR_TYPE=1`
 - `User/s03_user/customer_interface.c`：FOC、速度环、保护参数
 - `Dave/Generated/E_EEPROM_XMC4/e_eeprom_xmc4_conf.h`：EEPROM 大小
 
@@ -280,7 +280,7 @@ ControlWord 6 -> 7 -> 15
 当前流程：
 
 1. 首次上电偏移无效时执行电角度强拖校准。
-2. 5 个位置，每位置 3 次，共 15 点；`Set_Ud=800`。
+2. 5 个位置，每位置 3 次，共 15 点；`Set_Ud=622`。
 3. 写 0x800 后调用 `E_EEPROM_XMC4_UpdateFlashContents()`。
 4. `sVerifyOffset` 用于写后读回。
 5. 上电读到 `0 < offset <= Q22(1)` 时跳过校准。
@@ -294,9 +294,24 @@ E_EEPROM_XMC4_DATA_BLOCK_SIZE = 4096U
 E_EEPROM_XMC4_ACTUAL_FLASH_BLOCK_SIZE = 8192U
 ```
 
+EEPROM 容量必须分层理解，不能把三个数机械地全部改成 4096：
+
+- `E_EEPROM_XMC4_DATA_BLOCK_SIZE=4096` 是 MCU Flash 中完整的 EEPROM 仿真数据区。
+- `ESC_EEPROM_SIZE=0x800` 是 SSC 管理的 EtherCAT SII 区，仅 2048 B。
+- ESI XML 的 `<Eeprom><ByteSize>` 必须为 `2048`，与 SSC 一致；不能填 4096，否则 TwinCAT 会尝试访问为校准数据保留的后半区。
+- TwinCAT 的 `ERROR WRITING EEPROM AT AUTO INC ADDRESS 0x0` 中，`Auto Inc Address 0x0` 是从站自动递增地址，不是 EEPROM 内部偏移 0。若最终可写入但仍报错，优先核对 ESI/SSC 容量、EEPROM 控制状态及写入超时。
+
+在 `ControlWord 6→7→15`、`ModeOfOperation=3` 的 Operation Enabled 状态下重新校准时，PV 指令曾在每个 EtherCAT 周期调用 `Motor_SetPvTarget()`，覆盖校准所需的 `VPos`，造成强拖校准异常。当前约束为：
+
+- `sElecCalib!=0` 或 `Set_RunMode` 为校准/退出停机状态时，`CiA402_RealMotionControl()` 不再下发 PP/PV/CSP/CSV/CST 运动指令。
+- 校准完成后必须等停机流程真正结束、`Set_RunMode==0`，才能清除 `sElecCalib` 并恢复 CiA 402 运动接管。
+- 推荐实机操作仍是先把目标速度置 0，再触发电角度校准。
+
 ---
 
-## 12. 当前 MOTOR_TYPE=2 控制参数
+## 12. 当前 MOTOR_TYPE=1 控制参数
+
+75 Nm与30 Nm型号使用少量`#if (MOTOR_TYPE)`分支区分额定转矩、功率限制点、软件过流、堵转、I²t额定电流、`Iq2Torque_Factor`及CAN MIT转矩/电流范围；其余共用参数保持原变量名。75 Nm当前功率限制点900 W、功率故障判定点950 W、软件峰值过流45 A、I²t额定 Iq 15 A；I²t时间常数仍需热试验复核。75 Nm 的速度环、启动速度环和位置模式速度环 Kp/Ki 已全部对齐 30 Nm。
 
 | 参数 | 当前值 |
 |---|---:|

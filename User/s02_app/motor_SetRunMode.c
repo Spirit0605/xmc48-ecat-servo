@@ -237,9 +237,9 @@ void Motor0_SetRunMode()
       }
       sElecCalib = 2;  // 2=校准中
   }
-  else if (sElecCalib == 2 && Set_RunMode != 1)
+  else if (sElecCalib == 2 && Set_RunMode == 0)
   {
-      sElecCalib = 0;  // 校准结束(回停机) → 空闲
+      sElecCalib = 0;  // 校准结束且停机完成 → 空闲
   }
 
   switch(Set_RunMode)
@@ -250,7 +250,7 @@ void Motor0_SetRunMode()
       break;
     case  1://对齐电角度，触发式
       Set_CtrlMode = VPos;
-      Set_Ud = 800;//622→800: 增强强拖定位, 减校准值波动
+      Set_Ud = 622;
 
       break;
     case 2://停机 ，触发式 

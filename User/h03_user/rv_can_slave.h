@@ -2,6 +2,7 @@
 #define RV_CAN_SLAVE_H
 
 #include <stdint.h>
+#include "define.h"
 
 #define RV_CAN_ID_SETTING            0x7FFu
 #define RV_CAN_ID_AUTO_CURRENT_1_4   0x1FFu
@@ -20,10 +21,17 @@
 #define RV_MIT_POS_MAX               12.5f
 #define RV_MIT_SPD_MIN              -18.0f
 #define RV_MIT_SPD_MAX               18.0f
+#if (MOTOR_TYPE == 1) /* 75 Nm */
+#define RV_MIT_TOR_MIN              -75.0f
+#define RV_MIT_TOR_MAX               75.0f
+#define RV_FBD_CURRENT_MIN           -55.0f
+#define RV_FBD_CURRENT_MAX            55.0f
+#elif (MOTOR_TYPE == 2) /* 30 Nm */
 #define RV_MIT_TOR_MIN              -30.0f
 #define RV_MIT_TOR_MAX               30.0f
 #define RV_FBD_CURRENT_MIN           -30.0f
 #define RV_FBD_CURRENT_MAX            30.0f
+#endif
 
 typedef enum
 {
