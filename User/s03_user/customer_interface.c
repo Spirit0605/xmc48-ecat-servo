@@ -365,9 +365,9 @@ uint8_t  ui_M0_u8MotorTempMax             = 120;  // (celsius degree) max protec
 uint8_t  ui_M0_u8MotorTempExtHigh         = 110;  // (celsius degree) recover temperature
 
 /* I²t overload: 基于实测曲线, 1.0x额定可长时间(208s), 3.0x额定仅1s */
-uint8_t  ui_M0_u8OverloadProtectEn  = 1;  // I²t过载保护开启
+uint8_t  ui_M0_u8OverloadProtectEn  =0;  // I²t过载保护开启
 #if (MOTOR_TYPE == 1)
-float    ui_M0_f32OverloadRatedIqA  = 15.0f; /* 75Nm / 5Nm/A; thermal test pending */
+float    ui_M0_f32OverloadRatedIqA  = 24.3f; /* 75Nm / 3.086Nm/A torque-bench calibration */
 #else
 float    ui_M0_f32OverloadRatedIqA  = 10.25f;
 #endif

@@ -30,7 +30,7 @@
 #define Motor_GetVelocity() (Motor0_stcRunPar.i32SpdRpmLpf ) //rpm直发
 //Iq*转矩常数，实际转矩=交轴电流有效值*转矩常数*减速比，当前转矩常数约为0.14Nm/A
 #if (MOTOR_TYPE == 1)
-#define Iq2Torque_Factor  5.0f    /* 75Nm historical calibration; verify on torque bench */
+#define Iq2Torque_Factor  3.086f  /* 75Nm torque-bench calibration: 75Nm / 24.3A */
 #elif (MOTOR_TYPE == 2)
 #define Iq2Torque_Factor  2.9255f /* 30Nm torque-bench calibration */
 #endif

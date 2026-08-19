@@ -275,7 +275,8 @@ ControlWord 6 -> 7 -> 15
 |---:|---|
 | 0x000～0x7FF | EtherCAT SII |
 | 0x800～0x803 | 电角度偏移 |
-| 0x804～0xFFF | 预留 |
+| 0x804～0x80F | 机械零点记录（魔数、Q19偏移、偏移反码） |
+| 0x810～0xFFF | 预留 |
 
 当前流程：
 
@@ -286,6 +287,25 @@ ControlWord 6 -> 7 -> 15
 5. 上电读到 `0 < offset <= Q22(1)` 时跳过校准。
 
 这是电角度偏移，不是机械零点。0x6064 尚不能保证对应关节机械零位，0x6091/0x6092 也未实现。
+
+机械零点 EEPROM 框架已建立，并已接入 EtherCAT 位置坐标；CAN 暂未接入：
+
+- `Motor0_MechZeroInit()`：上电读取并验证记录。
+- `Motor0_MechZeroSaveCurrent()`：仅允许电机已停、速度在 ±1 rpm、无故障时，将当前 `i32MechAngleValue` 保存为零点；刷新 Flash 后读回验证。
+- IAR Debug写入方式：在 Watch 中将 `Motor0_u8MechZeroSaveCmd` 写为 `1`，1 ms任务会自动清零该命令并调用保存函数；查看 `Motor0_u8MechZeroWriteOk==1` 和 `Motor0_u8MechZeroValid==1` 确认成功。
+- `Motor0_MechZeroClear()`：清除持久化记录。
+- `Motor0_MechZeroRawToUser()` / `Motor0_MechZeroUserToRaw()`：封装原始位置和用户零点坐标之间的双向换算，并带 int32 饱和保护。
+- IAR 中观察 `Motor0_i32MechZeroOffsetQ19`、`Motor0_u8MechZeroValid` 和 `Motor0_u8MechZeroWriteOk`。
+
+记录只保留魔数 `MZ01`、偏移和偏移反码校验；空白或掉电半写不会被当成有效机械零点。保存/清除接口统一返回 `1=成功、0=失败`。
+
+EtherCAT 机械零点坐标的接入规则：
+
+- 编码器、FOC 和位置控制器内部继续使用原始位置，不改变原控制闭环。
+- 0x6064（位置实际值）、0x6063（内部位置实际值）和 0x6062（位置需求值）均换算为用户机械零点坐标。
+- PP/CSP 的 0x607A 目标和 0x607D 软件位置限位使用用户坐标；目标进入位置控制器前再换回原始坐标。
+- 跟随误差、Target reached 和 PP nudge 均在用户坐标中计算，避免混用两套坐标。
+- 转换集中在 `motor_Ecat2Ctrl.c` 的 EtherCAT 边界，CAN 当前保持原行为。
 
 DAVE 重新生成后必须确认：
 
@@ -333,7 +353,7 @@ EEPROM 容量必须分层理解，不能把三个数机械地全部改成 4096�
 
 ## 12. 当前 MOTOR_TYPE=1 控制参数
 
-75 Nm与30 Nm型号使用少量`#if (MOTOR_TYPE)`分支区分额定转矩、功率限制点、软件过流、堵转、I²t额定电流、`Iq2Torque_Factor`及CAN MIT转矩/电流范围；其余共用参数保持原变量名。75 Nm当前功率限制点900 W、功率故障判定点950 W、软件峰值过流45 A、I²t额定 Iq 15 A；I²t时间常数仍需热试验复核。75 Nm 的速度环、启动速度环和位置模式速度环 Kp/Ki 已全部对齐 30 Nm。
+75 Nm与30 Nm型号使用少量`#if (MOTOR_TYPE)`分支区分额定转矩、采样电阻、功率限制点、软件过流、堵转、I²t额定电流、`Iq2Torque_Factor`及CAN MIT转矩/电流范围；其余共用参数保持原变量名。75 Nm双采样电阻为0.001 Ω，30 Nm为0.002 Ω，放大倍数均为20；旧代码错误地让75 Nm沿用0.002 Ω，导致软件电流及由α/β电压电流计算的`MotorPower`约小一半。75 Nm当前功率限制点900 W、功率故障判定点950 W、软件峰值过流45 A、I²t额定 Iq 24.3 A；I²t时间常数仍需热试验复核。75 Nm 的速度环、启动速度环和位置模式速度环 Kp/Ki 已全部对齐 30 Nm。75 Nm 的 `Iq2Torque_Factor` 已按测功机满载数据 `75 Nm / 24.3 A` 标定为 `3.086`；30 Nm 仍保持 `2.9255`。
 
 | 参数 | 当前值 |
 |---|---:|

@@ -198,6 +198,10 @@ extern stc_powerSpdLimit_t   Motor0_stcPowerSpdLimit;
 //angle sensor
 extern stc_AngleSensor_t     Motor0_stcAngleSensor;
 extern stc_AngleSensor_Linear_t Motor0_stcAngleFactor;
+extern int32_t Motor0_i32MechZeroOffsetQ19;
+extern uint8_t Motor0_u8MechZeroValid;
+extern uint8_t Motor0_u8MechZeroWriteOk;
+extern volatile uint8_t Motor0_u8MechZeroSaveCmd;
 
 /*****************************************************************************/
 /* Global function prototypes ('extern', definition in C source)             */
@@ -206,6 +210,12 @@ extern void Motor0_Stop(void); //call in while loop
 extern void Motor0_Start(void); //call in while loop
 extern void Motor0_InitPar(void);  //call in motor_startup
 extern void Motor0_StopTimerDec(void); //call in 1ms timver
+extern void Motor0_MechZeroInit(void);
+extern void Motor0_MechZeroDebugTask(void);
+extern uint8_t Motor0_MechZeroSaveCurrent(void);
+extern uint8_t Motor0_MechZeroClear(void);
+extern int32_t Motor0_MechZeroRawToUser(int32_t raw_position_q19);
+extern int32_t Motor0_MechZeroUserToRaw(int32_t user_position_q19);
 
 #endif
 

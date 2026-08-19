@@ -26,6 +26,17 @@
 #include "h02_app\angle_sensor.h"
 #include "h02_app\position_set.h"
 #include "h02_app\motor_SetRunMode.h"
+#include "E_EEPROM_XMC4/e_eeprom_xmc4.h"
+
+#define MOTOR_MECH_ZERO_EEPROM_OFFSET  0x804U
+#define MOTOR_MECH_ZERO_MAGIC          0x4D5A3031UL
+
+typedef struct
+{
+	uint32_t u32Magic;
+	int32_t i32OffsetQ19;
+	uint32_t u32OffsetInverse;
+} stc_MotorMechZeroRecord_t;
 
 extern uint8_t g_u8LoseConfirmCnt; // 定义在protect.c, 发波时清零
 
@@ -91,6 +102,10 @@ stc_powerSpdLimit_t   Motor0_stcPowerSpdLimit;
 //angle sensor
 stc_AngleSensor_t     Motor0_stcAngleSensor;
 stc_AngleSensor_Linear_t Motor0_stcAngleFactor;
+int32_t Motor0_i32MechZeroOffsetQ19 = 0;
+uint8_t Motor0_u8MechZeroValid = 0;
+uint8_t Motor0_u8MechZeroWriteOk = 0;
+volatile uint8_t Motor0_u8MechZeroSaveCmd = 0;
 
 
 /*****************************************************************************/
@@ -108,6 +123,114 @@ stc_AngleSensor_Linear_t Motor0_stcAngleFactor;
 /*****************************************************************************/
 /* Function implementation - global ('extern') and local ('static')          */
 /*****************************************************************************/
+
+static uint8_t Motor0_MechZeroRecordValid(const stc_MotorMechZeroRecord_t *record)
+{
+	return (uint8_t)((record->u32Magic == MOTOR_MECH_ZERO_MAGIC) &&
+		(record->u32OffsetInverse == ~((uint32_t)record->i32OffsetQ19)));
+}
+
+static uint8_t Motor0_MechZeroWrite(int32_t offset_q19, uint8_t valid)
+{
+	stc_MotorMechZeroRecord_t record;
+	stc_MotorMechZeroRecord_t verify_record;
+
+	record.u32Magic = (valid != 0U) ? MOTOR_MECH_ZERO_MAGIC : 0U;
+	record.i32OffsetQ19 = offset_q19;
+	record.u32OffsetInverse = ~((uint32_t)offset_q19);
+
+	if (E_EEPROM_XMC4_WriteArray(MOTOR_MECH_ZERO_EEPROM_OFFSET,
+		(const uint8_t *)&record, (uint16_t)sizeof(record)) &&
+		(E_EEPROM_XMC4_UpdateFlashContents() != E_EEPROM_XMC4_STATUS_OK))
+		return 0U;
+
+	E_EEPROM_XMC4_ReadArray(MOTOR_MECH_ZERO_EEPROM_OFFSET,
+		(uint8_t *)&verify_record, (uint16_t)sizeof(verify_record));
+	return (uint8_t)((verify_record.u32Magic == record.u32Magic) &&
+		(verify_record.i32OffsetQ19 == record.i32OffsetQ19) &&
+		(verify_record.u32OffsetInverse == record.u32OffsetInverse));
+}
+
+void Motor0_MechZeroInit(void)
+{
+	stc_MotorMechZeroRecord_t record;
+
+	E_EEPROM_XMC4_ReadArray(MOTOR_MECH_ZERO_EEPROM_OFFSET,
+		(uint8_t *)&record, (uint16_t)sizeof(record));
+	if (Motor0_MechZeroRecordValid(&record) != 0U)
+	{
+		Motor0_i32MechZeroOffsetQ19 = record.i32OffsetQ19;
+		Motor0_u8MechZeroValid = 1U;
+	}
+	else
+	{
+		Motor0_i32MechZeroOffsetQ19 = 0;
+		Motor0_u8MechZeroValid = 0U;
+	}
+	Motor0_u8MechZeroWriteOk = 0U;
+}
+
+uint8_t Motor0_MechZeroSaveCurrent(void)
+{
+	Motor0_u8MechZeroWriteOk = 0U;
+	if ((Motor0_stcRunPar.u8Status != MOTOR_STOP) ||
+		(Motor0_stcRunPar.i32SpdRpmLpf > 1) ||
+		(Motor0_stcRunPar.i32SpdRpmLpf < -1) ||
+		(Motor0_stcRunPar.u32ErrorType != ERROR_NONE))
+		return 0U;
+
+	Motor0_u8MechZeroWriteOk = Motor0_MechZeroWrite(
+		Motor0_stcAngleSensor.i32MechAngleValue, 1U);
+	if (Motor0_u8MechZeroWriteOk != 0U)
+	{
+		Motor0_i32MechZeroOffsetQ19 = Motor0_stcAngleSensor.i32MechAngleValue;
+		Motor0_u8MechZeroValid = 1U;
+	}
+	return Motor0_u8MechZeroWriteOk;
+}
+
+void Motor0_MechZeroDebugTask(void)
+{
+	if (Motor0_u8MechZeroSaveCmd == 1U)
+	{
+		Motor0_u8MechZeroSaveCmd = 0U;
+		Motor0_MechZeroSaveCurrent();
+	}
+}
+
+uint8_t Motor0_MechZeroClear(void)
+{
+	Motor0_u8MechZeroWriteOk = Motor0_MechZeroWrite(0, 0U);
+	if (Motor0_u8MechZeroWriteOk != 0U)
+	{
+		Motor0_i32MechZeroOffsetQ19 = 0;
+		Motor0_u8MechZeroValid = 0U;
+	}
+	return Motor0_u8MechZeroWriteOk;
+}
+
+static int32_t Motor0_MechZeroClampI64(int64_t value)
+{
+	if (value > 2147483647LL)
+		return 2147483647;
+	if (value < (-2147483647LL - 1LL))
+		return (-2147483647 - 1);
+	return (int32_t)value;
+}
+
+int32_t Motor0_MechZeroRawToUser(int32_t raw_position_q19)
+{
+	return (Motor0_u8MechZeroValid != 0U) ?
+		Motor0_MechZeroClampI64((int64_t)raw_position_q19 -
+			(int64_t)Motor0_i32MechZeroOffsetQ19) : raw_position_q19;
+}
+
+int32_t Motor0_MechZeroUserToRaw(int32_t user_position_q19)
+{
+	return (Motor0_u8MechZeroValid != 0U) ?
+		Motor0_MechZeroClampI64((int64_t)user_position_q19 +
+			(int64_t)Motor0_i32MechZeroOffsetQ19) : user_position_q19;
+}
 
 /**
  * 该文件主要实现电机控制初始化与启停流程：
@@ -207,6 +330,8 @@ void Motor0_ProtectInit(int32_t sample_freq)
 				Set_RunMode = 0;
 			}
 		}
+		/* 加载机械零点；坐标转换统一放在外部接口边界。 */
+		Motor0_MechZeroInit();
 	}
 	
 	/* over current  */

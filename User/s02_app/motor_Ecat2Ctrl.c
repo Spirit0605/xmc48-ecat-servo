@@ -13,6 +13,18 @@ static int32_t s_i32EffectivePositionTarget = 0;
 static uint64_t s_u64FollowingErrorElapsedNs = 0;
 static uint8_t s_u8FollowingErrorActive = 0;
 
+/* EtherCAT uses the user mechanical-zero coordinate.  Motor control and the
+ * encoder keep using the raw coordinate, so conversion stays at this boundary. */
+static int32_t CiA402_RawPositionToUser(int32_t raw_position)
+{
+    return Motor0_MechZeroRawToUser(raw_position);
+}
+
+static int32_t CiA402_UserPositionToRaw(int32_t user_position)
+{
+    return Motor0_MechZeroUserToRaw(user_position);
+}
+
 #define CST_SPEED_REG_TARGET_RPM       3000U
 #define CST_SPEED_REG_ENTER_RPM        2980U
 
@@ -186,8 +198,9 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
         {
             static int32_t s32NudgeOrigTarget = 0;
             static uint8_t s8NudgeActive = 0;
+            int32_t actual_position = CiA402_RawPositionToUser(Motor_GetPosition());
             int32_t target = CiA402_ClampPositionTarget(axis, axis->Objects.objTargetPosition);
-            int32_t pos_err = target - Motor_GetPosition();
+            int32_t pos_err = target - actual_position;
             if (pos_err < 0) pos_err = -pos_err;
 
             /* 主站换目标 → 取消nudge */
@@ -208,12 +221,12 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
             /* nudge活跃 → 每周期用原始值±1, 不受PDI覆盖影响 */
             if (s8NudgeActive)
             {
-                int32_t dir = (s32NudgeOrigTarget >= Motor_GetPosition()) ? 1 : -1;
+                int32_t dir = (s32NudgeOrigTarget >= actual_position) ? 1 : -1;
                 target = s32NudgeOrigTarget + dir;
             }
 
             Motor_SetPpTarget1
-              (target, 
+              (CiA402_UserPositionToRaw(target),
                 axis->Objects.objProfileVelocity, 
                 axis->Objects.objProfileAcceleration, 
                 axis->Objects.objProfileDeceleration);
@@ -235,8 +248,11 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
         //     break;        
             
         case CYCLIC_SYNC_POSITION_MODE:
-            Motor_SetCspTarget(CiA402_ClampPositionTarget(axis, axis->Objects.objTargetPosition));
+        {
+            int32_t target = CiA402_ClampPositionTarget(axis, axis->Objects.objTargetPosition);
+            Motor_SetCspTarget(CiA402_UserPositionToRaw(target));
             break;
+        }
 
         case CYCLIC_SYNC_VELOCITY_MODE:
             Motor_SetCsvTarget(axis->Objects.objTargetVelocity);
@@ -328,7 +344,7 @@ uint8_t Motor_IsTargetReached(void)
 
 void CiA402_RealMotionFeedBack(TCiA402Axis *axis)
 {
-    axis->Objects.objPositionActualValue = Motor_GetPosition();
+    axis->Objects.objPositionActualValue = CiA402_RawPositionToUser(Motor_GetPosition());
     axis->Objects.objPositionActualInternalValue = axis->Objects.objPositionActualValue;
     axis->Objects.objVelocityActualValue = Motor_GetVelocity();
     axis->Objects.objTorqueActualValue   = (INT16)(((int64_t)Motor_GetTorque() * 1000 / 256) / Q0(ui_M0_f32RatedTorqueNm)); // Nm→‰, /256修正Q8
@@ -337,7 +353,8 @@ void CiA402_RealMotionFeedBack(TCiA402Axis *axis)
     /* 0x6062 is the demand actually presented to the position controller.
        PP uses its virtual trajectory target here; CSP uses the clamped target. */
     if (Motor0_stcPosSet.i32PosCtrlEn == 1)
-        axis->Objects.objPositionDemandValue = Motor0_stcPosSet.i32PosAngleTargetValue;
+        axis->Objects.objPositionDemandValue =
+            CiA402_RawPositionToUser(Motor0_stcPosSet.i32PosAngleTargetValue);
     else
         axis->Objects.objPositionDemandValue = axis->Objects.objPositionActualValue;
 
