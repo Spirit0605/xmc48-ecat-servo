@@ -37,6 +37,15 @@ typedef enum {
     ZERO_ALIGN_MODE,   // 零位校准状态
     STOP_MODE           // 使能停机状态
 }RUN_MOTOR_TYPE_ENUM;
+
+/* 磁极寻相状态，同时供 EtherCAT/CAN 诊断读取。 */
+typedef enum {
+    MOTOR_ELEC_ALIGN_UNCALIBRATED = 0,
+    MOTOR_ELEC_ALIGN_REQUESTED    = 1,
+    MOTOR_ELEC_ALIGN_RUNNING      = 2,
+    MOTOR_ELEC_ALIGN_VALID        = 3,
+    MOTOR_ELEC_ALIGN_FAILED       = 4
+} MOTOR_ELEC_ALIGN_STATE_ENUM;
 // typedef struct
 // {
 // //模式
@@ -61,6 +70,7 @@ typedef enum {
 /*****************************************************************************/
 extern CONTROL_MOTOR_TYPE_ENUM Set_CtrlMode;
 extern RUN_MOTOR_TYPE_ENUM Set_RunMode;
+extern volatile uint8_t Motor0_u8ElecAlignState;
 /*****************************************************************************/
 /* Global function prototypes ('extern', definition in C source)             */
 /*****************************************************************************/
@@ -68,6 +78,8 @@ extern void Motor0_SetCtrlMode(void);
 
 extern void Motor0_SetRunMode(void);
 extern void Motor_ResetPositionModeState(void);
+/* 仅排队寻相请求；实际切换由主循环/1 ms 电机状态机完成。 */
+extern uint8_t Motor_RequestElecAngleCalibration(void);
 
 //ethercat_mode_of_operation(0x6060):pp/vl/pv/tq/./hm/./csp/csv/cst
 void Motor_SetPpTarget(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_t acc, uint32_t dec);

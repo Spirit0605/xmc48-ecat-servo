@@ -1,6 +1,7 @@
 #include "h03_user\rv_can_slave.h"
 #include "h03_user\rv_motor_bridge.h"
 #include "h02_app\Motor_ctrlInit.h"
+#include "h02_app\motor_SetRunMode.h"
 #include "h03_user\hardware_config.h"
 #include "define.h"
 
@@ -17,6 +18,7 @@
 #define RV_SETTING_ID_RESET        0x05u
 #define RV_SETTING_CONTROL_AUTHORITY 0x06u
 #define RV_SETTING_BRAKE_CONTROL   0x07u
+#define RV_SETTING_POLE_ALIGNMENT  0x08u
 #define RV_QUERY_COMM_MODE         0x81u
 #define RV_QUERY_MOTOR_ID          0x82u
 #define RV_QUERY_CONTROL_AUTHORITY 0x83u
@@ -31,6 +33,16 @@
 #define RV_BRAKE_RESULT_MOTOR_NOT_STOPPED  0x03u
 #define RV_BRAKE_RESULT_CIA402_ENABLED     0x04u
 #define RV_BRAKE_RESULT_SAFETY_REJECTED    0x05u
+
+#define RV_ALIGN_ACTION_START                0x01u
+#define RV_ALIGN_RESULT_OK                   0x00u
+#define RV_ALIGN_RESULT_INVALID_PARAMETER    0x01u
+#define RV_ALIGN_RESULT_ETHERCAT_OWNER       0x02u
+#define RV_ALIGN_RESULT_MOTOR_NOT_STOPPED    0x03u
+#define RV_ALIGN_RESULT_CIA402_ENABLED       0x04u
+#define RV_ALIGN_RESULT_SAFETY_REJECTED      0x05u
+#define RV_ALIGN_RESULT_BRAKE_ENGAGED        0x06u
+#define RV_ALIGN_RESULT_BUSY                 0x07u
 
 #define RV_CONFIG_ACCELERATION     0x01u
 #define RV_CONFIG_OBSERVER         0x02u
@@ -64,6 +76,8 @@
 #define RV_PARAMETER_STOP_TIME     0x4Cu
 #define RV_PARAMETER_TARGET_POS1   0x4Du
 #define RV_PARAMETER_TARGET_POS2   0x4Eu
+#define RV_PARAMETER_ELEC_OFFSET   0x4Fu
+#define RV_MONITOR_ELEC_ALIGN_STATE 0x50u
 
 #define RV_ACK_NONE                0u
 #define RV_ACK_TYPE_1              1u
@@ -231,6 +245,22 @@ static void RV_BuildBrakeQueryReply(RV_CAN_MSG_T *tx_message,
     tx_message->data.can_data_byte[3] = brake_state;
 }
 
+/* 0x08 reply: current alignment state plus request acceptance result. */
+static void RV_BuildPoleAlignmentReply(RV_CAN_MSG_T *tx_message,
+                                       uint16_t motor_id,
+                                       uint8_t align_state,
+                                       uint8_t result)
+{
+    RV_ClearTx(tx_message);
+    tx_message->can_id = RV_CAN_ID_SETTING;
+    tx_message->can_data_length = 6u;
+    RV_WriteU16BE(&tx_message->data.can_data_byte[0], motor_id);
+    tx_message->data.can_data_byte[2] = RV_SETTING_SRC_MOTOR;
+    tx_message->data.can_data_byte[3] = RV_SETTING_POLE_ALIGNMENT;
+    tx_message->data.can_data_byte[4] = align_state;
+    tx_message->data.can_data_byte[5] = result;
+}
+
 /*
  * The protocol layer uses the existing raw brake request (sBrakeCtrl).  The
  * future brake manager may replace this write with a queued request without
@@ -272,6 +302,48 @@ static uint8_t RV_GetBrakeRejectReason(uint8_t requested_state)
     }
 
     return RV_BRAKE_RESULT_OK;
+}
+
+static uint8_t RV_GetPoleAlignmentRejectReason(uint8_t action)
+{
+    if (action != RV_ALIGN_ACTION_START)
+    {
+        return RV_ALIGN_RESULT_INVALID_PARAMETER;
+    }
+    if (g_rv_motor.control_authority ==
+        (uint8_t)RV_CONTROL_AUTHORITY_ETHERCAT)
+    {
+        return RV_ALIGN_RESULT_ETHERCAT_OWNER;
+    }
+    if (g_rv_motor.control_authority !=
+        (uint8_t)RV_CONTROL_AUTHORITY_CAN)
+    {
+        return RV_ALIGN_RESULT_SAFETY_REJECTED;
+    }
+    if (Motor0_stcRunPar.u8Status != MOTOR_STOP)
+    {
+        return RV_ALIGN_RESULT_MOTOR_NOT_STOPPED;
+    }
+    if (g_rv_motor_bridge_status.ethercat_operation_enabled != 0u)
+    {
+        return RV_ALIGN_RESULT_CIA402_ENABLED;
+    }
+    if (Motor0_stcRunPar.u32ErrorType != ERROR_NONE)
+    {
+        return RV_ALIGN_RESULT_SAFETY_REJECTED;
+    }
+    if (sBrakeCtrl == 0u)
+    {
+        return RV_ALIGN_RESULT_BRAKE_ENGAGED;
+    }
+    if ((Set_RunMode != RUN_MODE) ||
+        (Motor0_u8ElecAlignState == MOTOR_ELEC_ALIGN_REQUESTED) ||
+        (Motor0_u8ElecAlignState == MOTOR_ELEC_ALIGN_RUNNING))
+    {
+        return RV_ALIGN_RESULT_BUSY;
+    }
+
+    return RV_ALIGN_RESULT_OK;
 }
 
 static void RV_BuildResponseType1(RV_CAN_MSG_T *tx_message)
@@ -464,6 +536,14 @@ static uint8_t RV_BuildResponseType5(RV_CAN_MSG_T *tx_message, uint8_t query_cod
             value_u32 = (uint32_t)g_rv_motor.parameter.target_position2_pos;
             break;
 
+        case RV_PARAMETER_ELEC_OFFSET:
+            value_u32 = (uint32_t)g_rv_motor.parameter.electrical_angle_offset_q22;
+            break;
+
+        case RV_MONITOR_ELEC_ALIGN_STATE:
+            value_u16 = g_rv_motor.parameter.electrical_angle_alignment_state;
+            break;
+
         default:
             return 0u;
     }
@@ -475,6 +555,7 @@ static uint8_t RV_BuildResponseType5(RV_CAN_MSG_T *tx_message, uint8_t query_cod
     }
     else if ((query_code <= RV_QUERY_FEEDBACK_KD) ||
              (query_code == RV_MONITOR_ECAT_STATE) ||
+             (query_code == RV_MONITOR_ELEC_ALIGN_STATE) ||
              ((query_code >= RV_PARAMETER_ACCEL_TIME) &&
               (query_code <= RV_PARAMETER_STOP_TIME)))
     {
@@ -524,6 +605,7 @@ static RV_CAN_RESULT_E RV_ProcessSetting(const RV_CAN_MSG_T *rx_message,
     uint8_t success;
     uint8_t brake_state;
     uint8_t brake_result;
+    uint8_t align_result;
 
     if ((rx_message->can_data_length < 4u) ||
         (data[2] != RV_SETTING_SRC_CONTROLLER))
@@ -628,6 +710,23 @@ static RV_CAN_RESULT_E RV_ProcessSetting(const RV_CAN_MSG_T *rx_message,
 
             RV_BuildBrakeSettingReply(tx_message, old_id,
                                       brake_state, brake_result);
+            return RV_CAN_REPLY_READY;
+
+        case RV_SETTING_POLE_ALIGNMENT:
+            align_result = RV_ALIGN_RESULT_INVALID_PARAMETER;
+            if (rx_message->can_data_length == 5u)
+            {
+                align_result = RV_GetPoleAlignmentRejectReason(data[4]);
+                if (align_result == RV_ALIGN_RESULT_OK)
+                {
+                    (void)RV_Motor_RequestPoleAlignment();
+                }
+            }
+            RV_BuildPoleAlignmentReply(tx_message, old_id,
+                                       (align_result == RV_ALIGN_RESULT_OK) ?
+                                           (uint8_t)MOTOR_ELEC_ALIGN_REQUESTED :
+                                           Motor0_u8ElecAlignState,
+                                       align_result);
             return RV_CAN_REPLY_READY;
 
         case RV_QUERY_COMM_MODE:
@@ -1300,10 +1399,14 @@ void RV_Motor_Init(uint16_t motor_id)
     g_rv_motor.parameter.stop_time_ms = 0u;
     g_rv_motor.parameter.target_position1_pos = 0;
     g_rv_motor.parameter.target_position2_pos = 0;
+    g_rv_motor.parameter.electrical_angle_offset_q22 = 0;
+    g_rv_motor.parameter.electrical_angle_alignment_state =
+        (uint16_t)MOTOR_ELEC_ALIGN_UNCALIBRATED;
 
     g_rv_motor.command_count = 0u;
     g_rv_motor.stop_count = 0u;
     g_rv_motor.zero_count = 0u;
+    g_rv_motor.pole_alignment_request_count = 0u;
     g_rv_motor.authority_change_count = 0u;
     g_rv_motor.parameter_dirty = 0u;
 }
@@ -1365,6 +1468,12 @@ uint8_t RV_Motor_SetZero(void)
     /* The motor bridge applies a coordinate offset in the 1 ms task. */
     g_rv_motor.zero_count++;
     g_rv_motor.parameter_dirty = 1u;
+    return 1u;
+}
+
+uint8_t RV_Motor_RequestPoleAlignment(void)
+{
+    g_rv_motor.pole_alignment_request_count++;
     return 1u;
 }
 

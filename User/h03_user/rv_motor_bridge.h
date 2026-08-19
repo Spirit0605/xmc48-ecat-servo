@@ -72,6 +72,8 @@ typedef struct
     uint32_t applied_command_count;
     uint32_t applied_stop_count;
     uint32_t applied_zero_count;
+    uint32_t applied_pole_alignment_count;
+    uint32_t rejected_pole_alignment_count;
     uint32_t rejected_by_authority_count;
     uint32_t rejected_not_ready_count;
     uint32_t unsupported_command_count;
