@@ -326,6 +326,7 @@ void Motor0_ProtectInit(int32_t sample_freq)
 			if (saved_offset > 0 && saved_offset <= Q22(1))
 			{
 				ui_M0_i32AngleSenOffsetAngleCW = saved_offset;
+				Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_VALID;
 				/* 8.13A: 偏移有效 → 跳过上电强拖校准(带抱闸安全, 上电不转) */
 				Set_RunMode = 0;
 			}
