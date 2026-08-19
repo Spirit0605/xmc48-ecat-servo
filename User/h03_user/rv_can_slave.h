@@ -209,6 +209,10 @@ typedef struct
     uint16_t stop_time_ms;
     int32_t target_position1_pos;
     int32_t target_position2_pos;
+
+    /* Read-only magnetic-pole alignment parameters 79..80. */
+    int32_t electrical_angle_offset_q22;
+    uint16_t electrical_angle_alignment_state;
 } RV_MOTOR_PARAMETER_T;
 
 typedef struct
@@ -224,6 +228,7 @@ typedef struct
     uint32_t command_count;
     uint32_t stop_count;
     uint32_t zero_count;
+    uint32_t pole_alignment_request_count;
     uint32_t authority_change_count;
     uint8_t parameter_dirty;
 } RV_MOTOR_OBJECT_T;
@@ -236,6 +241,7 @@ uint8_t RV_Motor_SetCommunicationMode(uint8_t communication_mode);
 uint8_t RV_Motor_SetControlAuthority(uint8_t control_authority);
 uint8_t RV_Motor_SetId(uint16_t new_motor_id);
 uint8_t RV_Motor_SetZero(void);
+uint8_t RV_Motor_RequestPoleAlignment(void);
 
 void RV_Motor_SetMit(float kp, float kd, float position_rad,
                      float speed_rad_s, float torque_nm);

@@ -221,20 +221,39 @@ void Motor0_SetCtrlMode()
   }
   
 }
-
+extern uint16_t CIA402_Debug_Close;
 void EleAngle_Zero_Align(void);
 
 RUN_MOTOR_TYPE_ENUM Set_RunMode = 1;//设为1上电校0
+volatile uint8_t Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_UNCALIBRATED;
+
+uint8_t Motor_RequestElecAngleCalibration(void)
+{
+  if ((Set_RunMode != RUN_MODE) ||
+      (sElecCalib != 0) ||
+      (Motor0_u8ElecAlignState == MOTOR_ELEC_ALIGN_REQUESTED) ||
+      (Motor0_u8ElecAlignState == MOTOR_ELEC_ALIGN_RUNNING))
+  {
+      return 0;
+  }
+
+  Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_REQUESTED;
+  CIA402_Debug_Close = 0;
+  Set_RunMode = 1;
+  return 1;
+}
+
 //RUN IN 1ms TimerEvent
 void Motor0_SetRunMode()
 {
-  /* 主站触发电角度校准: 0x2016(sElecCalib) 写1 → Set_RunMode=1 执行校准 */
+  /* 主站触发电角度校准: EtherCAT 0x2018 或 CAN 请求写1 → 执行校准 */
   if (sElecCalib == 1)
   {
       if (Set_RunMode != 1)
       {
           Set_RunMode = 1;
       }
+      Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_RUNNING;
       sElecCalib = 2;  // 2=校准中
   }
   else if (sElecCalib == 2 && Set_RunMode == 0)
@@ -251,6 +270,7 @@ void Motor0_SetRunMode()
     case  1://对齐电角度，触发式
       Set_CtrlMode = VPos;
       Set_Ud = 622;
+      Set_Uq = 0; /* 寻相磁场必须严格位于给定 d 轴，禁止继承旧 q 轴电压。 */
 
       break;
     case 2://停机 ，触发式 
@@ -271,7 +291,7 @@ void Motor0_SetRunMode()
   }
 }
 
-extern uint16_t CIA402_Debug_Close;
+
   static int32_t zero_offset[5] = {0};//每个位置记录的电角度偏差
           int32_t avg_offset_level = 0;
           int32_t sum_offst = 0;
@@ -285,6 +305,7 @@ void EleAngle_Zero_Align(void)
   static uint8_t offset_num = 0;//记录偏差的次数，0~4
 
   if(Set_RunMode != 1) return ;
+  Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_RUNNING;
   
   if(alig_time_count++ >= 400)//每200ms记录一次数据，200*5ms=1000ms
   {
@@ -350,12 +371,21 @@ void EleAngle_Zero_Align(void)
               sVerifyOffset = 0;
               E_EEPROM_XMC4_ReadArray(0x800, (uint8_t*)&sVerifyOffset, 4);
 
-              CIA402_Debug_Close = 1; //yqy030035 临时使用的
+              if (sVerifyOffset == ui_M0_i32AngleSenOffsetAngleCW)
+              {
+                  Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_VALID;
+                  CIA402_Debug_Close = 1; //yqy030035 临时使用的
+              }
+              else
+              {
+                  Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_FAILED;
+              }
           }
           else
           {
               //偏差值过大，保持原零位不变
               //此处应添加判断矫正失败与不用矫正的情况，前者还需要报个错
+              Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_FAILED;
           }
           
           status_zero_align = 0;

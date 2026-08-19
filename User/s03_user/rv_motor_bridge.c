@@ -20,6 +20,7 @@ volatile RV_MOTOR_BRIDGE_STATUS_T g_rv_motor_bridge_status;
 static uint32_t s_last_command_count;
 static uint32_t s_last_stop_count;
 static uint32_t s_last_zero_count;
+static uint32_t s_last_pole_alignment_request_count;
 static uint32_t s_last_authority_change_count;
 static uint8_t s_can_control_active;
 static uint8_t s_ethercat_operation_enabled;
@@ -324,6 +325,7 @@ static void RV_Bridge_ReadProtocolSnapshot(RV_MOTOR_COMMAND_T *command,
                                            uint32_t *command_count,
                                            uint32_t *stop_count,
                                            uint32_t *zero_count,
+                                           uint32_t *pole_alignment_request_count,
                                            uint8_t *control_authority,
                                            uint32_t *authority_change_count)
 {
@@ -335,6 +337,7 @@ static void RV_Bridge_ReadProtocolSnapshot(RV_MOTOR_COMMAND_T *command,
     *command_count = g_rv_motor.command_count;
     *stop_count = g_rv_motor.stop_count;
     *zero_count = g_rv_motor.zero_count;
+    *pole_alignment_request_count = g_rv_motor.pole_alignment_request_count;
     *control_authority = g_rv_motor.control_authority;
     *authority_change_count = g_rv_motor.authority_change_count;
     if (primask == 0u)
@@ -586,6 +589,8 @@ void RV_MotorBridge_Init(void)
     s_last_command_count = g_rv_motor.command_count;
     s_last_stop_count = g_rv_motor.stop_count;
     s_last_zero_count = g_rv_motor.zero_count;
+    s_last_pole_alignment_request_count =
+        g_rv_motor.pole_alignment_request_count;
     s_last_authority_change_count = g_rv_motor.authority_change_count;
     s_can_control_active = 0u;
     s_ethercat_operation_enabled = 0u;
@@ -606,6 +611,8 @@ void RV_MotorBridge_Init(void)
     g_rv_motor_bridge_status.applied_command_count = 0u;
     g_rv_motor_bridge_status.applied_stop_count = 0u;
     g_rv_motor_bridge_status.applied_zero_count = 0u;
+    g_rv_motor_bridge_status.applied_pole_alignment_count = 0u;
+    g_rv_motor_bridge_status.rejected_pole_alignment_count = 0u;
     g_rv_motor_bridge_status.rejected_by_authority_count = 0u;
     g_rv_motor_bridge_status.rejected_not_ready_count = 0u;
     g_rv_motor_bridge_status.unsupported_command_count = 0u;
@@ -670,6 +677,10 @@ void RV_MotorBridge_UpdateFeedback(void)
     g_rv_motor.parameter.monitor_temperature_c = temperature_c;
     g_rv_motor.parameter.monitor_cia402_enabled = cia402_enabled;
     g_rv_motor.parameter.monitor_ecat_al_state = ecat_al_state;
+    g_rv_motor.parameter.electrical_angle_offset_q22 =
+        ui_M0_i32AngleSenOffsetAngleCW;
+    g_rv_motor.parameter.electrical_angle_alignment_state =
+        (uint16_t)Motor0_u8ElecAlignState;
     if (primask == 0u)
     {
         __enable_irq();
@@ -683,6 +694,7 @@ void RV_MotorBridge_1msTask(void)
     uint32_t command_count;
     uint32_t stop_count;
     uint32_t zero_count;
+    uint32_t pole_alignment_request_count;
     uint32_t authority_change_count;
     uint8_t control_authority;
     uint8_t new_command;
@@ -692,6 +704,7 @@ void RV_MotorBridge_1msTask(void)
                                    &command_count,
                                    &stop_count,
                                    &zero_count,
+                                   &pole_alignment_request_count,
                                    &control_authority,
                                    &authority_change_count);
 
@@ -711,6 +724,30 @@ void RV_MotorBridge_1msTask(void)
         s_control_authority = control_authority;
         g_rv_motor_bridge_status.applied_authority_change_count =
             authority_change_count;
+        RV_Bridge_PublishControlOwner();
+    }
+
+    if (pole_alignment_request_count !=
+        s_last_pole_alignment_request_count)
+    {
+        s_last_pole_alignment_request_count = pole_alignment_request_count;
+        s_can_control_active = 0u;
+        s_ptp_dwelling = 0u;
+        s_ptp_dwell_remaining_ms = 0u;
+
+        if ((s_control_authority == (uint8_t)RV_CONTROL_AUTHORITY_CAN) &&
+            (Motor0_stcRunPar.u8Status == MOTOR_STOP) &&
+            (s_ethercat_operation_enabled == 0u) &&
+            (Motor0_stcRunPar.u32ErrorType == 0u) &&
+            (sBrakeCtrl != 0u) &&
+            (Motor_RequestElecAngleCalibration() != 0u))
+        {
+            g_rv_motor_bridge_status.applied_pole_alignment_count++;
+        }
+        else
+        {
+            g_rv_motor_bridge_status.rejected_pole_alignment_count++;
+        }
         RV_Bridge_PublishControlOwner();
     }
 
