@@ -2,7 +2,7 @@
 
 > 最后核对：2026-08-20
 > 工程：`ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3`
-> 当前软件版本：`8.20A`
+> 当前软件版本：`8.20B`
 > 本文件描述当前代码事实；历史细节通过 Git、`note.txt` 和专项文档查询。
 
 ---
@@ -56,7 +56,7 @@ PP、PV、CSP、CSV、CST 已能运行，但当前还不能称为完整、量产
 | 0x1000 Device Type | `0x00000402` |
 | 0x1008 Device Name | `UNIONT_Cia402` |
 | 0x1009 Hardware Version | `1.0` |
-| 0x100A Software Version | `8.20A` |
+| 0x100A Software Version | `8.20B` |
 | 0x1018:01 Vendor ID | `0x00001555` |
 | 0x1018:02 Product Code | `0x00004800` |
 | 0x1018:03 Revision | `0x00000001` |
@@ -86,7 +86,28 @@ PP、PV、CSP、CSV、CST 已能运行，但当前还不能称为完整、量产
 
 8.20A 重点回归：30 Nm PV 低速稳态波动、正反转和换向，以及 CSP 到位保持是否仍无剧烈抖动。
 
-### 3.3 发版规则
+### 3.3 8.20B 电角度寻相与掉电保存
+
+- 电角度偏置保存在 EEPROM 数据区 `0x0800`，有效范围为 `0 < offset <= Q22(1)`。
+- 原实现把寻相结果写入 EEPROM RAM 缓冲区后立即读回，却忽略 `E_EEPROM_XMC4_UpdateFlashContents()` 返回值；RAM读回相等不能证明物理Flash已经写入。
+- 8.20B 改为寻相通过后先更新运行时偏置，待电机确认进入 `MOTOR_STOP` 后再刷新Flash；只有Flash API返回成功且RAM缓冲区一致，才把寻相状态置为 `MOTOR_ELEC_ALIGN_VALID` 并重新允许控制。
+- 上电初始化原先先执行 `Motor0_AngleSensorInit()`，随后才从Flash恢复偏置，只更新了 `ui_M0_i32AngleSenOffsetAngleCW`，导致界面显示值正确而运行中的角度换算仍可能使用旧值。现在读取Flash后同步更新 `Motor0_stcAngleFactor.i32Q22_OffsetElecAngleCW` 和 `i32Q22_OffsetElecAngle`。
+- `AngleSensor_ElecAngleLinear()`会依据 `Motor0_stcRunPar.u8RunDir`选择CW/CCW计算公式和偏置。原基础初始化未赋值该方向，旋转后再上下电可能导致只有 `i32Q22_ElecAngleCal`出现大跳。现在初始化明确执行 `u8RunDir = ui_M0_u8RunDir`。
+- MU200/MU128的SPI配置已核实为 `SPI_MASTER_TRANSFER_MODE_DIRECT`，传输调用为阻塞式，本轮没有修改SPI读取链路。
+- IAR Debug完整编译结果：0错误、21个既有警告。
+
+实机回归时，在电机轴不动条件下比较寻相后与重新上电后的以下变量：
+
+- `MU200`
+- `Motor0_stcAngleSensor.i32AngleSensorValue`
+- `Motor0_stcAngleSensor.i32Q22_ElecAngleCal`
+- `ui_M0_i32AngleSenOffsetAngleCW`
+- `Motor0_stcAngleFactor.i32Q22_OffsetElecAngleCW`
+- `Motor0_stcRunPar.u8RunDir`
+
+重点验证：寻相一次并保存后，旋转、停机、彻底断电再上电，无需二次寻相即可正反向正常控制。
+
+### 3.4 发版规则
 
 - 仅内部算法变化：递增 0x100A。
 - PDO、对象类型、SyncManager 或外部接口变化：软件版本和 Revision 都要递增。

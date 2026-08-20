@@ -326,6 +326,9 @@ void Motor0_ProtectInit(int32_t sample_freq)
 			if (saved_offset > 0 && saved_offset <= Q22(1))
 			{
 				ui_M0_i32AngleSenOffsetAngleCW = saved_offset;
+				/* AngleSensor_Init() has already run: apply the Flash value now. */
+				Motor0_stcAngleFactor.i32Q22_OffsetElecAngleCW = saved_offset;
+				Motor0_stcAngleFactor.i32Q22_OffsetElecAngle = saved_offset;
 				Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_VALID;
 				/* 8.13A: 偏移有效 → 跳过上电强拖校准(带抱闸安全, 上电不转) */
 				Set_RunMode = 0;
@@ -736,6 +739,8 @@ void Motor0_FocBasicParInit(void)
 	Motor0_stcRunPar.u8CloseLoopFlag = 0;
 	Motor0_stcRunPar.u8ChangeSpeedEn = 0;
 	Motor0_stcRunPar.u8ChangePiParEn = 0;
+	/* Electrical-angle conversion selects its formula from u8RunDir. */
+	Motor0_stcRunPar.u8RunDir = ui_M0_u8RunDir;
 	Motor0_stcRunPar.u8RunMode = 0;
 	Motor0_stcRunPar.u8PosCompleteFlag = 0;
 	Motor0_stcRunPar.i32Q8CmdIqRefMax = Q8(ui_M0_f32CloseLoopIsMaxA);
