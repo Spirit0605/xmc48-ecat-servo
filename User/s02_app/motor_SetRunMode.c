@@ -390,7 +390,7 @@ void Motor0_SetRunMode()
     case  1://对齐电角度，触发式
       Set_CtrlMode = VPos;
       Set_Ud = 622;
-      Set_Uq = 0; /* 寻相磁场必须严格位于给定 d 轴，禁止继承旧 q 轴电压。 */
+      Set_Uq = 0; //寻相只允许d轴电压，避免遗留q轴电压产生额外转矩
 
       break;
     case 2://停机 ，触发式 
