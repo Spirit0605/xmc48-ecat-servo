@@ -410,21 +410,25 @@ void Motor0_SpdReg1ms(void)
 
 int32_t Spd_PID_para_Linear(float run_para, float start_para)
 {
-	int32_t speed_hz_q8 = ABS(Motor0_stcRunPar.i32Q8_EstimWmHzf);
+	int32_t cmd_hz_q8 = ABS(Motor0_stcRunPar.i32Q8_CmdSpdHz);
+	int32_t target_hz_q8 = ABS(Motor0_stcRunPar.i32Q8_TargetSpeedWmHz);
 
-	if(ui_M0_i32Q8SpdHigh <= ui_M0_i32Q8SpdLow || speed_hz_q8 >= ui_M0_i32Q8SpdHigh)
+	/*
+	 * Gain scheduling follows command-ramp progress instead of measured speed.
+	 * Therefore a low-speed command also reaches the full running gains once
+	 * its ramp is complete, and speed ripple cannot modulate the PI gains.
+	 * During deceleration or direction reversal keep full gains for braking.
+	 */
+	if ((cmd_hz_q8 == 0) ||
+		(target_hz_q8 >= cmd_hz_q8) ||
+		((Motor0_stcRunPar.i32Q8_TargetSpeedWmHz < 0) !=
+		 (Motor0_stcRunPar.i32Q8_CmdSpdHz < 0)))
 	{
 		return Q15(run_para);
 	}
 
-	if(speed_hz_q8 <= ui_M0_i32Q8SpdLow)
-	{
-		return Q15(start_para);
-	}
-
 	return Q15(start_para + (run_para - start_para) *
-		   (float)(speed_hz_q8 - ui_M0_i32Q8SpdLow) /
-		   (ui_M0_i32Q8SpdHigh - ui_M0_i32Q8SpdLow));
+		   (float)target_hz_q8 / (float)cmd_hz_q8);
 }
 
 //转速环

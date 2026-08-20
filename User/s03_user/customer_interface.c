@@ -124,7 +124,7 @@ float ui_M0_f32spdKi         = 0.0002f;
 float ui_M0_f32spdKp         = 0.4f;
 float ui_M0_f32spdKi_start   = 0.00005f;
 float ui_M0_f32spdKp_start   = 0.05f;
-float ui_M0_f32spdKp_pos     = 0.2f;
+float ui_M0_f32spdKp_pos     = 0.8f;
 float ui_M0_f32spdKi_pos     = 0.0004f;
 float ui_M0_f32RatedTorqueNm = 30.0f;
 #endif
@@ -142,7 +142,7 @@ int32_t ui_M0_i32PosPISwitchPoint  = 20000;//if current angle - set angle> the v
 
 int32_t ui_M0_i32PosPISwitchPoint2 = 1000;//if current angle - set angle< the value will use ui_M1_f32PosKi2,Kp=0
 
-float ui_M0_f32PosKi         = 0.005f;
+float ui_M0_f32PosKi         = 0.001f;
 float ui_M0_f32PosKp         = 0.4f;
 
 float ui_M0_f32PosKi2         = 0.000031;//0.00025f*8;  // position loop PI ki
@@ -241,7 +241,7 @@ uint16_t ui_M0_u16StopInvDirEndDelayTimeMs  = 35;//1000;//35;//2000;  // (ms) Co
  * motor estimate speed hz low pass filter parameters set
  ******************************************************************************/
 float ui_M0_f32SpdHzFiterCutoffFreqRatio = 0.5f;   // 1.0→0.5: 加重滤波, 压制电周期纹波(10对极=10次/圈)
-float ui_M0_f32SpdHzFiterCutoffFreqMin   = 15.0f;    // 5→15Hz: 减少LPF相位滞后
+float ui_M0_f32SpdHzFiterCutoffFreqMin   = 15.0f;    // 低速保持足够相位裕量，避免过度滤波引起闭环波动
 float ui_M0_f32SpdHzFiterCutoffFreqMax   = 150.0f;  // (hz) 高速上限, 适配4400rpm(73Hz)
 
 /*******************************************************************************
