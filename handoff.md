@@ -2,7 +2,7 @@
 
 > 最后核对：2026-08-18
 > 工程：`ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3`
-> 当前软件版本：`8.18C`
+> 当前软件版本：`8.19B`
 > 本文件描述当前代码事实；历史细节通过 Git、`note.txt` 和专项文档查询。
 
 ---
@@ -56,7 +56,7 @@ PP、PV、CSP、CSV、CST 已能运行，但当前还不能称为完整、量产
 | 0x1000 Device Type | `0x00000402` |
 | 0x1008 Device Name | `UNIONT_Cia402` |
 | 0x1009 Hardware Version | `1.0` |
-| 0x100A Software Version | `8.18C` |
+| 0x100A Software Version | `8.19B` |
 | 0x1018:01 Vendor ID | `0x00001555` |
 | 0x1018:02 Product Code | `0x00004800` |
 | 0x1018:03 Revision | `0x00000001` |
