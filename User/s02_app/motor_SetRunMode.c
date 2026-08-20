@@ -270,7 +270,7 @@ void Motor0_SetRunMode()
     case  1://对齐电角度，触发式
       Set_CtrlMode = VPos;
       Set_Ud = 622;
-      Set_Uq = 0; /* 寻相磁场必须严格位于给定 d 轴，禁止继承旧 q 轴电压。 */
+      Set_Uq = 0; //寻相只允许d轴电压，避免遗留q轴电压产生额外转矩
 
       break;
     case 2://停机 ，触发式 
@@ -296,6 +296,45 @@ void Motor0_SetRunMode()
           int32_t avg_offset_level = 0;
           int32_t sum_offst = 0;
           int32_t average_offst = 0;
+
+/*
+ * 电角度是环形量。寻相误差统一表示为[-0.5圈, +0.5圈)，避免
+ * 359.x度和0.x度在普通减法/平均时被误认为相差接近一整圈。
+ */
+static int32_t EleAngle_NormalizeSigned(int32_t angle)
+{
+  const int32_t cycle = Q22(1);
+  const int32_t half_cycle = Q22(0.5f);
+
+  while(angle >= half_cycle)
+  {
+    angle -= cycle;
+  }
+  while(angle < -half_cycle)
+  {
+    angle += cycle;
+  }
+
+  return angle;
+}
+
+/* 编码器零偏保存格式为[0, 1圈)。 */
+static int32_t EleAngle_NormalizeUnsigned(int32_t angle)
+{
+  const int32_t cycle = Q22(1);
+
+  while(angle >= cycle)
+  {
+    angle -= cycle;
+  }
+  while(angle < 0)
+  {
+    angle += cycle;
+  }
+
+  return angle;
+}
+
 void EleAngle_Zero_Align(void)
 {
 
@@ -309,8 +348,8 @@ void EleAngle_Zero_Align(void)
   
   if(alig_time_count++ >= 400)//每200ms记录一次数据，200*5ms=1000ms
   {
-    zero_offset[offset_num] = Motor0_stcAngleSensor.i32Q22_ElecAngleCal - Q22(Set_Pos);
-    zero_offset[offset_num] += (zero_offset[offset_num] < 0) ? Q22(1):0;
+    zero_offset[offset_num] = EleAngle_NormalizeSigned(
+        Motor0_stcAngleSensor.i32Q22_ElecAngleCal - Q22(Set_Pos));
     offset_num++;
 
     alig_time_count = 0;
@@ -353,14 +392,15 @@ void EleAngle_Zero_Align(void)
           //计算平均绝对偏差防止有数据和平均值偏差太大
           for(uint8_t i = 0;i<offset_num;i++)
           {
-              avg_offset_level += abs(zero_offset[i] - average_offst);
+              avg_offset_level += abs(EleAngle_NormalizeSigned(
+                  zero_offset[i] - average_offst));
           }
           
           if(avg_offset_level < (104858 * 5)) //9°平均容差 
           {
               //偏差值在允许范围内，修正编码器零位
-              ui_M0_i32AngleSenOffsetAngleCW += average_offst;
-              ui_M0_i32AngleSenOffsetAngleCW -= (ui_M0_i32AngleSenOffsetAngleCW > Q22(1))?Q22(1):0;//范围保持在0-360电角度
+              ui_M0_i32AngleSenOffsetAngleCW = EleAngle_NormalizeUnsigned(
+                  ui_M0_i32AngleSenOffsetAngleCW + average_offst);
               
               /* 8.13A: 校准成功写 Flash(0x800)持久化, 下次上电直接读偏移跳过强拖校准(带抱闸安全) */
               E_EEPROM_XMC4_WriteArray(0x800, (uint8_t*)&ui_M0_i32AngleSenOffsetAngleCW, 4);
