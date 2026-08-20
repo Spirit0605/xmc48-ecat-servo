@@ -343,6 +343,7 @@ void Motor0_SetCtrlMode()
 }
 extern uint16_t CIA402_Debug_Close;
 void EleAngle_Zero_Align(void);
+static void EleAngle_ResetProgress(void);
 
 RUN_MOTOR_TYPE_ENUM Set_RunMode = 1;//设为1上电校0
 volatile uint8_t Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_UNCALIBRATED;
@@ -357,9 +358,10 @@ uint8_t Motor_RequestElecAngleCalibration(void)
       return 0;
   }
 
+  EleAngle_ResetProgress();
   Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_REQUESTED;
   CIA402_Debug_Close = 0;
-  Set_RunMode = 1;
+  Set_RunMode = ZERO_ALIGN_MODE;
   return 1;
 }
 
@@ -369,6 +371,7 @@ void Motor0_SetRunMode()
   /* 主站触发电角度校准: EtherCAT 0x2018 或 CAN 请求写1 → 执行校准 */
   if (sElecCalib == 1)
   {
+      EleAngle_ResetProgress();
       if (Set_RunMode != 1)
       {
           Set_RunMode = 1;
@@ -415,6 +418,25 @@ static int32_t zero_offset[5] = {0};
 static int32_t avg_offset_level = 0;
 static int32_t sum_offst = 0;
 static int32_t average_offst = 0;
+static uint8_t status_zero_align = 0;
+static uint16_t align_time_count = 0;
+static uint8_t offset_num = 0;
+
+static void EleAngle_ResetProgress(void)
+{
+  uint8_t i;
+
+  status_zero_align = 0;
+  align_time_count = 0;
+  offset_num = 0;
+  avg_offset_level = 0;
+  sum_offst = 0;
+  average_offst = 0;
+  Set_Pos = 0.0f;
+
+  for(i = 0; i < 5U; i++)
+    zero_offset[i] = 0;
+}
 
 /* Convert a cyclic electrical-angle difference to [-0.5, 0.5) revolution. */
 static int32_t EleAngle_NormalizeSignedQ22(int32_t angle_q22)
@@ -445,22 +467,16 @@ static int32_t EleAngle_NormalizeUnsignedQ22(int32_t angle_q22)
 
 void EleAngle_Zero_Align(void)
 {
-
-  static uint8_t status_zero_align = 0;//每＋1表示强拖到下一个位置，0-5分别是0°，36°，0°，-36°，0°，完成
-  static uint16_t alig_time_count = 0;//对齐计时器，计时0.25s记录一次数据
-
-  static uint8_t offset_num = 0;//记录偏差的次数，0~4
-
   if(Set_RunMode != ZERO_ALIGN_MODE || Motor_BrakeIsMotionAllowed() == 0U) return ;
   Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_RUNNING;
   
-  if(alig_time_count++ >= 400)//每200ms记录一次数据，200*5ms=1000ms
+  if(align_time_count++ >= 400)//1ms task: wait 400ms at each alignment position
   {
     zero_offset[offset_num] = EleAngle_NormalizeSignedQ22(
         Motor0_stcAngleSensor.i32Q22_ElecAngleCal - Q22(Set_Pos));
     offset_num++;
 
-    alig_time_count = 0;
+    align_time_count = 0;
     status_zero_align++;  
   }
 
@@ -509,6 +525,12 @@ void EleAngle_Zero_Align(void)
               //偏差值在允许范围内，修正编码器零位
               ui_M0_i32AngleSenOffsetAngleCW = EleAngle_NormalizeUnsignedQ22(
                   ui_M0_i32AngleSenOffsetAngleCW + average_offst);
+
+              /* Apply the new offset immediately; do not wait for Motor0_InitPar(). */
+              Motor0_stcAngleFactor.i32Q22_OffsetElecAngleCW =
+                  ui_M0_i32AngleSenOffsetAngleCW;
+              Motor0_stcAngleFactor.i32Q22_OffsetElecAngle =
+                  ui_M0_i32AngleSenOffsetAngleCW;
               
               /* 8.13A: 校准成功写 Flash(0x800)持久化, 下次上电直接读偏移跳过强拖校准(带抱闸安全) */
               E_EEPROM_XMC4_WriteArray(0x800, (uint8_t*)&ui_M0_i32AngleSenOffsetAngleCW, 4);
@@ -536,8 +558,7 @@ void EleAngle_Zero_Align(void)
               Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_FAILED;
           }
           
-          status_zero_align = 0;
-          offset_num = 0;
+          EleAngle_ResetProgress();
           Set_RunMode = 2; //回到停机模式
           Set_CtrlMode = NONE_MODE; //回到默认模式
           Set_Ud = 0; 
