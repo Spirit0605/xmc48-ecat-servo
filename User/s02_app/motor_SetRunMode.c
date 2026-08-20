@@ -410,12 +410,39 @@ void Motor0_SetRunMode()
       break;
   }
 }
+/* Electrical-angle calibration working data. */
+static int32_t zero_offset[5] = {0};
+static int32_t avg_offset_level = 0;
+static int32_t sum_offst = 0;
+static int32_t average_offst = 0;
 
+/* Convert a cyclic electrical-angle difference to [-0.5, 0.5) revolution. */
+static int32_t EleAngle_NormalizeSignedQ22(int32_t angle_q22)
+{
+  const int32_t cycle_q22 = Q22(1);
+  const int32_t half_cycle_q22 = Q22(0.5f);
 
-  static int32_t zero_offset[5] = {0};//每个位置记录的电角度偏差
-          int32_t avg_offset_level = 0;
-          int32_t sum_offst = 0;
-          int32_t average_offst = 0;
+  while(angle_q22 >= half_cycle_q22)
+    angle_q22 -= cycle_q22;
+  while(angle_q22 < -half_cycle_q22)
+    angle_q22 += cycle_q22;
+
+  return angle_q22;
+}
+
+/* Encoder electrical zero offset is stored in [0, 1) revolution. */
+static int32_t EleAngle_NormalizeUnsignedQ22(int32_t angle_q22)
+{
+  const int32_t cycle_q22 = Q22(1);
+
+  while(angle_q22 >= cycle_q22)
+    angle_q22 -= cycle_q22;
+  while(angle_q22 < 0)
+    angle_q22 += cycle_q22;
+
+  return angle_q22;
+}
+
 void EleAngle_Zero_Align(void)
 {
 
@@ -429,8 +456,8 @@ void EleAngle_Zero_Align(void)
   
   if(alig_time_count++ >= 400)//每200ms记录一次数据，200*5ms=1000ms
   {
-    zero_offset[offset_num] = Motor0_stcAngleSensor.i32Q22_ElecAngleCal - Q22(Set_Pos);
-    zero_offset[offset_num] += (zero_offset[offset_num] < 0) ? Q22(1):0;
+    zero_offset[offset_num] = EleAngle_NormalizeSignedQ22(
+        Motor0_stcAngleSensor.i32Q22_ElecAngleCal - Q22(Set_Pos));
     offset_num++;
 
     alig_time_count = 0;
@@ -473,14 +500,15 @@ void EleAngle_Zero_Align(void)
           //计算平均绝对偏差防止有数据和平均值偏差太大
           for(uint8_t i = 0;i<offset_num;i++)
           {
-              avg_offset_level += abs(zero_offset[i] - average_offst);
+              avg_offset_level += abs(EleAngle_NormalizeSignedQ22(
+                  zero_offset[i] - average_offst));
           }
           
           if(avg_offset_level < (104858 * 5)) //9°平均容差 
           {
               //偏差值在允许范围内，修正编码器零位
-              ui_M0_i32AngleSenOffsetAngleCW += average_offst;
-              ui_M0_i32AngleSenOffsetAngleCW -= (ui_M0_i32AngleSenOffsetAngleCW > Q22(1))?Q22(1):0;//范围保持在0-360电角度
+              ui_M0_i32AngleSenOffsetAngleCW = EleAngle_NormalizeUnsignedQ22(
+                  ui_M0_i32AngleSenOffsetAngleCW + average_offst);
               
               /* 8.13A: 校准成功写 Flash(0x800)持久化, 下次上电直接读偏移跳过强拖校准(带抱闸安全) */
               E_EEPROM_XMC4_WriteArray(0x800, (uint8_t*)&ui_M0_i32AngleSenOffsetAngleCW, 4);
