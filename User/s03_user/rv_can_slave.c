@@ -286,14 +286,21 @@ static uint8_t RV_GetBrakeRejectReason(uint8_t requested_state)
         return RV_BRAKE_RESULT_SAFETY_REJECTED;
     }
 
-    if (Motor0_stcRunPar.u8Status != MOTOR_STOP)
-    {
-        return RV_BRAKE_RESULT_MOTOR_NOT_STOPPED;
-    }
-
     if (g_rv_motor_bridge_status.ethercat_operation_enabled != 0u)
     {
         return RV_BRAKE_RESULT_CIA402_ENABLED;
+    }
+
+    /* Lock requests are accepted while rotating; the brake manager performs
+       stop -> low-speed engage -> hold-delay instead of applying it directly. */
+    if (requested_state == RV_BRAKE_ENGAGE)
+    {
+        return RV_BRAKE_RESULT_OK;
+    }
+
+    if (Motor0_stcRunPar.u8Status != MOTOR_STOP)
+    {
+        return RV_BRAKE_RESULT_MOTOR_NOT_STOPPED;
     }
 
     if (Motor0_stcRunPar.u32ErrorType != ERROR_NONE)
@@ -739,7 +746,7 @@ static RV_CAN_RESULT_E RV_ProcessSetting(const RV_CAN_MSG_T *rx_message,
             return RV_CAN_REPLY_READY;
 
         case RV_QUERY_BRAKE_STATUS:
-            brake_state = (sBrakeCtrl != 0u) ? RV_BRAKE_RELEASE : RV_BRAKE_ENGAGE;
+            brake_state = (Motor_BrakeIsReleased() != 0u) ? RV_BRAKE_RELEASE : RV_BRAKE_ENGAGE;
             RV_BuildBrakeQueryReply(tx_message, old_id, brake_state);
             return RV_CAN_REPLY_READY;
 

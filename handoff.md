@@ -1,8 +1,8 @@
 # XMC4800 EtherCAT 关节电机工程交接
 
-> 最后核对：2026-08-18
+> 最后核对：2026-08-20
 > 工程：`ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3`
-> 当前软件版本：`8.18A`
+> 当前软件版本：`8.20A`
 > 本文件描述当前代码事实；历史细节通过 Git、`note.txt` 和专项文档查询。
 
 ---
@@ -13,7 +13,7 @@
 
 PP、PV、CSP、CSV、CST 已能运行，但当前还不能称为完整、量产成熟的 CiA 402 协议栈：
 
-1. 固件默认 PDO 与现有 8.17A ESI XML 不一致；8.18A ESI 尚待生成并对齐。
+1. 固件默认 PDO 与现有 8.17A ESI XML 不一致；8.18C ESI 尚待生成并对齐。
 2. Quick Stop、Shutdown、Disable Operation、Fault Reaction 仍调用 SSC 桩函数，没有真实减速行为。
 3. PP New set-point / Set-point acknowledge 标准握手未实现。
 4. Homing 和机械零点标定未实现。
@@ -33,7 +33,7 @@ PP、PV、CSP、CSV、CST 已能运行，但当前还不能称为完整、量产
 | EtherCAT | Beckhoff SSC V5.13 |
 | 协议 | CiA 402、CoE、FoE |
 | 同步 | 仅 DC；FreeRun 未支持 |
-| 当前电机 | `MOTOR_TYPE=1`，额定输出 75 Nm |
+| 当前电机 | `MOTOR_TYPE=2`，额定输出 30 Nm |
 | 减速比 | 49:1 |
 | 编码器 | MU128 多圈 + MU200 19-bit 单圈 |
 | PWM 死区 | 0.07 μs，约 69.4 ns，面向 GaN |
@@ -41,7 +41,7 @@ PP、PV、CSP、CSV、CST 已能运行，但当前还不能称为完整、量产
 
 关键配置位置：
 
-- `User/define.h`：`MOTOR_TYPE=1`
+- `User/define.h`：`MOTOR_TYPE=2`
 - `User/s03_user/customer_interface.c`：FOC、速度环、保护参数
 - `Dave/Generated/E_EEPROM_XMC4/e_eeprom_xmc4_conf.h`：EEPROM 大小
 
@@ -56,13 +56,13 @@ PP、PV、CSP、CSV、CST 已能运行，但当前还不能称为完整、量产
 | 0x1000 Device Type | `0x00000402` |
 | 0x1008 Device Name | `UNIONT_Cia402` |
 | 0x1009 Hardware Version | `1.0` |
-| 0x100A Software Version | `8.18A` |
+| 0x100A Software Version | `8.20A` |
 | 0x1018:01 Vendor ID | `0x00001555` |
 | 0x1018:02 Product Code | `0x00004800` |
 | 0x1018:03 Revision | `0x00000001` |
 | 0x1018:04 Serial Number | `0` |
 
-### 3.1 8.18A 当前改动
+### 3.1 8.18C 当前改动
 
 - PP/CSP 接入 0x607D 软件位置限位。
 - CST 接入 0x6080 最大速度限制。
@@ -72,9 +72,21 @@ PP、PV、CSP、CSV、CST 已能运行，但当前还不能称为完整、量产
 - 0x6065/0x6066 跟随误差监控及 0x8611 映射。
 - PV 的 Vq 限流门槛恢复为 75%。
 
-这些变化尚未更新软件版本，也未决定是否提升 Revision。
+这些改动已纳入后续软件版本；Revision 仍保持 `0x00000001`。
 
-### 3.2 发版规则
+### 3.2 8.20A CSP/PV 低速控制经验
+
+- 30 Nm CSP 到位后剧烈左右震荡的关键回归点已确认：`ui_M0_f32spdKp_pos` 在 8.12F 从 `0.8` 降到 `0.2`，造成位置模式内层速度环阻尼不足。
+- 30 Nm 恢复 `ui_M0_f32spdKp_pos=0.8f` 后，实机确认 CSP 到位剧烈抖动消失；75 Nm 分支仍保持 `0.2f`，不随本次调整。
+- 位置外环当前使用 `Kp=0.4f`、`Ki=0.001f`；`PosKp2/PosKi2` 目前只用于监控，没有切换进实际位置控制。
+- PV 低速波动的一个关键原因是旧增益调度按实际转速在 30‑404 rpm 之间变化：低速稳态仍使用启动低增益，而且转速波动会反向调制 PI 增益。
+- `Spd_PID_para_Linear()` 现改为按“当前斜坡目标速度/最终设定速度”插值。无论 PV 设定是 50、100 还是 400 rpm，斜坡到达后都使用完整运行 `Kp/Ki`；减速和换向保持完整增益以保证制动。
+- 低速速度环滤波下限保持 `15 Hz`。曾试图降至 `5 Hz`，但过度滤波会增加相位滞后，不作为当前解决方案。
+- 0x606C 当前上传整数 rpm，而速度环内部使用 Q8 Hz（约 `0.234375 rpm/LSB`）；评估控制精度应优先观察 `i32Q8_TargetSpeedWmHz` 和 `i32Q8_EstimWmHzf`，不要只看整数 `i32SpdRpmLpf/0x606C`。
+
+8.20A 重点回归：30 Nm PV 低速稳态波动、正反转和换向，以及 CSP 到位保持是否仍无剧烈抖动。
+
+### 3.3 发版规则
 
 - 仅内部算法变化：递增 0x100A。
 - PDO、对象类型、SyncManager 或外部接口变化：软件版本和 Revision 都要递增。
@@ -275,7 +287,8 @@ ControlWord 6 -> 7 -> 15
 |---:|---|
 | 0x000～0x7FF | EtherCAT SII |
 | 0x800～0x803 | 电角度偏移 |
-| 0x804～0xFFF | 预留 |
+| 0x804～0x80F | 机械零点记录（魔数、Q19偏移、偏移反码） |
+| 0x810～0xFFF | 预留 |
 
 当前流程：
 
@@ -286,6 +299,25 @@ ControlWord 6 -> 7 -> 15
 5. 上电读到 `0 < offset <= Q22(1)` 时跳过校准。
 
 这是电角度偏移，不是机械零点。0x6064 尚不能保证对应关节机械零位，0x6091/0x6092 也未实现。
+
+机械零点 EEPROM 框架已建立，并已接入 EtherCAT 位置坐标；CAN 暂未接入：
+
+- `Motor0_MechZeroInit()`：上电读取并验证记录。
+- `Motor0_MechZeroSaveCurrent()`：仅允许电机已停、速度在 ±1 rpm、无故障时，将当前 `i32MechAngleValue` 保存为零点；刷新 Flash 后读回验证。
+- IAR Debug写入方式：在 Watch 中将 `Motor0_u8MechZeroSaveCmd` 写为 `1`，1 ms任务会自动清零该命令并调用保存函数；查看 `Motor0_u8MechZeroWriteOk==1` 和 `Motor0_u8MechZeroValid==1` 确认成功。
+- `Motor0_MechZeroClear()`：清除持久化记录。
+- `Motor0_MechZeroRawToUser()` / `Motor0_MechZeroUserToRaw()`：封装原始位置和用户零点坐标之间的双向换算，并带 int32 饱和保护。
+- IAR 中观察 `Motor0_i32MechZeroOffsetQ19`、`Motor0_u8MechZeroValid` 和 `Motor0_u8MechZeroWriteOk`。
+
+记录只保留魔数 `MZ01`、偏移和偏移反码校验；空白或掉电半写不会被当成有效机械零点。保存/清除接口统一返回 `1=成功、0=失败`。
+
+EtherCAT 机械零点坐标的接入规则：
+
+- 编码器、FOC 和位置控制器内部继续使用原始位置，不改变原控制闭环。
+- 0x6064（位置实际值）、0x6063（内部位置实际值）和 0x6062（位置需求值）均换算为用户机械零点坐标。
+- PP/CSP 的 0x607A 目标和 0x607D 软件位置限位使用用户坐标；目标进入位置控制器前再换回原始坐标。
+- 跟随误差、Target reached 和 PP nudge 均在用户坐标中计算，避免混用两套坐标。
+- 转换集中在 `motor_Ecat2Ctrl.c` 的 EtherCAT 边界，CAN 当前保持原行为。
 
 DAVE 重新生成后必须确认：
 
@@ -307,18 +339,40 @@ EEPROM 容量必须分层理解，不能把三个数机械地全部改成 4096�
 - 校准完成后必须等停机流程真正结束、`Set_RunMode==0`，才能清除 `sElecCalib` 并恢复 CiA 402 运动接管。
 - 推荐实机操作仍是先把目标速度置 0，再触发电角度校准。
 
+### 11.1 抱闸管理器（当前未提交改动）
+
+原实现由主循环中的 `BK_CTRL()` 根据 `sBrakeCtrl || g_u8BkCtrl` 直接写 `BK_IO`。这会使通信层请求直接变成硬件动作，无法完成运行中安全减速、低速锁闸和机械动作延时。当前未提交代码已改为：
+
+- `sBrakeCtrl` 仅表示请求：`1=请求释放`，`0=请求锁紧`；实际 GPIO 只能由 `Motor_BrakeManager1ms()` 操作。
+- 抱闸管理器由 1 ms 任务调用，状态包括锁紧、松闸准备、松闸等待、已释放、减速锁闸和锁闸保持。
+- 松闸时序当前为：请求释放 → 等待 50 ms → `BK_IO` 拉高 → 等待 250 ms → 才允许运动指令。
+- 锁闸时序当前为：屏蔽运动指令并调用 `Motor_CommandStop()` → 实际转速进入 ±30 rpm 或等待达到 500 ms → `BK_IO` 拉低 → 继续保持停机 150 ms。
+- CAN 有控制权时使用 `sBrakeCtrl`；EtherCAT 有控制权时使用 CiA 402 的 `bBrakeApplied` 请求，避免两个接口直接抢写 GPIO。
+- CAN 锁闸请求在电机旋转时允许受理，由状态机完成减速后锁闸；CAN 松闸仍要求电机已停、无故障且 EtherCAT 未处于 Operation Enabled。
+- CAN `0x84` 查询返回状态机实际输出状态，不再简单回显请求值。
+- 电角度校准自动请求松闸，并在抱闸完成 50+250 ms 松闸时序后才开始累计校准数据。
+- 电机存在故障时，管理器强制采用锁闸请求。
+
+抱闸逻辑尚未完成 IAR 编译和实机验证，并有以下限制必须继续处理：
+
+1. 当前 50 ms 阶段只是固定延时，尚未验证位置保持/励磁转矩已经真正建立；垂直轴不能直接据此量产。
+2. 没有机械抱闸反馈输入时，只能报告“抱闸输出命令状态”，不能声称机械抱闸已经实际动作。
+3. StatusWord bit8 目前仍来自 CiA 402 的 `bBrakeApplied`，后续应改为抱闸管理器实际状态。
+4. 500 ms 超时后强制锁闸可能磨损机械抱闸，必须根据最大负载、减速能力及安全要求实测确认。
+5. 需要分别验证正常使能/去使能、CAN运行中锁闸、故障停机、掉电、校准和垂直负载防下坠。
+
 ---
 
-## 12. 当前 MOTOR_TYPE=1 控制参数
+## 12. 当前 MOTOR_TYPE=2 控制参数
 
-75 Nm与30 Nm型号使用少量`#if (MOTOR_TYPE)`分支区分额定转矩、功率限制点、软件过流、堵转、I²t额定电流、`Iq2Torque_Factor`及CAN MIT转矩/电流范围；其余共用参数保持原变量名。75 Nm当前功率限制点900 W、功率故障判定点950 W、软件峰值过流45 A、I²t额定 Iq 15 A；I²t时间常数仍需热试验复核。75 Nm 的速度环、启动速度环和位置模式速度环 Kp/Ki 已全部对齐 30 Nm。
+75 Nm与30 Nm型号使用少量`#if (MOTOR_TYPE)`分支区分额定转矩、采样电阻、功率限制点、软件过流、堵转、I²t额定电流、`Iq2Torque_Factor`及CAN MIT转矩/电流范围；其余共用参数保持原变量名。75 Nm双采样电阻为0.001 Ω，30 Nm为0.002 Ω，放大倍数均为20；旧代码错误地让75 Nm沿用0.002 Ω，导致软件电流及由α/β电压电流计算的`MotorPower`约小一半。75 Nm当前功率限制点900 W、功率故障判定点950 W、软件峰值过流45 A、I²t额定 Iq 24.3 A；I²t时间常数仍需热试验复核。75 Nm 的 `Iq2Torque_Factor` 已按测功机满载数据 `75 Nm / 24.3 A` 标定为 `3.086`；30 Nm 仍保持 `2.9255`。当前编译选择为30 Nm，其位置模式速度 Kp 已根据 CSP 实机结果恢复为 `0.8`，不再与75 Nm共用 `0.2`。
 
 | 参数 | 当前值 |
 |---|---:|
 | 速度 Kp / Ki | 0.4 / 0.0002 |
 | 启动 Kp / Ki | 0.05 / 0.00005 |
-| 位置模式速度 Kp / Ki | 0.2 / 0.0004 |
-| 位置 Kp / Ki | 0.4 / 0.005 |
+| 位置模式速度 Kp / Ki | 0.8 / 0.0004 |
+| 位置 Kp / Ki | 0.4 / 0.001 |
 | 速度前馈 | 0.1 A/Hz |
 | 速度 LPF 比例 | 0.5 |
 | LPF 范围 | 15～150 Hz |

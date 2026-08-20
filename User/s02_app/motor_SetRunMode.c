@@ -23,6 +23,26 @@
 #include "E_EEPROM_XMC4/e_eeprom_xmc4.h"
 
 #define PP_ARRIVE_THRESHOLD  50  // 到位阈值 Q19, 50≈0.034°
+#define BRAKE_MAGNETIZE_TIME_MS       50U
+#define BRAKE_RELEASE_DELAY_MS       250U
+#define BRAKE_ENGAGE_HOLD_TIME_MS    150U
+#define BRAKE_STOP_TIMEOUT_MS        500U
+#define BRAKE_ENGAGE_SPEED_RPM        30
+
+typedef enum
+{
+  MOTOR_BRAKE_ENGAGED = 0,
+  MOTOR_BRAKE_MAGNETIZING,
+  MOTOR_BRAKE_RELEASING,
+  MOTOR_BRAKE_RELEASED,
+  MOTOR_BRAKE_STOPPING,
+  MOTOR_BRAKE_ENGAGING
+} MOTOR_BRAKE_STATE_ENUM;
+
+static MOTOR_BRAKE_STATE_ENUM Motor0_eBrakeState = MOTOR_BRAKE_ENGAGED;
+static uint16_t Motor0_u16BrakeTimerMs = 0;
+static uint8_t Motor0_u8EthercatBrakeActive = 0;
+static uint8_t Motor0_u8EthercatBrakeRelease = 0;
 
 CONTROL_MOTOR_TYPE_ENUM Set_CtrlMode = NONE_MODE;
 extern uint8_t g_u8PpTargetReached;  // 定义在motor_Ecat2Ctrl.c
@@ -43,6 +63,106 @@ static uint8_t Motor0_u8PosModeTargetValid = 0;
 static uint8_t Motor0_u8PosModeEnabledLast = 0;
 
 float Set_MechPos = 0;//Q19格式一圈为2^19 = 524288
+
+void Motor_BrakeSetEthercatRequest(uint8_t active, uint8_t release)
+{
+  Motor0_u8EthercatBrakeActive = (active != 0U) ? 1U : 0U;
+  Motor0_u8EthercatBrakeRelease = (release != 0U) ? 1U : 0U;
+}
+
+uint8_t Motor_BrakeIsReleased(void)
+{
+  return (Motor0_eBrakeState == MOTOR_BRAKE_RELEASED) ? 1U : 0U;
+}
+
+uint8_t Motor_BrakeIsMotionAllowed(void)
+{
+  return Motor_BrakeIsReleased();
+}
+
+void Motor_BrakeManager1ms(void)
+{
+  uint8_t release_request;
+  int32_t speed_rpm = Motor0_stcRunPar.i32SpdRpmLpf;
+
+  if (Set_RunMode == ZERO_ALIGN_MODE)
+    release_request = 1U;
+  else if (Motor0_u8EthercatBrakeActive != 0U)
+    release_request = Motor0_u8EthercatBrakeRelease;
+  else
+    release_request = ((sBrakeCtrl != 0U) || (g_u8BkCtrl != 0U)) ? 1U : 0U;
+
+  if (Motor0_stcRunPar.u32ErrorType != ERROR_NONE)
+    release_request = 0U;
+
+  switch (Motor0_eBrakeState)
+  {
+    case MOTOR_BRAKE_ENGAGED:
+      DIGITAL_IO_SetOutputLow(&BK_IO);
+      if (release_request != 0U)
+      {
+        Motor0_u16BrakeTimerMs = BRAKE_MAGNETIZE_TIME_MS;
+        Motor0_eBrakeState = MOTOR_BRAKE_MAGNETIZING;
+      }
+      break;
+
+    case MOTOR_BRAKE_MAGNETIZING:
+      DIGITAL_IO_SetOutputLow(&BK_IO);
+      if (release_request == 0U)
+        Motor0_eBrakeState = MOTOR_BRAKE_ENGAGED;
+      else if ((Motor0_u16BrakeTimerMs == 0U) || (--Motor0_u16BrakeTimerMs == 0U))
+      {
+        DIGITAL_IO_SetOutputHigh(&BK_IO);
+        Motor0_u16BrakeTimerMs = BRAKE_RELEASE_DELAY_MS;
+        Motor0_eBrakeState = MOTOR_BRAKE_RELEASING;
+      }
+      break;
+
+    case MOTOR_BRAKE_RELEASING:
+      DIGITAL_IO_SetOutputHigh(&BK_IO);
+      if (release_request == 0U)
+      {
+        Motor0_u16BrakeTimerMs = BRAKE_STOP_TIMEOUT_MS;
+        Motor0_eBrakeState = MOTOR_BRAKE_STOPPING;
+      }
+      else if ((Motor0_u16BrakeTimerMs == 0U) || (--Motor0_u16BrakeTimerMs == 0U))
+        Motor0_eBrakeState = MOTOR_BRAKE_RELEASED;
+      break;
+
+    case MOTOR_BRAKE_RELEASED:
+      DIGITAL_IO_SetOutputHigh(&BK_IO);
+      if (release_request == 0U)
+      {
+        Motor0_u16BrakeTimerMs = BRAKE_STOP_TIMEOUT_MS;
+        Motor0_eBrakeState = MOTOR_BRAKE_STOPPING;
+      }
+      break;
+
+    case MOTOR_BRAKE_STOPPING:
+      DIGITAL_IO_SetOutputHigh(&BK_IO);
+      Motor_CommandStop();
+      if ((speed_rpm <= BRAKE_ENGAGE_SPEED_RPM && speed_rpm >= -BRAKE_ENGAGE_SPEED_RPM) ||
+          (Motor0_u16BrakeTimerMs == 0U) || (--Motor0_u16BrakeTimerMs == 0U))
+      {
+        DIGITAL_IO_SetOutputLow(&BK_IO);
+        Motor0_u16BrakeTimerMs = BRAKE_ENGAGE_HOLD_TIME_MS;
+        Motor0_eBrakeState = MOTOR_BRAKE_ENGAGING;
+      }
+      break;
+
+    case MOTOR_BRAKE_ENGAGING:
+      DIGITAL_IO_SetOutputLow(&BK_IO);
+      Motor_CommandStop();
+      if ((Motor0_u16BrakeTimerMs == 0U) || (--Motor0_u16BrakeTimerMs == 0U))
+        Motor0_eBrakeState = MOTOR_BRAKE_ENGAGED;
+      break;
+
+    default:
+      DIGITAL_IO_SetOutputLow(&BK_IO);
+      Motor0_eBrakeState = MOTOR_BRAKE_ENGAGED;
+      break;
+  }
+}
 
 static void Motor0_ResetPositionPidState(void)
 {
@@ -290,49 +410,37 @@ void Motor0_SetRunMode()
       break;
   }
 }
+/* Electrical-angle calibration working data. */
+static int32_t zero_offset[5] = {0};
+static int32_t avg_offset_level = 0;
+static int32_t sum_offst = 0;
+static int32_t average_offst = 0;
 
-
-  static int32_t zero_offset[5] = {0};//每个位置记录的电角度偏差
-          int32_t avg_offset_level = 0;
-          int32_t sum_offst = 0;
-          int32_t average_offst = 0;
-
-/*
- * 电角度是环形量。寻相误差统一表示为[-0.5圈, +0.5圈)，避免
- * 359.x度和0.x度在普通减法/平均时被误认为相差接近一整圈。
- */
-static int32_t EleAngle_NormalizeSigned(int32_t angle)
+/* Convert a cyclic electrical-angle difference to [-0.5, 0.5) revolution. */
+static int32_t EleAngle_NormalizeSignedQ22(int32_t angle_q22)
 {
-  const int32_t cycle = Q22(1);
-  const int32_t half_cycle = Q22(0.5f);
+  const int32_t cycle_q22 = Q22(1);
+  const int32_t half_cycle_q22 = Q22(0.5f);
 
-  while(angle >= half_cycle)
-  {
-    angle -= cycle;
-  }
-  while(angle < -half_cycle)
-  {
-    angle += cycle;
-  }
+  while(angle_q22 >= half_cycle_q22)
+    angle_q22 -= cycle_q22;
+  while(angle_q22 < -half_cycle_q22)
+    angle_q22 += cycle_q22;
 
-  return angle;
+  return angle_q22;
 }
 
-/* 编码器零偏保存格式为[0, 1圈)。 */
-static int32_t EleAngle_NormalizeUnsigned(int32_t angle)
+/* Encoder electrical zero offset is stored in [0, 1) revolution. */
+static int32_t EleAngle_NormalizeUnsignedQ22(int32_t angle_q22)
 {
-  const int32_t cycle = Q22(1);
+  const int32_t cycle_q22 = Q22(1);
 
-  while(angle >= cycle)
-  {
-    angle -= cycle;
-  }
-  while(angle < 0)
-  {
-    angle += cycle;
-  }
+  while(angle_q22 >= cycle_q22)
+    angle_q22 -= cycle_q22;
+  while(angle_q22 < 0)
+    angle_q22 += cycle_q22;
 
-  return angle;
+  return angle_q22;
 }
 
 void EleAngle_Zero_Align(void)
@@ -343,12 +451,12 @@ void EleAngle_Zero_Align(void)
 
   static uint8_t offset_num = 0;//记录偏差的次数，0~4
 
-  if(Set_RunMode != 1) return ;
+  if(Set_RunMode != ZERO_ALIGN_MODE || Motor_BrakeIsMotionAllowed() == 0U) return ;
   Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_RUNNING;
   
   if(alig_time_count++ >= 400)//每200ms记录一次数据，200*5ms=1000ms
   {
-    zero_offset[offset_num] = EleAngle_NormalizeSigned(
+    zero_offset[offset_num] = EleAngle_NormalizeSignedQ22(
         Motor0_stcAngleSensor.i32Q22_ElecAngleCal - Q22(Set_Pos));
     offset_num++;
 
@@ -392,14 +500,14 @@ void EleAngle_Zero_Align(void)
           //计算平均绝对偏差防止有数据和平均值偏差太大
           for(uint8_t i = 0;i<offset_num;i++)
           {
-              avg_offset_level += abs(EleAngle_NormalizeSigned(
+              avg_offset_level += abs(EleAngle_NormalizeSignedQ22(
                   zero_offset[i] - average_offst));
           }
           
           if(avg_offset_level < (104858 * 5)) //9°平均容差 
           {
               //偏差值在允许范围内，修正编码器零位
-              ui_M0_i32AngleSenOffsetAngleCW = EleAngle_NormalizeUnsigned(
+              ui_M0_i32AngleSenOffsetAngleCW = EleAngle_NormalizeUnsignedQ22(
                   ui_M0_i32AngleSenOffsetAngleCW + average_offst);
               
               /* 8.13A: 校准成功写 Flash(0x800)持久化, 下次上电直接读偏移跳过强拖校准(带抱闸安全) */
