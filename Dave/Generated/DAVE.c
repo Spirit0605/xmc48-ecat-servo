@@ -101,11 +101,11 @@ DAVE_STATUS_t DAVE_Init(void)
 	 /**  Initialization of ECAT_SSC APP instance ECAT_SSC_0 */
 	 init_status = (DAVE_STATUS_t)ECAT_SSC_Init(&ECAT_SSC_0); 
    } 
-  if (init_status == DAVE_STATUS_SUCCESS)
-  {
-	 /**  Initialization of SPI_MASTER APP instance SPI_MASTER_0 */
-	 init_status = (DAVE_STATUS_t)SPI_MASTER_Init(&SPI_MASTER_0); 
-   } 
+  // if (init_status == DAVE_STATUS_SUCCESS)
+  // {
+	//  /**  Initialization of SPI_MASTER APP instance SPI_MASTER_0 */
+	//  init_status = (DAVE_STATUS_t)SPI_MASTER_Init(&SPI_MASTER_0); 
+  //  } 
   if (init_status == DAVE_STATUS_SUCCESS)
   {
 	 /**  Initialization of PWM_CCU8 APP instance PWM_CCU8_M0_U */
@@ -156,11 +156,11 @@ DAVE_STATUS_t DAVE_Init(void)
 	 /**  Initialization of VADC_GROUP_CONFIG APP instance VADC2 */
 	 init_status = (DAVE_STATUS_t)VADC_GROUP_CONFIG_Init(&VADC2); 
    } 
-  if (init_status == DAVE_STATUS_SUCCESS)
-  {
-	 /**  Initialization of SPI_MASTER APP instance SPI_MASTER_1 */
-	 init_status = (DAVE_STATUS_t)SPI_MASTER_Init(&SPI_MASTER_1); 
-   } 
+  // if (init_status == DAVE_STATUS_SUCCESS)
+  // {
+	//  /**  Initialization of SPI_MASTER APP instance SPI_MASTER_1 */
+	//  init_status = (DAVE_STATUS_t)SPI_MASTER_Init(&SPI_MASTER_1); 
+  //  } 
   if (init_status == DAVE_STATUS_SUCCESS)
   {
 	 /**  Initialization of DIGITAL_IO APP instance Trap_IO */
