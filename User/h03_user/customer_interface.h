@@ -26,7 +26,7 @@
  * Keep this equal to 0 while the SPI_MASTER initializers in DAVE.c are disabled.
  */
 #ifndef MOTOR_ENCODER_SPI_ENABLE
-#define MOTOR_ENCODER_SPI_ENABLE  (0U)
+#define MOTOR_ENCODER_SPI_ENABLE  (1U) // 置为 1 后，还需恢复 DAVE.c 中两路 SPI_MASTER_Init()
 #endif
 
 /*******************************************************************************
