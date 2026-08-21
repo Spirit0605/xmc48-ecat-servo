@@ -28,6 +28,8 @@
 #define BRAKE_ENGAGE_HOLD_TIME_MS    150U
 #define BRAKE_STOP_TIMEOUT_MS        500U
 #define BRAKE_ENGAGE_SPEED_RPM        30
+#define ELEC_OFFSET_EEPROM_ADDR        0x0800U
+#define ELEC_OFFSET_EEPROM_SIZE        4U
 
 typedef enum
 {
@@ -58,6 +60,7 @@ int32_t Set_Spd = 0;//RPM
 
 /* 写后读回验证: 校准写Flash(0x800)后读回, IAR watch 看是否与偏移一致且非0 */
 int32_t sVerifyOffset = 0;
+static uint8_t Motor0_u8ElecOffsetSavePending = 0U;
 
 static uint8_t Motor0_u8PosModeTargetValid = 0;
 static uint8_t Motor0_u8PosModeEnabledLast = 0;
@@ -239,6 +242,23 @@ void Motor0_SetCtrlMode()
   if(Motor0_stcRunPar.u32ErrorType != 0 )
 //     ||(LocalAxes[0].i16State != STATE_OPERATION_ENABLED))
     Set_CtrlMode = NONE_MODE;
+
+#if (MOTOR_ENCODER_SPI_ENABLE == 0U)
+  /* Without encoder SPI feedback, closed-loop modes must never use stale data. */
+  if((Set_CtrlMode == Vcl) ||
+     (Set_CtrlMode == FOC_TORQUE) ||
+     (Set_CtrlMode == FOC_SPEED) ||
+     (Set_CtrlMode == FOC_POS))
+  {
+    Set_CtrlMode = NONE_MODE;
+    Motor0_stcRunPar.u8CloseLoopFlag = 0U;
+    Motor0_stcRunPar.u8SpeedPiEn = 0U;
+    Motor0_stcVdqRef.i32Q8_Xd = 0;
+    Motor0_stcVdqRef.i32Q8_Xq = 0;
+    Motor0_stcIdqRef.i32Q8_Xd = 0;
+    Motor0_stcIdqRef.i32Q8_Xq = 0;
+  }
+#endif
   
   if(Set_CtrlMode != FOC_POS)
   {
@@ -343,12 +363,18 @@ void Motor0_SetCtrlMode()
 }
 extern uint16_t CIA402_Debug_Close;
 void EleAngle_Zero_Align(void);
+static void EleAngle_ResetProgress(void);
 
 RUN_MOTOR_TYPE_ENUM Set_RunMode = 1;//设为1上电校0
 volatile uint8_t Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_UNCALIBRATED;
 
 uint8_t Motor_RequestElecAngleCalibration(void)
 {
+#if (MOTOR_ENCODER_SPI_ENABLE == 0U)
+  /* Electrical alignment needs absolute encoder feedback. */
+  Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_FAILED;
+  return 0;
+#else
   if ((Set_RunMode != RUN_MODE) ||
       (sElecCalib != 0) ||
       (Motor0_u8ElecAlignState == MOTOR_ELEC_ALIGN_REQUESTED) ||
@@ -357,18 +383,36 @@ uint8_t Motor_RequestElecAngleCalibration(void)
       return 0;
   }
 
+  EleAngle_ResetProgress();
   Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_REQUESTED;
   CIA402_Debug_Close = 0;
-  Set_RunMode = 1;
+  Set_RunMode = ZERO_ALIGN_MODE;
   return 1;
+#endif
 }
 
 //RUN IN 1ms TimerEvent
 void Motor0_SetRunMode()
 {
+#if (MOTOR_ENCODER_SPI_ENABLE == 0U)
+  /* Never enter alignment with a disabled encoder SPI interface. */
+  if (Set_RunMode == ZERO_ALIGN_MODE)
+  {
+      EleAngle_ResetProgress();
+      Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_FAILED;
+      sElecCalib = 0;
+      Set_RunMode = RUN_MODE;
+      Set_CtrlMode = NONE_MODE;
+      Set_Ud = 0;
+      Set_Uq = 0;
+      return;
+  }
+#endif
+
   /* 主站触发电角度校准: EtherCAT 0x2018 或 CAN 请求写1 → 执行校准 */
   if (sElecCalib == 1)
   {
+      EleAngle_ResetProgress();
       if (Set_RunMode != 1)
       {
           Set_RunMode = 1;
@@ -388,6 +432,7 @@ void Motor0_SetRunMode()
 
       break;
     case  1://对齐电角度，触发式
+      CIA402_Debug_Close = 0;
       Set_CtrlMode = VPos;
       Set_Ud = 622;
       Set_Uq = 0; //寻相只允许d轴电压，避免遗留q轴电压产生额外转矩
@@ -401,6 +446,38 @@ void Motor0_SetRunMode()
       }
       else if(Motor0_stcRunPar.u8Status == MOTOR_STOP)
       {
+          if (Motor0_u8ElecOffsetSavePending != 0U)
+          {
+              E_EEPROM_XMC4_STATUS_t flash_status;
+
+              /* Program Flash only after the motor and PWM have stopped. */
+              (void)E_EEPROM_XMC4_WriteArray(
+                  ELEC_OFFSET_EEPROM_ADDR,
+                  (uint8_t*)&ui_M0_i32AngleSenOffsetAngleCW,
+                  ELEC_OFFSET_EEPROM_SIZE);
+              flash_status = E_EEPROM_XMC4_UpdateFlashContents();
+
+              /* ReadArray verifies the EEPROM RAM buffer, not physical Flash. */
+              sVerifyOffset = 0;
+              E_EEPROM_XMC4_ReadArray(
+                  ELEC_OFFSET_EEPROM_ADDR,
+                  (uint8_t*)&sVerifyOffset,
+                  ELEC_OFFSET_EEPROM_SIZE);
+
+              if ((flash_status == E_EEPROM_XMC4_STATUS_OK) &&
+                  (sVerifyOffset == ui_M0_i32AngleSenOffsetAngleCW))
+              {
+                  Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_VALID;
+                  CIA402_Debug_Close = 1;
+              }
+              else
+              {
+                  Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_FAILED;
+              }
+
+              Motor0_u8ElecOffsetSavePending = 0U;
+          }
+
           Motor0_stcRunPar.u8StopFlag = 0;
           Set_RunMode = 0;//调试方便，停机后回到初始模式，正常可以关掉，这个状态由CIA402状态机控制即可
       }
@@ -415,6 +492,25 @@ static int32_t zero_offset[5] = {0};
 static int32_t avg_offset_level = 0;
 static int32_t sum_offst = 0;
 static int32_t average_offst = 0;
+static uint8_t status_zero_align = 0;
+static uint16_t align_time_count = 0;
+static uint8_t offset_num = 0;
+
+static void EleAngle_ResetProgress(void)
+{
+  uint8_t i;
+
+  status_zero_align = 0;
+  align_time_count = 0;
+  offset_num = 0;
+  avg_offset_level = 0;
+  sum_offst = 0;
+  average_offst = 0;
+  Set_Pos = 0.0f;
+
+  for(i = 0; i < 5U; i++)
+    zero_offset[i] = 0;
+}
 
 /* Convert a cyclic electrical-angle difference to [-0.5, 0.5) revolution. */
 static int32_t EleAngle_NormalizeSignedQ22(int32_t angle_q22)
@@ -445,22 +541,16 @@ static int32_t EleAngle_NormalizeUnsignedQ22(int32_t angle_q22)
 
 void EleAngle_Zero_Align(void)
 {
-
-  static uint8_t status_zero_align = 0;//每＋1表示强拖到下一个位置，0-5分别是0°，36°，0°，-36°，0°，完成
-  static uint16_t alig_time_count = 0;//对齐计时器，计时0.25s记录一次数据
-
-  static uint8_t offset_num = 0;//记录偏差的次数，0~4
-
   if(Set_RunMode != ZERO_ALIGN_MODE || Motor_BrakeIsMotionAllowed() == 0U) return ;
   Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_RUNNING;
   
-  if(alig_time_count++ >= 400)//每200ms记录一次数据，200*5ms=1000ms
+  if(align_time_count++ >= 400)//1ms task: wait 400ms at each alignment position
   {
     zero_offset[offset_num] = EleAngle_NormalizeSignedQ22(
         Motor0_stcAngleSensor.i32Q22_ElecAngleCal - Q22(Set_Pos));
     offset_num++;
 
-    alig_time_count = 0;
+    align_time_count = 0;
     status_zero_align++;  
   }
 
@@ -509,35 +599,25 @@ void EleAngle_Zero_Align(void)
               //偏差值在允许范围内，修正编码器零位
               ui_M0_i32AngleSenOffsetAngleCW = EleAngle_NormalizeUnsignedQ22(
                   ui_M0_i32AngleSenOffsetAngleCW + average_offst);
+
+              /* Apply the new offset immediately; do not wait for Motor0_InitPar(). */
+              Motor0_stcAngleFactor.i32Q22_OffsetElecAngleCW =
+                  ui_M0_i32AngleSenOffsetAngleCW;
+              Motor0_stcAngleFactor.i32Q22_OffsetElecAngle =
+                  ui_M0_i32AngleSenOffsetAngleCW;
               
-              /* 8.13A: 校准成功写 Flash(0x800)持久化, 下次上电直接读偏移跳过强拖校准(带抱闸安全) */
-              E_EEPROM_XMC4_WriteArray(0x800, (uint8_t*)&ui_M0_i32AngleSenOffsetAngleCW, 4);
-              /* 关键: RAM→Flash 刷写, 否则 WriteArray 只写RAM缓冲区, 掉电丢失 */
-              E_EEPROM_XMC4_UpdateFlashContents();
-
-              /* 写后读回验证: 读回Flash, 确认真的写进去了 */
-              sVerifyOffset = 0;
-              E_EEPROM_XMC4_ReadArray(0x800, (uint8_t*)&sVerifyOffset, 4);
-
-              if (sVerifyOffset == ui_M0_i32AngleSenOffsetAngleCW)
-              {
-                  Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_VALID;
-                  CIA402_Debug_Close = 1; //yqy030035 临时使用的
-              }
-              else
-              {
-                  Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_FAILED;
-              }
+              /* 校准通过，待电机完全停止后再写入 Flash。 */
+              Motor0_u8ElecOffsetSavePending = 1U;
           }
           else
           {
               //偏差值过大，保持原零位不变
               //此处应添加判断矫正失败与不用矫正的情况，前者还需要报个错
               Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_FAILED;
+              Motor0_u8ElecOffsetSavePending = 0U;
           }
           
-          status_zero_align = 0;
-          offset_num = 0;
+          EleAngle_ResetProgress();
           Set_RunMode = 2; //回到停机模式
           Set_CtrlMode = NONE_MODE; //回到默认模式
           Set_Ud = 0; 

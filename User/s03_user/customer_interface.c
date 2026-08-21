@@ -116,7 +116,7 @@ float ui_M0_f32spdKi         = 0.0002f;
 float ui_M0_f32spdKp         = 0.4f;
 float ui_M0_f32spdKi_start   = 0.00005f;
 float ui_M0_f32spdKp_start   = 0.05f;
-float ui_M0_f32spdKp_pos     = 0.2f;
+float ui_M0_f32spdKp_pos     = 0.8f;
 float ui_M0_f32spdKi_pos     = 0.0004f;
 float ui_M0_f32RatedTorqueNm = 75.0f;
 #elif (MOTOR_TYPE == 2) /* 30 Nm */

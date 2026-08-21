@@ -19,6 +19,16 @@
 /*****************************************************************************/
 #include "define.h"
 
+/*
+ * MU200/MU128 encoder SPI enable.
+ * 0: no encoder SPI access; only open-loop VF/VPos modes are permitted.
+ * 1: initialize/read both encoder SPI channels and permit closed-loop modes.
+ * Keep this equal to 0 while the SPI_MASTER initializers in DAVE.c are disabled.
+ */
+#ifndef MOTOR_ENCODER_SPI_ENABLE
+#define MOTOR_ENCODER_SPI_ENABLE  (0U)
+#endif
+
 /*******************************************************************************
  * motor basic parameters
  ******************************************************************************/
