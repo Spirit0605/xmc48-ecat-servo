@@ -395,6 +395,10 @@ void Motor0_SetRunMode()
       break;
     case  1://对齐电角度，触发式
       CIA402_Debug_Close = 0;
+      /* Alignment and its saved offset always use the CW phase mapping.
+       * CCW swaps U/V in PWM_M0_UpdateCCBuff(), rotating the static
+       * alignment vector by about 120 electrical degrees. */
+      Motor0_stcRunPar.u8RunDir = CW;
       Set_CtrlMode = VPos;
       Set_Ud = 622;
       Set_Uq = 0; //寻相只允许d轴电压，避免遗留q轴电压产生额外转矩

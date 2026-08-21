@@ -92,7 +92,10 @@ PP、PV、CSP、CSV、CST 已能运行，但当前还不能称为完整、量产
 - 原实现把寻相结果写入 EEPROM RAM 缓冲区后立即读回，却忽略 `E_EEPROM_XMC4_UpdateFlashContents()` 返回值；RAM读回相等不能证明物理Flash已经写入。
 - 8.20B 改为寻相通过后先更新运行时偏置，待电机确认进入 `MOTOR_STOP` 后再刷新Flash；只有Flash API返回成功且RAM缓冲区一致，才把寻相状态置为 `MOTOR_ELEC_ALIGN_VALID` 并重新允许控制。
 - 上电初始化原先先执行 `Motor0_AngleSensorInit()`，随后才从Flash恢复偏置，只更新了 `ui_M0_i32AngleSenOffsetAngleCW`，导致界面显示值正确而运行中的角度换算仍可能使用旧值。现在读取Flash后同步更新 `Motor0_stcAngleFactor.i32Q22_OffsetElecAngleCW` 和 `i32Q22_OffsetElecAngle`。
-- `AngleSensor_ElecAngleLinear()`会依据 `Motor0_stcRunPar.u8RunDir`选择CW/CCW计算公式和偏置。原基础初始化未赋值该方向，旋转后再上下电可能导致只有 `i32Q22_ElecAngleCal`出现大跳。现在初始化明确执行 `u8RunDir = ui_M0_u8RunDir`。
+- `AngleSensor_ElecAngleLinear()`会依据 `Motor0_stcRunPar.u8RunDir`选择CW/CCW计算公式和偏置；`PWM_M0_UpdateCCBuff()`在CCW时还会交换U/V相。原寻相流程沿用上一次运行方向，导致0°静止寻相矢量随相序落在约120°电角度间隔的不同分支，实测偏置出现 `608257 → 1982720 → 3290368` 的离散分布。
+- 8.20B在基础初始化中明确执行 `u8RunDir = ui_M0_u8RunDir`，并在整个电角度寻相期间强制 `u8RunDir=CW`，保证寻相相序、角度公式和保存的CW偏置始终属于同一分支。
+- 实机最终确认偏置呈约一个MU200主磁周期的离散跳变：MU200为32主磁极周期Nonius绝对编码器，一个主周期为 `360/32=11.25°机械角`，在10极对电机上对应 `112.5°电角度`；这与实测 `1982720 → 3290368` 的 `112.24°电角度`高度吻合。
+- iC-MU200资料明确指出：Nonius相位裕量不足会产生 `STATUS1.NON_CTR`（bit3，周期计数一致性错误），并可能在系统重新启动时产生错误绝对位置。该问题的最终处理方向是上电读取MU200 `STATUS0(0x76)`/`STATUS1(0x77)`，检测到 `NON_CTR`、`CRC_ERR`、`EPR_ERR`或`STUP`时禁止闭环并执行受控恢复/重新寻相；硬件侧需检查磁环质量、主/游标磁道机械位置、气隙、偏心和MU200初始标定。
 - MU200/MU128的SPI配置已核实为 `SPI_MASTER_TRANSFER_MODE_DIRECT`，传输调用为阻塞式，本轮没有修改SPI读取链路。
 - IAR Debug完整编译结果：0错误、21个既有警告。
 
