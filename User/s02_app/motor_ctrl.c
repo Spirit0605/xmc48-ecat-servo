@@ -780,9 +780,10 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 	}
 }
 stc_TorqueSensor_t TorqueSensor;
-#define TORQUE_ADC_GROUP     (3U)         // 根据 DAVE 配置确定
-#define TORQUE_ADC_CHANNEL      (4U)        // 根据 DAVE 配置确定
-#define TORQUE_FILTER_ALPHA  0.05f        // 低通滤波系数
+#define TORQUE_ADC_GROUP       (3U)
+#define TORQUE_ADC_CHANNEL_1   (4U)
+#define TORQUE_ADC_CHANNEL_2   (5U)
+#define TORQUE_FILTER_ALPHA    (0.05f)
 
 void TorqueSensor_Init(void)
 {
@@ -802,29 +803,28 @@ void TorqueSensor_Init(void)
 */
 void TorqueSensor_Read(void)
 {
-	int16_t raw;
-	float voltage;
+	int16_t raw_ch4;
+	int16_t raw_ch5;
+	int16_t raw_average;
 	float torque_raw;
-	static float torque_filtered = 0.0f;
-	Adc_i16RsltOfAdc[TORQUE_ADC_GROUP][TORQUE_ADC_CHANNEL] = XMC_VADC_GROUP_GetResult(VADC3_GROUP_PTR,4);
-	Adc_i16RsltOfAdc[TORQUE_ADC_GROUP][5] = XMC_VADC_GROUP_GetResult(VADC3_GROUP_PTR,5);    
-/* 读取 ADCAdc_i16RsltOfAdc 结果寄存器（DAVE 生成的宏） */
-	raw = Adc_i16RsltOfAdc[TORQUE_ADC_GROUP][TORQUE_ADC_CHANNEL];
-	//raw = 0;  // 替换为实际 ADC 读取
 
-	TorqueSensor.i16RawAdc = raw;
+	/* 两个 ADC 通道来自同一个力矩传感器，取平均值作为有效采样。 */
+	raw_ch4 = (int16_t)XMC_VADC_GROUP_GetResult(VADC3_GROUP_PTR, TORQUE_ADC_CHANNEL_1);
+	raw_ch5 = (int16_t)XMC_VADC_GROUP_GetResult(VADC3_GROUP_PTR, TORQUE_ADC_CHANNEL_2);
+	Adc_i16RsltOfAdc[TORQUE_ADC_GROUP][TORQUE_ADC_CHANNEL_1] = raw_ch4;
+	Adc_i16RsltOfAdc[TORQUE_ADC_GROUP][TORQUE_ADC_CHANNEL_2] = raw_ch5;
+
+	raw_average = (int16_t)(((int32_t)raw_ch4 + (int32_t)raw_ch5) / 2);
+	TorqueSensor.i16RawAdc = raw_average;
 
 	/* ADC → 电压 */
-	voltage = (float)raw * 3.3f / 4095.0f;
-	TorqueSensor.fVoltage = voltage;
+	TorqueSensor.fVoltage = (float)raw_average * 3.3f / 4095.0f;
 
 	/* ADC → 扭矩 */
-	torque_raw = ((float)raw - TorqueSensor.fZeroOffset) * TorqueSensor.fScaleFactor;
+	torque_raw = ((float)raw_average - TorqueSensor.fZeroOffset) * TorqueSensor.fScaleFactor;
 
 	/* 一阶低通滤波 */
-	torque_filtered = torque_filtered * (1.0f - TorqueSensor.fLowpassCoeff)
-					+ torque_raw * TorqueSensor.fLowpassCoeff;
-
-	TorqueSensor.fTorqueNm = torque_filtered;
+	TorqueSensor.fTorqueNm = TorqueSensor.fTorqueNm * (1.0f - TorqueSensor.fLowpassCoeff)
+						 + torque_raw * TorqueSensor.fLowpassCoeff;
 	TorqueSensor.u8Valid = 1;
 }
