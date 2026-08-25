@@ -724,11 +724,14 @@ static float Motor_PpSqrtF(float value)
 
 static int32_t Motor_PpLimitProfileVelocity(uint32_t profile_velocity)
 {
-  int32_t limit = (profile_velocity > (uint32_t)ui_M0_i32SpdRpmMax) ?
-                  ui_M0_i32SpdRpmMax :
-                  (int32_t)profile_velocity;
+  int32_t motor_speed_limit_rpm = ui_M0_i32SpdRpmMax >> 8; /* Q8 -> Q0 rpm */
 
-  return (limit < 0) ? 0 : limit;
+  if (motor_speed_limit_rpm <= 0)
+    return 0;
+  if (profile_velocity > (uint32_t)motor_speed_limit_rpm)
+    return motor_speed_limit_rpm;
+
+  return (int32_t)profile_velocity;
 }
 
 static int32_t Motor_PpSpeedLimitByDistance(uint32_t acc_rpm_s, int32_t distance_q19)
@@ -1006,18 +1009,6 @@ void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
   Motor0_stcRunPar.i32Q22_TargetWmIncTs = Q22(((float)acc / 60.0f) / 1000.0f);
   Motor0_stcRunPar.i32Q22_TargetWmDecTs = Q22(((float)dec / 60.0f) / 1000.0f);
   Motor_PpApplySpeedLimit(profile_velocity_limit);
-  /* I项+输出限幅不低于最大转速的50%, 确保小误差时I项有足够空间累积克服静摩擦 */
-  {
-    int32_t i_min = (ui_M0_i32SpdRpmMax >> 1);
-    if (Motor0_stcPidQ15_PosReg.i32_IOutMax < i_min)
-      Motor0_stcPidQ15_PosReg.i32_IOutMax = i_min;
-    if (Motor0_stcPidQ15_PosReg.i32_IOutMin > -i_min)
-      Motor0_stcPidQ15_PosReg.i32_IOutMin = -i_min;
-    if (Motor0_stcPidQ15_PosReg.i32_OutMax < i_min)
-      Motor0_stcPidQ15_PosReg.i32_OutMax = i_min;
-    if (Motor0_stcPidQ15_PosReg.i32_OutMin > -i_min)
-      Motor0_stcPidQ15_PosReg.i32_OutMin = -i_min;
-  }
 
   /*
    * 轨迹速度、加速度或减速度为0时无法生成有效轨迹。该情况不能按
@@ -1079,7 +1070,7 @@ void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
     Motor0_stcPpPlan1.plan_speed_rpm = 0.0f;
     Set_MechPos = (float)TargetPosition / 524288.0f;
     Motor0_u8PosModeTargetValid = 1;
-    Motor_PpApplySpeedLimit(ui_M0_i32SpdRpmMax >> 8);
+    Motor_PpApplySpeedLimit(profile_velocity_limit);
     Motor_PpClearPositionIntegral();
     return;
   }

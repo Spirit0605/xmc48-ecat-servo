@@ -787,14 +787,20 @@ stc_TorqueSensor_t TorqueSensor;
 #define TORQUE_ADC_CHANNEL_1   (4U)
 #define TORQUE_ADC_CHANNEL_2   (5U)
 #define TORQUE_FILTER_ALPHA    (0.05f)
+#define TORQUE_ADC_REF_VOLTAGE (3.3f)
+#define TORQUE_ADC_FULL_SCALE  (4095.0f)
+#define TORQUE_SENSOR_RATED_NM (25.0f)
+#define TORQUE_SENSOR_ZERO_V   (1.65f)
+#define TORQUE_SENSOR_ZERO_ADC (TORQUE_SENSOR_ZERO_V * TORQUE_ADC_FULL_SCALE / TORQUE_ADC_REF_VOLTAGE)
+#define TORQUE_SENSOR_NM_PER_ADC (TORQUE_SENSOR_RATED_NM / (TORQUE_ADC_FULL_SCALE - TORQUE_SENSOR_ZERO_ADC))
 
 void TorqueSensor_Init(void)
 {
 	TorqueSensor.i16RawAdc    = 2048;    // 初始值 = 中点
 	TorqueSensor.fTorqueNm    = 0.0f;
-	TorqueSensor.fVoltage     = 0.0f;
-	TorqueSensor.fZeroOffset  = 2048.0f; // 零点 ADC 值
-	TorqueSensor.fScaleFactor = 0.0f;  // Nm/LSB 根据实际来改
+	TorqueSensor.fVoltage     = TORQUE_SENSOR_ZERO_V;
+	TorqueSensor.fZeroOffset  = TORQUE_SENSOR_ZERO_ADC;
+	TorqueSensor.fScaleFactor = TORQUE_SENSOR_NM_PER_ADC;
 	TorqueSensor.fLowpassCoeff = TORQUE_FILTER_ALPHA;
 	TorqueSensor.u8Valid      = 0;
 }
@@ -821,7 +827,7 @@ void TorqueSensor_Read(void)
 	TorqueSensor.i16RawAdc = raw_average;
 
 	/* ADC → 电压 */
-	TorqueSensor.fVoltage = (float)raw_average * 3.3f / 4095.0f;
+	TorqueSensor.fVoltage = (float)raw_average * TORQUE_ADC_REF_VOLTAGE / TORQUE_ADC_FULL_SCALE;
 
 	/* ADC → 扭矩 */
 	torque_raw = ((float)raw_average - TorqueSensor.fZeroOffset) * TorqueSensor.fScaleFactor;

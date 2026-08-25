@@ -1,8 +1,8 @@
 # XMC4800 EtherCAT 关节电机工程交接
 
-> 最后核对：2026-08-20
+> 最后核对：2026-08-25
 > 工程：`ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3`
-> 当前软件版本：`8.20B`
+> 当前软件版本：`8.25A`
 > 本文件描述当前代码事实；历史细节通过 Git、`note.txt` 和专项文档查询。
 
 ---
@@ -15,9 +15,9 @@ PP、PV、CSP、CSV、CST 已能运行，但当前还不能称为完整、量产
 
 1. 固件默认 PDO 与现有 8.17A ESI XML 不一致；8.18C ESI 尚待生成并对齐。
 2. Quick Stop、Shutdown、Disable Operation、Fault Reaction 仍调用 SSC 桩函数，没有真实减速行为。
-3. PP New set-point / Set-point acknowledge 标准握手未实现。
+3. PP 已接入 New set-point / Set-point acknowledge 标准握手；Halt bit8、bit9 和 0x60F2 仍未实现。
 4. Homing 和机械零点标定未实现。
-5. 本轮位置限位、CST 限速、跟随误差尚未经过 IAR 编译及实机验证。
+5. 标准PP主体修改曾通过 IAR 全量编译；8.25A 后续限速统一和保护门控仍需重新编译并完成实机回归。
 6. 60 V、30 Nm、PV 高速波形仍在复测中。
 
 当前代码适合继续研发验证，不应直接作为量产发布版本。
@@ -33,7 +33,7 @@ PP、PV、CSP、CSV、CST 已能运行，但当前还不能称为完整、量产
 | EtherCAT | Beckhoff SSC V5.13 |
 | 协议 | CiA 402、CoE、FoE |
 | 同步 | 仅 DC；FreeRun 未支持 |
-| 当前电机 | `MOTOR_TYPE=2`，额定输出 30 Nm |
+| 当前电机 | `MOTOR_TYPE=1`，额定输出 75 Nm |
 | 减速比 | 49:1 |
 | 编码器 | MU128 多圈 + MU200 19-bit 单圈 |
 | PWM 死区 | 0.07 μs，约 69.4 ns，面向 GaN |
@@ -41,7 +41,7 @@ PP、PV、CSP、CSV、CST 已能运行，但当前还不能称为完整、量产
 
 关键配置位置：
 
-- `User/define.h`：`MOTOR_TYPE=2`
+- `User/define.h`：`MOTOR_TYPE=1`
 - `User/s03_user/customer_interface.c`：FOC、速度环、保护参数
 - `Dave/Generated/E_EEPROM_XMC4/e_eeprom_xmc4_conf.h`：EEPROM 大小
 
@@ -56,7 +56,7 @@ PP、PV、CSP、CSV、CST 已能运行，但当前还不能称为完整、量产
 | 0x1000 Device Type | `0x00000402` |
 | 0x1008 Device Name | `UNIONT_Cia402` |
 | 0x1009 Hardware Version | `1.0` |
-| 0x100A Software Version | `8.20B` |
+| 0x100A Software Version | `8.25A` |
 | 0x1018:01 Vendor ID | `0x00001555` |
 | 0x1018:02 Product Code | `0x00004800` |
 | 0x1018:03 Revision | `0x00000001` |
@@ -107,7 +107,22 @@ PP、PV、CSP、CSV、CST 已能运行，但当前还不能称为完整、量产
 
 重点验证：寻相一次并保存后，旋转、停机、彻底断电再上电，无需二次寻相即可正反向正常控制。
 
-### 3.4 发版规则
+### 3.4 8.25A PP握手、状态字与保护核对经验
+
+- PP只在 Controlword bit4 出现 `0→1` 时接收新设定点；bit5选择立即替换/正常排队，bit6选择绝对/相对位置。当前只缓存一个等待命令。
+- 普通绝对位置推荐：`0x000F → 写0x607A/0x6081/0x6083/0x6084 → 0x001F → 等bit12=1 → 0x000F → 等bit12=0`。
+- 绝对位置立即替换使用 `0x002F → 0x003F`，但前提是 `0x6061=1`、驱动已 Operation enabled、抱闸已释放，并且程序至少在bit4为0时执行过一个有效PP周期。若首次真正进入PP控制时已经是 `0x003F`，初始化会把bit4记为高电平，不会误认为出现了上升沿。
+- 模式切换完成时程序会把 `0x607A`同步为当前位置；必须先等待 `0x6061=1`，再写目标位置。如果0x6040已映射RxPDO，TwinCAT CoE Online中的SDO写入可能被周期PDO立即覆盖。
+- PP接收命令时快照轨迹参数，速度为 `min(0x6081, 0x607F, 0x6080, 驱动内部最大转速)`；当前0x6080默认3300 rpm。位置或速度被钳位时设置Statusword bit11。
+- Statusword是“状态机低位+附加状态位”，不能直接比较完整数值。统一使用 `0x6041 & 0x006F`判断状态：`0x0021/0x0023/0x0027`分别对应 Ready to switch on / Switched on / Operation enabled。
+- TwinCAT显示的十进制 `1569` 等于 `0x0621`：其中 `0x0021`是CiA402状态，`0x0200`是bit9 Remote，`0x0400`是bit10 Target reached，因此收到1569是写入Controlword 6后的正常结果。
+- 软件保护使能核对：母线、瞬时过流、堵转、IPM/电机温度和I²t门控有效；8.25A补上缺相保护的 `u8LoseEnFlg`检查，并让平均电流过流与瞬时过流共同受 `u8SwOcEnFlg`控制。
+- `ui_M0_u8UartProtectEn`目前只有配置声明，没有通信超时判定实现；设为1不会形成通信丢失保护，不可把它视为已实现功能。
+- 当前为双电阻电流采样。上电PWM启动前等待约10 ms，再对U/W通道各取256次平均；两路都必须在 `2048±150` ADC码（约1.529～1.771 V）内，否则置位 `ERROR_ADOFFSET`并约4 s后重试。
+- ADC偏置判据只用于启动自检，不是运行中的偏置漂移监控。按当前采样参数，±150码约等于75 Nm的±6.0 A或30 Nm的±3.0 A零点误差，只能识别严重偏置、断线或运放饱和。
+- PP操作速查见工程根目录 `PP_Quick_Guide.md`。
+
+### 3.5 发版规则
 
 - 仅内部算法变化：递增 0x100A。
 - PDO、对象类型、SyncManager 或外部接口变化：软件版本和 Revision 都要递增。
@@ -144,16 +159,16 @@ ControlWord 6 -> 7 -> 15
 |---|---|
 | 0x607A / 0x6062 / 0x6063 / 0x6064 | 电机轴 Q19；524288 = 1 圈 |
 | 0x60FF / 0x606C | 电机轴 rpm |
-| 0x6071 / 0x6077 | 输出端额定 30 Nm 的千分比 |
+| 0x6071 / 0x6077 | 输出端额定转矩的千分比；当前75 Nm |
 | 0x6078 | 内部 Q8 电流有效值；标准倍率仍需规范 |
 
 ```text
 输出圈数 = 0x6064 / 524288 / 49
 输出转速 = 0x606C / 49
-输出转矩 = 0x6077 / 1000 * 30 Nm
+输出转矩 = 0x6077 / 1000 * 75 Nm
 ```
 
-`Iq2Torque_Factor=2.9255`，实测约 10.25 A 对应 30 Nm。
+当前 `Iq2Torque_Factor=3.086`，测功机标定约24.3 A对应75 Nm；30 Nm分支仍为2.9255、约10.25 A对应30 Nm。
 
 ---
 
@@ -384,9 +399,9 @@ EEPROM 容量必须分层理解，不能把三个数机械地全部改成 4096�
 
 ---
 
-## 12. 当前 MOTOR_TYPE=2 控制参数
+## 12. 当前 MOTOR_TYPE=1 控制参数
 
-75 Nm与30 Nm型号使用少量`#if (MOTOR_TYPE)`分支区分额定转矩、采样电阻、功率限制点、软件过流、堵转、I²t额定电流、`Iq2Torque_Factor`及CAN MIT转矩/电流范围；其余共用参数保持原变量名。75 Nm双采样电阻为0.001 Ω，30 Nm为0.002 Ω，放大倍数均为20；旧代码错误地让75 Nm沿用0.002 Ω，导致软件电流及由α/β电压电流计算的`MotorPower`约小一半。75 Nm当前功率限制点900 W、功率故障判定点950 W、软件峰值过流45 A、I²t额定 Iq 24.3 A；I²t时间常数仍需热试验复核。75 Nm 的 `Iq2Torque_Factor` 已按测功机满载数据 `75 Nm / 24.3 A` 标定为 `3.086`；30 Nm 仍保持 `2.9255`。当前编译选择为30 Nm，其位置模式速度 Kp 已根据 CSP 实机结果恢复为 `0.8`，不再与75 Nm共用 `0.2`。
+75 Nm与30 Nm型号使用少量`#if (MOTOR_TYPE)`分支区分额定转矩、采样电阻、功率限制点、软件过流、堵转、I²t额定电流、`Iq2Torque_Factor`及CAN MIT转矩/电流范围；其余共用参数保持原变量名。75 Nm双采样电阻为0.001 Ω，30 Nm为0.002 Ω，放大倍数均为20；旧代码错误地让75 Nm沿用0.002 Ω，导致软件电流及由α/β电压电流计算的`MotorPower`约小一半。75 Nm当前功率限制点900 W、功率故障判定点950 W、软件峰值过流45 A、I²t额定 Iq 24.3 A；I²t时间常数仍需热试验复核。75 Nm 的 `Iq2Torque_Factor` 已按测功机满载数据 `75 Nm / 24.3 A` 标定为 `3.086`；30 Nm 仍保持 `2.9255`。当前编译选择为75 Nm；75 Nm和30 Nm的位置模式速度Kp当前均为`0.8`。
 
 | 参数 | 当前值 |
 |---|---:|
@@ -462,7 +477,7 @@ EEPROM 容量必须分层理解，不能把三个数机械地全部改成 4096�
 
 ### P2：协议完整性
 
-1. PP bit4 New set-point 与 bit12 Set-point acknowledge。
+1. PP Halt bit8、bit9、0x60F2及目标窗口对象的完整标准行为。
 2. Halt bit8 和 0x605D。
 3. 0x605A～0x605E 真实动作。
 4. Homing 0x6098/0x6099/0x609A。
@@ -536,6 +551,7 @@ User/h03_user/hardware_config.h     内部故障位
 | 文件 | 内容 |
 |---|---|
 | `README.md` | 工程概览 |
+| `PP_Quick_Guide.md` | 当前PP使能、设定点握手和Statusword判断 |
 | `note.txt` | 历史版本 |
 | `厂商自定义对象字典.md` | 厂商对象；需继续与代码同步 |
 | `位置环改动说明.md` | 位置环历史设计 |
