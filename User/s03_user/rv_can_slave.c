@@ -784,7 +784,14 @@ static RV_CAN_RESULT_E RV_ProcessSetting(const RV_CAN_MSG_T *rx_message,
                     servo_result = (uint8_t)RV_SERVO_RESULT_MOTOR_FAULT;
                 }
                 else if ((enable_request != 0u) &&
-                         (Set_RunMode != RUN_MODE))
+                         ((Set_RunMode != RUN_MODE) ||
+                          (Motor0_stcRunPar.u8Status != MOTOR_STOP)))
+                {
+                    servo_result = (uint8_t)RV_SERVO_RESULT_BUSY;
+                }
+                else if ((enable_request != 0u) &&
+                         (g_rv_motor.servo_enable_state !=
+                          (uint8_t)RV_SERVO_STATE_DISABLED))
                 {
                     servo_result = (uint8_t)RV_SERVO_RESULT_BUSY;
                 }
@@ -794,8 +801,10 @@ static RV_CAN_RESULT_E RV_ProcessSetting(const RV_CAN_MSG_T *rx_message,
                         ((g_rv_motor.control_authority ==
                           (uint8_t)RV_CONTROL_AUTHORITY_CAN) &&
                          (g_rv_motor_bridge_status.ethercat_operation_enabled == 0u) &&
-                         (g_rv_motor.servo_enable_state ==
-                          (uint8_t)RV_SERVO_STATE_DISABLED) &&
+                         ((g_rv_motor.servo_enable_state ==
+                           (uint8_t)RV_SERVO_STATE_DISABLED) ||
+                          (g_rv_motor.servo_enable_state ==
+                           (uint8_t)RV_SERVO_STATE_FAULT)) &&
                          (Motor0_stcRunPar.u8Status == MOTOR_STOP)))
                     {
                         (void)RV_Motor_SetServoControlFlags(data[4]);
@@ -1348,6 +1357,8 @@ uint8_t RV_CAN_Slave_1msTask(RV_CAN_MSG_T *auto_tx_message)
 
         if (s_heartbeat_ms >= RV_HEARTBEAT_TIMEOUT_MS)
         {
+            /* Motion watchdog: stop only.  Keep servo bit0 asserted so the
+             * drive remains enabled and a later command can resume motion. */
             RV_Motor_Stop();
             s_control_active = 0u;
         }

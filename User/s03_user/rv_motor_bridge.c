@@ -22,6 +22,7 @@ static uint32_t s_last_stop_count;
 static uint32_t s_last_zero_count;
 static uint32_t s_last_pole_alignment_request_count;
 static uint32_t s_last_authority_change_count;
+static uint32_t s_last_fault_reset_request_count;
 static uint8_t s_can_control_active;
 static uint8_t s_ethercat_operation_enabled;
 static uint8_t s_control_authority;
@@ -29,6 +30,8 @@ static int32_t s_position_zero_q19;
 static uint8_t s_ptp_target_select;
 static uint8_t s_ptp_dwelling;
 static uint16_t s_ptp_dwell_remaining_ms;
+
+extern uint8_t g_u8FaultRecoveryCnt;
 
 static float RV_Bridge_AbsFloat(float value)
 {
@@ -327,7 +330,9 @@ static void RV_Bridge_ReadProtocolSnapshot(RV_MOTOR_COMMAND_T *command,
                                            uint32_t *zero_count,
                                            uint32_t *pole_alignment_request_count,
                                            uint8_t *control_authority,
-                                           uint32_t *authority_change_count)
+                                           uint32_t *authority_change_count,
+                                           uint8_t *servo_enable_request,
+                                           uint32_t *fault_reset_request_count)
 {
     uint32_t primask = __get_PRIMASK();
 
@@ -340,6 +345,8 @@ static void RV_Bridge_ReadProtocolSnapshot(RV_MOTOR_COMMAND_T *command,
     *pole_alignment_request_count = g_rv_motor.pole_alignment_request_count;
     *control_authority = g_rv_motor.control_authority;
     *authority_change_count = g_rv_motor.authority_change_count;
+    *servo_enable_request = g_rv_motor.servo_enable_request;
+    *fault_reset_request_count = g_rv_motor.fault_reset_request_count;
     if (primask == 0u)
     {
         __enable_irq();
@@ -366,6 +373,143 @@ static void RV_Bridge_PublishControlOwner(void)
     g_rv_motor_bridge_status.configured_control_authority =
         s_control_authority;
     g_rv_motor_bridge_status.active_control_owner = owner;
+    g_rv_motor_bridge_status.can_servo_state = g_rv_motor.servo_enable_state;
+}
+
+static void RV_Bridge_ClearServoEnableRequest(void)
+{
+    uint32_t primask = __get_PRIMASK();
+
+    __disable_irq();
+    g_rv_motor.servo_control_flags &=
+        (uint8_t)(~RV_SERVO_CONTROL_ENABLE_MASK);
+    g_rv_motor.servo_enable_request = (uint8_t)RV_SERVO_REQUEST_DISABLE;
+    if (primask == 0u)
+    {
+        __enable_irq();
+    }
+}
+
+static void RV_Bridge_ResetMotorFaults(void)
+{
+    Motor0_stcRunPar.u32ErrorType = ERROR_NONE;
+    Motor0_stcRunPar.u8StopFlag = 0u;
+    Motor0_stcProtectDc.cDCError = FALSE;
+    Motor0_stcProtectDc.cDCOver = FALSE;
+    Motor0_stcProtectDc.cDCUnder = FALSE;
+    Motor0_stcProtectDc.u8DcLatched = 0u;
+    g_u8FaultRecoveryCnt = 0u;
+}
+
+static void RV_Bridge_ServoStateMachine(uint8_t enable_request,
+                                        uint32_t fault_reset_request_count)
+{
+    uint8_t state = g_rv_motor.servo_enable_state;
+
+    if (fault_reset_request_count != s_last_fault_reset_request_count)
+    {
+        s_last_fault_reset_request_count = fault_reset_request_count;
+        if (((state == (uint8_t)RV_SERVO_STATE_FAULT) ||
+             (state == (uint8_t)RV_SERVO_STATE_DISABLED)) &&
+            (Motor0_stcRunPar.u8Status == MOTOR_STOP))
+        {
+            RV_Bridge_ResetMotorFaults();
+            RV_Bridge_ClearServoEnableRequest();
+            sBrakeCtrl = 0u;
+            state = (uint8_t)RV_SERVO_STATE_DISABLED;
+        }
+    }
+
+    if (Motor0_stcRunPar.u32ErrorType != ERROR_NONE)
+    {
+        if (state != (uint8_t)RV_SERVO_STATE_FAULT)
+        {
+            s_can_control_active = 0u;
+            Motor_CommandStop();
+            RV_Bridge_ClearServoEnableRequest();
+            sBrakeCtrl = 0u;
+        }
+        state = (uint8_t)RV_SERVO_STATE_FAULT;
+    }
+    else if (s_control_authority != (uint8_t)RV_CONTROL_AUTHORITY_CAN)
+    {
+        if (state != (uint8_t)RV_SERVO_STATE_DISABLED)
+        {
+            s_can_control_active = 0u;
+            Motor_CommandStop();
+            RV_Bridge_ClearServoEnableRequest();
+            sBrakeCtrl = 0u;
+            state = (uint8_t)RV_SERVO_STATE_DISABLING;
+            if ((Motor0_stcRunPar.u8Status == MOTOR_STOP) &&
+                (Motor_BrakeIsEngaged() != 0u))
+            {
+                state = (uint8_t)RV_SERVO_STATE_DISABLED;
+            }
+        }
+    }
+    else
+    {
+        switch (state)
+        {
+            case RV_SERVO_STATE_DISABLED:
+                if ((enable_request != 0u) &&
+                    (s_ethercat_operation_enabled == 0u) &&
+                    (Set_RunMode == RUN_MODE) &&
+                    (Motor0_stcRunPar.u8Status == MOTOR_STOP))
+                {
+                    sBrakeCtrl = 1u;
+                    state = (uint8_t)RV_SERVO_STATE_ENABLING;
+                }
+                break;
+
+            case RV_SERVO_STATE_ENABLING:
+                if ((enable_request == 0u) ||
+                    (s_ethercat_operation_enabled != 0u) ||
+                    (Set_RunMode != RUN_MODE))
+                {
+                    RV_Bridge_ClearServoEnableRequest();
+                    sBrakeCtrl = 0u;
+                    state = (uint8_t)RV_SERVO_STATE_DISABLING;
+                }
+                else if (Motor_BrakeIsReleased() != 0u)
+                {
+                    state = (uint8_t)RV_SERVO_STATE_ENABLED;
+                }
+                break;
+
+            case RV_SERVO_STATE_ENABLED:
+                if ((enable_request == 0u) ||
+                    (s_ethercat_operation_enabled != 0u) ||
+                    (Motor_BrakeIsReleased() == 0u))
+                {
+                    s_can_control_active = 0u;
+                    Motor_CommandStop();
+                    RV_Bridge_ClearServoEnableRequest();
+                    sBrakeCtrl = 0u;
+                    state = (uint8_t)RV_SERVO_STATE_DISABLING;
+                }
+                break;
+
+            case RV_SERVO_STATE_DISABLING:
+                s_can_control_active = 0u;
+                Motor_CommandStop();
+                sBrakeCtrl = 0u;
+                if ((Motor0_stcRunPar.u8Status == MOTOR_STOP) &&
+                    (Motor_BrakeIsEngaged() != 0u))
+                {
+                    state = (uint8_t)RV_SERVO_STATE_DISABLED;
+                }
+                break;
+
+            case RV_SERVO_STATE_FAULT:
+            default:
+                s_can_control_active = 0u;
+                sBrakeCtrl = 0u;
+                break;
+        }
+    }
+
+    g_rv_motor.servo_enable_state = state;
 }
 
 static uint8_t RV_Bridge_ApplyCurrentTorque(const RV_MOTOR_COMMAND_T *command)
@@ -592,6 +736,7 @@ void RV_MotorBridge_Init(void)
     s_last_pole_alignment_request_count =
         g_rv_motor.pole_alignment_request_count;
     s_last_authority_change_count = g_rv_motor.authority_change_count;
+    s_last_fault_reset_request_count = g_rv_motor.fault_reset_request_count;
     s_can_control_active = 0u;
     s_ethercat_operation_enabled = 0u;
     s_control_authority = g_rv_motor.control_authority;
@@ -606,6 +751,8 @@ void RV_MotorBridge_Init(void)
         s_control_authority;
     g_rv_motor_bridge_status.active_control_owner =
         (uint8_t)RV_CONTROL_OWNER_NONE;
+    g_rv_motor_bridge_status.can_servo_state =
+        (uint8_t)RV_SERVO_STATE_DISABLED;
     g_rv_motor_bridge_status.last_control_mode = (uint8_t)RV_CTRL_STOP;
     g_rv_motor_bridge_status.last_control_sub_mode = 0u;
     g_rv_motor_bridge_status.applied_command_count = 0u;
@@ -697,6 +844,8 @@ void RV_MotorBridge_1msTask(void)
     uint32_t pole_alignment_request_count;
     uint32_t authority_change_count;
     uint8_t control_authority;
+    uint8_t servo_enable_request;
+    uint32_t fault_reset_request_count;
     uint8_t new_command;
 
     RV_Bridge_ReadProtocolSnapshot(&command,
@@ -706,7 +855,9 @@ void RV_MotorBridge_1msTask(void)
                                    &zero_count,
                                    &pole_alignment_request_count,
                                    &control_authority,
-                                   &authority_change_count);
+                                   &authority_change_count,
+                                   &servo_enable_request,
+                                   &fault_reset_request_count);
 
     if (authority_change_count != s_last_authority_change_count)
     {
@@ -719,6 +870,9 @@ void RV_MotorBridge_1msTask(void)
             g_rv_motor_bridge_status.applied_stop_count++;
         }
         s_can_control_active = 0u;
+        RV_Bridge_ClearServoEnableRequest();
+        servo_enable_request = 0u;
+        sBrakeCtrl = 0u;
         s_ptp_dwelling = 0u;
         s_ptp_dwell_remaining_ms = 0u;
         s_control_authority = control_authority;
@@ -726,6 +880,9 @@ void RV_MotorBridge_1msTask(void)
             authority_change_count;
         RV_Bridge_PublishControlOwner();
     }
+
+    RV_Bridge_ServoStateMachine(servo_enable_request,
+                                fault_reset_request_count);
 
     if (pole_alignment_request_count !=
         s_last_pole_alignment_request_count)
@@ -791,7 +948,10 @@ void RV_MotorBridge_1msTask(void)
             s_can_control_active = 0u;
             g_rv_motor_bridge_status.rejected_by_authority_count++;
         }
-        else if ((Set_RunMode != RUN_MODE) ||
+        else if ((g_rv_motor.servo_enable_state !=
+                  (uint8_t)RV_SERVO_STATE_ENABLED) ||
+                 (Motor_BrakeIsMotionAllowed() == 0u) ||
+                 (Set_RunMode != RUN_MODE) ||
                  (Motor0_stcRunPar.u32ErrorType != 0u))
         {
             /* Do not interrupt zero alignment, stopping, or fault handling. */
@@ -814,7 +974,10 @@ void RV_MotorBridge_1msTask(void)
     }
 
     if ((s_can_control_active != 0u) &&
-        ((Set_RunMode != RUN_MODE) ||
+        ((g_rv_motor.servo_enable_state !=
+          (uint8_t)RV_SERVO_STATE_ENABLED) ||
+         (Motor_BrakeIsMotionAllowed() == 0u) ||
+         (Set_RunMode != RUN_MODE) ||
          (Motor0_stcRunPar.u32ErrorType != 0u)))
     {
         s_can_control_active = 0u;

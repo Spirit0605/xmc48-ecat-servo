@@ -67,6 +67,7 @@ typedef struct
     uint8_t ethercat_operation_enabled;
     uint8_t configured_control_authority;
     uint8_t active_control_owner;
+    uint8_t can_servo_state;
     uint8_t last_control_mode;
     uint8_t last_control_sub_mode;
     uint32_t applied_command_count;
