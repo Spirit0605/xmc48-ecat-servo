@@ -242,6 +242,23 @@ void Motor0_SetCtrlMode()
   if(Motor0_stcRunPar.u32ErrorType != 0 )
 //     ||(LocalAxes[0].i16State != STATE_OPERATION_ENABLED))
     Set_CtrlMode = NONE_MODE;
+
+#if (MOTOR_ENCODER_SPI_ENABLE == 0U)
+  /* Without encoder SPI feedback, closed-loop modes must never use stale data. */
+  if((Set_CtrlMode == Vcl) ||
+     (Set_CtrlMode == FOC_TORQUE) ||
+     (Set_CtrlMode == FOC_SPEED) ||
+     (Set_CtrlMode == FOC_POS))
+  {
+    Set_CtrlMode = NONE_MODE;
+    Motor0_stcRunPar.u8CloseLoopFlag = 0U;
+    Motor0_stcRunPar.u8SpeedPiEn = 0U;
+    Motor0_stcVdqRef.i32Q8_Xd = 0;
+    Motor0_stcVdqRef.i32Q8_Xq = 0;
+    Motor0_stcIdqRef.i32Q8_Xd = 0;
+    Motor0_stcIdqRef.i32Q8_Xq = 0;
+  }
+#endif
   
   if(Set_CtrlMode != FOC_POS)
   {
@@ -353,6 +370,11 @@ volatile uint8_t Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_UNCALIBRATED;
 
 uint8_t Motor_RequestElecAngleCalibration(void)
 {
+#if (MOTOR_ENCODER_SPI_ENABLE == 0U)
+  /* Electrical alignment needs absolute encoder feedback. */
+  Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_FAILED;
+  return 0;
+#else
   if ((Set_RunMode != RUN_MODE) ||
       (sElecCalib != 0) ||
       (Motor0_u8ElecAlignState == MOTOR_ELEC_ALIGN_REQUESTED) ||
@@ -366,11 +388,27 @@ uint8_t Motor_RequestElecAngleCalibration(void)
   CIA402_Debug_Close = 0;
   Set_RunMode = ZERO_ALIGN_MODE;
   return 1;
+#endif
 }
 
 //RUN IN 1ms TimerEvent
 void Motor0_SetRunMode()
 {
+#if (MOTOR_ENCODER_SPI_ENABLE == 0U)
+  /* Never enter alignment with a disabled encoder SPI interface. */
+  if (Set_RunMode == ZERO_ALIGN_MODE)
+  {
+      EleAngle_ResetProgress();
+      Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_FAILED;
+      sElecCalib = 0;
+      Set_RunMode = RUN_MODE;
+      Set_CtrlMode = NONE_MODE;
+      Set_Ud = 0;
+      Set_Uq = 0;
+      return;
+  }
+#endif
+
   /* 主站触发电角度校准: EtherCAT 0x2018 或 CAN 请求写1 → 执行校准 */
   if (sElecCalib == 1)
   {
@@ -395,10 +433,6 @@ void Motor0_SetRunMode()
       break;
     case  1://对齐电角度，触发式
       CIA402_Debug_Close = 0;
-      /* Alignment and its saved offset always use the CW phase mapping.
-       * CCW swaps U/V in PWM_M0_UpdateCCBuff(), rotating the static
-       * alignment vector by about 120 electrical degrees. */
-      Motor0_stcRunPar.u8RunDir = CW;
       Set_CtrlMode = VPos;
       Set_Ud = 622;
       Set_Uq = 0; //寻相只允许d轴电压，避免遗留q轴电压产生额外转矩

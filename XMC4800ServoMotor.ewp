@@ -1629,6 +1629,13 @@
                     <state>E:\prjs\UNION_DRIVE\SOFTWARE\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3</state>
                     <state>E:\prjs\UNION_DRIVE\SOFTWARE\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Dave\Generated</state>
                     <state>E:\prjs\UNION_DRIVE\SOFTWARE\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Libraries</state>
+                    <state>e:\prjs\UNION_DRIVE\SOFTWARE\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Libraries\XMCLib\inc</state>
+                    <state>e:\prjs\UNION_DRIVE\SOFTWARE\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\User</state>
+                    <state>e:\prjs\UNION_DRIVE\SOFTWARE\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Libraries\CMSIS\Include</state>
+                    <state>e:\prjs\UNION_DRIVE\SOFTWARE\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
+                    <state>e:\prjs\UNION_DRIVE\SOFTWARE\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3</state>
+                    <state>e:\prjs\UNION_DRIVE\SOFTWARE\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Dave\Generated</state>
+                    <state>e:\prjs\UNION_DRIVE\SOFTWARE\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Libraries</state>
                 </option>
                 <option>
                     <name>CCStdIncCheck</name>
@@ -5242,7 +5249,7 @@
                 <name>$PROJ_DIR$\User\h02_app\motor_ctrl.h</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\User\h02_app\Motor_ctrlInit.h</name>
+                <name>$PROJ_DIR$\User\h02_app\motor_ctrlInit.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\User\h02_app\motor_Ecat2Ctrl.h</name>
@@ -5287,10 +5294,10 @@
                 <name>$PROJ_DIR$\User\h03_user\rv_can_slave.h</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\User\h03_user\rv_motor_bridge.h</name>
+                <name>$PROJ_DIR$\User\h03_user\rv_can_xmc.h</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\User\h03_user\rv_can_xmc.h</name>
+                <name>$PROJ_DIR$\User\h03_user\rv_motor_bridge.h</name>
             </file>
         </group>
         <group>
@@ -5365,10 +5372,10 @@
                 <name>$PROJ_DIR$\User\s03_user\rv_can_slave.c</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\User\s03_user\rv_motor_bridge.c</name>
+                <name>$PROJ_DIR$\User\s03_user\rv_can_xmc.c</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\User\s03_user\rv_can_xmc.c</name>
+                <name>$PROJ_DIR$\User\s03_user\rv_motor_bridge.c</name>
             </file>
         </group>
         <file>
