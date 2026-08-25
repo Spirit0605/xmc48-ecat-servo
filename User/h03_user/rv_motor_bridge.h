@@ -67,7 +67,7 @@ typedef struct
     uint8_t ethercat_operation_enabled;
     uint8_t configured_control_authority;
     uint8_t active_control_owner;
-    uint8_t can_servo_state;
+    uint8_t servo_enable_state;
     uint8_t last_control_mode;
     uint8_t last_control_sub_mode;
     uint32_t applied_command_count;
@@ -102,6 +102,15 @@ void RV_MotorBridge_UpdateFeedback(void);
  * Disabled/CAN authority returns 0 so CiA402 cannot overwrite Set_*.
  */
 uint8_t RV_MotorBridge_EthercatControlAllowed(uint8_t operation_enabled);
+
+/*
+ * Map the raw CiA402 state-machine state to the common actual servo status.
+ * CiA402 still exposes its full, unmodified 0x6041 StatusWord separately.
+ */
+void RV_MotorBridge_UpdateCiA402ServoState(uint16_t cia402_state);
+
+/* Internal CAN enable state, used for validating CAN enable requests. */
+uint8_t RV_MotorBridge_CanServoEnableState(void);
 
 /* Read-only helper for EtherCAT paths that would otherwise issue a stop. */
 uint8_t RV_MotorBridge_CanControlActive(void);

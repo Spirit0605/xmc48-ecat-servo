@@ -65,7 +65,7 @@
 #define RV_MONITOR_DC_BUS_VOLTAGE  0x42u
 #define RV_MONITOR_PHASE_CURRENT   0x43u
 #define RV_MONITOR_TEMPERATURE     0x44u
-#define RV_MONITOR_CIA402_ENABLED  0x45u
+#define RV_MONITOR_SERVO_STATE     0x45u
 #define RV_MONITOR_ECAT_STATE      0x46u
 
 #define RV_PARAMETER_ACCELERATION  0x47u
@@ -521,8 +521,8 @@ static uint8_t RV_BuildResponseType5(RV_CAN_MSG_T *tx_message, uint8_t query_cod
             value_u32 = (uint32_t)g_rv_motor.parameter.monitor_temperature_c;
             break;
 
-        case RV_MONITOR_CIA402_ENABLED:
-            value_u32 = g_rv_motor.parameter.monitor_cia402_enabled;
+        case RV_MONITOR_SERVO_STATE:
+            value_u32 = g_rv_motor.parameter.monitor_servo_enable_state;
             break;
 
         case RV_MONITOR_ECAT_STATE:
@@ -790,7 +790,7 @@ static RV_CAN_RESULT_E RV_ProcessSetting(const RV_CAN_MSG_T *rx_message,
                     servo_result = (uint8_t)RV_SERVO_RESULT_BUSY;
                 }
                 else if ((enable_request != 0u) &&
-                         (g_rv_motor.servo_enable_state !=
+                         (RV_MotorBridge_CanServoEnableState() !=
                           (uint8_t)RV_SERVO_STATE_DISABLED))
                 {
                     servo_result = (uint8_t)RV_SERVO_RESULT_BUSY;
@@ -801,9 +801,9 @@ static RV_CAN_RESULT_E RV_ProcessSetting(const RV_CAN_MSG_T *rx_message,
                         ((g_rv_motor.control_authority ==
                           (uint8_t)RV_CONTROL_AUTHORITY_CAN) &&
                          (g_rv_motor_bridge_status.ethercat_operation_enabled == 0u) &&
-                         ((g_rv_motor.servo_enable_state ==
+                         ((RV_MotorBridge_CanServoEnableState() ==
                            (uint8_t)RV_SERVO_STATE_DISABLED) ||
-                          (g_rv_motor.servo_enable_state ==
+                          (RV_MotorBridge_CanServoEnableState() ==
                            (uint8_t)RV_SERVO_STATE_FAULT)) &&
                          (Motor0_stcRunPar.u8Status == MOTOR_STOP)))
                     {
@@ -1494,7 +1494,8 @@ void RV_Motor_Init(uint16_t motor_id)
     g_rv_motor.parameter.monitor_dc_bus_voltage_mv = 0u;
     g_rv_motor.parameter.monitor_phase_current_ma = 0;
     g_rv_motor.parameter.monitor_temperature_c = 25;
-    g_rv_motor.parameter.monitor_cia402_enabled = 0u;
+    g_rv_motor.parameter.monitor_servo_enable_state =
+        (uint32_t)RV_SERVO_STATE_DISABLED;
     g_rv_motor.parameter.monitor_ecat_al_state = 0u;
     g_rv_motor.parameter.profile_acceleration_pos_s2 = 0u;
     g_rv_motor.parameter.profile_deceleration_pos_s2 = 0u;

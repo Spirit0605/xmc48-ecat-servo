@@ -104,8 +104,13 @@ typedef enum
     RV_CONTROL_OWNER_ETHERCAT  = 2u
 } RV_CONTROL_OWNER_E;
 
-/* CAN servo-enable protocol state.  The bridge owns state transitions; the
- * protocol layer only publishes requests and reports the current state. */
+/*
+ * Unified actual servo-enable status displayed to the host.
+ *
+ * CAN and CiA402 retain their own enable procedures, but the active control
+ * authority maps its procedure into this common state set.  This does not
+ * replace the CiA402 StatusWord (0x6041), which remains protocol compliant.
+ */
 typedef enum
 {
     RV_SERVO_STATE_DISABLED   = 0u,
@@ -233,7 +238,8 @@ typedef struct
     uint32_t monitor_dc_bus_voltage_mv;
     int32_t monitor_phase_current_ma;
     int32_t monitor_temperature_c;
-    uint32_t monitor_cia402_enabled;
+    /* Index 69: unified CAN/CiA402 actual servo state (RV_SERVO_STATE_E). */
+    uint32_t monitor_servo_enable_state;
     uint16_t monitor_ecat_al_state;
 
     /* Read/write parameter indexes 71..78; values retain protocol units. */
@@ -258,6 +264,7 @@ typedef struct
     uint8_t control_authority;
     uint8_t servo_control_flags;
     uint8_t servo_enable_request;
+    /* Unified actual servo status; reported by the CAN 0x09/0x85 reply. */
     uint8_t servo_enable_state;
 
     RV_MOTOR_COMMAND_T command;

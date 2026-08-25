@@ -26,6 +26,8 @@ static uint32_t s_last_fault_reset_request_count;
 static uint8_t s_can_control_active;
 static uint8_t s_ethercat_operation_enabled;
 static uint8_t s_control_authority;
+static uint8_t s_can_servo_enable_state;
+static uint8_t s_ethercat_servo_enable_state;
 static int32_t s_position_zero_q19;
 static uint8_t s_ptp_target_select;
 static uint8_t s_ptp_dwelling;
@@ -353,6 +355,34 @@ static void RV_Bridge_ReadProtocolSnapshot(RV_MOTOR_COMMAND_T *command,
     }
 }
 
+static uint8_t RV_Bridge_SelectServoEnableState(void)
+{
+    if (Motor0_stcRunPar.u32ErrorType != ERROR_NONE)
+    {
+        return (uint8_t)RV_SERVO_STATE_FAULT;
+    }
+
+    if (s_control_authority == (uint8_t)RV_CONTROL_AUTHORITY_CAN)
+    {
+        return s_can_servo_enable_state;
+    }
+    if (s_control_authority == (uint8_t)RV_CONTROL_AUTHORITY_ETHERCAT)
+    {
+        return s_ethercat_servo_enable_state;
+    }
+
+    return (uint8_t)RV_SERVO_STATE_DISABLED;
+}
+
+static void RV_Bridge_PublishServoEnableState(void)
+{
+    uint8_t state = RV_Bridge_SelectServoEnableState();
+
+    /* The CAN receive ISR reads this byte while it builds a reply. */
+    g_rv_motor.servo_enable_state = state;
+    g_rv_motor_bridge_status.servo_enable_state = state;
+}
+
 static void RV_Bridge_PublishControlOwner(void)
 {
     uint8_t owner = (uint8_t)RV_CONTROL_OWNER_NONE;
@@ -373,7 +403,7 @@ static void RV_Bridge_PublishControlOwner(void)
     g_rv_motor_bridge_status.configured_control_authority =
         s_control_authority;
     g_rv_motor_bridge_status.active_control_owner = owner;
-    g_rv_motor_bridge_status.can_servo_state = g_rv_motor.servo_enable_state;
+    RV_Bridge_PublishServoEnableState();
 }
 
 static void RV_Bridge_ClearServoEnableRequest(void)
@@ -404,7 +434,7 @@ static void RV_Bridge_ResetMotorFaults(void)
 static void RV_Bridge_ServoStateMachine(uint8_t enable_request,
                                         uint32_t fault_reset_request_count)
 {
-    uint8_t state = g_rv_motor.servo_enable_state;
+    uint8_t state = s_can_servo_enable_state;
 
     if (fault_reset_request_count != s_last_fault_reset_request_count)
     {
@@ -509,7 +539,8 @@ static void RV_Bridge_ServoStateMachine(uint8_t enable_request,
         }
     }
 
-    g_rv_motor.servo_enable_state = state;
+    s_can_servo_enable_state = state;
+    RV_Bridge_PublishServoEnableState();
 }
 
 static uint8_t RV_Bridge_ApplyCurrentTorque(const RV_MOTOR_COMMAND_T *command)
@@ -740,6 +771,8 @@ void RV_MotorBridge_Init(void)
     s_can_control_active = 0u;
     s_ethercat_operation_enabled = 0u;
     s_control_authority = g_rv_motor.control_authority;
+    s_can_servo_enable_state = (uint8_t)RV_SERVO_STATE_DISABLED;
+    s_ethercat_servo_enable_state = (uint8_t)RV_SERVO_STATE_DISABLED;
     s_position_zero_q19 = 0;
     s_ptp_target_select = 2u;
     s_ptp_dwelling = 0u;
@@ -751,7 +784,7 @@ void RV_MotorBridge_Init(void)
         s_control_authority;
     g_rv_motor_bridge_status.active_control_owner =
         (uint8_t)RV_CONTROL_OWNER_NONE;
-    g_rv_motor_bridge_status.can_servo_state =
+    g_rv_motor_bridge_status.servo_enable_state =
         (uint8_t)RV_SERVO_STATE_DISABLED;
     g_rv_motor_bridge_status.last_control_mode = (uint8_t)RV_CTRL_STOP;
     g_rv_motor_bridge_status.last_control_sub_mode = 0u;
@@ -776,7 +809,7 @@ void RV_MotorBridge_UpdateFeedback(void)
     int32_t speed_actual_pos_s;
     int32_t phase_current_ma;
     int32_t temperature_c;
-    uint32_t cia402_enabled;
+    uint32_t servo_enable_state;
     uint16_t ecat_al_state;
     float torque_current_a;
 
@@ -809,8 +842,8 @@ void RV_MotorBridge_UpdateFeedback(void)
                         (uint32_t)Motor0_stcRunPar.i32Q0_Vbus * 1000u : 0u;
     phase_current_ma = RV_Bridge_FloatToI32(feedback.phase_current_a * 1000.0f);
     temperature_c = (int32_t)Motor0_stcProtectIpmTemp.i16Temperature;
-    cia402_enabled =
-        (g_rv_motor_bridge_status.ethercat_operation_enabled != 0u) ? 1u : 0u;
+    /* Same 0..4 state reported in Byte5 of CAN setting/query 0x09/0x85. */
+    servo_enable_state = (uint32_t)g_rv_motor.servo_enable_state;
     ecat_al_state = (uint16_t)(nAlStatus & STATE_MASK);
 
     /* CAN responses can read this object in an interrupt: publish atomically. */
@@ -822,7 +855,7 @@ void RV_MotorBridge_UpdateFeedback(void)
     g_rv_motor.parameter.monitor_dc_bus_voltage_mv = dc_bus_voltage_mv;
     g_rv_motor.parameter.monitor_phase_current_ma = phase_current_ma;
     g_rv_motor.parameter.monitor_temperature_c = temperature_c;
-    g_rv_motor.parameter.monitor_cia402_enabled = cia402_enabled;
+    g_rv_motor.parameter.monitor_servo_enable_state = servo_enable_state;
     g_rv_motor.parameter.monitor_ecat_al_state = ecat_al_state;
     g_rv_motor.parameter.electrical_angle_offset_q22 =
         ui_M0_i32AngleSenOffsetAngleCW;
@@ -948,7 +981,7 @@ void RV_MotorBridge_1msTask(void)
             s_can_control_active = 0u;
             g_rv_motor_bridge_status.rejected_by_authority_count++;
         }
-        else if ((g_rv_motor.servo_enable_state !=
+        else if ((s_can_servo_enable_state !=
                   (uint8_t)RV_SERVO_STATE_ENABLED) ||
                  (Motor_BrakeIsMotionAllowed() == 0u) ||
                  (Set_RunMode != RUN_MODE) ||
@@ -974,7 +1007,7 @@ void RV_MotorBridge_1msTask(void)
     }
 
     if ((s_can_control_active != 0u) &&
-        ((g_rv_motor.servo_enable_state !=
+        ((s_can_servo_enable_state !=
           (uint8_t)RV_SERVO_STATE_ENABLED) ||
          (Motor_BrakeIsMotionAllowed() == 0u) ||
          (Set_RunMode != RUN_MODE) ||
@@ -1045,6 +1078,47 @@ uint8_t RV_MotorBridge_EthercatControlAllowed(uint8_t operation_enabled)
 
     RV_Bridge_PublishControlOwner();
     return 1u;
+}
+
+void RV_MotorBridge_UpdateCiA402ServoState(uint16_t cia402_state)
+{
+    /* Values are the CiA402 STATE_* masks from cia402appl.h. */
+    switch (cia402_state)
+    {
+        case 0x0010u: /* STATE_OPERATION_ENABLED */
+            s_ethercat_servo_enable_state = (uint8_t)RV_SERVO_STATE_ENABLED;
+            break;
+
+        case 0x0004u: /* STATE_READY_TO_SWITCH_ON */
+        case 0x0008u: /* STATE_SWITCHED_ON */
+            s_ethercat_servo_enable_state = (uint8_t)RV_SERVO_STATE_ENABLING;
+            break;
+
+        case 0x0020u: /* STATE_QUICK_STOP_ACTIVE */
+        case 0x0040u: /* STATE_FAULT_REACTION_ACTIVE */
+            s_ethercat_servo_enable_state = (uint8_t)RV_SERVO_STATE_DISABLING;
+            break;
+
+        case 0x0080u: /* STATE_FAULT */
+            s_ethercat_servo_enable_state = (uint8_t)RV_SERVO_STATE_FAULT;
+            break;
+
+        case 0x0001u: /* STATE_NOT_READY_TO_SWITCH_ON */
+        case 0x0002u: /* STATE_SWITCH_ON_DISABLED */
+        default:
+            s_ethercat_servo_enable_state = (uint8_t)RV_SERVO_STATE_DISABLED;
+            break;
+    }
+
+    if (s_control_authority == (uint8_t)RV_CONTROL_AUTHORITY_ETHERCAT)
+    {
+        RV_Bridge_PublishControlOwner();
+    }
+}
+
+uint8_t RV_MotorBridge_CanServoEnableState(void)
+{
+    return s_can_servo_enable_state;
 }
 
 uint8_t RV_MotorBridge_CanControlActive(void)

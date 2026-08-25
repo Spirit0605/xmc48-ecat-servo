@@ -168,7 +168,7 @@ Byte2..     = 查询值，大端
 | 66 (`0x42`) | 母线电压 | uint32 | 6 | mV；`i32Q0_Vbus × 1000`，负数钳制为 0 |
 | 67 (`0x43`) | 电流 | int32 | 6 | mA；相电流 RMS `i32Q8_IsUse × 1000 / 256` |
 | 68 (`0x44`) | 温度 | int32 | 6 | 板载 NTC/IPM（MOS）温度，单位 ℃ |
-| 69 (`0x45`) | CiA402 使能状态 | uint32 | 6 | 0=未 Operation Enabled，1=Operation Enabled |
+| 69 (`0x45`) | 统一伺服使能状态 | uint32 | 6 | 当前控制协议的实际状态：0=DISABLED、1=ENABLING、2=ENABLED、3=DISABLING、4=FAULT；CAN/CiA402映射规则与伺服使能回复Byte5一致 |
 | 70 (`0x46`) | EtherCAT 状态 | uint16 | 4 | AL 状态：1=INIT、2=PREOP、4=SAFEOP、8=OP |
 
 新增可读写运行参数：
@@ -423,10 +423,10 @@ CAN伺服使能使用通用设置CAN ID `0x7FF`。设置代码为`0x09`，查询
 | Byte2 | 电机回复固定为`0x01` |
 | Byte3 | 固定为伺服使能代码`0x09` |
 | Byte4 | 当前CAN控制字 |
-| Byte5 | 实际使能状态 |
+| Byte5 | 统一实际伺服状态 |
 | Byte6 | 请求结果码 |
 
-实际使能状态定义：
+统一实际伺服状态定义：
 
 | 值 | 状态 | 含义 |
 |---:|---|---|
@@ -435,6 +435,8 @@ CAN伺服使能使用通用设置CAN ID `0x7FF`。设置代码为`0x09`，查询
 | 2 | ENABLED | 已使能，允许运动 |
 | 3 | DISABLING | 正在停机、锁闸 |
 | 4 | FAULT | 因故障退出使能 |
+
+Byte5是唯一的上位机伺服状态显示：控制权为CAN时，它来自CAN使能状态机；控制权为EtherCAT时，它由CiA402状态机映射而来。CiA402原始StatusWord（0x6041）不作修改，仍用于EtherCAT协议。映射关系为：`Operation Enabled`→`ENABLED`，`Ready to Switch On`/`Switched On`→`ENABLING`，`Quick Stop Active`/`Fault Reaction Active`→`DISABLING`，`Fault`→`FAULT`，其余状态→`DISABLED`。
 
 请求结果码定义：
 
