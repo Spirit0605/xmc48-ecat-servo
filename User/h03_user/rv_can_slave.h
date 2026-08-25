@@ -5,6 +5,13 @@
 #include "define.h"
 
 #define RV_CAN_ID_SETTING            0x7FFu
+
+/* Generic setting-frame command codes used by the CAN servo-enable protocol. */
+#define RV_SETTING_SERVO_ENABLE      0x09u
+#define RV_QUERY_SERVO_ENABLE        0x85u
+#define RV_SERVO_CONTROL_ENABLE_MASK      0x01u
+#define RV_SERVO_CONTROL_FAULT_RESET_MASK 0x80u
+#define RV_SERVO_CONTROL_VALID_MASK       0x81u
 #define RV_CAN_ID_AUTO_CURRENT_1_4   0x1FFu
 #define RV_CAN_ID_AUTO_CURRENT_5_8   0x2FFu
 #define RV_CAN_ID_AUTO_FEEDBACK_BASE 0x204u
@@ -82,7 +89,7 @@ void RV_CAN_Slave_BuildAutoFeedback(RV_CAN_MSG_T *tx_message);
 #define RV_COMM_RESPONSE_MODE     0x02u
 #define RV_COMM_AUTO_MODE         0x01u
 
-/* CAN/EtherCAT motion-control authority. Power-on default is disabled. */
+/* CAN/EtherCAT motion-control authority. Power-on default is EtherCAT. */
 typedef enum
 {
     RV_CONTROL_AUTHORITY_DISABLED  = 0u,
@@ -96,6 +103,35 @@ typedef enum
     RV_CONTROL_OWNER_CAN       = 1u,
     RV_CONTROL_OWNER_ETHERCAT  = 2u
 } RV_CONTROL_OWNER_E;
+
+/* CAN servo-enable protocol state.  The bridge owns state transitions; the
+ * protocol layer only publishes requests and reports the current state. */
+typedef enum
+{
+    RV_SERVO_STATE_DISABLED   = 0u,
+    RV_SERVO_STATE_ENABLING   = 1u,
+    RV_SERVO_STATE_ENABLED    = 2u,
+    RV_SERVO_STATE_DISABLING  = 3u,
+    RV_SERVO_STATE_FAULT      = 4u
+} RV_SERVO_STATE_E;
+
+typedef enum
+{
+    RV_SERVO_REQUEST_DISABLE = 0u,
+    RV_SERVO_REQUEST_ENABLE  = 1u
+} RV_SERVO_REQUEST_E;
+
+typedef enum
+{
+    RV_SERVO_RESULT_OK                    = 0u,
+    RV_SERVO_RESULT_INVALID_PARAMETER     = 1u,
+    RV_SERVO_RESULT_NOT_CAN_AUTHORITY      = 2u,
+    RV_SERVO_RESULT_CIA402_ENABLED         = 3u,
+    RV_SERVO_RESULT_MOTOR_FAULT            = 4u,
+    RV_SERVO_RESULT_BUSY                   = 5u,
+    RV_SERVO_RESULT_BRAKE_RELEASING        = 6u,
+    RV_SERVO_RESULT_ALIGNMENT_INVALID      = 7u
+} RV_SERVO_RESULT_E;
 
 /* 与协议中的 3 bit 电机模式一致。 */
 typedef enum
@@ -220,6 +256,9 @@ typedef struct
     uint16_t motor_id;
     uint8_t communication_mode;
     uint8_t control_authority;
+    uint8_t servo_control_flags;
+    uint8_t servo_enable_request;
+    uint8_t servo_enable_state;
 
     RV_MOTOR_COMMAND_T command;
     RV_MOTOR_FEEDBACK_T feedback;
@@ -230,6 +269,8 @@ typedef struct
     uint32_t zero_count;
     uint32_t pole_alignment_request_count;
     uint32_t authority_change_count;
+    uint32_t servo_enable_request_count;
+    uint32_t fault_reset_request_count;
     uint8_t parameter_dirty;
 } RV_MOTOR_OBJECT_T;
 
@@ -239,6 +280,7 @@ void RV_Motor_Init(uint16_t motor_id);
 
 uint8_t RV_Motor_SetCommunicationMode(uint8_t communication_mode);
 uint8_t RV_Motor_SetControlAuthority(uint8_t control_authority);
+uint8_t RV_Motor_SetServoControlFlags(uint8_t control_flags);
 uint8_t RV_Motor_SetId(uint16_t new_motor_id);
 uint8_t RV_Motor_SetZero(void);
 uint8_t RV_Motor_RequestPoleAlignment(void);
