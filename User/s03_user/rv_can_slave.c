@@ -78,6 +78,7 @@
 #define RV_PARAMETER_TARGET_POS2   0x4Eu
 #define RV_PARAMETER_ELEC_OFFSET   0x4Fu
 #define RV_MONITOR_ELEC_ALIGN_STATE 0x50u
+#define RV_MONITOR_CIA402_ERROR_CODE 0x51u
 
 #define RV_ACK_NONE                0u
 #define RV_ACK_TYPE_1              1u
@@ -569,6 +570,10 @@ static uint8_t RV_BuildResponseType5(RV_CAN_MSG_T *tx_message, uint8_t query_cod
             value_u16 = g_rv_motor.parameter.electrical_angle_alignment_state;
             break;
 
+        case RV_MONITOR_CIA402_ERROR_CODE:
+            value_u16 = g_rv_motor.parameter.monitor_cia402_error_code;
+            break;
+
         default:
             return 0u;
     }
@@ -581,6 +586,7 @@ static uint8_t RV_BuildResponseType5(RV_CAN_MSG_T *tx_message, uint8_t query_cod
     else if ((query_code <= RV_QUERY_FEEDBACK_KD) ||
              (query_code == RV_MONITOR_ECAT_STATE) ||
              (query_code == RV_MONITOR_ELEC_ALIGN_STATE) ||
+             (query_code == RV_MONITOR_CIA402_ERROR_CODE) ||
              ((query_code >= RV_PARAMETER_ACCEL_TIME) &&
               (query_code <= RV_PARAMETER_STOP_TIME)))
     {
@@ -1508,6 +1514,7 @@ void RV_Motor_Init(uint16_t motor_id)
     g_rv_motor.parameter.electrical_angle_offset_q22 = 0;
     g_rv_motor.parameter.electrical_angle_alignment_state =
         (uint16_t)MOTOR_ELEC_ALIGN_UNCALIBRATED;
+    g_rv_motor.parameter.monitor_cia402_error_code = 0u;
 
     g_rv_motor.command_count = 0u;
     g_rv_motor.stop_count = 0u;

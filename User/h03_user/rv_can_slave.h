@@ -252,9 +252,11 @@ typedef struct
     int32_t target_position1_pos;
     int32_t target_position2_pos;
 
-    /* Read-only magnetic-pole alignment parameters 79..80. */
+    /* Read-only diagnostic parameters 79..81. */
     int32_t electrical_angle_offset_q22;
     uint16_t electrical_angle_alignment_state;
+    /* Index 81: complete CiA402 object 0x603F Error Code. */
+    uint16_t monitor_cia402_error_code;
 } RV_MOTOR_PARAMETER_T;
 
 typedef struct

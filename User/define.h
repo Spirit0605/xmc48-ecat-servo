@@ -51,7 +51,7 @@ typedef void                (*func_ptr_arg1_t)(uint8_t);
 /* Global pre-processor symbols/macros ('#define')                            */
 /******************************************************************************/
 #define MCU_IDCHIP 0x0090C000
-#define MOTOR_TYPE 2//1:75Nm 2:30Nm
+#define MOTOR_TYPE 1//1:75Nm 2:30Nm
 /** basic motor type *****************************************/
 #define MOTOR_FAN           0x00
 #define MOTOR_BLDC          0x01

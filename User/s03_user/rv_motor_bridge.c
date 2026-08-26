@@ -5,6 +5,7 @@
 
 #include "h02_app\Motor_ctrlInit.h"
 #include "h02_app\limitation.h"
+#include "h02_app\motor_Ecat2Ctrl.h"
 #include "h02_app\motor_SetRunMode.h"
 #include "h02_app\protect.h"
 #include "h03_user\customer_interface.h"
@@ -811,6 +812,7 @@ void RV_MotorBridge_UpdateFeedback(void)
     int32_t temperature_c;
     uint32_t servo_enable_state;
     uint16_t ecat_al_state;
+    uint16_t cia402_error_code;
     float torque_current_a;
 
     feedback.position_deg = RV_Bridge_PositionQ19ToDeg(
@@ -845,6 +847,8 @@ void RV_MotorBridge_UpdateFeedback(void)
     /* Same 0..4 state reported in Byte5 of CAN setting/query 0x09/0x85. */
     servo_enable_state = (uint32_t)g_rv_motor.servo_enable_state;
     ecat_al_state = (uint16_t)(nAlStatus & STATE_MASK);
+    cia402_error_code = (Motor0_stcRunPar.u32ErrorType != ERROR_NONE) ?
+                        (uint16_t)Motor_MapFaultToCia402() : 0u;
 
     /* CAN responses can read this object in an interrupt: publish atomically. */
     primask = __get_PRIMASK();
@@ -861,6 +865,7 @@ void RV_MotorBridge_UpdateFeedback(void)
         ui_M0_i32AngleSenOffsetAngleCW;
     g_rv_motor.parameter.electrical_angle_alignment_state =
         (uint16_t)Motor0_u8ElecAlignState;
+    g_rv_motor.parameter.monitor_cia402_error_code = cia402_error_code;
     if (primask == 0u)
     {
         __enable_irq();
