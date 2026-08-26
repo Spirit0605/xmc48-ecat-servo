@@ -204,9 +204,6 @@ typedef struct
     float target_current_a;
     float target_torque_nm;
 
-    uint16_t trial_acceleration_pulse_s2;
-    uint16_t trial_deceleration_pulse_s2;
-    uint16_t trial_target_speed_pulse_s;
 } RV_MOTOR_COMMAND_T;
 
 typedef struct
@@ -299,10 +296,7 @@ void RV_Motor_SetMit(float kp, float kd, float position_rad,
 void RV_Motor_SetPosition(float position_deg, float speed_rpm, float current_a);
 void RV_Motor_SetSpeed(float speed_rpm, float current_a);
 void RV_Motor_SetCurrentTorque(uint8_t control_status, float value);
-uint8_t RV_Motor_SetTrialRun(uint8_t control_status,
-                             uint16_t acceleration_pulse_s2,
-                             uint16_t deceleration_pulse_s2,
-                             uint16_t target_speed_pulse_s);
+uint8_t RV_Motor_SetTrialRun(uint8_t control_status);
 uint8_t RV_Motor_SetPointToPoint(uint8_t control_status);
 void RV_Motor_Stop(void);
 

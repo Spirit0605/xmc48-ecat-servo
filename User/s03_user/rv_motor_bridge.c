@@ -220,7 +220,7 @@ static uint32_t RV_Bridge_AccelerationToProject(uint16_t acceleration_raw)
     return (uint32_t)RV_Bridge_FloatToI32(acceleration_rpm_s);
 }
 
-static int32_t RV_Bridge_TrialSpeedToProject(uint16_t speed_pulse_s,
+static int32_t RV_Bridge_TrialSpeedToProject(uint32_t speed_pulse_s,
                                              int8_t direction)
 {
     float output_speed_rpm;
@@ -235,7 +235,7 @@ static int32_t RV_Bridge_TrialSpeedToProject(uint16_t speed_pulse_s,
     return RV_Bridge_SpeedRpmToProject(output_speed_rpm);
 }
 
-static int32_t RV_Bridge_TrialAccelerationToProject(uint16_t pulse_s2)
+static int32_t RV_Bridge_TrialAccelerationToProject(uint32_t pulse_s2)
 {
     float motor_acceleration_rpm_s;
     int32_t acceleration;
@@ -597,7 +597,9 @@ static uint8_t RV_Bridge_ApplyMit(const RV_MOTOR_COMMAND_T *command)
     return 1u;
 }
 
-static uint8_t RV_Bridge_ApplyTrialRun(const RV_MOTOR_COMMAND_T *command)
+static uint8_t RV_Bridge_ApplyTrialRun(
+    const RV_MOTOR_COMMAND_T *command,
+    const RV_MOTOR_PARAMETER_T *parameter)
 {
     int32_t target_speed_rpm = 0;
     int32_t acceleration_rpm_s;
@@ -611,15 +613,15 @@ static uint8_t RV_Bridge_ApplyTrialRun(const RV_MOTOR_COMMAND_T *command)
     if (command->sub_mode != (uint8_t)RV_TRIAL_STOP)
     {
         target_speed_rpm = RV_Bridge_TrialSpeedToProject(
-                               command->trial_target_speed_pulse_s,
+                               parameter->target_speed_pos_s,
                                (command->sub_mode ==
                                 (uint8_t)RV_TRIAL_JOG_REVERSE) ? -1 : 1);
     }
 
     acceleration_rpm_s = RV_Bridge_TrialAccelerationToProject(
-                             command->trial_acceleration_pulse_s2);
+                             parameter->profile_acceleration_pos_s2);
     deceleration_rpm_s = RV_Bridge_TrialAccelerationToProject(
-                             command->trial_deceleration_pulse_s2);
+                             parameter->profile_deceleration_pos_s2);
     Motor_SetPvTarget(target_speed_rpm,
                       acceleration_rpm_s,
                       deceleration_rpm_s);
@@ -746,7 +748,7 @@ static uint8_t RV_Bridge_ApplyCommand(
             return RV_Bridge_ApplyCurrentTorque(command);
 
         case RV_CTRL_TRIAL_RUN:
-            return RV_Bridge_ApplyTrialRun(command);
+            return RV_Bridge_ApplyTrialRun(command, parameter);
 
         case RV_CTRL_POINT_TO_POINT:
             return RV_Bridge_ApplyPointToPoint(command, parameter);
