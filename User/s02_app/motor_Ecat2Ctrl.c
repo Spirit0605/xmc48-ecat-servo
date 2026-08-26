@@ -1,4 +1,5 @@
 #include "h02_app\motor_Ecat2Ctrl.h"
+#include "h02_app\motor_ctrl.h"
 #include "SSC\Src\cia402appl.h"
 #include "SSC\Src\union402appl.h"
 #include "h03_user\rv_motor_bridge.h"
@@ -16,6 +17,9 @@ static uint8_t s_u8FollowingErrorActive = 0;
 #define CIA402_PP_NEW_SET_POINT_MASK          0x0010U
 #define CIA402_PP_CHANGE_IMMEDIATELY_MASK     0x0020U
 #define CIA402_PP_RELATIVE_MASK               0x0040U
+#define CIA402_PP_NUDGE_ERROR_MIN                500
+#define CIA402_PP_NUDGE_ERROR_MID               3000
+#define CIA402_PP_NUDGE_ERROR_MAX               6000
 
 typedef struct
 {
@@ -232,8 +236,47 @@ static uint8_t CiA402_PpAcceptSetPoint(TCiA402Axis *axis,
     return 1U;
 }
 
+static int32_t CiA402_PpGetPlannerTarget(TCiA402Axis *axis)
+{
+    int32_t target = s_stPpState.active.target_position;
+    int32_t actual = CiA402_RawPositionToUser(Motor_GetPosition());
+    int64_t error = (int64_t)target - (int64_t)actual;
+    int32_t nudge_step = 0;
+    uint8_t nudge_limit_active = 0U;
+
+    if (error < 0)
+        error = -error;
+
+    /* 按位置误差分档微调：3000～6000偏移2，500～3000偏移1。 */
+    if ((s_stPpState.motion_active != 0U) &&
+        (g_u8PpTargetReached == 0U))
+    {
+        if ((error >= CIA402_PP_NUDGE_ERROR_MID) &&
+            (error <= CIA402_PP_NUDGE_ERROR_MAX))
+            nudge_step = 2;
+        else if ((error >= CIA402_PP_NUDGE_ERROR_MIN) &&
+                 (error < CIA402_PP_NUDGE_ERROR_MID))
+            nudge_step = 1;
+    }
+
+    /* 误差小于500或大于6000时步长为0，规划器自动恢复原目标。 */
+    if (nudge_step != 0)
+    {
+        target = CiA402_PpAddPosition(
+            target,
+            (s_stPpState.active.target_position >= actual) ?
+                nudge_step : -nudge_step);
+    }
+
+    target = CiA402_LimitPositionTarget(axis, target, &nudge_limit_active);
+    s_u8PositionLimitActive =
+        (uint8_t)(s_stPpState.active.internal_limit_active | nudge_limit_active);
+    return target;
+}
+
 static void CiA402_PpControl(TCiA402Axis *axis)
 {
+    int32_t planner_target;
     uint16_t control_word = axis->Objects.objControlWord;
     uint8_t new_set_point = (control_word & CIA402_PP_NEW_SET_POINT_MASK) ? 1U : 0U;
     uint8_t change_immediately = (control_word & CIA402_PP_CHANGE_IMMEDIATELY_MASK) ? 1U : 0U;
@@ -259,7 +302,8 @@ static void CiA402_PpControl(TCiA402Axis *axis)
 
     s_stPpState.previous_new_set_point = new_set_point;
 
-    Motor_SetPpTarget1(CiA402_UserPositionToRaw(s_stPpState.active.target_position),
+    planner_target = CiA402_PpGetPlannerTarget(axis);
+    Motor_SetPpTarget1(CiA402_UserPositionToRaw(planner_target),
                        s_stPpState.active.profile_velocity,
                        s_stPpState.active.profile_acceleration,
                        s_stPpState.active.profile_deceleration);
@@ -317,37 +361,101 @@ static uint8_t CiA402_CstSpeedHoldRequired(TCiA402Axis *axis, int32_t iq_target)
  \brief    CiA402_RealMotionControl
  \brief this functions provides an simple feedback functionality
 *////////////////////////////////////////////////////////////////////////////////////////
+/* 清速度PI，并让速度斜坡从当前实际转速无扰接管。 */
+static void CiA402_ResetSpeedEntryState(void)
+{
+    int32_t speed_hz_q8 = Motor0_stcRunPar.i32Q8_EstimWmHzf;
+
+    Motor0_ResetSpeedPidState();
+    Motor0_stcRunPar.i32CmdSpdRpm = 0;
+    Motor0_stcRunPar.u32CmdSpdRpm = 0U;
+    Motor0_stcRunPar.i32Q8_CmdSpdHz = 0;
+    Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = speed_hz_q8;
+    Motor0_stcRunPar.i32Q22_TargetSpeedWmHz = speed_hz_q8 * 16384;
+    Motor0_stcRunPar.i32TargetSpdRpm = (speed_hz_q8 * 60) >> 8;
+}
+
+static uint8_t CiA402_IsMotionMode(int16_t mode)
+{
+    return ((mode == PROFILE_POSITION_MODE) ||
+            (mode == PROFILE_VELOCITY_MODE) ||
+            (mode == CYCLIC_SYNC_POSITION_MODE) ||
+            (mode == CYCLIC_SYNC_VELOCITY_MODE) ||
+            (mode == CYCLIC_SYNC_TORQUE_MODE)) ? 1U : 0U;
+}
+
 void CiA402_RealMotionControl(TCiA402Axis *axis)
 {
+    static uint8_t brake_hold_active = 0U;
+    static uint8_t operation_enabled_last = 0U;
+    static int32_t brake_hold_position = 0;
     uint8_t ethercat_control_allowed = RV_MotorBridge_EthercatControlAllowed(
             (axis->i16State == STATE_OPERATION_ENABLED) ? 1u : 0u);
+    uint8_t motion_mode_valid = CiA402_IsMotionMode(axis->Objects.objModesOfOperation);
 
     Motor_BrakeSetEthercatRequest(ethercat_control_allowed,
-            (axis->bBrakeApplied == FALSE) ? 1U : 0U);
+            ((axis->bBrakeApplied == FALSE) && (motion_mode_valid != 0U)) ? 1U : 0U);
 
     if (ethercat_control_allowed == 0u)
     {
-        /* CAN currently owns Set_CtrlMode/Set_Spd/Set_Iq/Set_MechPos. */
+        /* CAN当前拥有控制权，EtherCAT不得改写控制模式和目标值。 */
+        brake_hold_active = 0U;
+        operation_enabled_last = 0U;
         CiA402_ResetCstSpeedGovernor();
         CiA402_PpReset();
         return;
     }
 
-    if (Motor_BrakeIsMotionAllowed() == 0U)
+    if (operation_enabled_last == 0U)
     {
-        CiA402_ResetCstSpeedGovernor();
+        /* 6→7→15重新使能时从实际转速接管，不能继承上次速度环输出。 */
+        CiA402_ResetSpeedEntryState();
+        operation_enabled_last = 1U;
+    }
+
+    /* 0x6060尚未选择有效运动模式时保持零输出，也不启动松闸。 */
+    if (motion_mode_valid == 0U)
+    {
+        CiA402_ResetSpeedEntryState();
+        Motor_CommandStop();
         return;
     }
 
     /*
-     * Electrical-angle calibration owns Set_CtrlMode until its stop sequence
-     * has completed.  In Operation Enabled, PV/PP/CSP/CSV/CST commands would
-     * otherwise overwrite VPos on every EtherCAT cycle and corrupt alignment.
+     * 电角度校准独占控制模式，校准停机完成前不能被EtherCAT运动指令覆盖。
      */
     if ((sElecCalib != 0) || (Set_RunMode == 1) || (Set_RunMode == 2))
     {
+        brake_hold_active = 0U;
         CiA402_ResetCstSpeedGovernor();
         return;
+    }
+
+    if (Motor_BrakeIsMotionAllowed() == 0U)
+    {
+        /*
+         * 松闸前只锁存一次当前位置并建立位置保持，不能持续跟随反馈更新目标，
+         * 否则负载带动关节移动时位置环不会产生恢复力矩。
+         */
+        if (brake_hold_active == 0U)
+        {
+            brake_hold_position = Motor0_stcAngleSensor.i32MechAngleValue;
+            brake_hold_active = 1U;
+        }
+        Motor_SetCspTarget(brake_hold_position);
+        CiA402_ResetCstSpeedGovernor();
+        return;
+    }
+
+    if (brake_hold_active != 0U)
+    {
+        /*
+         * 退出松闸保持时清除位置环留下的速度目标和PI状态。
+         * 后续模式从零速重新接管，避免旧方向指令造成松闸瞬间反冲。
+         */
+        Motor_ResetPositionModeState();
+        CiA402_ResetSpeedEntryState();
+        brake_hold_active = 0U;
     }
 
     
@@ -358,9 +466,11 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
         /* 做模式切换初始化、清目标、复位控制器等 */
         if( Motor_CommandStop())//停机完成
         {
+            CiA402_ResetSpeedEntryState();
             axis->Objects.objModesOfOperationDisplay = axis->Objects.objModesOfOperation;
             axis->Objects.objTargetPosition = axis->Objects.objPositionActualValue;
-            axis->Objects.objTargetVelocity = axis->Objects.objVelocityActualValue;
+            /* 不覆盖0x60FF；下一周期由速度斜坡从零速接管主站目标。 */
+            return;
         }
         else
         {

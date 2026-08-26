@@ -26,7 +26,8 @@
 #define BRAKE_MAGNETIZE_TIME_MS       50U
 #define BRAKE_RELEASE_DELAY_MS       250U
 #define BRAKE_ENGAGE_HOLD_TIME_MS    150U
-#define BRAKE_STOP_TIMEOUT_MS        500U
+#define BRAKE_STOP_DIAG_TIME_MS      500U
+#define BRAKE_LOW_SPEED_CONFIRM_MS    50U
 #define BRAKE_ENGAGE_SPEED_RPM        30
 #define ELEC_OFFSET_EEPROM_ADDR        0x0800U
 #define ELEC_OFFSET_EEPROM_SIZE        4U
@@ -43,6 +44,7 @@ typedef enum
 
 static MOTOR_BRAKE_STATE_ENUM Motor0_eBrakeState = MOTOR_BRAKE_ENGAGED;
 static uint16_t Motor0_u16BrakeTimerMs = 0;
+static uint16_t Motor0_u16BrakeLowSpeedMs = 0;
 static uint8_t Motor0_u8EthercatBrakeActive = 0;
 static uint8_t Motor0_u8EthercatBrakeRelease = 0;
 
@@ -69,13 +71,22 @@ float Set_MechPos = 0;//Q19格式一圈为2^19 = 524288
 
 void Motor_BrakeSetEthercatRequest(uint8_t active, uint8_t release)
 {
+#if (BK_HARDWRAD_ENABLE == 1U)
   Motor0_u8EthercatBrakeActive = (active != 0U) ? 1U : 0U;
   Motor0_u8EthercatBrakeRelease = (release != 0U) ? 1U : 0U;
+#else
+  (void)active;
+  (void)release;
+#endif
 }
 
 uint8_t Motor_BrakeIsReleased(void)
 {
+#if (BK_HARDWRAD_ENABLE == 1U)
   return (Motor0_eBrakeState == MOTOR_BRAKE_RELEASED) ? 1U : 0U;
+#else
+  return 1U;
+#endif
 }
 
 uint8_t Motor_BrakeIsMotionAllowed(void)
@@ -85,8 +96,13 @@ uint8_t Motor_BrakeIsMotionAllowed(void)
 
 void Motor_BrakeManager1ms(void)
 {
+#if (BK_HARDWRAD_ENABLE == 0U)
+  /* 无抱闸硬件时不操作BK引脚，也不执行松闸延时和锁闸流程。 */
+  Motor0_eBrakeState = MOTOR_BRAKE_RELEASED;
+  return;
+#else
   uint8_t release_request;
-  int32_t speed_rpm = Motor0_stcRunPar.i32SpdRpmLpf;
+  int32_t speed_rpm = (Motor0_stcAngleSensor.i32Q8_SpeedCalculateHz * 60) >> 8;
 
   if (Set_RunMode == ZERO_ALIGN_MODE)
     release_request = 1U;
@@ -113,6 +129,15 @@ void Motor_BrakeManager1ms(void)
       DIGITAL_IO_SetOutputLow(&BK_IO);
       if (release_request == 0U)
         Motor0_eBrakeState = MOTOR_BRAKE_ENGAGED;
+      else if ((Set_RunMode != ZERO_ALIGN_MODE) &&
+               (Motor0_u8EthercatBrakeActive != 0U) &&
+               ((Set_CtrlMode != FOC_POS) ||
+                (Motor0_stcPosSet.i32PosCtrlEn == 0) ||
+                (Motor0_stcRunPar.u8ControlDoingFlag == 0)))
+      {
+        /* 功率级或位置环未接管时保持锁紧，并重新要求连续50 ms励磁。 */
+        Motor0_u16BrakeTimerMs = BRAKE_MAGNETIZE_TIME_MS;
+      }
       else if ((Motor0_u16BrakeTimerMs == 0U) || (--Motor0_u16BrakeTimerMs == 0U))
       {
         DIGITAL_IO_SetOutputHigh(&BK_IO);
@@ -125,7 +150,8 @@ void Motor_BrakeManager1ms(void)
       DIGITAL_IO_SetOutputHigh(&BK_IO);
       if (release_request == 0U)
       {
-        Motor0_u16BrakeTimerMs = BRAKE_STOP_TIMEOUT_MS;
+        Motor0_u16BrakeTimerMs = BRAKE_STOP_DIAG_TIME_MS;
+        Motor0_u16BrakeLowSpeedMs = 0U;
         Motor0_eBrakeState = MOTOR_BRAKE_STOPPING;
       }
       else if ((Motor0_u16BrakeTimerMs == 0U) || (--Motor0_u16BrakeTimerMs == 0U))
@@ -136,7 +162,8 @@ void Motor_BrakeManager1ms(void)
       DIGITAL_IO_SetOutputHigh(&BK_IO);
       if (release_request == 0U)
       {
-        Motor0_u16BrakeTimerMs = BRAKE_STOP_TIMEOUT_MS;
+        Motor0_u16BrakeTimerMs = BRAKE_STOP_DIAG_TIME_MS;
+        Motor0_u16BrakeLowSpeedMs = 0U;
         Motor0_eBrakeState = MOTOR_BRAKE_STOPPING;
       }
       break;
@@ -144,11 +171,27 @@ void Motor_BrakeManager1ms(void)
     case MOTOR_BRAKE_STOPPING:
       DIGITAL_IO_SetOutputHigh(&BK_IO);
       Motor_CommandStop();
-      if ((speed_rpm <= BRAKE_ENGAGE_SPEED_RPM && speed_rpm >= -BRAKE_ENGAGE_SPEED_RPM) ||
-          (Motor0_u16BrakeTimerMs == 0U) || (--Motor0_u16BrakeTimerMs == 0U))
+
+      if (Motor0_u16BrakeTimerMs != 0U)
+        Motor0_u16BrakeTimerMs--;
+
+      if ((speed_rpm <= BRAKE_ENGAGE_SPEED_RPM) &&
+          (speed_rpm >= -BRAKE_ENGAGE_SPEED_RPM))
+      {
+        if (Motor0_u16BrakeLowSpeedMs < BRAKE_LOW_SPEED_CONFIRM_MS)
+          Motor0_u16BrakeLowSpeedMs++;
+      }
+      else
+      {
+        Motor0_u16BrakeLowSpeedMs = 0U;
+      }
+
+      /* 超时只保留诊断计时；必须连续低速确认后才能落机械抱闸。 */
+      if (Motor0_u16BrakeLowSpeedMs >= BRAKE_LOW_SPEED_CONFIRM_MS)
       {
         DIGITAL_IO_SetOutputLow(&BK_IO);
         Motor0_u16BrakeTimerMs = BRAKE_ENGAGE_HOLD_TIME_MS;
+        Motor0_u16BrakeLowSpeedMs = 0U;
         Motor0_eBrakeState = MOTOR_BRAKE_ENGAGING;
       }
       break;
@@ -162,9 +205,11 @@ void Motor_BrakeManager1ms(void)
 
     default:
       DIGITAL_IO_SetOutputLow(&BK_IO);
+      Motor0_u16BrakeLowSpeedMs = 0U;
       Motor0_eBrakeState = MOTOR_BRAKE_ENGAGED;
       break;
   }
+#endif
 }
 
 static void Motor0_ResetPositionPidState(void)
@@ -320,6 +365,10 @@ void Motor0_SetCtrlMode()
       
       Motor0_stcIdqRef.i32Q8_Xd = Set_Id;
       Motor0_stcIdqRef.i32Q8_Xq = Set_Iq;
+      if (Motor0_stcIdqRef.i32Q8_Xq > Motor0_stcRunPar.i32Q8CmdIqRefMax)
+        Motor0_stcIdqRef.i32Q8_Xq = Motor0_stcRunPar.i32Q8CmdIqRefMax;
+      else if (Motor0_stcIdqRef.i32Q8_Xq < -Motor0_stcRunPar.i32Q8CmdIqRefMax)
+        Motor0_stcIdqRef.i32Q8_Xq = -Motor0_stcRunPar.i32Q8CmdIqRefMax;
 
       break;
     case FOC_SPEED:

@@ -691,8 +691,8 @@ void CiA402_StateMachine(void)
             StatusWord &= ~STATUSWORD_VOLTAGE_ENABLED;
         }
 
-        /* 7.30C: bit8(BK) 抱闸状态: 0=抱闸刹车, 1=已松开 */
-        if (pCiA402Axis->bBrakeApplied == FALSE)
+        /* bit8表示抱闸管理器状态：0=锁紧或过渡中，1=已完全释放。 */
+        if (Motor_BrakeIsReleased() != 0U)
         {
             StatusWord |= STATUSWORD_MANUFACTURER_SPECIFIC;
         }

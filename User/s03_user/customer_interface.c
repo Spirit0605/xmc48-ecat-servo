@@ -43,9 +43,15 @@ int32_t  ui_M0_i32SpdRpmMin = 0;     // (rpm Q8) motor min spd rpm
  * motor run max current
  */
  
+#if (MOTOR_TYPE == 1) /* 75 Nm */
 float   ui_M0_f32CloseLoopIpeakMaxA = 55.0f;
 float   ui_M0_f32CloseLoopIsMaxA    = 55.0f;
 float   ui_M0_f32StartupIsMaxA      = 68.0f;
+#else                 /* 30 Nm */
+float   ui_M0_f32CloseLoopIpeakMaxA = 27.0f;
+float   ui_M0_f32CloseLoopIsMaxA    = 27.0f;
+float   ui_M0_f32StartupIsMaxA      = 27.0f;
+#endif
 /*
  * motor accelerate and dec speed
  */

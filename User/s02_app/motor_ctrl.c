@@ -330,13 +330,15 @@ void Motor0_SpdReg1ms(void)
 			Motor0_stcRunPar.i32TargetSpdRpm = Motor0_stcRunPar.i32Q8_TargetSpeedWmHz * 60 >> 8;
 		}
 		else // Target speed comes from the power speed limitation function
-		{//YQY.030035 风险点，负转速下u32CmdSpdRpm与i32TargetSpdRpm的符号不一致，导致限速模式切换时可能出现突变，需谨慎验证——260324
+		{
 			/* 2.2）功率限速模式：目标速度优先使用限速计算值 */
 			int32_t Q8_TargetSpeed_Hz_temp = Motor0_stcPowerSpdLimit.i32Q8_TargetSpdHz;
+			int32_t cmd_spd_rpm = ABS(Motor0_stcRunPar.i32CmdSpdRpm >> 8);
+			int32_t target_spd_rpm = ABS(Motor0_stcRunPar.i32TargetSpdRpm);
 			
 			/* 2.2.1）未被限速 或 命令目标低于当前目标速度时，仍按功率限速目标斜坡调整 */
 			if(Motor0_stcPowerSpdLimit.u8Mode1TargetSpdLimitFlg == 0 
-				|| Motor0_stcRunPar.u32CmdSpdRpm < Motor0_stcRunPar.i32TargetSpdRpm) 
+				|| cmd_spd_rpm < target_spd_rpm)
 			{
 				Motor0_stcPowerSpdLimit.u8Mode1TargetSpdLimitFlg = 0;
 				if ((Q8_TargetSpeed_Hz_temp - Motor0_stcRunPar.i32Q8_TargetSpeedWmHz) > (Motor0_stcRunPar.i32Q22_TargetWmIncTs >> 14))
@@ -368,10 +370,10 @@ void Motor0_SpdReg1ms(void)
 				if(Motor0_stcPowerSpdLimit.u8Mode1TargetSpdLimitFlg == 0)
 				{
 					Motor0_stcPowerSpdLimit.u8Mode1TargetSpdLimitFlg = 1;
-					if(Motor0_stcRunPar.u32CmdSpdRpm < Motor0_stcPowerSpdLimit.stcPiPower.i32_OutPre)
+					if(cmd_spd_rpm < Motor0_stcPowerSpdLimit.stcPiPower.i32_OutPre)
 					{
-						Motor0_stcPowerSpdLimit.stcPiPower.i32_OutPre = Motor0_stcRunPar.u32CmdSpdRpm;
-						Motor0_stcPowerSpdLimit.stcPiPower.i32_Out = Motor0_stcRunPar.u32CmdSpdRpm;
+						Motor0_stcPowerSpdLimit.stcPiPower.i32_OutPre = cmd_spd_rpm;
+						Motor0_stcPowerSpdLimit.stcPiPower.i32_Out = cmd_spd_rpm;
 						Q8_TargetSpeed_Hz_temp = Motor0_stcRunPar.i32Q8_TargetSpeedWmHz;
 					}
 				}
@@ -661,29 +663,37 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 		Motor0_stcSoftTimer.u32Timer0 &= 0x03;
 		if(0 == Motor0_stcSoftTimer.u32Timer0) 
 		{
-		/* 堵转保护: 启动完成+追不上目标+电流大+转速低 → 真堵转 */
+		/* 堵转保护：启动完成后，速度跟随误差和电流同时超过门槛才开始累计。 */
+			uint8_t lock_detect_active = 0U;
+
 			if (Motor0_stcRunPar.u8StartupCompleteFlag == 1)
 			{
 				int32_t pos_err = Motor0_stcPosSet.i32PosAngleTargetValue - Motor0_stcAngleSensor.i32MechAngleValue;
-				int32_t spd_err = Motor0_stcRunPar.i32CmdSpdRpm - Motor0_stcRunPar.i32SpdRpmLpf; // Q8
-				if (Motor0_stcPosSet.i32PosCtrlEn == 1)
+				int32_t spd_err_rpm = (Motor0_stcRunPar.i32CmdSpdRpm >> 8)
+					- Motor0_stcRunPar.i32SpdRpmLpf;
+
+				if (spd_err_rpm < 0)
+					spd_err_rpm = -spd_err_rpm;
+
+				if ((spd_err_rpm >= 50)
+					&& (abs(CV0_stcLimit.i32Q8_Iqf) > Q8(ui_M0_f32LockRotorMinCurrentA))
+					&& ((Motor0_stcPosSet.i32PosCtrlEn == 0)
+						|| (abs(pos_err) > Q19(0.5f))))
 				{
-					/* 位置模式: 误差>半圈 + PI在推但转速没跟上 + 电流大 → 真堵转 */
-					if (abs(pos_err) > Q19(0.5f)
-						&& spd_err >= Q8(50)
-						&& abs(CV0_stcLimit.i32Q8_Iqf) > Q8(ui_M0_f32LockRotorMinCurrentA))
-					{
-						Protect_LockRotor0(Motor0_stcRunPar.i32SpdRpmLpf, 0, 0, &Motor0_stcProtectLock);
-					}
+					lock_detect_active = 1U;
 				}
-				else
-				{
-					if (spd_err >= Q8(50)
-						&& abs(CV0_stcLimit.i32Q8_Iqf) > Q8(ui_M0_f32LockRotorMinCurrentA))
-					{
-						Protect_LockRotor0(Motor0_stcRunPar.i32SpdRpmLpf, 0, 0, &Motor0_stcProtectLock);
-					}
-				}
+			}
+
+			if (lock_detect_active != 0U)
+			{
+				Protect_LockRotor0(Motor0_stcRunPar.i32SpdRpmLpf, 0, 0, &Motor0_stcProtectLock);
+			}
+			else
+			{
+				/* 任一堵转条件不成立就清零，防止间断异常跨时间累计。 */
+				Motor0_stcProtectLock.u16SpdErrorInterCnt = 0;
+				Motor0_stcProtectLock.u16SpdLockCnt = 0;
+				Motor0_stcProtectLock.i32SpdErrorInter = 0;
 			}
 			// Protect_SwOverAverCurrent(Motor0_stcIdq, &Motor0_stcProtectOc);
 			Protect_SwOverAverCurrent0(Motor0_stcIdq, &Motor0_stcProtectOc);
