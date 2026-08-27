@@ -150,10 +150,13 @@ typedef struct
 
 /* ---- 公开变量 ---- */
 extern stc_TorqueSensor_t TorqueSensor;
+extern volatile uint8_t TorqueSensorZeroSaveCmd;
+extern uint8_t TorqueSensorZeroWriteOk;
 
 /* ---- 公开接口 ---- */
 extern void TorqueSensor_Init(void);
 extern void TorqueSensor_Read(void);
+extern void TorqueSensor_FlashTask(void);
 
 
 #endif 

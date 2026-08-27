@@ -27,6 +27,7 @@
 #include "h02_app\Timer_Event.h"
 #include "h03_user\isr.h"
 #include "h02_app\angle_sensor.h"
+#include "E_EEPROM_XMC4/e_eeprom_xmc4.h"
 
 #include "h02_app\position_set.h"
 
@@ -803,16 +804,71 @@ stc_TorqueSensor_t TorqueSensor;
 #define TORQUE_SENSOR_ZERO_V   (1.65f)
 #define TORQUE_SENSOR_ZERO_ADC (TORQUE_SENSOR_ZERO_V * TORQUE_ADC_FULL_SCALE / TORQUE_ADC_REF_VOLTAGE)
 #define TORQUE_SENSOR_NM_PER_ADC (TORQUE_SENSOR_RATED_NM / (TORQUE_ADC_FULL_SCALE - TORQUE_SENSOR_ZERO_ADC))
+#define TORQUE_SENSOR_EEPROM_ADDR (0x0810U)
+#define TORQUE_SENSOR_ZERO_DEADBAND_ADC (3.0f)
+
+volatile uint8_t TorqueSensorZeroSaveCmd = 0U;
+uint8_t TorqueSensorZeroWriteOk = 0U;
 
 void TorqueSensor_Init(void)
 {
+#if (TorqueSensorEnable == 1U)
+	int16_t saved_zero_adc = -1;
+
+	E_EEPROM_XMC4_ReadArray(TORQUE_SENSOR_EEPROM_ADDR,
+		(uint8_t *)&saved_zero_adc, (uint16_t)sizeof(saved_zero_adc));
 	TorqueSensor.i16RawAdc    = 2048;    // 初始值 = 中点
 	TorqueSensor.fTorqueNm    = 0.0f;
 	TorqueSensor.fVoltage     = TORQUE_SENSOR_ZERO_V;
-	TorqueSensor.fZeroOffset  = TORQUE_SENSOR_ZERO_ADC;
+	TorqueSensor.fZeroOffset  = ((saved_zero_adc >= 0) && (saved_zero_adc <= 4095)) ?
+		(float)saved_zero_adc : TORQUE_SENSOR_ZERO_ADC;
 	TorqueSensor.fScaleFactor = TORQUE_SENSOR_NM_PER_ADC;
 	TorqueSensor.fLowpassCoeff = TORQUE_FILTER_ALPHA;
 	TorqueSensor.u8Valid      = 0;
+#else
+	/* 未安装力矩传感器时，对外保持无效零值。 */
+	TorqueSensor.i16RawAdc    = 0;
+	TorqueSensor.fTorqueNm    = 0.0f;
+	TorqueSensor.fVoltage     = 0.0f;
+	TorqueSensor.fZeroOffset  = 0.0f;
+	TorqueSensor.fScaleFactor = 0.0f;
+	TorqueSensor.fLowpassCoeff = 0.0f;
+	TorqueSensor.u8Valid      = 0;
+#endif
+}
+
+void TorqueSensor_FlashTask(void)
+{
+#if (TorqueSensorEnable == 1U)
+	int16_t saved_zero_adc;
+	int16_t verify_zero_adc = -1;
+
+	if(TorqueSensorZeroSaveCmd == 0U)
+		return;
+
+	TorqueSensorZeroSaveCmd = 0U;
+	TorqueSensorZeroWriteOk = 0U;
+	if((Motor0_stcRunPar.u8Status != MOTOR_STOP) ||
+		(Motor0_stcRunPar.u32ErrorType != ERROR_NONE) ||
+		(TorqueSensor.u8Valid == 0U) ||
+		(TorqueSensor.i16RawAdc < 0) || (TorqueSensor.i16RawAdc > 4095))
+		return;
+
+	saved_zero_adc = TorqueSensor.i16RawAdc;
+	(void)E_EEPROM_XMC4_WriteArray(TORQUE_SENSOR_EEPROM_ADDR,
+		(const uint8_t *)&saved_zero_adc, (uint16_t)sizeof(saved_zero_adc));
+	if(E_EEPROM_XMC4_UpdateFlashContents() != E_EEPROM_XMC4_STATUS_OK)
+		return;
+
+	E_EEPROM_XMC4_ReadArray(TORQUE_SENSOR_EEPROM_ADDR,
+		(uint8_t *)&verify_zero_adc, (uint16_t)sizeof(verify_zero_adc));
+	if(verify_zero_adc == saved_zero_adc)
+	{
+		TorqueSensor.fZeroOffset = (float)saved_zero_adc;
+		TorqueSensor.fTorqueNm = 0.0f;
+		TorqueSensorZeroWriteOk = 1U;
+	}
+#endif
 }
 
 /*
@@ -822,9 +878,11 @@ void TorqueSensor_Init(void)
 */
 void TorqueSensor_Read(void)
 {
+#if (TorqueSensorEnable == 1U)
 	int16_t raw_ch4;
 	int16_t raw_ch5;
 	int16_t raw_average;
+	float adc_error;
 	float torque_raw;
 
 	/* 两个 ADC 通道来自同一个力矩传感器，取平均值作为有效采样。 */
@@ -839,11 +897,19 @@ void TorqueSensor_Read(void)
 	/* ADC → 电压 */
 	TorqueSensor.fVoltage = (float)raw_average * TORQUE_ADC_REF_VOLTAGE / TORQUE_ADC_FULL_SCALE;
 
-	/* ADC → 扭矩 */
-	torque_raw = ((float)raw_average - TorqueSensor.fZeroOffset) * TorqueSensor.fScaleFactor;
-
-	/* 一阶低通滤波 */
-	TorqueSensor.fTorqueNm = TorqueSensor.fTorqueNm * (1.0f - TorqueSensor.fLowpassCoeff)
-						 + torque_raw * TorqueSensor.fLowpassCoeff;
+	adc_error = (float)raw_average - TorqueSensor.fZeroOffset;
+	if((adc_error >= -TORQUE_SENSOR_ZERO_DEADBAND_ADC) &&
+		(adc_error <= TORQUE_SENSOR_ZERO_DEADBAND_ADC))
+	{
+		/* 零点附近3码噪声直接归零，避免低通残值长期显示非零。 */
+		TorqueSensor.fTorqueNm = 0.0f;
+	}
+	else
+	{
+		torque_raw = adc_error * TorqueSensor.fScaleFactor;
+		TorqueSensor.fTorqueNm = TorqueSensor.fTorqueNm * (1.0f - TorqueSensor.fLowpassCoeff)
+							 + torque_raw * TorqueSensor.fLowpassCoeff;
+	}
 	TorqueSensor.u8Valid = 1;
+#endif
 }

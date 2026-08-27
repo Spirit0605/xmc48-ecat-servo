@@ -301,6 +301,7 @@ void CAN_node_IRQHandler(void)
 
 	/* 1ms systick timer event for low priority foc function */
 	Timer0_Event();
+	TorqueSensor_FlashTask();
 	if(RvCan1msMainFlag != 0u)
 	{
 		RvCan1msMainFlag = 0u;

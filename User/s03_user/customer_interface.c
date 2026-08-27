@@ -44,9 +44,9 @@ int32_t  ui_M0_i32SpdRpmMin = 0;     // (rpm Q8) motor min spd rpm
  */
  
 #if (MOTOR_TYPE == 1) /* 75 Nm */
-float   ui_M0_f32CloseLoopIpeakMaxA = 55.0f;
-float   ui_M0_f32CloseLoopIsMaxA    = 55.0f;
-float   ui_M0_f32StartupIsMaxA      = 68.0f;
+float   ui_M0_f32CloseLoopIpeakMaxA = 40.0f;
+float   ui_M0_f32CloseLoopIsMaxA    = 40.0f;
+float   ui_M0_f32StartupIsMaxA      = 40.0f;
 #else                 /* 30 Nm */
 float   ui_M0_f32CloseLoopIpeakMaxA = 27.0f;
 float   ui_M0_f32CloseLoopIsMaxA    = 27.0f;
@@ -318,8 +318,8 @@ uint16_t  ui_M0_u16VbusErrorClearTimeMs  = 2000;      // (ms) time delay to clea
 
 /* SW/HW over current error */
 uint8_t   ui_M0_u8SwOcProtectEn          = 1;         // enable or disable software over current protect
-#if (MOTOR_TYPE == 1) /* 75 Nm: historical protection calibration */
-float     ui_M0_f32CurrentMaxA           = 45.0f;
+#if (MOTOR_TYPE == 1) /* 75 Nm */
+float     ui_M0_f32CurrentMaxA           = 55.0f;
 #else                 /* 30 Nm */
 float     ui_M0_f32CurrentMaxA           = 30.0f;
 #endif
@@ -328,7 +328,7 @@ uint8_t   ui_M0_u8SWHwRetryTimes         = 5;         // (number of times) softw
 uint16_t  ui_M0_u16OcRestartTime5Ms      = 5*1000/5;  // (5ms) time delay to clear over current if oc happened
 uint16_t  ui_M0_u16OcClearRetryTime5Ms   = 30*1000/5; // (5ms) time delay to clear over current after retry counter reach max 
 #if (MOTOR_TYPE == 1)
-float     ui_M0_f32CurrentAverMaxA	 = 55.0f;
+float     ui_M0_f32CurrentAverMaxA	 = 45.0f;
 #else
 float     ui_M0_f32CurrentAverMaxA	 = 25.0f;
 #endif
