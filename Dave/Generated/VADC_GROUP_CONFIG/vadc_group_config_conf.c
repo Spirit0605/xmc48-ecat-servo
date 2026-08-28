@@ -881,7 +881,7 @@ static const XMC_VADC_CHANNEL_CONFIG_t  VADC3_channel_4_ch_config =
   .use_global_result          = (uint32_t) 0,
   .result_alignment           = (uint32_t) XMC_VADC_RESULT_ALIGN_LEFT,   /* Result alignment - Left Aligned*/
   .broken_wire_detect_channel = (uint32_t) XMC_VADC_CHANNEL_BWDCH_VAGND, /* No Broken wire mode select*/
-  .broken_wire_detect         = (uint32_t) false,          /* Broken wire detection*/
+  .broken_wire_detect         = (uint32_t) true,           /* CH4断线时向VAGND预充电 */
 
 
   .channel_priority           = (bool) false,                        /* Highest Priority: 1 selected*/
@@ -901,8 +901,8 @@ static const XMC_VADC_CHANNEL_CONFIG_t  VADC3_channel_5_ch_config =
   .result_reg_number          = (uint32_t) 5,                           /* GxRES[{result_reg_num}] selected */
   .use_global_result          = (uint32_t) 0,
   .result_alignment           = (uint32_t) XMC_VADC_RESULT_ALIGN_LEFT,   /* Result alignment - Left Aligned*/
-  .broken_wire_detect_channel = (uint32_t) XMC_VADC_CHANNEL_BWDCH_VAGND, /* No Broken wire mode select*/
-  .broken_wire_detect         = (uint32_t) false,          /* Broken wire detection*/
+  .broken_wire_detect_channel = (uint32_t) XMC_VADC_CHANNEL_BWDCH_VAREF, /* CH5断线时向VAREF预充电 */
+  .broken_wire_detect         = (uint32_t) true,           /* Broken wire detection*/
 
 
   .channel_priority           = (bool) false,                        /* Highest Priority: 1 selected*/

@@ -136,6 +136,8 @@ extern void AngleSensor_Init(stc_AngleSensor_Linear_t* pstc, stc_AngleSensor_t* 
 typedef struct
 {
     int16_t  i16RawAdc;        // ADC 原始值 (12-bit)
+    int16_t  i16RawAdcCh1;     // 通道1原始值，便于诊断
+    int16_t  i16RawAdcCh2;     // 通道2原始值，便于诊断
     float    fTorqueNm;        // 扭矩物理值 (Nm)
     float    fVoltage;         // 传感器电压 (V)
 
@@ -146,6 +148,7 @@ typedef struct
 
     /* 状态 */
     uint8_t  u8Valid;          // 数据有效标志
+    uint8_t  u8ChannelMismatch;// 两通道差值达到204码或ADC越界，力传失效
 } stc_TorqueSensor_t;
 
 /* ---- 公开变量 ---- */

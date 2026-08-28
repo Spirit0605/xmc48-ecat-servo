@@ -37,6 +37,7 @@ uint8_t g_u8LoseConfirmCnt = 0;    // 缺相连续确认计数, 发波时清零
 /*****************************************************************************/
 /* Local pre-processor symbols/macros ('#define')                            */
 /*****************************************************************************/
+#define LOSE_PHASE_MIN_SPEED_RPM  (30)
 
 /*****************************************************************************/
 /* Global variable definitions (declared in header file with 'extern')       */
@@ -576,9 +577,21 @@ __RAM_FUNC void Protect_LosePhase0(stc_uvw_t stcIuvw, int32_t i32Q8_IqRef, stc_P
 	/* 已存在其他故障(堵转/过流等)时抑制缺相, 避免误报 */
 	if(Motor0_stcRunPar.u32ErrorType != 0) return;
 	
-	/* 到位保持/极低速时跳过，电流噪声易误报 */
-	if(abs(Motor0_stcRunPar.i32CmdSpdRpm) < Q8(5))
+	/* 指令或实际转速不高于30 rpm时跳过，避免极低速测速波动触发检测。 */
+	if((abs(Motor0_stcRunPar.i32CmdSpdRpm) <= Q8(LOSE_PHASE_MIN_SPEED_RPM)) ||
+	   (abs(Motor0_stcRunPar.i32SpdRpmLpf) <= LOSE_PHASE_MIN_SPEED_RPM))
+	{
+		pstc->u16DetectCnt = 0;
+		pstc->i32AccUVEr = 0;
+		pstc->i32AccUWEr = 0;
+		pstc->i32AccVWEr = 0;
+		pstc->i32AccUAbs = 0;
+		pstc->i32AccVAbs = 0;
+		pstc->i32AccWAbs = 0;
+		pstc->i32IqRefSum = 0;
+		g_u8LoseConfirmCnt = 0;
 		return;
+	}
 
 	/* 位置模式(PP/CSP)下跳过: 定位保持时某相电流自然为零, 堵转保护兜底 */
 	if(Motor0_stcPosSet.i32PosCtrlEn == 1)
