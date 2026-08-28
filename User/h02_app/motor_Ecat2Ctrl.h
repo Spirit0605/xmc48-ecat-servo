@@ -49,6 +49,8 @@ UINT16 Motor_MapFaultToCia402(); //需要根据实际错误类型进行映射
 /*****************************************************************************/
 /* Global variable declarations ('extern', definition in C source)           */
 /*****************************************************************************/
+extern uint8_t Motor0_u8TorqueSensorControlActive;
+extern int32_t Motor0_i32Q8TorqueSensorCorrectionIq;
 
 /*****************************************************************************/
 /* Global function prototypes ('extern', definition in C source)             */

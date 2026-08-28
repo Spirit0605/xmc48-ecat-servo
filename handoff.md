@@ -1,8 +1,8 @@
 # XMC4800 EtherCAT 关节电机工程交接
 
-> 最后核对：2026-08-26
+> 最后核对：2026-08-28
 > 工程：`ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3`
-> 当前软件版本：`8.26A`
+> 当前软件版本：`8.28A`
 > 本文件描述当前代码事实；历史细节通过 Git、`note.txt` 和专项文档查询。
 
 ---
@@ -56,7 +56,7 @@ PP、PV、CSP、CSV、CST 已能运行，但当前还不能称为完整、量产
 | 0x1000 Device Type | `0x00000402` |
 | 0x1008 Device Name | `UNIONT_Cia402` |
 | 0x1009 Hardware Version | `1.0` |
-| 0x100A Software Version | `8.26A` |
+| 0x100A Software Version | `8.28A` |
 | 0x1018:01 Vendor ID | `0x00001555` |
 | 0x1018:02 Product Code | `0x00004800` |
 | 0x1018:03 Revision | `0x00000001` |
@@ -130,7 +130,14 @@ PP、PV、CSP、CSV、CST 已能运行，但当前还不能称为完整、量产
 - 0x6060尚未选择有效运动模式时，即使Controlword已经完成`6 → 7 → 15`，驱动也保持停止且不启动松闸；有效模式生效后才进入对应控制链路。
 - 回归时同时观察`0x60FF`、`i32Q8_CmdSpdHz`、`i32Q8_TargetSpeedWmHz`、`i32Q8_EstimWmHzf`和速度PI输出，防止后续修改重新引入符号或Q格式混用。
 
-### 3.6 发版规则
+### 3.6 8.28A 力矩传感器双通道失准确认
+
+- 两通道固定相差达到204 ADC码即视为一次失配。
+- 连续10次失配（约10 ms）才置`TorqueSensor.u8ChannelMismatch=1`和`TorqueSensor.u8Valid=0`。
+- 已失准后，连续10次正常采样才恢复有效；恢复确认期间不更新力矩值。
+- `TorqueSensorEnable=1`时，CST保留原Iq前馈并允许力传做最大约20%的有限斜率比例修正；力传无效时平滑退回原CST。宏为0时控制路径与原CST一致。
+
+### 3.7 发版规则
 
 - 仅内部算法变化：递增 0x100A。
 - PDO、对象类型、SyncManager 或外部接口变化：软件版本和 Revision 都要递增。
@@ -369,6 +376,8 @@ ControlWord 6 -> 7 -> 15
 力矩传感器零点通过Debug置`TorqueSensorZeroSaveCmd=1`保存；仅在电机停止、无故障、力传数据有效且ADC处于0～4095时执行。写入成功后`TorqueSensorZeroWriteOk=1`，并立即将所保存的`TorqueSensor.i16RawAdc`用于`TorqueSensor.fZeroOffset`；上电校验记录有效后自动恢复，否则使用默认1.65 V零点。
 
 力传零点附近设置±3 ADC码死区（约±0.04 Nm）；进入死区时`TorqueSensor.fTorqueNm`直接清零，超出死区后继续使用原比例换算和一阶低通滤波。
+
+力传两个ADC通道来自同一个传感器。两通道固定差值达到204 ADC码，或任一通道持续接近ADC上下限，并连续出现10次时，置`TorqueSensor.u8ChannelMismatch=1`、`TorqueSensor.u8Valid=0`并停止更新力矩。CST中原Iq目标仍是主控制量，力传仅提供最大20%的比例修正，失效后修正量平滑回零；0x6077同步回退到Iq估算值。
 
 EtherCAT 机械零点坐标的接入规则：
 

@@ -806,9 +806,16 @@ stc_TorqueSensor_t TorqueSensor;
 #define TORQUE_SENSOR_NM_PER_ADC (TORQUE_SENSOR_RATED_NM / (TORQUE_ADC_FULL_SCALE - TORQUE_SENSOR_ZERO_ADC))
 #define TORQUE_SENSOR_EEPROM_ADDR (0x0810U)
 #define TORQUE_SENSOR_ZERO_DEADBAND_ADC (3.0f)
+#define TORQUE_SENSOR_CHANNEL_DIFF_ADC (204)
+#define TORQUE_SENSOR_CHANNEL_CONFIRM_COUNT (10U)
+#define TORQUE_SENSOR_ADC_VALID_MIN (8)
+#define TORQUE_SENSOR_ADC_VALID_MAX (4087)
 
 volatile uint8_t TorqueSensorZeroSaveCmd = 0U;
 uint8_t TorqueSensorZeroWriteOk = 0U;
+#if (TorqueSensorEnable == 1U)
+static uint8_t s_u8TorqueChannelConfirmCnt = 0U;
+#endif
 
 void TorqueSensor_Init(void)
 {
@@ -818,6 +825,8 @@ void TorqueSensor_Init(void)
 	E_EEPROM_XMC4_ReadArray(TORQUE_SENSOR_EEPROM_ADDR,
 		(uint8_t *)&saved_zero_adc, (uint16_t)sizeof(saved_zero_adc));
 	TorqueSensor.i16RawAdc    = 2048;    // 初始值 = 中点
+	TorqueSensor.i16RawAdcCh1 = 2048;
+	TorqueSensor.i16RawAdcCh2 = 2048;
 	TorqueSensor.fTorqueNm    = 0.0f;
 	TorqueSensor.fVoltage     = TORQUE_SENSOR_ZERO_V;
 	TorqueSensor.fZeroOffset  = ((saved_zero_adc >= 0) && (saved_zero_adc <= 4095)) ?
@@ -825,15 +834,20 @@ void TorqueSensor_Init(void)
 	TorqueSensor.fScaleFactor = TORQUE_SENSOR_NM_PER_ADC;
 	TorqueSensor.fLowpassCoeff = TORQUE_FILTER_ALPHA;
 	TorqueSensor.u8Valid      = 0;
+	TorqueSensor.u8ChannelMismatch = 0;
+	s_u8TorqueChannelConfirmCnt = 0U;
 #else
 	/* 未安装力矩传感器时，对外保持无效零值。 */
 	TorqueSensor.i16RawAdc    = 0;
+	TorqueSensor.i16RawAdcCh1 = 0;
+	TorqueSensor.i16RawAdcCh2 = 0;
 	TorqueSensor.fTorqueNm    = 0.0f;
 	TorqueSensor.fVoltage     = 0.0f;
 	TorqueSensor.fZeroOffset  = 0.0f;
 	TorqueSensor.fScaleFactor = 0.0f;
 	TorqueSensor.fLowpassCoeff = 0.0f;
 	TorqueSensor.u8Valid      = 0;
+	TorqueSensor.u8ChannelMismatch = 0;
 #endif
 }
 
@@ -883,6 +897,8 @@ void TorqueSensor_Read(void)
 	int16_t raw_ch5;
 	int16_t raw_average;
 	float adc_error;
+	int32_t channel_diff;
+	uint8_t sensor_invalid;
 	float torque_raw;
 
 	/* 两个 ADC 通道来自同一个力矩传感器，取平均值作为有效采样。 */
@@ -890,6 +906,35 @@ void TorqueSensor_Read(void)
 	raw_ch5 = (int16_t)XMC_VADC_GROUP_GetResult(VADC3_GROUP_PTR, TORQUE_ADC_CHANNEL_2);
 	Adc_i16RsltOfAdc[TORQUE_ADC_GROUP][TORQUE_ADC_CHANNEL_1] = raw_ch4;
 	Adc_i16RsltOfAdc[TORQUE_ADC_GROUP][TORQUE_ADC_CHANNEL_2] = raw_ch5;
+	TorqueSensor.i16RawAdcCh1 = raw_ch4;
+	TorqueSensor.i16RawAdcCh2 = raw_ch5;
+
+	/* 两通道相差达到满量程单边信号的10%（204码）时判为失准。 */
+	channel_diff = raw_ch4 - raw_ch5;
+	if(channel_diff < 0) channel_diff = -channel_diff;
+
+	/* 两路同时接近ADC上下限时也视为无效，可覆盖常见断线和饱和状态。 */
+	sensor_invalid = ((channel_diff >= TORQUE_SENSOR_CHANNEL_DIFF_ADC) ||
+		(raw_ch4 <= TORQUE_SENSOR_ADC_VALID_MIN) ||
+		(raw_ch4 >= TORQUE_SENSOR_ADC_VALID_MAX) ||
+		(raw_ch5 <= TORQUE_SENSOR_ADC_VALID_MIN) ||
+		(raw_ch5 >= TORQUE_SENSOR_ADC_VALID_MAX)) ? 1U : 0U;
+	if(sensor_invalid != TorqueSensor.u8ChannelMismatch)
+	{
+		if(++s_u8TorqueChannelConfirmCnt >= TORQUE_SENSOR_CHANNEL_CONFIRM_COUNT)
+		{
+			TorqueSensor.u8ChannelMismatch = sensor_invalid;
+			s_u8TorqueChannelConfirmCnt = 0U;
+		}
+	}
+	else
+		s_u8TorqueChannelConfirmCnt = 0U;
+
+	if(TorqueSensor.u8ChannelMismatch != 0U)
+	{
+		TorqueSensor.u8Valid = 0U;
+		return;
+	}
 
 	raw_average = (int16_t)(((int32_t)raw_ch4 + (int32_t)raw_ch5) / 2);
 	TorqueSensor.i16RawAdc = raw_average;
@@ -910,6 +955,6 @@ void TorqueSensor_Read(void)
 		TorqueSensor.fTorqueNm = TorqueSensor.fTorqueNm * (1.0f - TorqueSensor.fLowpassCoeff)
 							 + torque_raw * TorqueSensor.fLowpassCoeff;
 	}
-	TorqueSensor.u8Valid = 1;
+	TorqueSensor.u8Valid = 1U;
 #endif
 }
