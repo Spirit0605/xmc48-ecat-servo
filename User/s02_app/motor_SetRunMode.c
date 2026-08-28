@@ -89,6 +89,11 @@ uint8_t Motor_BrakeIsReleased(void)
 #endif
 }
 
+uint8_t Motor_BrakeIsEngaged(void)
+{
+  return (Motor0_eBrakeState == MOTOR_BRAKE_ENGAGED) ? 1U : 0U;
+}
+
 uint8_t Motor_BrakeIsMotionAllowed(void)
 {
   return Motor_BrakeIsReleased();

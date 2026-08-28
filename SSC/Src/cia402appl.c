@@ -964,6 +964,12 @@ void CiA402_Application(TCiA402Axis *pCiA402Axis)
         }
         break;
     }
+    /*
+     * Preserve CiA402's raw StatusWord while publishing its mapped state to
+     * the shared actual-servo-status display used by the CAN host tool.
+     */
+    RV_MotorBridge_UpdateCiA402ServoState((uint16_t)pCiA402Axis->i16State);
+
     /* Keep CAN/EtherCAT ownership current even when no DC motion cycle runs. */
     (void)RV_MotorBridge_EthercatControlAllowed(
         (pCiA402Axis->i16State == STATE_OPERATION_ENABLED) ? 1u : 0u);

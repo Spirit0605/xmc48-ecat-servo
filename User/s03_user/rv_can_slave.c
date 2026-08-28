@@ -48,8 +48,6 @@
 #define RV_CONFIG_OBSERVER         0x02u
 #define RV_CONFIG_FEEDBACK_GAIN    0x03u
 
-#define RV_TRIAL_RESERVED_BYTE     0x00u
-
 #define RV_QUERY_POSITION          0x01u
 #define RV_QUERY_SPEED             0x02u
 #define RV_QUERY_CURRENT           0x03u
@@ -65,7 +63,7 @@
 #define RV_MONITOR_DC_BUS_VOLTAGE  0x42u
 #define RV_MONITOR_PHASE_CURRENT   0x43u
 #define RV_MONITOR_TEMPERATURE     0x44u
-#define RV_MONITOR_CIA402_ENABLED  0x45u
+#define RV_MONITOR_SERVO_STATE     0x45u
 #define RV_MONITOR_ECAT_STATE      0x46u
 
 #define RV_PARAMETER_ACCELERATION  0x47u
@@ -78,6 +76,7 @@
 #define RV_PARAMETER_TARGET_POS2   0x4Eu
 #define RV_PARAMETER_ELEC_OFFSET   0x4Fu
 #define RV_MONITOR_ELEC_ALIGN_STATE 0x50u
+#define RV_MONITOR_CIA402_ERROR_CODE 0x51u
 
 #define RV_ACK_NONE                0u
 #define RV_ACK_TYPE_1              1u
@@ -259,6 +258,24 @@ static void RV_BuildPoleAlignmentReply(RV_CAN_MSG_T *tx_message,
     tx_message->data.can_data_byte[3] = RV_SETTING_POLE_ALIGNMENT;
     tx_message->data.can_data_byte[4] = align_state;
     tx_message->data.can_data_byte[5] = result;
+}
+
+/* 0x09/0x85 reply: requested value, actual state and acceptance result. */
+static void RV_BuildServoEnableReply(RV_CAN_MSG_T *tx_message,
+                                     uint16_t motor_id,
+                                     uint8_t request,
+                                     uint8_t state,
+                                     uint8_t result)
+{
+    RV_ClearTx(tx_message);
+    tx_message->can_id = RV_CAN_ID_SETTING;
+    tx_message->can_data_length = 7u;
+    RV_WriteU16BE(&tx_message->data.can_data_byte[0], motor_id);
+    tx_message->data.can_data_byte[2] = RV_SETTING_SRC_MOTOR;
+    tx_message->data.can_data_byte[3] = RV_SETTING_SERVO_ENABLE;
+    tx_message->data.can_data_byte[4] = request;
+    tx_message->data.can_data_byte[5] = state;
+    tx_message->data.can_data_byte[6] = result;
 }
 
 /*
@@ -503,8 +520,8 @@ static uint8_t RV_BuildResponseType5(RV_CAN_MSG_T *tx_message, uint8_t query_cod
             value_u32 = (uint32_t)g_rv_motor.parameter.monitor_temperature_c;
             break;
 
-        case RV_MONITOR_CIA402_ENABLED:
-            value_u32 = g_rv_motor.parameter.monitor_cia402_enabled;
+        case RV_MONITOR_SERVO_STATE:
+            value_u32 = g_rv_motor.parameter.monitor_servo_enable_state;
             break;
 
         case RV_MONITOR_ECAT_STATE:
@@ -551,6 +568,10 @@ static uint8_t RV_BuildResponseType5(RV_CAN_MSG_T *tx_message, uint8_t query_cod
             value_u16 = g_rv_motor.parameter.electrical_angle_alignment_state;
             break;
 
+        case RV_MONITOR_CIA402_ERROR_CODE:
+            value_u16 = g_rv_motor.parameter.monitor_cia402_error_code;
+            break;
+
         default:
             return 0u;
     }
@@ -563,6 +584,7 @@ static uint8_t RV_BuildResponseType5(RV_CAN_MSG_T *tx_message, uint8_t query_cod
     else if ((query_code <= RV_QUERY_FEEDBACK_KD) ||
              (query_code == RV_MONITOR_ECAT_STATE) ||
              (query_code == RV_MONITOR_ELEC_ALIGN_STATE) ||
+             (query_code == RV_MONITOR_CIA402_ERROR_CODE) ||
              ((query_code >= RV_PARAMETER_ACCEL_TIME) &&
               (query_code <= RV_PARAMETER_STOP_TIME)))
     {
@@ -613,6 +635,7 @@ static RV_CAN_RESULT_E RV_ProcessSetting(const RV_CAN_MSG_T *rx_message,
     uint8_t brake_state;
     uint8_t brake_result;
     uint8_t align_result;
+    uint8_t servo_result;
 
     if ((rx_message->can_data_length < 4u) ||
         (data[2] != RV_SETTING_SRC_CONTROLLER))
@@ -736,6 +759,73 @@ static RV_CAN_RESULT_E RV_ProcessSetting(const RV_CAN_MSG_T *rx_message,
                                        align_result);
             return RV_CAN_REPLY_READY;
 
+        case RV_SETTING_SERVO_ENABLE:
+            servo_result = (uint8_t)RV_SERVO_RESULT_INVALID_PARAMETER;
+            if ((rx_message->can_data_length == 5u) &&
+                ((data[4] & (uint8_t)(~RV_SERVO_CONTROL_VALID_MASK)) == 0u))
+            {
+                uint8_t enable_request =
+                    ((data[4] & RV_SERVO_CONTROL_ENABLE_MASK) != 0u) ? 1u : 0u;
+                uint8_t fault_reset_rising =
+                    (((data[4] & RV_SERVO_CONTROL_FAULT_RESET_MASK) != 0u) &&
+                     ((g_rv_motor.servo_control_flags &
+                       RV_SERVO_CONTROL_FAULT_RESET_MASK) == 0u)) ? 1u : 0u;
+
+                if ((enable_request != 0u) &&
+                    (g_rv_motor.control_authority !=
+                     (uint8_t)RV_CONTROL_AUTHORITY_CAN))
+                {
+                    servo_result = (uint8_t)RV_SERVO_RESULT_NOT_CAN_AUTHORITY;
+                }
+                else if ((enable_request != 0u) &&
+                         (g_rv_motor_bridge_status.ethercat_operation_enabled != 0u))
+                {
+                    servo_result = (uint8_t)RV_SERVO_RESULT_CIA402_ENABLED;
+                }
+                else if ((enable_request != 0u) &&
+                         (Motor0_stcRunPar.u32ErrorType != ERROR_NONE))
+                {
+                    servo_result = (uint8_t)RV_SERVO_RESULT_MOTOR_FAULT;
+                }
+                else if ((enable_request != 0u) &&
+                         ((Set_RunMode != RUN_MODE) ||
+                          (Motor0_stcRunPar.u8Status != MOTOR_STOP)))
+                {
+                    servo_result = (uint8_t)RV_SERVO_RESULT_BUSY;
+                }
+                else if ((enable_request != 0u) &&
+                         (RV_MotorBridge_CanServoEnableState() !=
+                          (uint8_t)RV_SERVO_STATE_DISABLED))
+                {
+                    servo_result = (uint8_t)RV_SERVO_RESULT_BUSY;
+                }
+                else
+                {
+                    if ((fault_reset_rising == 0u) ||
+                        ((g_rv_motor.control_authority ==
+                          (uint8_t)RV_CONTROL_AUTHORITY_CAN) &&
+                         (g_rv_motor_bridge_status.ethercat_operation_enabled == 0u) &&
+                         ((RV_MotorBridge_CanServoEnableState() ==
+                           (uint8_t)RV_SERVO_STATE_DISABLED) ||
+                          (RV_MotorBridge_CanServoEnableState() ==
+                           (uint8_t)RV_SERVO_STATE_FAULT)) &&
+                         (Motor0_stcRunPar.u8Status == MOTOR_STOP)))
+                    {
+                        (void)RV_Motor_SetServoControlFlags(data[4]);
+                        servo_result = (uint8_t)RV_SERVO_RESULT_OK;
+                    }
+                    else
+                    {
+                        servo_result = (uint8_t)RV_SERVO_RESULT_BUSY;
+                    }
+                }
+            }
+            RV_BuildServoEnableReply(tx_message, old_id,
+                                     g_rv_motor.servo_control_flags,
+                                     g_rv_motor.servo_enable_state,
+                                     servo_result);
+            return RV_CAN_REPLY_READY;
+
         case RV_QUERY_COMM_MODE:
             RV_BuildSettingReply(tx_message, old_id, g_rv_motor.communication_mode);
             return RV_CAN_REPLY_READY;
@@ -748,6 +838,13 @@ static RV_CAN_RESULT_E RV_ProcessSetting(const RV_CAN_MSG_T *rx_message,
         case RV_QUERY_BRAKE_STATUS:
             brake_state = (Motor_BrakeIsReleased() != 0u) ? RV_BRAKE_RELEASE : RV_BRAKE_ENGAGE;
             RV_BuildBrakeQueryReply(tx_message, old_id, brake_state);
+            return RV_CAN_REPLY_READY;
+
+        case RV_QUERY_SERVO_ENABLE:
+            RV_BuildServoEnableReply(tx_message, old_id,
+                                     g_rv_motor.servo_control_flags,
+                                     g_rv_motor.servo_enable_state,
+                                     (uint8_t)RV_SERVO_RESULT_OK);
             return RV_CAN_REPLY_READY;
 
         default:
@@ -939,7 +1036,7 @@ static RV_CAN_RESULT_E RV_ProcessTrialRun(const RV_CAN_MSG_T *rx_message,
     uint8_t control_status;
     uint8_t ack_status;
 
-    if (rx_message->can_data_length != 8u)
+    if (rx_message->can_data_length != 1u)
     {
         return RV_CAN_IGNORED;
     }
@@ -947,16 +1044,12 @@ static RV_CAN_RESULT_E RV_ProcessTrialRun(const RV_CAN_MSG_T *rx_message,
     control_status = (data[0] >> 2) & 0x07u;
     ack_status = data[0] & 0x03u;
     if ((control_status > (uint8_t)RV_TRIAL_JOG_REVERSE) ||
-        (ack_status > 1u) ||
-        (data[1] != RV_TRIAL_RESERVED_BYTE))
+        (ack_status > 1u))
     {
         return RV_CAN_IGNORED;
     }
 
-    (void)RV_Motor_SetTrialRun(control_status,
-                               RV_ReadU16BE(&data[2]),
-                               RV_ReadU16BE(&data[4]),
-                               RV_ReadU16BE(&data[6]));
+    (void)RV_Motor_SetTrialRun(control_status);
     s_heartbeat_ms = 0u;
     s_control_active =
         (control_status == (uint8_t)RV_TRIAL_STOP) ? 0u : 1u;
@@ -1264,6 +1357,8 @@ uint8_t RV_CAN_Slave_1msTask(RV_CAN_MSG_T *auto_tx_message)
 
         if (s_heartbeat_ms >= RV_HEARTBEAT_TIMEOUT_MS)
         {
+            /* Motion watchdog: stop only.  Keep servo bit0 asserted so the
+             * drive remains enabled and a later command can resume motion. */
             RV_Motor_Stop();
             s_control_active = 0u;
         }
@@ -1358,9 +1453,6 @@ static void RV_Motor_ClearCommand(void)
     g_rv_motor.command.target_speed_rpm = 0.0f;
     g_rv_motor.command.target_current_a = 0.0f;
     g_rv_motor.command.target_torque_nm = 0.0f;
-    g_rv_motor.command.trial_acceleration_pulse_s2 = 0u;
-    g_rv_motor.command.trial_deceleration_pulse_s2 = 0u;
-    g_rv_motor.command.trial_target_speed_pulse_s = 0u;
 }
 
 void RV_Motor_Init(uint16_t motor_id)
@@ -1371,6 +1463,9 @@ void RV_Motor_Init(uint16_t motor_id)
      * RV_MotorBridge_EthercatControlAllowed 拦截(控制权≠2直接return), 主站控制不了电机 */
     g_rv_motor.control_authority =
         (uint8_t)RV_CONTROL_AUTHORITY_ETHERCAT;
+    g_rv_motor.servo_control_flags = 0u;
+    g_rv_motor.servo_enable_request = (uint8_t)RV_SERVO_REQUEST_DISABLE;
+    g_rv_motor.servo_enable_state = (uint8_t)RV_SERVO_STATE_DISABLED;
 
     RV_Motor_ClearCommand();
 
@@ -1396,7 +1491,8 @@ void RV_Motor_Init(uint16_t motor_id)
     g_rv_motor.parameter.monitor_dc_bus_voltage_mv = 0u;
     g_rv_motor.parameter.monitor_phase_current_ma = 0;
     g_rv_motor.parameter.monitor_temperature_c = 25;
-    g_rv_motor.parameter.monitor_cia402_enabled = 0u;
+    g_rv_motor.parameter.monitor_servo_enable_state =
+        (uint32_t)RV_SERVO_STATE_DISABLED;
     g_rv_motor.parameter.monitor_ecat_al_state = 0u;
     g_rv_motor.parameter.profile_acceleration_pos_s2 = 0u;
     g_rv_motor.parameter.profile_deceleration_pos_s2 = 0u;
@@ -1409,12 +1505,15 @@ void RV_Motor_Init(uint16_t motor_id)
     g_rv_motor.parameter.electrical_angle_offset_q22 = 0;
     g_rv_motor.parameter.electrical_angle_alignment_state =
         (uint16_t)MOTOR_ELEC_ALIGN_UNCALIBRATED;
+    g_rv_motor.parameter.monitor_cia402_error_code = 0u;
 
     g_rv_motor.command_count = 0u;
     g_rv_motor.stop_count = 0u;
     g_rv_motor.zero_count = 0u;
     g_rv_motor.pole_alignment_request_count = 0u;
     g_rv_motor.authority_change_count = 0u;
+    g_rv_motor.servo_enable_request_count = 0u;
+    g_rv_motor.fault_reset_request_count = 0u;
     g_rv_motor.parameter_dirty = 0u;
 }
 
@@ -1443,6 +1542,33 @@ uint8_t RV_Motor_SetControlAuthority(uint8_t control_authority)
         g_rv_motor.control_authority = control_authority;
         g_rv_motor.authority_change_count++;
         g_rv_motor.parameter_dirty = 1u;
+    }
+    return 1u;
+}
+
+uint8_t RV_Motor_SetServoControlFlags(uint8_t control_flags)
+{
+    uint8_t previous_flags;
+
+    if ((control_flags & (uint8_t)(~RV_SERVO_CONTROL_VALID_MASK)) != 0u)
+    {
+        return 0u;
+    }
+
+    previous_flags = g_rv_motor.servo_control_flags;
+    g_rv_motor.servo_control_flags = control_flags;
+    g_rv_motor.servo_enable_request =
+        ((control_flags & RV_SERVO_CONTROL_ENABLE_MASK) != 0u) ? 1u : 0u;
+
+    if (((control_flags ^ previous_flags) &
+         RV_SERVO_CONTROL_ENABLE_MASK) != 0u)
+    {
+        g_rv_motor.servo_enable_request_count++;
+    }
+    if (((control_flags & RV_SERVO_CONTROL_FAULT_RESET_MASK) != 0u) &&
+        ((previous_flags & RV_SERVO_CONTROL_FAULT_RESET_MASK) == 0u))
+    {
+        g_rv_motor.fault_reset_request_count++;
     }
     return 1u;
 }
@@ -1538,10 +1664,7 @@ void RV_Motor_SetCurrentTorque(uint8_t control_status, float value)
     g_rv_motor.command_count++;
 }
 
-uint8_t RV_Motor_SetTrialRun(uint8_t control_status,
-                             uint16_t acceleration_pulse_s2,
-                             uint16_t deceleration_pulse_s2,
-                             uint16_t target_speed_pulse_s)
+uint8_t RV_Motor_SetTrialRun(uint8_t control_status)
 {
     if (control_status > (uint8_t)RV_TRIAL_JOG_REVERSE)
     {
@@ -1550,12 +1673,6 @@ uint8_t RV_Motor_SetTrialRun(uint8_t control_status,
 
     g_rv_motor.command.mode = RV_CTRL_TRIAL_RUN;
     g_rv_motor.command.sub_mode = control_status;
-    g_rv_motor.command.trial_acceleration_pulse_s2 =
-        acceleration_pulse_s2;
-    g_rv_motor.command.trial_deceleration_pulse_s2 =
-        deceleration_pulse_s2;
-    g_rv_motor.command.trial_target_speed_pulse_s =
-        target_speed_pulse_s;
     g_rv_motor.command_count++;
     return 1u;
 }

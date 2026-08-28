@@ -5,6 +5,13 @@
 #include "define.h"
 
 #define RV_CAN_ID_SETTING            0x7FFu
+
+/* Generic setting-frame command codes used by the CAN servo-enable protocol. */
+#define RV_SETTING_SERVO_ENABLE      0x09u
+#define RV_QUERY_SERVO_ENABLE        0x85u
+#define RV_SERVO_CONTROL_ENABLE_MASK      0x01u
+#define RV_SERVO_CONTROL_FAULT_RESET_MASK 0x80u
+#define RV_SERVO_CONTROL_VALID_MASK       0x81u
 #define RV_CAN_ID_AUTO_CURRENT_1_4   0x1FFu
 #define RV_CAN_ID_AUTO_CURRENT_5_8   0x2FFu
 #define RV_CAN_ID_AUTO_FEEDBACK_BASE 0x204u
@@ -82,7 +89,7 @@ void RV_CAN_Slave_BuildAutoFeedback(RV_CAN_MSG_T *tx_message);
 #define RV_COMM_RESPONSE_MODE     0x02u
 #define RV_COMM_AUTO_MODE         0x01u
 
-/* CAN/EtherCAT motion-control authority. Power-on default is disabled. */
+/* CAN/EtherCAT motion-control authority. Power-on default is EtherCAT. */
 typedef enum
 {
     RV_CONTROL_AUTHORITY_DISABLED  = 0u,
@@ -96,6 +103,40 @@ typedef enum
     RV_CONTROL_OWNER_CAN       = 1u,
     RV_CONTROL_OWNER_ETHERCAT  = 2u
 } RV_CONTROL_OWNER_E;
+
+/*
+ * Unified actual servo-enable status displayed to the host.
+ *
+ * CAN and CiA402 retain their own enable procedures, but the active control
+ * authority maps its procedure into this common state set.  This does not
+ * replace the CiA402 StatusWord (0x6041), which remains protocol compliant.
+ */
+typedef enum
+{
+    RV_SERVO_STATE_DISABLED   = 0u,
+    RV_SERVO_STATE_ENABLING   = 1u,
+    RV_SERVO_STATE_ENABLED    = 2u,
+    RV_SERVO_STATE_DISABLING  = 3u,
+    RV_SERVO_STATE_FAULT      = 4u
+} RV_SERVO_STATE_E;
+
+typedef enum
+{
+    RV_SERVO_REQUEST_DISABLE = 0u,
+    RV_SERVO_REQUEST_ENABLE  = 1u
+} RV_SERVO_REQUEST_E;
+
+typedef enum
+{
+    RV_SERVO_RESULT_OK                    = 0u,
+    RV_SERVO_RESULT_INVALID_PARAMETER     = 1u,
+    RV_SERVO_RESULT_NOT_CAN_AUTHORITY      = 2u,
+    RV_SERVO_RESULT_CIA402_ENABLED         = 3u,
+    RV_SERVO_RESULT_MOTOR_FAULT            = 4u,
+    RV_SERVO_RESULT_BUSY                   = 5u,
+    RV_SERVO_RESULT_BRAKE_RELEASING        = 6u,
+    RV_SERVO_RESULT_ALIGNMENT_INVALID      = 7u
+} RV_SERVO_RESULT_E;
 
 /* 与协议中的 3 bit 电机模式一致。 */
 typedef enum
@@ -163,9 +204,6 @@ typedef struct
     float target_current_a;
     float target_torque_nm;
 
-    uint16_t trial_acceleration_pulse_s2;
-    uint16_t trial_deceleration_pulse_s2;
-    uint16_t trial_target_speed_pulse_s;
 } RV_MOTOR_COMMAND_T;
 
 typedef struct
@@ -197,7 +235,8 @@ typedef struct
     uint32_t monitor_dc_bus_voltage_mv;
     int32_t monitor_phase_current_ma;
     int32_t monitor_temperature_c;
-    uint32_t monitor_cia402_enabled;
+    /* Index 69: unified CAN/CiA402 actual servo state (RV_SERVO_STATE_E). */
+    uint32_t monitor_servo_enable_state;
     uint16_t monitor_ecat_al_state;
 
     /* Read/write parameter indexes 71..78; values retain protocol units. */
@@ -210,9 +249,11 @@ typedef struct
     int32_t target_position1_pos;
     int32_t target_position2_pos;
 
-    /* Read-only magnetic-pole alignment parameters 79..80. */
+    /* Read-only diagnostic parameters 79..81. */
     int32_t electrical_angle_offset_q22;
     uint16_t electrical_angle_alignment_state;
+    /* Index 81: complete CiA402 object 0x603F Error Code. */
+    uint16_t monitor_cia402_error_code;
 } RV_MOTOR_PARAMETER_T;
 
 typedef struct
@@ -220,6 +261,10 @@ typedef struct
     uint16_t motor_id;
     uint8_t communication_mode;
     uint8_t control_authority;
+    uint8_t servo_control_flags;
+    uint8_t servo_enable_request;
+    /* Unified actual servo status; reported by the CAN 0x09/0x85 reply. */
+    uint8_t servo_enable_state;
 
     RV_MOTOR_COMMAND_T command;
     RV_MOTOR_FEEDBACK_T feedback;
@@ -230,6 +275,8 @@ typedef struct
     uint32_t zero_count;
     uint32_t pole_alignment_request_count;
     uint32_t authority_change_count;
+    uint32_t servo_enable_request_count;
+    uint32_t fault_reset_request_count;
     uint8_t parameter_dirty;
 } RV_MOTOR_OBJECT_T;
 
@@ -239,6 +286,7 @@ void RV_Motor_Init(uint16_t motor_id);
 
 uint8_t RV_Motor_SetCommunicationMode(uint8_t communication_mode);
 uint8_t RV_Motor_SetControlAuthority(uint8_t control_authority);
+uint8_t RV_Motor_SetServoControlFlags(uint8_t control_flags);
 uint8_t RV_Motor_SetId(uint16_t new_motor_id);
 uint8_t RV_Motor_SetZero(void);
 uint8_t RV_Motor_RequestPoleAlignment(void);
@@ -248,10 +296,7 @@ void RV_Motor_SetMit(float kp, float kd, float position_rad,
 void RV_Motor_SetPosition(float position_deg, float speed_rpm, float current_a);
 void RV_Motor_SetSpeed(float speed_rpm, float current_a);
 void RV_Motor_SetCurrentTorque(uint8_t control_status, float value);
-uint8_t RV_Motor_SetTrialRun(uint8_t control_status,
-                             uint16_t acceleration_pulse_s2,
-                             uint16_t deceleration_pulse_s2,
-                             uint16_t target_speed_pulse_s);
+uint8_t RV_Motor_SetTrialRun(uint8_t control_status);
 uint8_t RV_Motor_SetPointToPoint(uint8_t control_status);
 void RV_Motor_Stop(void);
 
