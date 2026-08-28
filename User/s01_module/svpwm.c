@@ -1,13 +1,6 @@
 #include "h01_module\svpwm.h"
 #include "define.h"
 #include <math.h>
-
-
-int8_t Svpwm_InitCalc(stc_svm_cfg_t *cfg, stc_svm_calc_t *obj)
-{
-    ;
-}
-
 __RAM_FUNC void SVPWM(stc_svm_calc_t *SvmCalc)
 {
     int32_t rtb_Min;
