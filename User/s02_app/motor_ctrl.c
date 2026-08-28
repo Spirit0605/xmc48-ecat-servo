@@ -27,6 +27,7 @@
 #include "h02_app\Timer_Event.h"
 #include "h03_user\isr.h"
 #include "h02_app\angle_sensor.h"
+#include "E_EEPROM_XMC4/e_eeprom_xmc4.h"
 
 #include "h02_app\position_set.h"
 
@@ -330,13 +331,15 @@ void Motor0_SpdReg1ms(void)
 			Motor0_stcRunPar.i32TargetSpdRpm = Motor0_stcRunPar.i32Q8_TargetSpeedWmHz * 60 >> 8;
 		}
 		else // Target speed comes from the power speed limitation function
-		{//YQY.030035 风险点，负转速下u32CmdSpdRpm与i32TargetSpdRpm的符号不一致，导致限速模式切换时可能出现突变，需谨慎验证——260324
+		{
 			/* 2.2）功率限速模式：目标速度优先使用限速计算值 */
 			int32_t Q8_TargetSpeed_Hz_temp = Motor0_stcPowerSpdLimit.i32Q8_TargetSpdHz;
+			int32_t cmd_spd_rpm = ABS(Motor0_stcRunPar.i32CmdSpdRpm >> 8);
+			int32_t target_spd_rpm = ABS(Motor0_stcRunPar.i32TargetSpdRpm);
 			
 			/* 2.2.1）未被限速 或 命令目标低于当前目标速度时，仍按功率限速目标斜坡调整 */
 			if(Motor0_stcPowerSpdLimit.u8Mode1TargetSpdLimitFlg == 0 
-				|| Motor0_stcRunPar.u32CmdSpdRpm < Motor0_stcRunPar.i32TargetSpdRpm) 
+				|| cmd_spd_rpm < target_spd_rpm)
 			{
 				Motor0_stcPowerSpdLimit.u8Mode1TargetSpdLimitFlg = 0;
 				if ((Q8_TargetSpeed_Hz_temp - Motor0_stcRunPar.i32Q8_TargetSpeedWmHz) > (Motor0_stcRunPar.i32Q22_TargetWmIncTs >> 14))
@@ -368,10 +371,10 @@ void Motor0_SpdReg1ms(void)
 				if(Motor0_stcPowerSpdLimit.u8Mode1TargetSpdLimitFlg == 0)
 				{
 					Motor0_stcPowerSpdLimit.u8Mode1TargetSpdLimitFlg = 1;
-					if(Motor0_stcRunPar.u32CmdSpdRpm < Motor0_stcPowerSpdLimit.stcPiPower.i32_OutPre)
+					if(cmd_spd_rpm < Motor0_stcPowerSpdLimit.stcPiPower.i32_OutPre)
 					{
-						Motor0_stcPowerSpdLimit.stcPiPower.i32_OutPre = Motor0_stcRunPar.u32CmdSpdRpm;
-						Motor0_stcPowerSpdLimit.stcPiPower.i32_Out = Motor0_stcRunPar.u32CmdSpdRpm;
+						Motor0_stcPowerSpdLimit.stcPiPower.i32_OutPre = cmd_spd_rpm;
+						Motor0_stcPowerSpdLimit.stcPiPower.i32_Out = cmd_spd_rpm;
 						Q8_TargetSpeed_Hz_temp = Motor0_stcRunPar.i32Q8_TargetSpeedWmHz;
 					}
 				}
@@ -661,29 +664,37 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 		Motor0_stcSoftTimer.u32Timer0 &= 0x03;
 		if(0 == Motor0_stcSoftTimer.u32Timer0) 
 		{
-		/* 堵转保护: 启动完成+追不上目标+电流大+转速低 → 真堵转 */
+		/* 堵转保护：启动完成后，速度跟随误差和电流同时超过门槛才开始累计。 */
+			uint8_t lock_detect_active = 0U;
+
 			if (Motor0_stcRunPar.u8StartupCompleteFlag == 1)
 			{
 				int32_t pos_err = Motor0_stcPosSet.i32PosAngleTargetValue - Motor0_stcAngleSensor.i32MechAngleValue;
-				int32_t spd_err = Motor0_stcRunPar.i32CmdSpdRpm - Motor0_stcRunPar.i32SpdRpmLpf; // Q8
-				if (Motor0_stcPosSet.i32PosCtrlEn == 1)
+				int32_t spd_err_rpm = (Motor0_stcRunPar.i32CmdSpdRpm >> 8)
+					- Motor0_stcRunPar.i32SpdRpmLpf;
+
+				if (spd_err_rpm < 0)
+					spd_err_rpm = -spd_err_rpm;
+
+				if ((spd_err_rpm >= 50)
+					&& (abs(CV0_stcLimit.i32Q8_Iqf) > Q8(ui_M0_f32LockRotorMinCurrentA))
+					&& ((Motor0_stcPosSet.i32PosCtrlEn == 0)
+						|| (abs(pos_err) > Q19(0.5f))))
 				{
-					/* 位置模式: 误差>半圈 + PI在推但转速没跟上 + 电流大 → 真堵转 */
-					if (abs(pos_err) > Q19(0.5f)
-						&& spd_err >= Q8(50)
-						&& abs(CV0_stcLimit.i32Q8_Iqf) > Q8(ui_M0_f32LockRotorMinCurrentA))
-					{
-						Protect_LockRotor0(Motor0_stcRunPar.i32SpdRpmLpf, 0, 0, &Motor0_stcProtectLock);
-					}
+					lock_detect_active = 1U;
 				}
-				else
-				{
-					if (spd_err >= Q8(50)
-						&& abs(CV0_stcLimit.i32Q8_Iqf) > Q8(ui_M0_f32LockRotorMinCurrentA))
-					{
-						Protect_LockRotor0(Motor0_stcRunPar.i32SpdRpmLpf, 0, 0, &Motor0_stcProtectLock);
-					}
-				}
+			}
+
+			if (lock_detect_active != 0U)
+			{
+				Protect_LockRotor0(Motor0_stcRunPar.i32SpdRpmLpf, 0, 0, &Motor0_stcProtectLock);
+			}
+			else
+			{
+				/* 任一堵转条件不成立就清零，防止间断异常跨时间累计。 */
+				Motor0_stcProtectLock.u16SpdErrorInterCnt = 0;
+				Motor0_stcProtectLock.u16SpdLockCnt = 0;
+				Motor0_stcProtectLock.i32SpdErrorInter = 0;
 			}
 			// Protect_SwOverAverCurrent(Motor0_stcIdq, &Motor0_stcProtectOc);
 			Protect_SwOverAverCurrent0(Motor0_stcIdq, &Motor0_stcProtectOc);
@@ -783,19 +794,81 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 	}
 }
 stc_TorqueSensor_t TorqueSensor;
-#define TORQUE_ADC_GROUP     (3U)         // 根据 DAVE 配置确定
-#define TORQUE_ADC_CHANNEL      (4U)        // 根据 DAVE 配置确定
-#define TORQUE_FILTER_ALPHA  0.05f        // 低通滤波系数
+#define TORQUE_ADC_GROUP       (3U)
+#define TORQUE_ADC_CHANNEL_1   (4U)
+#define TORQUE_ADC_CHANNEL_2   (5U)
+#define TORQUE_FILTER_ALPHA    (0.05f)
+#define TORQUE_ADC_REF_VOLTAGE (3.3f)
+#define TORQUE_ADC_FULL_SCALE  (4095.0f)
+#define TORQUE_SENSOR_RATED_NM (25.0f)
+#define TORQUE_SENSOR_ZERO_V   (1.65f)
+#define TORQUE_SENSOR_ZERO_ADC (TORQUE_SENSOR_ZERO_V * TORQUE_ADC_FULL_SCALE / TORQUE_ADC_REF_VOLTAGE)
+#define TORQUE_SENSOR_NM_PER_ADC (TORQUE_SENSOR_RATED_NM / (TORQUE_ADC_FULL_SCALE - TORQUE_SENSOR_ZERO_ADC))
+#define TORQUE_SENSOR_EEPROM_ADDR (0x0810U)
+#define TORQUE_SENSOR_ZERO_DEADBAND_ADC (3.0f)
+
+volatile uint8_t TorqueSensorZeroSaveCmd = 0U;
+uint8_t TorqueSensorZeroWriteOk = 0U;
 
 void TorqueSensor_Init(void)
 {
+#if (TorqueSensorEnable == 1U)
+	int16_t saved_zero_adc = -1;
+
+	E_EEPROM_XMC4_ReadArray(TORQUE_SENSOR_EEPROM_ADDR,
+		(uint8_t *)&saved_zero_adc, (uint16_t)sizeof(saved_zero_adc));
 	TorqueSensor.i16RawAdc    = 2048;    // 初始值 = 中点
 	TorqueSensor.fTorqueNm    = 0.0f;
-	TorqueSensor.fVoltage     = 0.0f;
-	TorqueSensor.fZeroOffset  = 2048.0f; // 零点 ADC 值
-	TorqueSensor.fScaleFactor = 0.0f;  // Nm/LSB 根据实际来改
+	TorqueSensor.fVoltage     = TORQUE_SENSOR_ZERO_V;
+	TorqueSensor.fZeroOffset  = ((saved_zero_adc >= 0) && (saved_zero_adc <= 4095)) ?
+		(float)saved_zero_adc : TORQUE_SENSOR_ZERO_ADC;
+	TorqueSensor.fScaleFactor = TORQUE_SENSOR_NM_PER_ADC;
 	TorqueSensor.fLowpassCoeff = TORQUE_FILTER_ALPHA;
 	TorqueSensor.u8Valid      = 0;
+#else
+	/* 未安装力矩传感器时，对外保持无效零值。 */
+	TorqueSensor.i16RawAdc    = 0;
+	TorqueSensor.fTorqueNm    = 0.0f;
+	TorqueSensor.fVoltage     = 0.0f;
+	TorqueSensor.fZeroOffset  = 0.0f;
+	TorqueSensor.fScaleFactor = 0.0f;
+	TorqueSensor.fLowpassCoeff = 0.0f;
+	TorqueSensor.u8Valid      = 0;
+#endif
+}
+
+void TorqueSensor_FlashTask(void)
+{
+#if (TorqueSensorEnable == 1U)
+	int16_t saved_zero_adc;
+	int16_t verify_zero_adc = -1;
+
+	if(TorqueSensorZeroSaveCmd == 0U)
+		return;
+
+	TorqueSensorZeroSaveCmd = 0U;
+	TorqueSensorZeroWriteOk = 0U;
+	if((Motor0_stcRunPar.u8Status != MOTOR_STOP) ||
+		(Motor0_stcRunPar.u32ErrorType != ERROR_NONE) ||
+		(TorqueSensor.u8Valid == 0U) ||
+		(TorqueSensor.i16RawAdc < 0) || (TorqueSensor.i16RawAdc > 4095))
+		return;
+
+	saved_zero_adc = TorqueSensor.i16RawAdc;
+	(void)E_EEPROM_XMC4_WriteArray(TORQUE_SENSOR_EEPROM_ADDR,
+		(const uint8_t *)&saved_zero_adc, (uint16_t)sizeof(saved_zero_adc));
+	if(E_EEPROM_XMC4_UpdateFlashContents() != E_EEPROM_XMC4_STATUS_OK)
+		return;
+
+	E_EEPROM_XMC4_ReadArray(TORQUE_SENSOR_EEPROM_ADDR,
+		(uint8_t *)&verify_zero_adc, (uint16_t)sizeof(verify_zero_adc));
+	if(verify_zero_adc == saved_zero_adc)
+	{
+		TorqueSensor.fZeroOffset = (float)saved_zero_adc;
+		TorqueSensor.fTorqueNm = 0.0f;
+		TorqueSensorZeroWriteOk = 1U;
+	}
+#endif
 }
 
 /*
@@ -805,29 +878,38 @@ void TorqueSensor_Init(void)
 */
 void TorqueSensor_Read(void)
 {
-	int16_t raw;
-	float voltage;
+#if (TorqueSensorEnable == 1U)
+	int16_t raw_ch4;
+	int16_t raw_ch5;
+	int16_t raw_average;
+	float adc_error;
 	float torque_raw;
-	static float torque_filtered = 0.0f;
-	Adc_i16RsltOfAdc[TORQUE_ADC_GROUP][TORQUE_ADC_CHANNEL] = XMC_VADC_GROUP_GetResult(VADC3_GROUP_PTR,4);
-	Adc_i16RsltOfAdc[TORQUE_ADC_GROUP][5] = XMC_VADC_GROUP_GetResult(VADC3_GROUP_PTR,5);    
-/* 读取 ADCAdc_i16RsltOfAdc 结果寄存器（DAVE 生成的宏） */
-	raw = Adc_i16RsltOfAdc[TORQUE_ADC_GROUP][TORQUE_ADC_CHANNEL];
-	//raw = 0;  // 替换为实际 ADC 读取
 
-	TorqueSensor.i16RawAdc = raw;
+	/* 两个 ADC 通道来自同一个力矩传感器，取平均值作为有效采样。 */
+	raw_ch4 = (int16_t)XMC_VADC_GROUP_GetResult(VADC3_GROUP_PTR, TORQUE_ADC_CHANNEL_1);
+	raw_ch5 = (int16_t)XMC_VADC_GROUP_GetResult(VADC3_GROUP_PTR, TORQUE_ADC_CHANNEL_2);
+	Adc_i16RsltOfAdc[TORQUE_ADC_GROUP][TORQUE_ADC_CHANNEL_1] = raw_ch4;
+	Adc_i16RsltOfAdc[TORQUE_ADC_GROUP][TORQUE_ADC_CHANNEL_2] = raw_ch5;
+
+	raw_average = (int16_t)(((int32_t)raw_ch4 + (int32_t)raw_ch5) / 2);
+	TorqueSensor.i16RawAdc = raw_average;
 
 	/* ADC → 电压 */
-	voltage = (float)raw * 3.3f / 4095.0f;
-	TorqueSensor.fVoltage = voltage;
+	TorqueSensor.fVoltage = (float)raw_average * TORQUE_ADC_REF_VOLTAGE / TORQUE_ADC_FULL_SCALE;
 
-	/* ADC → 扭矩 */
-	torque_raw = ((float)raw - TorqueSensor.fZeroOffset) * TorqueSensor.fScaleFactor;
-
-	/* 一阶低通滤波 */
-	torque_filtered = torque_filtered * (1.0f - TorqueSensor.fLowpassCoeff)
-					+ torque_raw * TorqueSensor.fLowpassCoeff;
-
-	TorqueSensor.fTorqueNm = torque_filtered;
+	adc_error = (float)raw_average - TorqueSensor.fZeroOffset;
+	if((adc_error >= -TORQUE_SENSOR_ZERO_DEADBAND_ADC) &&
+		(adc_error <= TORQUE_SENSOR_ZERO_DEADBAND_ADC))
+	{
+		/* 零点附近3码噪声直接归零，避免低通残值长期显示非零。 */
+		TorqueSensor.fTorqueNm = 0.0f;
+	}
+	else
+	{
+		torque_raw = adc_error * TorqueSensor.fScaleFactor;
+		TorqueSensor.fTorqueNm = TorqueSensor.fTorqueNm * (1.0f - TorqueSensor.fLowpassCoeff)
+							 + torque_raw * TorqueSensor.fLowpassCoeff;
+	}
 	TorqueSensor.u8Valid = 1;
+#endif
 }

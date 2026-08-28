@@ -348,7 +348,7 @@ V5.01 : Start file change log
 
 #define MAX_PDO_ENTRIES    16 /**< \brief Maximum number of entries in a PDO mapping object*/
 
-#define CIA402_DEFAULT_MAX_TORQUE             0xFFFFU
+#define CIA402_DEFAULT_MAX_TORQUE             1000U
 #define CIA402_DEFAULT_MAX_PROFILE_VELOCITY   4400UL
 #define CIA402_DEFAULT_MAX_MOTOR_SPEED        3300UL
 #define CIA402_DEFAULT_PROFILE_VELOCITY       300UL
