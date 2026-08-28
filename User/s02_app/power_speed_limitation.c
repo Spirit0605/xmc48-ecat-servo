@@ -84,9 +84,21 @@ void Motor_PowerSpdLimt(int32_t MotorPower, int32_t MotorSpdRpm, int32_t MotorCm
 			{
 				pstc->u8Mode1TargetSpdLimitFlg = 1; // 开始限速
 			}
-			// 输出目标速度 (Q8 Hz 注：<<8 为定点，/60 由 rpm 转 Hz)
-			pstc->i32Q8_TargetSpdHz = (pstc->stcPiPower.i32_Out<<8)/60;
+			// 输出限速幅值 (Q8 Hz)
+			pstc->i32Q8_TargetSpdHz = (pstc->stcPiPower.i32_Out << 8) / 60;
 		}
+	}
+
+	/* 方向每次调用都同步，不能等待功率PI的低频更新周期。 */
+	if(pstc->u8PowerSpdLimitMode == POWER_LIMIT_BY_SPEED_DOWN)
+	{
+		int32_t target_spd_hz = abs(pstc->i32Q8_TargetSpdHz);
+		if(MotorCmdSpdRpm < 0)
+			pstc->i32Q8_TargetSpdHz = -target_spd_hz;
+		else if(MotorCmdSpdRpm > 0)
+			pstc->i32Q8_TargetSpdHz = target_spd_hz;
+		else
+			pstc->i32Q8_TargetSpdHz = 0;
 	}
 
 	// 检测功率过载

@@ -262,6 +262,8 @@ __RAM_FUNC void Protect_SwOverCurrent0(stc_uvw_t stcIuvw, stc_ProtectOC_t* pstc)
 *******************************************************************************/
 __RAM_FUNC void Protect_SwOverAverCurrent0(stc_dq_t stc_Idq, stc_ProtectOC_t* pstc)
 {
+	if(pstc->u8SwOcEnFlg == 0) return;
+
 	if(pstc->u16AverCurrentCnt1 < pstc->u16AverCurrentCntRef1)//cnt 50ms sum RMS current
 	{
 		pstc->i32AverCurrentSum += CV0_stcLimit.i32Q8_IsUse; // 与PDO 0x6078一致: RMS有效值
@@ -397,7 +399,7 @@ __RAM_FUNC void Protect_LockRotor0(int32_t i32SpdInput, int32_t i32Edf, int32_t 
 		XMC_MATH_idivNB(abs(i32Edf<<8), (abs(i32Eqf) + 1));
 	#endif
 	
-	/*Speed check lock rotor: |speed| < min threshold → 可能堵转（负转速同样判定） */
+	/* 转速绝对值低于门槛时累计堵转时间，正反转采用相同判据。 */
 	pstc->i32SpdErrorInter += (abs(i32SpdInput) - pstc->i16SpdMin);
 	if(++pstc->u16SpdErrorInterCnt >= pstc->u16SpdErrorInterCntCycle)
 	{
@@ -567,7 +569,7 @@ __RAM_FUNC void Protect_LosePhase0(stc_uvw_t stcIuvw, int32_t i32Q8_IqRef, stc_P
 	int32_t temp2;   // max
 	uint8_t  u8LoseDetected = 0;
   
-	if(0 == pstc->u8StartFlg) return; // set in motor start file
+	if((pstc->u8LoseEnFlg == 0) || (pstc->u8StartFlg == 0)) return;
 
 	if(pstc->u8ErrorFlg == 1) return;
 	

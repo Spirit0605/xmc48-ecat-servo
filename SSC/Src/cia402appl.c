@@ -691,8 +691,8 @@ void CiA402_StateMachine(void)
             StatusWord &= ~STATUSWORD_VOLTAGE_ENABLED;
         }
 
-        /* 7.30C: bit8(BK) 抱闸状态: 0=抱闸刹车, 1=已松开 */
-        if (pCiA402Axis->bBrakeApplied == FALSE)
+        /* bit8表示抱闸管理器状态：0=锁紧或过渡中，1=已完全释放。 */
+        if (Motor_BrakeIsReleased() != 0U)
         {
             StatusWord |= STATUSWORD_MANUFACTURER_SPECIFIC;
         }
@@ -964,6 +964,12 @@ void CiA402_Application(TCiA402Axis *pCiA402Axis)
         }
         break;
     }
+    /*
+     * Preserve CiA402's raw StatusWord while publishing its mapped state to
+     * the shared actual-servo-status display used by the CAN host tool.
+     */
+    RV_MotorBridge_UpdateCiA402ServoState((uint16_t)pCiA402Axis->i16State);
+
     /* Keep CAN/EtherCAT ownership current even when no DC motion cycle runs. */
     (void)RV_MotorBridge_EthercatControlAllowed(
         (pCiA402Axis->i16State == STATE_OPERATION_ENABLED) ? 1u : 0u);
