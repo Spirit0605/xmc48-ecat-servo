@@ -436,7 +436,7 @@ static void CiA402_ResetSpeedEntryState(void)
     Motor0_stcRunPar.i32TargetSpdRpm = (speed_hz_q8 * 60) >> 8;
 }
 
-static uint8_t CiA402_IsMotionMode(int16_t mode)
+uint8_t CiA402_IsMotionMode(int16_t mode)
 {
     return ((mode == PROFILE_POSITION_MODE) ||
             (mode == PROFILE_VELOCITY_MODE) ||
@@ -453,9 +453,6 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
     uint8_t ethercat_control_allowed = RV_MotorBridge_EthercatControlAllowed(
             (axis->i16State == STATE_OPERATION_ENABLED) ? 1u : 0u);
     uint8_t motion_mode_valid = CiA402_IsMotionMode(axis->Objects.objModesOfOperation);
-
-    Motor_BrakeSetEthercatRequest(ethercat_control_allowed,
-            ((axis->bBrakeApplied == FALSE) && (motion_mode_valid != 0U)) ? 1U : 0U);
 
     if((ethercat_control_allowed == 0U) ||
        (axis->Objects.objModesOfOperationDisplay != CYCLIC_SYNC_TORQUE_MODE) ||

@@ -1,8 +1,8 @@
 # XMC4800 EtherCAT 关节电机工程交接
 
-> 最后核对：2026-08-28
+> 最后核对：2026-08-31
 > 工程：`ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3`
-> 当前软件版本：`8.28A`
+> 当前软件版本：`8.31A`
 > 本文件描述当前代码事实；历史细节通过 Git、`note.txt` 和专项文档查询。
 
 ---
@@ -56,7 +56,7 @@ PP、PV、CSP、CSV、CST 已能运行，但当前还不能称为完整、量产
 | 0x1000 Device Type | `0x00000402` |
 | 0x1008 Device Name | `UNIONT_Cia402` |
 | 0x1009 Hardware Version | `1.0` |
-| 0x100A Software Version | `8.28A` |
+| 0x100A Software Version | `8.31A` |
 | 0x1018:01 Vendor ID | `0x00001555` |
 | 0x1018:02 Product Code | `0x00004800` |
 | 0x1018:03 Revision | `0x00000001` |
@@ -137,7 +137,14 @@ PP、PV、CSP、CSV、CST 已能运行，但当前还不能称为完整、量产
 - 已失准后，连续10次正常采样才恢复有效；恢复确认期间不更新力矩值。
 - `TorqueSensorEnable=1`时，CST保留原Iq前馈并允许力传做最大约20%的有限斜率比例修正；力传无效时平滑退回原CST。宏为0时控制路径与原CST一致。
 
-### 3.7 发版规则
+### 3.7 8.31A EtherCAT掉线抱闸请求修复
+
+- 抱闸请求改由周期执行的CiA402应用状态维护，不再依赖DC运动控制继续运行。
+- OP输出停止时立即撤销EtherCAT松闸请求，避免OP→SAFEOP或通信中断后残留松闸状态。
+- 保留CAN/EtherCAT控制权隔离、有效运动模式判定以及原有低速合闸时序。
+- 本次只修改内部控制逻辑，EtherCAT对象和PDO布局未变化，Revision保持`0x00000001`。
+
+### 3.8 发版规则
 
 - 仅内部算法变化：递增 0x100A。
 - PDO、对象类型、SyncManager 或外部接口变化：软件版本和 Revision 都要递增。
