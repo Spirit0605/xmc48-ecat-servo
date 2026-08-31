@@ -2,7 +2,7 @@
 
 > 最后核对：2026-08-31
 > 工程：`ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3`
-> 当前软件版本：`8.31A`
+> 当前软件版本：`8.31B`
 > 本文件描述当前代码事实；历史细节通过 Git、`note.txt` 和专项文档查询。
 
 ---
@@ -56,7 +56,7 @@ PP、PV、CSP、CSV、CST 已能运行，但当前还不能称为完整、量产
 | 0x1000 Device Type | `0x00000402` |
 | 0x1008 Device Name | `UNIONT_Cia402` |
 | 0x1009 Hardware Version | `1.0` |
-| 0x100A Software Version | `8.31A` |
+| 0x100A Software Version | `8.31B` |
 | 0x1018:01 Vendor ID | `0x00001555` |
 | 0x1018:02 Product Code | `0x00004800` |
 | 0x1018:03 Revision | `0x00000001` |
@@ -141,6 +141,8 @@ PP、PV、CSP、CSV、CST 已能运行，但当前还不能称为完整、量产
 
 - 抱闸请求改由周期执行的CiA402应用状态维护，不再依赖DC运动控制继续运行。
 - OP输出停止时立即撤销EtherCAT松闸请求，避免OP→SAFEOP或通信中断后残留松闸状态。
+- 正常合闸先使用零速控制主动减速，连续低速确认后切入当前位置保持；机械抱闸保持150 ms后才关闭电流环。
+- 故障状态不强行建立保持力矩，仍按安全停机和低速合闸流程处理。
 - 保留CAN/EtherCAT控制权隔离、有效运动模式判定以及原有低速合闸时序。
 - 本次只修改内部控制逻辑，EtherCAT对象和PDO布局未变化，Revision保持`0x00000001`。
 

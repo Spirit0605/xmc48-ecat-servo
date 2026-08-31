@@ -484,7 +484,8 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
     if (motion_mode_valid == 0U)
     {
         CiA402_ResetSpeedEntryState();
-        Motor_CommandStop();
+        if (Motor_BrakeNeedsTorqueHold() == 0U)
+            Motor_CommandStop();
         return;
     }
 
@@ -492,6 +493,15 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
      * 电角度校准独占控制模式，校准停机完成前不能被EtherCAT运动指令覆盖。
      */
     if ((sElecCalib != 0) || (Set_RunMode == 1) || (Set_RunMode == 2))
+    {
+        brake_hold_active = 0U;
+        CiA402_ResetCstSpeedGovernor();
+        return;
+    }
+
+    /* 合闸期间由抱闸管理器完成减速和位置保持，DC周期不得改写其目标。 */
+    if ((axis->i16State != STATE_OPERATION_ENABLED) &&
+        (Motor_BrakeNeedsTorqueHold() != 0U))
     {
         brake_hold_active = 0U;
         CiA402_ResetCstSpeedGovernor();
