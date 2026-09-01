@@ -83,6 +83,7 @@ extern void Motor_BrakeSetEthercatRequest(uint8_t active, uint8_t release);
 extern uint8_t Motor_BrakeIsReleased(void);
 extern uint8_t Motor_BrakeIsEngaged(void);
 extern uint8_t Motor_BrakeIsMotionAllowed(void);
+extern uint8_t Motor_BrakeNeedsTorqueHold(void);
 /* 仅排队寻相请求；实际切换由主循环/1 ms 电机状态机完成。 */
 extern uint8_t Motor_RequestElecAngleCalibration(void);
 

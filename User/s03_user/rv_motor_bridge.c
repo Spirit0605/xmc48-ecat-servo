@@ -467,9 +467,12 @@ static void RV_Bridge_ServoStateMachine(uint8_t enable_request,
         if (state != (uint8_t)RV_SERVO_STATE_DISABLED)
         {
             s_can_control_active = 0u;
-            Motor_CommandStop();
             RV_Bridge_ClearServoEnableRequest();
             sBrakeCtrl = 0u;
+            if (Motor_BrakeNeedsTorqueHold() == 0u)
+            {
+                Motor_CommandStop();
+            }
             state = (uint8_t)RV_SERVO_STATE_DISABLING;
             if ((Motor0_stcRunPar.u8Status == MOTOR_STOP) &&
                 (Motor_BrakeIsEngaged() != 0u))
@@ -514,17 +517,23 @@ static void RV_Bridge_ServoStateMachine(uint8_t enable_request,
                     (Motor_BrakeIsReleased() == 0u))
                 {
                     s_can_control_active = 0u;
-                    Motor_CommandStop();
                     RV_Bridge_ClearServoEnableRequest();
                     sBrakeCtrl = 0u;
+                    if (Motor_BrakeNeedsTorqueHold() == 0u)
+                    {
+                        Motor_CommandStop();
+                    }
                     state = (uint8_t)RV_SERVO_STATE_DISABLING;
                 }
                 break;
 
             case RV_SERVO_STATE_DISABLING:
                 s_can_control_active = 0u;
-                Motor_CommandStop();
                 sBrakeCtrl = 0u;
+                if (Motor_BrakeNeedsTorqueHold() == 0u)
+                {
+                    Motor_CommandStop();
+                }
                 if ((Motor0_stcRunPar.u8Status == MOTOR_STOP) &&
                     (Motor_BrakeIsEngaged() != 0u))
                 {
@@ -902,17 +911,20 @@ void RV_MotorBridge_1msTask(void)
     if (authority_change_count != s_last_authority_change_count)
     {
         s_last_authority_change_count = authority_change_count;
+        sBrakeCtrl = 0u;
         if ((s_can_control_active != 0u) ||
             ((s_control_authority == (uint8_t)RV_CONTROL_AUTHORITY_ETHERCAT) &&
              (s_ethercat_operation_enabled != 0u)))
         {
-            Motor_CommandStop();
+            if (Motor_BrakeNeedsTorqueHold() == 0u)
+            {
+                Motor_CommandStop();
+            }
             g_rv_motor_bridge_status.applied_stop_count++;
         }
         s_can_control_active = 0u;
         RV_Bridge_ClearServoEnableRequest();
         servo_enable_request = 0u;
-        sBrakeCtrl = 0u;
         s_ptp_dwelling = 0u;
         s_ptp_dwell_remaining_ms = 0u;
         s_control_authority = control_authority;

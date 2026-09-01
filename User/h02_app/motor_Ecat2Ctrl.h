@@ -58,6 +58,8 @@ extern int32_t Motor0_i32Q8TorqueSensorCorrectionIq;
 
 void CiA402_RealMotionControl(TCiA402Axis *axis);
 
+uint8_t CiA402_IsMotionMode(int16_t mode);
+
 void CiA402_RealMotionFeedBack(TCiA402Axis *axis);
 
 void ManufacturerObj_Update(void);  // QXZ.030079, 2026-06-29

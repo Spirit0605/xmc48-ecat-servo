@@ -112,7 +112,8 @@ static void CiA402_StopAxesOnOutputLoss(void)
         pAxis->Objects.objStatusWord |= STATUSWORD_STATE_SWITCHEDONDISABLED;
     }
 
-    if (RV_MotorBridge_CanControlActive() == 0u)
+    if ((RV_MotorBridge_CanControlActive() == 0u) &&
+        (Motor_BrakeNeedsTorqueHold() == 0U))
     {
         Motor_CommandStop();
     }
@@ -858,6 +859,8 @@ BOOL CiA402_TransitionAction(INT16 Characteristic,TCiA402Axis *pCiA402Axis)
 uint16_t CIA402_Debug_Close = 1;//临时使用的YQY.030035_260414
 void CiA402_Application(TCiA402Axis *pCiA402Axis)
 {
+    uint8_t ethercat_control_allowed;
+
     /*clear "Drive follows the command value" flag if the target values from the master overwritten by the local application*/
     /* 7.30C: FAULT状态下不设置bit12(DriveFollowsCommand) */
     if(pCiA402Axis->i16State == STATE_FAULT || pCiA402Axis->i16State == STATE_FAULT_REACTION_ACTIVE)
@@ -971,8 +974,12 @@ void CiA402_Application(TCiA402Axis *pCiA402Axis)
     RV_MotorBridge_UpdateCiA402ServoState((uint16_t)pCiA402Axis->i16State);
 
     /* Keep CAN/EtherCAT ownership current even when no DC motion cycle runs. */
-    (void)RV_MotorBridge_EthercatControlAllowed(
+    ethercat_control_allowed = RV_MotorBridge_EthercatControlAllowed(
         (pCiA402Axis->i16State == STATE_OPERATION_ENABLED) ? 1u : 0u);
+    /* 抱闸请求由周期状态机维护，不依赖DC运动控制继续运行。 */
+    Motor_BrakeSetEthercatRequest(ethercat_control_allowed,
+        ((pCiA402Axis->bBrakeApplied == FALSE) &&
+         (CiA402_IsMotionMode(pCiA402Axis->Objects.objModesOfOperation) != 0U)) ? 1U : 0U);
 
     if(bDcSyncActive
         && (pCiA402Axis->u32CycleTime != 0)
@@ -988,7 +995,8 @@ void CiA402_Application(TCiA402Axis *pCiA402Axis)
     //防止切换模式后模式没有正确归零 YQYQ.030035_260414
     if((pCiA402Axis->i16State != STATE_OPERATION_ENABLED) &&
        CIA402_Debug_Close &&
-       (RV_MotorBridge_CanControlActive() == 0u))
+       (RV_MotorBridge_CanControlActive() == 0u) &&
+       (Motor_BrakeNeedsTorqueHold() == 0U))
     {
         /*clear target values if the drive is not in operation enabled state*/
         Motor_CommandStop();
@@ -1343,6 +1351,9 @@ UINT16 APPL_StartOutputHandler(void)
 
 UINT16 APPL_StopOutputHandler(void)
 {
+    /* OP输出停止时立即撤销松闸请求，不能等待DC周期再次运行。 */
+    Motor_BrakeSetEthercatRequest(
+        RV_MotorBridge_EthercatControlAllowed(0u), 0u);
     CiA402_StopAxesOnOutputLoss();
 
     return ALSTATUSCODE_NOERROR;

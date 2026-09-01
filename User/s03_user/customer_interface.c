@@ -138,7 +138,8 @@ float ui_M0_f32RatedTorqueNm = 30.0f;
 int32_t ui_M0_i32Q8SpdLow    = Q8(0.5f);    // speed threshold 1, 低速段起点 0.5Hz(30rpm)
 int32_t ui_M0_i32Q8SpdHigh   = Q8(6.74f);   // speed threshold 2, 6.74Hz(404rpm)满增益: 恢复低速段Kp斜率(=0.4时代), 高速封顶0.28
 uint8_t ui_M0_u8SpdPiCycleMs = 1;        // (1/20(CarryFreq khz) ms) spd PI regulate cycle
-float   ui_M0_f32SpdFfK      = 0.1f;     // (A/Hz) 速度前馈系数: 目标速度→前馈电流，分担PI减少启动尖峰
+/* 速度前馈系数(A/Hz)。Q8量纲修正后保持原有实际前馈强度。 */
+float   ui_M0_f32SpdFfK      = 0.1f / 256.0f;
 
 /* set position PI*/
 int32_t ui_M0_i32PosPIStartPoint = 32768*4;//if current angle - set angle< the value, will start to control speed

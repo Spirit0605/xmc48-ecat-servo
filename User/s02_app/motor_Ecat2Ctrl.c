@@ -436,7 +436,7 @@ static void CiA402_ResetSpeedEntryState(void)
     Motor0_stcRunPar.i32TargetSpdRpm = (speed_hz_q8 * 60) >> 8;
 }
 
-static uint8_t CiA402_IsMotionMode(int16_t mode)
+uint8_t CiA402_IsMotionMode(int16_t mode)
 {
     return ((mode == PROFILE_POSITION_MODE) ||
             (mode == PROFILE_VELOCITY_MODE) ||
@@ -453,9 +453,6 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
     uint8_t ethercat_control_allowed = RV_MotorBridge_EthercatControlAllowed(
             (axis->i16State == STATE_OPERATION_ENABLED) ? 1u : 0u);
     uint8_t motion_mode_valid = CiA402_IsMotionMode(axis->Objects.objModesOfOperation);
-
-    Motor_BrakeSetEthercatRequest(ethercat_control_allowed,
-            ((axis->bBrakeApplied == FALSE) && (motion_mode_valid != 0U)) ? 1U : 0U);
 
     if((ethercat_control_allowed == 0U) ||
        (axis->Objects.objModesOfOperationDisplay != CYCLIC_SYNC_TORQUE_MODE) ||
@@ -487,7 +484,8 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
     if (motion_mode_valid == 0U)
     {
         CiA402_ResetSpeedEntryState();
-        Motor_CommandStop();
+        if (Motor_BrakeNeedsTorqueHold() == 0U)
+            Motor_CommandStop();
         return;
     }
 
@@ -495,6 +493,15 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
      * 电角度校准独占控制模式，校准停机完成前不能被EtherCAT运动指令覆盖。
      */
     if ((sElecCalib != 0) || (Set_RunMode == 1) || (Set_RunMode == 2))
+    {
+        brake_hold_active = 0U;
+        CiA402_ResetCstSpeedGovernor();
+        return;
+    }
+
+    /* 合闸期间由抱闸管理器完成减速和位置保持，DC周期不得改写其目标。 */
+    if ((axis->i16State != STATE_OPERATION_ENABLED) &&
+        (Motor_BrakeNeedsTorqueHold() != 0U))
     {
         brake_hold_active = 0U;
         CiA402_ResetCstSpeedGovernor();
@@ -613,11 +620,10 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
                                          ((int64_t)1000 * torque_factor_q16));
            int32_t Iq_max = (int32_t)(((int64_t)axis->Objects.objMaxTorque * RatedTorqueQ8 * 65536LL) /
                                       ((int64_t)1000 * torque_factor_q16));
-           //判断补偿极性（没搞好）
-           Iq_offset = (Iq_target > 0)? axis->Objects.objTorqueOffset : -axis->Objects.objTorqueOffset;
-           Iq_offset = (int32_t)((float)Iq_offset / Iq2Torque_Factor);
-           Iq_offset = (abs(Iq_target) > abs(Iq_offset))? Iq_offset : 0; //当目标转矩小于补偿值时，不进行补偿，防止过度补偿反向
-           //判断补偿死区（没搞好）
+           /* 0x60B2与0x6071单位相同，均为额定转矩的千分比；
+              保留主站给出的正负号，并换算为Q8 Iq后再叠加。 */
+           Iq_offset = (int32_t)(((int64_t)axis->Objects.objTorqueOffset * RatedTorqueQ8 * 65536LL) /
+                                 ((int64_t)1000 * torque_factor_q16));
            Iq_target += Iq_offset;
 
            /* CST最终Iq上限(Q8 A)同时受0x6072、全局命令电流上限和
