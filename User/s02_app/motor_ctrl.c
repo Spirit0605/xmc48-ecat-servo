@@ -127,7 +127,8 @@ void Motor0_SpeedHzFilterSet(void) //call in 1ms timer
 	// 根据目标速度动态调整速度低通滤波系数
 	// 公式来源：2*pi*fc*K/Ts，Sltemp 经过上下限约束，避免滤波太慢或太快
 	int32_t Sltemp;
-	Sltemp = Motor0_stcSpdLpfPar.i32Q15_SpdLpfKts * Motor0_stcRunPar.i32Q8_TargetSpeedWmHz >> 11;
+	/* 滤波带宽只与转速大小有关，正反转使用相同参数。 */
+	Sltemp = Motor0_stcSpdLpfPar.i32Q15_SpdLpfKts * ABS(Motor0_stcRunPar.i32Q8_TargetSpeedWmHz) >> 11;
 	LIMIT_VAL_TO_SCOPE(Sltemp, Motor0_stcSpdLpfPar.i32Q12_SpdLpfMax, Motor0_stcSpdLpfPar.i32Q12_SpdLpfMin);
 	Motor0_stcSpdLpfPar.stcSpdHzLpfPar.i32Q12_LPFK = Sltemp;
 }
@@ -534,15 +535,19 @@ __RAM_FUNC void Motor0_SpdReg(void)
 			{
 				Pid_Inc(TempSpeedError, &Motor0_stcPidQ15_SpdReg, 15);
 				i32SpdFf = (int32_t)(ui_M0_f32SpdFfK *
-					(float)Motor0_stcRunPar.i32Q8_TargetSpeedWmHz / 256.0f);
+					(float)Motor0_stcRunPar.i32Q8_TargetSpeedWmHz);
 				Motor0_stcIdqRef.i32Q8_Xq = Motor0_stcPidQ15_SpdReg.i32_Out + i32SpdFf;
+				if (Motor0_stcIdqRef.i32Q8_Xq > Motor0_stcPidQ15_SpdReg.i32_OutMax)
+					Motor0_stcIdqRef.i32Q8_Xq = Motor0_stcPidQ15_SpdReg.i32_OutMax;
+				if (Motor0_stcIdqRef.i32Q8_Xq < Motor0_stcPidQ15_SpdReg.i32_OutMin)
+					Motor0_stcIdqRef.i32Q8_Xq = Motor0_stcPidQ15_SpdReg.i32_OutMin;
 			}
 			else
 			{
 				/* Speed feed-forward belongs to final Iq, so non-position modes
 				   subtract it from PI limits to keep anti-windup coherent. */
 				i32SpdFf = (int32_t)(ui_M0_f32SpdFfK *
-					(float)Motor0_stcRunPar.i32Q8_TargetSpeedWmHz / 256.0f);
+					(float)Motor0_stcRunPar.i32Q8_TargetSpeedWmHz);
 				i32IqRefMax = Motor0_stcPidQ15_SpdReg.i32_OutMax;
 				i32IqRefMin = Motor0_stcPidQ15_SpdReg.i32_OutMin;
 

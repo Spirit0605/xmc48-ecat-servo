@@ -932,12 +932,16 @@ void Motor0_StopTimerDec(void)
 ** \retval	 Motor0_stcRunPar.u32BrakeTime
 *******************************************************************************/
 void Motor0_Stop(void)
-{		
+{
+	int32_t i32SpdRpmAbs = Motor0_stcRunPar.i32SpdRpmLpf;
+	if (i32SpdRpmAbs < 0)
+		i32SpdRpmAbs = -i32SpdRpmAbs;
+
 	/** u8StopStage = 0: select stop mode **/
 	if(Motor0_stcRunPar.u8StopStage == 0)
 	{
 		#if (HARDWARE_BOARD_TEST == FALSE)
-		if(Motor0_stcRunPar.i32SpdRpmLpf < ui_M0_u16StopNormalDownSpdRpm || (Motor0_stcRunPar.u32ErrorType != ERROR_NONE) || \
+		if(i32SpdRpmAbs < ui_M0_u16StopNormalDownSpdRpm || (Motor0_stcRunPar.u32ErrorType != ERROR_NONE) || \
 			(Motor0_stcSpdSet.cSpdStopBrakeFlag == MOTOR_STOP_BRAKE))
 		{
 			if(ui_M0_u8PwmStopIqZero != 0)
@@ -976,7 +980,7 @@ void Motor0_Stop(void)
 		{
 			StopMaxSpd = ui_M0_u16StopInvDirDownSpdRpm;
 		}
-		if(Motor0_stcRunPar.i32SpdRpmLpf < StopMaxSpd)
+		if(i32SpdRpmAbs < StopMaxSpd)
 		{
 			if(ui_M0_u8PwmStopIqZero == 0)
 			{

@@ -2,7 +2,7 @@
 
 > 最后核对：2026-08-31
 > 工程：`ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3`
-> 当前软件版本：`8.31B`
+> 当前软件版本：`8.31C`
 > 本文件描述当前代码事实；历史细节通过 Git、`note.txt` 和专项文档查询。
 
 ---
@@ -56,7 +56,7 @@ PP、PV、CSP、CSV、CST 已能运行，但当前还不能称为完整、量产
 | 0x1000 Device Type | `0x00000402` |
 | 0x1008 Device Name | `UNIONT_Cia402` |
 | 0x1009 Hardware Version | `1.0` |
-| 0x100A Software Version | `8.31B` |
+| 0x100A Software Version | `8.31C` |
 | 0x1018:01 Vendor ID | `0x00001555` |
 | 0x1018:02 Product Code | `0x00004800` |
 | 0x1018:03 Revision | `0x00000001` |
@@ -453,7 +453,7 @@ EEPROM 容量必须分层理解，不能把三个数机械地全部改成 4096�
 | 启动 Kp / Ki | 0.05 / 0.00005 |
 | 位置模式速度 Kp / Ki | 0.8 / 0.0004 |
 | 位置 Kp / Ki | 0.4 / 0.001 |
-| 速度前馈 | 0.1 A/Hz |
+| 速度前馈 | `0.1/256 A/Hz`（Q8量纲修正后保持原有效值） |
 | 速度 LPF 比例 | 0.5 |
 | LPF 范围 | 15～150 Hz |
 | 最大闭环电流 | 27 A（当前30 Nm） |

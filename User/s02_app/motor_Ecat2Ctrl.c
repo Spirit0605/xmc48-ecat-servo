@@ -620,11 +620,10 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
                                          ((int64_t)1000 * torque_factor_q16));
            int32_t Iq_max = (int32_t)(((int64_t)axis->Objects.objMaxTorque * RatedTorqueQ8 * 65536LL) /
                                       ((int64_t)1000 * torque_factor_q16));
-           //判断补偿极性（没搞好）
-           Iq_offset = (Iq_target > 0)? axis->Objects.objTorqueOffset : -axis->Objects.objTorqueOffset;
-           Iq_offset = (int32_t)((float)Iq_offset / Iq2Torque_Factor);
-           Iq_offset = (abs(Iq_target) > abs(Iq_offset))? Iq_offset : 0; //当目标转矩小于补偿值时，不进行补偿，防止过度补偿反向
-           //判断补偿死区（没搞好）
+           /* 0x60B2与0x6071单位相同，均为额定转矩的千分比；
+              保留主站给出的正负号，并换算为Q8 Iq后再叠加。 */
+           Iq_offset = (int32_t)(((int64_t)axis->Objects.objTorqueOffset * RatedTorqueQ8 * 65536LL) /
+                                 ((int64_t)1000 * torque_factor_q16));
            Iq_target += Iq_offset;
 
            /* CST最终Iq上限(Q8 A)同时受0x6072、全局命令电流上限和
