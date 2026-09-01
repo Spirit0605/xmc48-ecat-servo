@@ -84,6 +84,26 @@ typedef struct
 
 extern volatile RV_MOTOR_BRIDGE_STATUS_T g_rv_motor_bridge_status;
 
+/*
+ * Internal object-dictionary access helpers. The data buffer must be aligned
+ * to uint16_t because the SSC object API operates on mailbox words. Return 0
+ * on success or an ABORTIDX_* value from sdoserv.h on failure.
+ */
+uint8_t RV_MotorBridge_ODRead(uint16_t index,
+                              uint8_t subindex,
+                              uint16_t *data,
+                              uint32_t data_capacity,
+                              uint32_t *actual_size);
+uint8_t RV_MotorBridge_ODWrite(uint16_t index,
+                               uint8_t subindex,
+                               uint16_t *data,
+                               uint32_t data_size);
+
+/* Read a UINT16 object, write the same value back, then verify it by reading. */
+uint8_t RV_MotorBridge_ODTestU16(uint16_t index,
+                                 uint8_t subindex,
+                                 uint16_t *readback);
+
 void RV_MotorBridge_Init(void);
 
 /*

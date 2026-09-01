@@ -550,6 +550,11 @@ static uint8_t RV_BuildResponseType5(RV_CAN_MSG_T *tx_message, uint8_t query_cod
 
         case RV_PARAMETER_STOP_TIME:
             value_u16 = g_rv_motor.parameter.stop_time_ms;
+            uint32_t size;
+            RV_MotorBridge_ODRead(0x2014, 0x00,
+                      (uint16_t *)&value_u16,
+                      sizeof(value_u16),
+                      &size);
             break;
 
         case RV_PARAMETER_TARGET_POS1:
@@ -1083,7 +1088,7 @@ static RV_CAN_RESULT_E RV_ProcessPointToPoint(const RV_CAN_MSG_T *rx_message,
         (control_status == (uint8_t)RV_PTP_STOP) ? 0u : 1u;
     return RV_ReturnAck(ack_status, tx_message);
 }
-
+uint8_t odresult = 0;
 static RV_CAN_RESULT_E RV_ProcessConfig(const RV_CAN_MSG_T *rx_message,
                                         RV_CAN_MSG_T *tx_message)
 {
@@ -1182,6 +1187,9 @@ static RV_CAN_RESULT_E RV_ProcessConfig(const RV_CAN_MSG_T *rx_message,
             {
                 g_rv_motor.parameter.stop_time_ms =
                     RV_ReadU16BE(&data[2]);
+                odresult = RV_MotorBridge_ODWrite(0x2014, 0x00,
+                       &g_rv_motor.parameter.stop_time_ms,
+                       sizeof(g_rv_motor.parameter.stop_time_ms));  /* 实际对象长度为1字节 */    
                 success = 1u;
             }
             break;

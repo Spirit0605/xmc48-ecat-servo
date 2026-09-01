@@ -11,6 +11,8 @@
 #include "h03_user\customer_interface.h"
 #include "h03_user\hardware_config.h"
 #include "SSC\Src\ecatslv.h"
+#include "SSC\Src\objdef.h"
+#include "SSC\Src\sdoserv.h"
 
 #define RV_BRIDGE_Q8_SCALE             256.0f
 #define RV_BRIDGE_DEG_TO_RAD           0.01745329251994329577f
@@ -35,6 +37,143 @@ static uint8_t s_ptp_dwelling;
 static uint16_t s_ptp_dwell_remaining_ms;
 
 extern uint8_t g_u8FaultRecoveryCnt;
+
+uint8_t RV_MotorBridge_ODRead(uint16_t index,
+                              uint8_t subindex,
+                              uint16_t *data,
+                              uint32_t data_capacity,
+                              uint32_t *actual_size)
+{
+    OBJCONST TOBJECT OBJMEM *object;
+    UINT32 object_size;
+
+    if (data == NULL)
+    {
+        return ABORTIDX_PARAM_IS_INCOMPATIBLE;
+    }
+
+    object = OBJ_GetObjectHandle((UINT16)index);
+    if (object == NULL)
+    {
+        return ABORTIDX_OBJECT_NOT_EXISTING;
+    }
+
+    object_size = OBJ_GetObjectLength((UINT16)index,
+                                      (UINT8)subindex,
+                                      object,
+                                      FALSE);
+    if (object_size > data_capacity)
+    {
+        return ABORTIDX_PARAM_LENGTH_TOO_SHORT;
+    }
+
+    if (actual_size != NULL)
+    {
+        *actual_size = (uint32_t)object_size;
+    }
+
+    return OBJ_Read((UINT16)index,
+                    (UINT8)subindex,
+                    object_size,
+                    object,
+                    (UINT16 MBXMEM *)data,
+                    FALSE);
+}
+
+uint8_t RV_MotorBridge_ODWrite(uint16_t index,
+                               uint8_t subindex,
+                               uint16_t *data,
+                               uint32_t data_size)
+{
+    OBJCONST TOBJECT OBJMEM *object;
+    UINT32 object_size;
+
+    if (data == NULL)
+    {
+        return ABORTIDX_PARAM_IS_INCOMPATIBLE;
+    }
+
+    object = OBJ_GetObjectHandle((UINT16)index);
+    if (object == NULL)
+    {
+        return ABORTIDX_OBJECT_NOT_EXISTING;
+    }
+
+    object_size = OBJ_GetObjectLength((UINT16)index,
+                                      (UINT8)subindex,
+                                      object,
+                                      FALSE);
+    if (data_size < object_size)
+    {
+        return ABORTIDX_PARAM_LENGTH_TOO_SHORT;
+    }
+    if (data_size > object_size)
+    {
+        return ABORTIDX_PARAM_LENGTH_TOO_LONG;
+    }
+
+    return OBJ_Write((UINT16)index,
+                     (UINT8)subindex,
+                     object_size,
+                     object,
+                     (UINT16 MBXMEM *)data,
+                     FALSE);
+}
+
+uint8_t RV_MotorBridge_ODTestU16(uint16_t index,
+                                 uint8_t subindex,
+                                 uint16_t *readback)
+{
+    uint16_t original_value = 0u;
+    uint16_t verified_value = 0u;
+    uint32_t object_size = 0u;
+    uint8_t result;
+
+    result = RV_MotorBridge_ODRead(index,
+                                   subindex,
+                                   &original_value,
+                                   sizeof(original_value),
+                                   &object_size);
+    if (result != 0u)
+    {
+        return result;
+    }
+    if (object_size != sizeof(original_value))
+    {
+        return ABORTIDX_PARAM_LENGTH_ERROR;
+    }
+
+    /* Write the original value back so the test does not change a parameter. */
+    result = RV_MotorBridge_ODWrite(index,
+                                    subindex,
+                                    &original_value,
+                                    sizeof(original_value));
+    if (result != 0u)
+    {
+        return result;
+    }
+
+    result = RV_MotorBridge_ODRead(index,
+                                   subindex,
+                                   &verified_value,
+                                   sizeof(verified_value),
+                                   &object_size);
+    if (result != 0u)
+    {
+        return result;
+    }
+    if (verified_value != original_value)
+    {
+        return ABORTIDX_GENERAL_ERROR;
+    }
+
+    if (readback != NULL)
+    {
+        *readback = SWAPWORD(verified_value);
+    }
+
+    return 0u;
+}
 
 static float RV_Bridge_AbsFloat(float value)
 {
