@@ -5243,6 +5243,9 @@
                 <name>$PROJ_DIR$\User\h02_app\angle_sensor.h</name>
             </file>
             <file>
+                <name>$PROJ_DIR$\User\h02_app\f_funcCode.h</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\User\h02_app\limitation.h</name>
             </file>
             <file>
@@ -5322,6 +5325,9 @@
             <name>s02_app</name>
             <file>
                 <name>$PROJ_DIR$\User\s02_app\adc_sample.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\User\s02_app\f_funcCode.c</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\User\s02_app\limitation.c</name>

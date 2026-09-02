@@ -2,6 +2,7 @@
 #include "h03_user\rv_motor_bridge.h"
 #include "h02_app\Motor_ctrlInit.h"
 #include "h02_app\motor_SetRunMode.h"
+#include "h02_app\f_funcCode.h"
 #include "h03_user\hardware_config.h"
 #include "define.h"
 
@@ -47,6 +48,8 @@
 #define RV_CONFIG_ACCELERATION     0x01u
 #define RV_CONFIG_OBSERVER         0x02u
 #define RV_CONFIG_FEEDBACK_GAIN    0x03u
+/** 功能码数据库写入测试命令。 */
+#define RV_CONFIG_FUNCCODE_WRITE   0x60u
 
 #define RV_QUERY_POSITION          0x01u
 #define RV_QUERY_SPEED             0x02u
@@ -57,6 +60,10 @@
 #define RV_QUERY_SPEED_KI          0x07u
 #define RV_QUERY_FEEDBACK_KP       0x08u
 #define RV_QUERY_FEEDBACK_KD       0x09u
+/** 读取功能码参数当前值，Byte2=group，Byte3=grade。 */
+#define RV_QUERY_FUNCCODE_VALUE    0x60u
+/** 读取功能码完整属性字，Byte2=group，Byte3=grade。 */
+#define RV_QUERY_FUNCCODE_ATTRIBUTE 0x61u
 
 #define RV_MONITOR_POSITION_ACTUAL 0x40u
 #define RV_MONITOR_SPEED_ACTUAL    0x41u
@@ -605,6 +612,105 @@ static uint8_t RV_BuildResponseType5(RV_CAN_MSG_T *tx_message, uint8_t query_cod
     return 1u;
 }
 
+/**
+ * @brief 构造功能码参数值查询应答。
+ *
+ * 应答 Byte0 为类型 5，Byte1 为 0x60，Byte2 为 group，Byte3 为 grade，
+ * Byte4 开始为大端参数值。16 位值的 DLC 为 6，32 位值的 DLC 为 8。
+ */
+static uint8_t RV_BuildFuncCodeValueResponse(RV_CAN_MSG_T *tx_message,
+                                              uint8_t group,
+                                              uint8_t grade)
+{
+    uint8_t *data = tx_message->data.can_data_byte;
+    const FC_ITEM *item;
+    FC_VALUE value;
+    FC_ID id;
+
+    if ((Fc_FindId((uint16_t)group, (uint16_t)grade, &id) != FC_OK) ||
+        (Fc_Read(id, &value) != FC_OK))
+    {
+        return 0u;
+    }
+
+    item = Fc_GetItem(id);
+    if (item == NULL)
+    {
+        return 0u;
+    }
+
+    RV_ClearTx(tx_message);
+    tx_message->can_id = g_rv_motor.motor_id;
+    data[0] = (uint8_t)((5u << 5) |
+                        (g_rv_motor.feedback.error_code & 0x1Fu));
+    data[1] = RV_QUERY_FUNCCODE_VALUE;
+    data[2] = group;
+    data[3] = grade;
+
+    switch (item->type)
+    {
+        case FC_TYPE_U16:
+            RV_WriteU16BE(&data[4], value.u16);
+            tx_message->can_data_length = 6u;
+            break;
+
+        case FC_TYPE_S16:
+            RV_WriteU16BE(&data[4], (uint16_t)value.s16);
+            tx_message->can_data_length = 6u;
+            break;
+
+        case FC_TYPE_U32:
+            RV_WriteU32BE(&data[4], value.u32);
+            tx_message->can_data_length = 8u;
+            break;
+
+        case FC_TYPE_S32:
+            RV_WriteU32BE(&data[4], (uint32_t)value.s32);
+            tx_message->can_data_length = 8u;
+            break;
+
+        case FC_TYPE_F32:
+            RV_WriteFloatBE(&data[4], value.f32);
+            tx_message->can_data_length = 8u;
+            break;
+
+        default:
+            return 0u;
+    }
+
+    return 1u;
+}
+
+/**
+ * @brief 构造功能码属性字查询应答。
+ *
+ * 应答 Byte0 为类型 5，Byte1 为 0x61，Byte2 为 group，Byte3 为 grade，
+ * Byte4～Byte5 为大端格式的 16 位 attribute.all。
+ */
+static uint8_t RV_BuildFuncCodeAttributeResponse(RV_CAN_MSG_T *tx_message,
+                                                  uint8_t group,
+                                                  uint8_t grade)
+{
+    uint8_t *data = tx_message->data.can_data_byte;
+    const FC_ITEM *item = Fc_Find((uint16_t)group, (uint16_t)grade);
+
+    if (item == NULL)
+    {
+        return 0u;
+    }
+
+    RV_ClearTx(tx_message);
+    tx_message->can_id = g_rv_motor.motor_id;
+    tx_message->can_data_length = 6u;
+    data[0] = (uint8_t)((5u << 5) |
+                        (g_rv_motor.feedback.error_code & 0x1Fu));
+    data[1] = RV_QUERY_FUNCCODE_ATTRIBUTE;
+    data[2] = group;
+    data[3] = grade;
+    RV_WriteU16BE(&data[4], item->attribute.all);
+    return 1u;
+}
+
 static RV_CAN_RESULT_E RV_ReturnAck(uint8_t ack_status, RV_CAN_MSG_T *tx_message)
 {
     switch (ack_status)
@@ -1089,6 +1195,90 @@ static RV_CAN_RESULT_E RV_ProcessPointToPoint(const RV_CAN_MSG_T *rx_message,
     return RV_ReturnAck(ack_status, tx_message);
 }
 uint8_t odresult = 0;
+
+/**
+ * @brief 将 CAN 配置帧携带的参数值写入功能码数据库。
+ *
+ * 帧格式：Byte2 为 group，Byte3 为 grade，Byte4 开始为大端参数值。
+ * 16 位参数要求 DLC=6，32 位整数和 float32 参数要求 DLC=8。
+ * 参数类型及上下限均由功能码描述表决定。
+ *
+ * @param[in] rx_message 接收到的 CAN 配置帧。
+ * @return 写入成功返回 1，帧长度、参数地址、类型或数值无效时返回 0。
+ */
+static uint8_t RV_FuncCodeWrite(const RV_CAN_MSG_T *rx_message)
+{
+    const uint8_t *data = rx_message->data.can_data_byte;
+    const FC_ITEM *item;
+    FC_VALUE value;
+    FC_ID id;
+
+    if (Fc_FindId((uint16_t)data[2], (uint16_t)data[3], &id) != FC_OK)
+    {
+        return 0u;
+    }
+
+    item = Fc_GetItem(id);
+    if (item == NULL)
+    {
+        return 0u;
+    }
+
+    if (Fc_CheckWriteAccess(id,
+            (Motor0_stcRunPar.u8Status == MOTOR_STOP) ? 0u : 1u) != FC_OK)
+    {
+        return 0u;
+    }
+
+    switch (item->type)
+    {
+        case FC_TYPE_U16:
+            if (rx_message->can_data_length != 6u)
+            {
+                return 0u;
+            }
+            value.u16 = RV_ReadU16BE(&data[4]);
+            break;
+
+        case FC_TYPE_S16:
+            if (rx_message->can_data_length != 6u)
+            {
+                return 0u;
+            }
+            value.s16 = RV_ReadI16BE(&data[4]);
+            break;
+
+        case FC_TYPE_U32:
+            if (rx_message->can_data_length != 8u)
+            {
+                return 0u;
+            }
+            value.u32 = RV_ReadU32BE(&data[4]);
+            break;
+
+        case FC_TYPE_S32:
+            if (rx_message->can_data_length != 8u)
+            {
+                return 0u;
+            }
+            value.s32 = RV_ReadI32BE(&data[4]);
+            break;
+
+        case FC_TYPE_F32:
+            if (rx_message->can_data_length != 8u)
+            {
+                return 0u;
+            }
+            value.f32 = RV_ReadFloatBE(&data[4]);
+            break;
+
+        default:
+            return 0u;
+    }
+
+    return (Fc_Write(id, &value) == FC_OK) ? 1u : 0u;
+}
+
 static RV_CAN_RESULT_E RV_ProcessConfig(const RV_CAN_MSG_T *rx_message,
                                         RV_CAN_MSG_T *tx_message)
 {
@@ -1134,6 +1324,13 @@ static RV_CAN_RESULT_E RV_ProcessConfig(const RV_CAN_MSG_T *rx_message,
             {
                 success = RV_Motor_SetFeedbackGain(RV_ReadU16BE(&data[2]),
                                                    RV_ReadU16BE(&data[4]));
+            }
+            break;
+
+        case RV_CONFIG_FUNCCODE_WRITE:
+            if (rx_message->can_data_length >= 6u)
+            {
+                success = RV_FuncCodeWrite(rx_message);
             }
             break;
 
@@ -1234,6 +1431,7 @@ static RV_CAN_RESULT_E RV_ProcessConfig(const RV_CAN_MSG_T *rx_message,
 static RV_CAN_RESULT_E RV_ProcessQuery(const RV_CAN_MSG_T *rx_message,
                                        RV_CAN_MSG_T *tx_message)
 {
+    const uint8_t *data = rx_message->data.can_data_byte;
     uint8_t query_code;
 
     if ((rx_message->can_data_length < 2u) ||
@@ -1242,8 +1440,29 @@ static RV_CAN_RESULT_E RV_ProcessQuery(const RV_CAN_MSG_T *rx_message,
         return RV_CAN_IGNORED;
     }
 
-    /* Byte2..Byte7 are reserved for future query parameters. */
-    query_code = rx_message->data.can_data_byte[1];
+    query_code = data[1];
+
+    if (query_code == RV_QUERY_FUNCCODE_VALUE)
+    {
+        if ((rx_message->can_data_length == 4u) &&
+            (RV_BuildFuncCodeValueResponse(tx_message, data[2], data[3]) != 0u))
+        {
+            return RV_CAN_REPLY_READY;
+        }
+        return RV_CAN_ACCEPTED;
+    }
+
+    if (query_code == RV_QUERY_FUNCCODE_ATTRIBUTE)
+    {
+        if ((rx_message->can_data_length == 4u) &&
+            (RV_BuildFuncCodeAttributeResponse(tx_message, data[2], data[3]) != 0u))
+        {
+            return RV_CAN_REPLY_READY;
+        }
+        return RV_CAN_ACCEPTED;
+    }
+
+    /* 其他查询命令的 Byte2～Byte7 仍作为保留字节。 */
     if (RV_BuildResponseType5(tx_message, query_code) == 0u)
     {
         return RV_CAN_ACCEPTED;

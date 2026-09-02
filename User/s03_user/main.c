@@ -43,6 +43,8 @@
 #include "h03_user\hardware_config.h"
 #include "h03_user\customer_interface.h"
 #include "h03_user\rv_can_xmc.h"
+#include "h02_app\f_funcCode.h"
+
 //#include "h03_user\tse_calibration.h"
 #include "h02_app\position_set.h"
 #include "SSC/Bootloader/firmwareupdate_SSC.h"
