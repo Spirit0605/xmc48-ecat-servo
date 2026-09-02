@@ -1,0 +1,157 @@
+{
+  "$schema": "func_code_database.schema.json",
+  "database": {
+    "schema_version": 1,
+    "parameter_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "model": {
+      "code": "XMC4800_SERVO_TEST",
+      "name": "XMC4800 EtherCAT Servo",
+      "description": "UNION DRIVE XMC4800 EtherCAT 伺服驱动器功能码测试参数库"
+    },
+    "description": "FuncCode 参数数据库；当前包含 F0 组的 5 个 CAN 读写验证参数。"
+  },
+  "groups": [
+    {
+      "symbol": "F0",
+      "number": 0,
+      "name": "基础参数",
+      "description": "控制模式、指令及基础限制参数。",
+      "parameters": [
+        {
+          "grade": 0,
+          "name": "电机控制模式",
+          "description": "测试用电机控制模式，允许值 0、1、2。",
+          "type": "U16",
+          "variable": {
+            "name": "fc_motorCtrlMode",
+            "storage": "generated",
+            "volatile": true
+          },
+          "limits": {
+            "lower": 0,
+            "upper": 2,
+            "default": 0
+          },
+          "attribute": {
+            "point": 0,
+            "unit": 0,
+            "effect_timing": "after_stop",
+            "writable": "stop_only"
+          },
+          "eeprom": {
+            "save": false,
+            "index": null
+          }
+        },
+        {
+          "grade": 1,
+          "name": "预置频率",
+          "description": "单位为 0.01 Hz，默认 5000 表示 50.00 Hz。",
+          "type": "U16",
+          "variable": {
+            "name": "fc_presetFrq",
+            "storage": "generated",
+            "volatile": true
+          },
+          "limits": {
+            "lower": 0,
+            "upper": 60000,
+            "default": 5000
+          },
+          "attribute": {
+            "point": 2,
+            "unit": 1,
+            "effect_timing": "real_time",
+            "writable": "read_write"
+          },
+          "eeprom": {
+            "save": false,
+            "index": null
+          }
+        },
+        {
+          "grade": 2,
+          "name": "位置指令",
+          "description": "测试用有符号位置指令，单位为编码器计数。",
+          "type": "S32",
+          "variable": {
+            "name": "fc_position",
+            "storage": "generated",
+            "volatile": true
+          },
+          "limits": {
+            "lower": -100000000,
+            "upper": 100000000,
+            "default": 0
+          },
+          "attribute": {
+            "point": 0,
+            "unit": 0,
+            "effect_timing": "real_time",
+            "writable": "read_write"
+          },
+          "eeprom": {
+            "save": false,
+            "index": null
+          }
+        },
+        {
+          "grade": 3,
+          "name": "编码器分辨率",
+          "description": "编码器每机械圈对应的计数值。",
+          "type": "U32",
+          "variable": {
+            "name": "fc_encoderResolution",
+            "storage": "generated",
+            "volatile": true
+          },
+          "limits": {
+            "lower": 1,
+            "upper": 4294967295,
+            "default": 131072
+          },
+          "attribute": {
+            "point": 0,
+            "unit": 0,
+            "effect_timing": "next_power_on",
+            "writable": "read_write"
+          },
+          "eeprom": {
+            "save": false,
+            "index": null
+          }
+        },
+        {
+          "grade": 4,
+          "name": "电流限制",
+          "description": "测试用电流限制，单位为 A。",
+          "type": "F32",
+          "variable": {
+            "name": "fc_currentLimit",
+            "storage": "generated",
+            "volatile": true
+          },
+          "limits": {
+            "lower": 0.0,
+            "upper": 100.0,
+            "default": 10.0
+          },
+          "attribute": {
+            "point": 0,
+            "unit": 0,
+            "effect_timing": "real_time",
+            "writable": "read_write"
+          },
+          "eeprom": {
+            "save": false,
+            "index": null
+          }
+        }
+      ]
+    }
+  ]
+}

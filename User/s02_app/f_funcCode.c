@@ -1,181 +1,21 @@
 /**
  * @file f_funcCode.c
- * @brief 功能码参数数据库实现。
+ * @brief 功能码参数数据库公共 API 实现。
  *
- * 本文件定义 5 个测试参数、参数描述表以及查找、读取、写入和复位接口。
- * 当前阶段仅操作 RAM 中的真实参数变量，不包含 EEPROM 读写逻辑。
+ * 参数变量、参数描述表、功能码 ID、版本及型号信息由 JSON 自动生成到
+ * f_funcCode_generated.c/.h；本文件只维护稳定的查找、读取、写入和复位接口。
  */
 
 #include "h02_app\f_funcCode.h"
 
 /**
- * @brief F0-00 电机控制模式真实变量。
- * @details 0、1、2 分别代表三种待协议定义的控制模式。
+ * @brief 获取参数数据库版本和适用型号信息。
+ * @return 只读的数据库信息指针。
  */
-volatile uint16_t fc_motorCtrlMode = 0U;
-
-/**
- * @brief F0-01 预置频率真实变量。
- * @details 单位为 0.01 Hz，默认值 5000 表示 50.00 Hz。
- */
-volatile uint16_t fc_presetFrq = 5000U;
-
-/**
- * @brief F0-02 位置指令测试变量。
- * @details 有符号位置值，单位为编码器计数。
- */
-volatile int32_t fc_position = 0;
-
-/**
- * @brief F0-03 编码器分辨率测试变量。
- * @details 无符号值，表示编码器每机械圈对应的计数值。
- */
-volatile uint32_t fc_encoderResolution = 131072UL;
-
-/**
- * @brief F0-04 电流限制真实变量。
- * @details 单位为 A，可由电流限制算法直接读取。
- */
-volatile float32_t fc_currentLimit = 10.0f;
-
-/**
- * @brief 功能码参数描述表。
- *
- * 数组下标为 FC_ID。每个描述项通过 pVar 指向独立的真实参数变量，
- * 因此不同位宽的参数无需位于同一段连续 RAM 中。
- */
-const FC_ITEM g_fcTable[FC_ID_MAX] =
+const FC_DATABASE_INFO *Fc_GetDatabaseInfo(void)
 {
-	/** F0-00：电机控制模式，uint16_t，范围 0～2。 */
-	[FC_ID_F0_00] =
-	{
-		.group = FC_GROUP_F0,
-		.grade = 0U,
-		.type = FC_TYPE_U16,
-		.pVar = &fc_motorCtrlMode,
-		.lower = FC_U16(0U),
-		.upper = FC_U16(2U),
-		.init = FC_U16(0U),
-		.attribute = { .bits = {
-			.point = 0U,
-			.unit = 0U,
-			.effectTiming = FC_EFFECT_AFTER_STOP,
-			.writable = FC_WRITABLE_STOP_ONLY,
-			.reserved = 0U
-		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
-	},
-
-	/** F0-01：预置频率，uint16_t，范围 0～60000，单位 0.01 Hz。 */
-	[FC_ID_F0_01] =
-	{
-		.group = FC_GROUP_F0,
-		.grade = 1U,
-		.type = FC_TYPE_U16,
-		.pVar = &fc_presetFrq,
-		.lower = FC_U16(0U),
-		.upper = FC_U16(60000U),
-		.init = FC_U16(5000U),
-		.attribute = { .bits = {
-			.point = 2U,
-			.unit = 1U,
-			.effectTiming = FC_EFFECT_REAL_TIME,
-			.writable = FC_WRITABLE_READ_WRITE,
-			.reserved = 0U
-		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
-	},
-
-	/**
-	 * F0-02：位置指令，int32_t。
-	 * 当前映射到独立测试变量 fc_position，用于验证 CAN 到参数数据库的写入链路。
-	 */
-	[FC_ID_F0_02] =
-	{
-		.group = FC_GROUP_F0,
-		.grade = 2U,
-		.type = FC_TYPE_S32,
-		.pVar = &fc_position,
-		.lower = FC_S32(-100000000L),
-		.upper = FC_S32(100000000L),
-		.init = FC_S32(0L),
-		.attribute = { .bits = {
-			.point = 0U,
-			.unit = 0U,
-			.effectTiming = FC_EFFECT_REAL_TIME,
-			.writable = FC_WRITABLE_READ_WRITE,
-			.reserved = 0U
-		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
-	},
-
-	/** F0-03：编码器分辨率，uint32_t，最小值为 1。 */
-	[FC_ID_F0_03] =
-	{
-		.group = FC_GROUP_F0,
-		.grade = 3U,
-		.type = FC_TYPE_U32,
-		.pVar = &fc_encoderResolution,
-		.lower = FC_U32(1UL),
-		.upper = FC_U32(0xFFFFFFFFUL),
-		.init = FC_U32(131072UL),
-		.attribute = { .bits = {
-			.point = 0U,
-			.unit = 0U,
-			.effectTiming = FC_EFFECT_NEXT_POWER_ON,
-			.writable = FC_WRITABLE_READ_WRITE,
-			.reserved = 0U
-		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
-	},
-
-	/** F0-04：电流限制，float32_t，范围 0.0～100.0 A。 */
-	[FC_ID_F0_04] =
-	{
-		.group = FC_GROUP_F0,
-		.grade = 4U,
-		.type = FC_TYPE_F32,
-		.pVar = &fc_currentLimit,
-		.lower = FC_F32(0.0f),
-		.upper = FC_F32(100.0f),
-		.init = FC_F32(10.0f),
-		.attribute = { .bits = {
-			.point = 0U,
-			.unit = 0U,
-			.effectTiming = FC_EFFECT_REAL_TIME,
-			.writable = FC_WRITABLE_READ_WRITE,
-			.reserved = 0U
-		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
-	}
-};
-
-/**
- * @brief 参数组的快速索引信息。
- *
- * base 指向该组第一个功能码 ID，count 表示该组的参数数量。
- */
-typedef struct
-{
-	FC_ID base;      /**< 参数组第一个功能码的逻辑 ID。 */
-	uint16_t count;  /**< 参数组包含的参数数量。 */
-} FC_GROUP_INFO;
-
-/**
- * @brief 参数组快速索引表。
- *
- * 通过 group 直接索引本表，再用 base + grade 得到功能码 ID，
- * 整个查找过程不需要遍历 g_fcTable。
- */
-static const FC_GROUP_INFO fcGroupInfo[FC_GROUP_COUNT] =
-{
-	{ FC_ID_F0_00, FC_GRADE_F0_COUNT }
-};
+	return &g_fcDatabaseInfo;
+}
 
 /**
  * @brief 根据逻辑 ID 获取参数描述项。
@@ -257,10 +97,10 @@ int16_t Fc_FindId(uint16_t group, uint16_t grade, FC_ID *id)
 	if (id == NULL)
 		return FC_ERR_ARGUMENT;
 
-	if ((group >= FC_GROUP_COUNT) || (grade >= fcGroupInfo[group].count))
+	if ((group >= FC_GROUP_COUNT) || (grade >= g_fcGroupParamCount[group]))
 		return FC_ERR_NOT_FOUND;
 
-	tableIndex = (uint32_t)fcGroupInfo[group].base + (uint32_t)grade;
+	tableIndex = (uint32_t)g_fcGroupBase[group] + (uint32_t)grade;
 	if (tableIndex >= (uint32_t)FC_ID_MAX)
 		return FC_ERR_NOT_FOUND;
 

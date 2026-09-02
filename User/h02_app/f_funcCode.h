@@ -43,30 +43,6 @@ typedef union
 	float32_t f32; /**< 32 位单精度浮点值。 */
 } FC_VALUE;
 
-/**
- * @brief 功能码逻辑 ID。
- *
- * ID 仅作为 g_fcTable 的下标，不代表 RAM 地址或 EEPROM 地址。
- * 同一参数组中的 ID 必须连续排列，保证 group + grade 可以直接换算为 ID，
- * 无需遍历参数表。
- */
-typedef enum
-{
-	FC_ID_F0_00 = 0, /**< F0-00：电机控制模式。 */
-	FC_ID_F0_01,     /**< F0-01：预置频率。 */
-	FC_ID_F0_02,     /**< F0-02：位置指令。 */
-	FC_ID_F0_03,     /**< F0-03：编码器分辨率。 */
-	FC_ID_F0_04,     /**< F0-04：电流限制。 */
-	FC_ID_MAX        /**< 功能码数量，同时作为 ID 上边界。 */
-} FC_ID;
-
-/** @brief F0 参数组编号。 */
-#define FC_GROUP_F0                (0U)
-/** @brief 当前参数数据库包含的参数组数量。 */
-#define FC_GROUP_COUNT             (1U)
-/** @brief F0 参数组中包含的参数数量。 */
-#define FC_GRADE_F0_COUNT          (5U)
-
 /** @brief 表示参数当前未分配 EEPROM 索引。 */
 #define FC_EEPROM_INDEX_NONE       (0xFFFFU)
 
@@ -170,19 +146,17 @@ typedef struct
 	uint16_t saveEnable;   /**< EEPROM 保存使能；当前测试阶段固定为 0。 */
 } FC_ITEM;
 
-/** @brief F0-00 电机控制模式，取值范围为 0～2。 */
-extern volatile uint16_t fc_motorCtrlMode;
-/** @brief F0-01 预置频率，单位为 0.01 Hz。 */
-extern volatile uint16_t fc_presetFrq;
-/** @brief F0-02 位置指令，单位为编码器计数。 */
-extern volatile int32_t fc_position;
-/** @brief F0-03 编码器每圈分辨率。 */
-extern volatile uint32_t fc_encoderResolution;
-/** @brief F0-04 电流限制，单位为 A。 */
-extern volatile float32_t fc_currentLimit;
+/**
+ * @brief 引入由 JSON 参数数据库生成的 ID、变量、描述表及版本型号信息。
+ * @note 该文件由 TOOLS/FuncCodeGenerator 生成，请勿手工修改。
+ */
+#include "h02_app\f_funcCode_generated.h"
 
-/** @brief 功能码参数描述表，使用 FC_ID 直接索引。 */
-extern const FC_ITEM g_fcTable[FC_ID_MAX];
+/**
+ * @brief 获取参数数据库版本和适用型号信息。
+ * @return 始终返回只读的参数数据库信息指针。
+ */
+const FC_DATABASE_INFO *Fc_GetDatabaseInfo(void);
 
 /**
  * @brief 根据逻辑 ID 获取参数描述项。

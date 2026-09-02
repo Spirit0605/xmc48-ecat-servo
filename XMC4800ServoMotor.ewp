@@ -5246,6 +5246,9 @@
                 <name>$PROJ_DIR$\User\h02_app\f_funcCode.h</name>
             </file>
             <file>
+                <name>$PROJ_DIR$\User\h02_app\f_funcCode_generated.h</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\User\h02_app\limitation.h</name>
             </file>
             <file>
@@ -5328,6 +5331,9 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\User\s02_app\f_funcCode.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\User\s02_app\f_funcCode_generated.c</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\User\s02_app\limitation.c</name>

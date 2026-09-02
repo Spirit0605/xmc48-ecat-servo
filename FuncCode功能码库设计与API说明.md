@@ -12,7 +12,9 @@
 - 参数上下限检查及浮点 NaN 检查；
 - 16 位属性字及在线写权限检查；
 - CAN 参数写入、参数读取和属性字读取；
-- 单个参数及全部参数恢复默认值。
+- 单个参数及全部参数恢复默认值；
+- JSON 参数数据库、结构校验和 C 代码自动生成；
+- 参数库版本号与适用型号信息查询。
 
 当前尚未实现 EEPROM 保存、停机待生效队列和再次上电生效参数的暂存。
 
@@ -20,12 +22,35 @@
 
 | 文件 | 作用 |
 |---|---|
-| `User/h02_app/f_funcCode.h` | 数据类型、属性字、描述项、错误码及公共 API 声明 |
-| `User/s02_app/f_funcCode.c` | 测试参数、参数描述表及 API 实现 |
+| `TOOLS/FuncCodeGenerator/func_code_database.json` | 参数、版本、型号和属性的唯一数据源 |
+| `TOOLS/FuncCodeGenerator/func_code_database.schema.json` | JSON Schema，供编辑器提示和结构校验 |
+| `TOOLS/FuncCodeGenerator/generate_func_code.py` | JSON 校验及 C 代码生成工具 |
+| `TOOLS/FuncCodeGenerator/README.md` | 生成工具使用和字段说明 |
+| `User/h02_app/f_funcCode.h` | 数据类型、属性字、描述项、错误码及稳定公共 API 声明 |
+| `User/h02_app/f_funcCode_generated.h` | 自动生成的版本、型号、ID、变量和参数表声明 |
+| `User/s02_app/f_funcCode.c` | 查找、权限检查、读写和复位 API 实现 |
+| `User/s02_app/f_funcCode_generated.c` | 自动生成的参数变量、描述表、组索引和数据库信息 |
 | `User/s03_user/rv_can_slave.c` | CAN 参数读写协议接入和属性检查调用 |
 | `XMC4800ServoMotor.ewp` | IAR 工程文件，包含功能码库源文件 |
 
+`f_funcCode_generated.h/.c` 禁止手工修改；修改参数时应编辑 JSON 后重新生成。
+
 ## 3. 总体设计
+
+参数配置和运行时访问分为两层：
+
+```text
+func_code_database.json
+          │
+          ▼
+generate_func_code.py
+          │
+          ├── f_funcCode_generated.h：版本、型号、ID 和声明
+          └── f_funcCode_generated.c：真实变量、描述表和组索引
+                            │
+                            ▼
+                   f_funcCode.c 公共 API
+```
 
 功能码 ID、真实变量地址和 EEPROM 地址是三个独立概念：
 
@@ -100,6 +125,21 @@ id = FC_ID_F0_00 + grade
 ```
 
 `Fc_FindId()` 会同时检查 group、grade、表范围、描述项中的 group/grade 以及 `pVar`，避免错误映射。
+
+### 4.4 参数库版本与适用型号
+
+参数数据库在 JSON 中维护三段式版本和型号说明：
+
+```json
+"parameter_version": { "major": 1, "minor": 0, "patch": 0 },
+"model": {
+  "code": "XMC4800_SERVO_TEST",
+  "name": "XMC4800 EtherCAT Servo",
+  "description": "UNION DRIVE XMC4800 EtherCAT 伺服驱动器功能码测试参数库"
+}
+```
+
+生成代码提供 `FC_PARAMETER_VERSION_*`、`FC_DATABASE_MODEL_*` 宏，以及运行时只读对象 `g_fcDatabaseInfo`。上位机可用型号代码和参数版本判断参数表是否匹配。
 
 ## 5. 16 位属性字
 
@@ -198,7 +238,7 @@ typedef struct
 | `upper` | 静态最大值 |
 | `init` | 默认值 |
 | `attribute` | 16 位属性字 |
-| `eepromIndex` | EEPROM 字节索引；当前均为 `0xFFFF` |
+| `eepromIndex` | EEPROM 16 位字索引；当前均为 `0xFFFF` |
 | `saveEnable` | EEPROM 保存使能；当前均为 0 |
 
 ## 7. 当前 5 个测试参数
@@ -232,7 +272,15 @@ F0-01 的 `point=2`、`unit=1`，所以属性字为：
 
 ## 9. 公共 API
 
-### 9.1 `Fc_GetItem`
+### 9.1 `Fc_GetDatabaseInfo`
+
+```c
+const FC_DATABASE_INFO *Fc_GetDatabaseInfo(void);
+```
+
+返回参数库版本、参数数量、型号代码、型号名称和说明。返回对象只读且在程序整个生命周期内有效。
+
+### 9.2 `Fc_GetItem`
 
 ```c
 const FC_ITEM *Fc_GetItem(FC_ID id);
@@ -242,7 +290,7 @@ const FC_ITEM *Fc_GetItem(FC_ID id);
 
 该接口只返回描述信息，不读取真实参数值。
 
-### 9.2 `Fc_FindId`
+### 9.3 `Fc_FindId`
 
 ```c
 int16_t Fc_FindId(uint16_t group, uint16_t grade, FC_ID *id);
@@ -261,7 +309,7 @@ if (Fc_FindId(0U, 2U, &id) == FC_OK)
 }
 ```
 
-### 9.3 `Fc_Find`
+### 9.4 `Fc_Find`
 
 ```c
 const FC_ITEM *Fc_Find(uint16_t group, uint16_t grade);
@@ -269,7 +317,7 @@ const FC_ITEM *Fc_Find(uint16_t group, uint16_t grade);
 
 直接返回 `group + grade` 对应的描述项；不存在时返回 `NULL`。
 
-### 9.4 `Fc_CheckWriteAccess`
+### 9.5 `Fc_CheckWriteAccess`
 
 ```c
 int16_t Fc_CheckWriteAccess(FC_ID id, uint8_t isRunning);
@@ -286,7 +334,7 @@ result = Fc_CheckWriteAccess(id, isRunning);
 
 注意：该函数只检查访问属性，不检查待写值的上下限。
 
-### 9.5 `Fc_Read`
+### 9.6 `Fc_Read`
 
 ```c
 int16_t Fc_Read(FC_ID id, FC_VALUE *value);
@@ -303,7 +351,7 @@ if (Fc_Read(FC_ID_F0_02, &value) == FC_OK)
 }
 ```
 
-### 9.6 `Fc_Write`
+### 9.7 `Fc_Write`
 
 ```c
 int16_t Fc_Write(FC_ID id, const FC_VALUE *value);
@@ -345,7 +393,7 @@ value.u16 = 100U;
 return Fc_Write(id, &value);
 ```
 
-### 9.7 `Fc_Reset`
+### 9.8 `Fc_Reset`
 
 ```c
 int16_t Fc_Reset(FC_ID id);
@@ -353,7 +401,7 @@ int16_t Fc_Reset(FC_ID id);
 
 通过 `Fc_Write(id, &item->init)` 将一个参数恢复为默认值，不检查在线写权限属性。
 
-### 9.8 `Fc_ResetAll`
+### 9.9 `Fc_ResetAll`
 
 ```c
 void Fc_ResetAll(void);
@@ -523,23 +571,21 @@ RV_FuncCodeWrite()
 
 ## 12. 增加新参数
 
-增加新参数时至少完成以下步骤：
+参数定义现在以 JSON 为准。增加新参数时完成以下步骤：
 
-1. 定义真实参数变量，或引用已有全局变量；
-2. 在 `FC_ID` 中增加逻辑 ID；
-3. 保证同一组的 ID 连续；
-4. 更新该组参数数量，例如 `FC_GRADE_F0_COUNT`；
-5. 在 `g_fcTable` 中增加描述项；
-6. 确保 `type` 与 `pVar` 真实类型完全一致；
-7. 使用正确的联合体成员设置 `lower/upper/init`；
-8. 设置 `attribute.bits`，并将 `reserved` 设为 0；
-9. 增加 CAN 合法值、越界值、运行状态和属性字测试。
+1. 在 `func_code_database.json` 的对应组末尾增加参数；
+2. 保证组号和组内 `grade` 均从 0 连续排列；
+3. 选择 `generated` 自动定义变量，或用 `external` 映射其他模块的已有变量；
+4. 确保 `type` 与真实 C 变量类型一致，并填写上下限、默认值和属性；
+5. 按兼容性影响更新 `database.parameter_version`；
+6. 运行生成命令，再进行 CAN 合法值、越界值、运行状态和属性字测试。
 
-增加新组时还需要更新：
+```powershell
+py -3 TOOLS\FuncCodeGenerator\generate_func_code.py
+py -3 TOOLS\FuncCodeGenerator\generate_func_code.py --check
+```
 
-- `FC_GROUP_COUNT`；
-- 新组起始 ID；
-- `fcGroupInfo[]` 的 base 和 count。
+生成器会检查字段类型、数值范围、默认值、组号/grade 连续性、C 标识符重复及 EEPROM 地址冲突，并自动更新 `FC_ID`、组数量、组起始 ID 和 `g_fcTable`。
 
 ## 13. EEPROM 扩展原则
 
