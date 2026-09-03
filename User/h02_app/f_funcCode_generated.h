@@ -37,13 +37,13 @@ typedef struct
 /** @brief 功能码逻辑 ID，由 JSON 中的组号和 grade 生成。 */
 typedef enum
 {
-	FC_ID_F0_00 = 0, /**< F0-00：电机控制模式。 */
-	FC_ID_F0_01, /**< F0-01：预置频率。 */
-	FC_ID_F0_02, /**< F0-02：位置指令。 */
-	FC_ID_F0_03, /**< F0-03：编码器分辨率。 */
-	FC_ID_F0_04, /**< F0-04：电流限制。 */
-	FC_ID_N0_00, /**< N0-00：Product Code。 */
-	FC_ID_N0_01, /**< N0-01：参数库版本。 */
+	FC_ID_F0_00 = 0, /**< F0-00：电机控制模式；ECAT OD 6060-00h。 */
+	FC_ID_F0_01, /**< F0-01：预置频率；ECAT OD 60FF-00h。 */
+	FC_ID_F0_02, /**< F0-02：位置指令；ECAT OD 607A-00h。 */
+	FC_ID_F0_03, /**< F0-03：编码器分辨率；ECAT OD 608F-01h。 */
+	FC_ID_F0_04, /**< F0-04：电流限制；ECAT OD 6073-00h。 */
+	FC_ID_N0_00, /**< N0-00：Product Code；ECAT OD 1018-02h。 */
+	FC_ID_N0_01, /**< N0-01：参数库版本；ECAT OD 2000-07h。 */
 	FC_ID_MAX /**< 功能码数量，同时作为 ID 上边界。 */
 } FC_ID;
 
@@ -58,13 +58,13 @@ extern const FC_DATABASE_INFO g_fcDatabaseInfo;
 extern const FC_ID g_fcGroupBase[FC_GROUP_INDEX_SIZE];
 extern const uint16_t g_fcGroupParamCount[FC_GROUP_INDEX_SIZE];
 
-extern volatile uint16_t fc_motorCtrlMode; /**< F0-00：电机控制模式。 */
-extern volatile uint16_t fc_presetFrq; /**< F0-01：预置频率。 */
-extern volatile int32_t fc_position; /**< F0-02：位置指令。 */
-extern volatile uint32_t fc_encoderResolution; /**< F0-03：编码器分辨率。 */
-extern volatile float32_t fc_currentLimit; /**< F0-04：电流限制。 */
-extern uint16_t fc_productCode; /**< N0-00：Product Code。 */
-extern uint32_t fc_parameterVersion; /**< N0-01：参数库版本。 */
+extern volatile uint16_t fc_motorCtrlMode; /**< F0-00：电机控制模式；ECAT OD 6060-00h。 */
+extern volatile uint16_t fc_presetFrq; /**< F0-01：预置频率；ECAT OD 60FF-00h。 */
+extern volatile int32_t fc_position; /**< F0-02：位置指令；ECAT OD 607A-00h。 */
+extern volatile uint32_t fc_encoderResolution; /**< F0-03：编码器分辨率；ECAT OD 608F-01h。 */
+extern volatile float32_t fc_currentLimit; /**< F0-04：电流限制；ECAT OD 6073-00h。 */
+extern uint16_t fc_productCode; /**< N0-00：Product Code；ECAT OD 1018-02h。 */
+extern uint32_t fc_parameterVersion; /**< N0-01：参数库版本；ECAT OD 2000-07h。 */
 
 extern const FC_ITEM g_fcTable[FC_ID_MAX];
 

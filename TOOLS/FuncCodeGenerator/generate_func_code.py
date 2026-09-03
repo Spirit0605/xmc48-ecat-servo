@@ -37,6 +37,7 @@ WRITABLE_ENUM = {
 
 IDENTIFIER_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 GROUP_SYMBOL_RE = re.compile(r"^[A-Z][A-Z0-9_]*$")
+ECAT_OD_RE = re.compile(r"^(?P<index>[0-9A-Fa-f]{4})-(?P<subindex>[0-9A-Fa-f]{2})[hH]$")
 
 
 class ConfigError(ValueError):
@@ -152,6 +153,7 @@ def validate_database(root: dict[str, Any]) -> dict[str, Any]:
     id_names: set[str] = set()
     group_numbers: set[int] = set()
     group_symbols: set[str] = set()
+    ecat_od_names: set[str] = set()
     eeprom_ranges: list[tuple[int, int, str]] = []
 
     for group_index, raw_group in enumerate(groups):
@@ -184,6 +186,17 @@ def validate_database(root: dict[str, Any]) -> dict[str, Any]:
                 fail(f"{base_path}.description", "必须是字符串")
             if ("hidden" in parameter) and not isinstance(parameter["hidden"], bool):
                 fail(f"{base_path}.hidden", "必须是 boolean")
+
+            ecat_od = require_string(parameter.get("ecat_od"), f"{base_path}.ecat_od")
+            ecat_od_match = ECAT_OD_RE.fullmatch(ecat_od)
+            if ecat_od_match is None:
+                fail(f"{base_path}.ecat_od", "格式必须为四位索引-两位子索引h，例如 2001-00h")
+            normalized_ecat_od = (
+                f"{ecat_od_match.group('index').upper()}-"
+                f"{ecat_od_match.group('subindex').upper()}h")
+            if normalized_ecat_od in ecat_od_names:
+                fail(f"{base_path}.ecat_od", "ECAT OD 索引与子索引重复")
+            ecat_od_names.add(normalized_ecat_od)
 
             type_name = require_string(parameter.get("type"), f"{base_path}.type")
             if type_name not in TYPE_INFO:
@@ -250,6 +263,7 @@ def validate_database(root: dict[str, Any]) -> dict[str, Any]:
             normalized = dict(parameter)
             normalized["_id_name"] = id_name
             normalized["_code"] = code
+            normalized["_ecat_od"] = normalized_ecat_od
             normalized["_type_info"] = TYPE_INFO[type_name]
             normalized["_values"] = {"lower": lower, "upper": upper, "default": default}
             normalized_parameters.append(normalized)
@@ -277,6 +291,12 @@ def c_string(value: str) -> str:
 
 def doxygen_text(value: str) -> str:
     return value.replace("*/", "* /").replace("\r", " ").replace("\n", " ")
+
+
+def parameter_doxygen(parameter: dict[str, Any]) -> str:
+    """生成包含功能码和 EtherCAT OD 的单行 Doxygen 文本。"""
+    return (f"{parameter['_code']}：{doxygen_text(parameter['name'])}；"
+            f"ECAT OD {parameter['_ecat_od']}。")
 
 
 def c_literal(type_name: str, value: int | float) -> str:
@@ -364,7 +384,7 @@ def render_header(config: dict[str, Any], source_name: str) -> str:
     for index, (_, parameter) in enumerate(parameters):
         assignment = " = 0" if index == 0 else ""
         lines.append(
-            f"\t{parameter['_id_name']}{assignment}, /**< {parameter['_code']}：{doxygen_text(parameter['name'])}。 */"
+            f"\t{parameter['_id_name']}{assignment}, /**< {parameter_doxygen(parameter)} */"
         )
     lines.extend([
         "\tFC_ID_MAX /**< 功能码数量，同时作为 ID 上边界。 */",
@@ -391,7 +411,7 @@ def render_header(config: dict[str, Any], source_name: str) -> str:
         qualifier = "volatile " if parameter["variable"]["volatile"] else ""
         c_type = parameter["_type_info"]["c_type"]
         lines.append(
-            f"extern {qualifier}{c_type} {parameter['variable']['name']}; /**< {parameter['_code']}：{doxygen_text(parameter['name'])}。 */"
+            f"extern {qualifier}{c_type} {parameter['variable']['name']}; /**< {parameter_doxygen(parameter)} */"
         )
 
     lines.extend([
@@ -441,7 +461,7 @@ def render_source(config: dict[str, Any], source_name: str) -> str:
         c_type = parameter["_type_info"]["c_type"]
         default_literal = c_literal(parameter["type"], parameter["_values"]["default"])
         lines.extend([
-            f"/** {parameter['_code']}：{doxygen_text(parameter['name'])}。 */",
+            f"/** {parameter_doxygen(parameter)} */",
             f"{qualifier}{c_type} {variable['name']} = {default_literal};",
             "",
         ])
@@ -456,7 +476,7 @@ def render_source(config: dict[str, Any], source_name: str) -> str:
         eeprom_index = "FC_EEPROM_INDEX_NONE" if eeprom["index"] is None else f"0x{int(eeprom['index']):04X}U"
         comma = "," if parameter_index + 1 < len(parameters) else ""
         lines.extend([
-            f"\t/** {parameter['_code']}：{doxygen_text(parameter['name'])}。 */",
+            f"\t/** {parameter_doxygen(parameter)} */",
             f"\t[{parameter['_id_name']}] =",
             "\t{",
             f"\t\t.group = FC_GROUP_{group['symbol']},",

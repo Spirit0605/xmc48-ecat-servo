@@ -49,6 +49,7 @@ py -3 TOOLS\FuncCodeGenerator\generate_func_code.py --check
 - `grade`：组内编号，从 0 连续排列。
 - `group.number`：0～255 的协议组号；不同组不要求连续，例如可同时使用 0 和 255。
 - `hidden`：可选的隐藏参数标记，供上位机或后续导出工具过滤，不影响固件通过 CAN 访问。
+- `ecat_od`：EtherCAT 对象字典索引和子索引，格式为 `2001-00h`；当前仅生成代码注释，不建立 OD 变量绑定。
 - `type`：`U16`、`S16`、`U32`、`S32` 或 `F32`。
 - `variable.name`：真实 C 参数变量名。
 - `variable.storage`：`generated` 由生成文件定义；`external` 只生成 `extern` 声明，由其他模块定义。

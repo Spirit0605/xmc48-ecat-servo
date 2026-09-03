@@ -22,30 +22,30 @@ const FC_DATABASE_INFO g_fcDatabaseInfo =
 	.databaseDescription = FC_DATABASE_DESCRIPTION
 };
 
-/** F0-00：电机控制模式。 */
+/** F0-00：电机控制模式；ECAT OD 6060-00h。 */
 volatile uint16_t fc_motorCtrlMode = 0U;
 
-/** F0-01：预置频率。 */
+/** F0-01：预置频率；ECAT OD 60FF-00h。 */
 volatile uint16_t fc_presetFrq = 5000U;
 
-/** F0-02：位置指令。 */
+/** F0-02：位置指令；ECAT OD 607A-00h。 */
 volatile int32_t fc_position = 0L;
 
-/** F0-03：编码器分辨率。 */
+/** F0-03：编码器分辨率；ECAT OD 608F-01h。 */
 volatile uint32_t fc_encoderResolution = 131072UL;
 
-/** F0-04：电流限制。 */
+/** F0-04：电流限制；ECAT OD 6073-00h。 */
 volatile float32_t fc_currentLimit = 10.0f;
 
-/** N0-00：Product Code。 */
+/** N0-00：Product Code；ECAT OD 1018-02h。 */
 uint16_t fc_productCode = 1113U;
 
-/** N0-01：参数库版本。 */
+/** N0-01：参数库版本；ECAT OD 2000-07h。 */
 uint32_t fc_parameterVersion = 65536UL;
 
 const FC_ITEM g_fcTable[FC_ID_MAX] =
 {
-	/** F0-00：电机控制模式。 */
+	/** F0-00：电机控制模式；ECAT OD 6060-00h。 */
 	[FC_ID_F0_00] =
 	{
 		.group = FC_GROUP_F0,
@@ -66,7 +66,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.saveEnable = 0U
 	},
 
-	/** F0-01：预置频率。 */
+	/** F0-01：预置频率；ECAT OD 60FF-00h。 */
 	[FC_ID_F0_01] =
 	{
 		.group = FC_GROUP_F0,
@@ -87,7 +87,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.saveEnable = 0U
 	},
 
-	/** F0-02：位置指令。 */
+	/** F0-02：位置指令；ECAT OD 607A-00h。 */
 	[FC_ID_F0_02] =
 	{
 		.group = FC_GROUP_F0,
@@ -108,7 +108,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.saveEnable = 0U
 	},
 
-	/** F0-03：编码器分辨率。 */
+	/** F0-03：编码器分辨率；ECAT OD 608F-01h。 */
 	[FC_ID_F0_03] =
 	{
 		.group = FC_GROUP_F0,
@@ -129,7 +129,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.saveEnable = 0U
 	},
 
-	/** F0-04：电流限制。 */
+	/** F0-04：电流限制；ECAT OD 6073-00h。 */
 	[FC_ID_F0_04] =
 	{
 		.group = FC_GROUP_F0,
@@ -150,7 +150,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.saveEnable = 0U
 	},
 
-	/** N0-00：Product Code。 */
+	/** N0-00：Product Code；ECAT OD 1018-02h。 */
 	[FC_ID_N0_00] =
 	{
 		.group = FC_GROUP_N0,
@@ -171,7 +171,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.saveEnable = 0U
 	},
 
-	/** N0-01：参数库版本。 */
+	/** N0-01：参数库版本；ECAT OD 2000-07h。 */
 	[FC_ID_N0_01] =
 	{
 		.group = FC_GROUP_N0,

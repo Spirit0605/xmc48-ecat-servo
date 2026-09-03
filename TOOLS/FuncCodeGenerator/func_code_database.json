@@ -26,6 +26,7 @@
           "grade": 0,
           "name": "电机控制模式",
           "description": "测试用电机控制模式，允许值 0、1、2。",
+          "ecat_od": "6060-00h",
           "type": "U16",
           "variable": {
             "name": "fc_motorCtrlMode",
@@ -52,6 +53,7 @@
           "grade": 1,
           "name": "预置频率",
           "description": "单位为 0.01 Hz，默认 5000 表示 50.00 Hz。",
+          "ecat_od": "60FF-00h",
           "type": "U16",
           "variable": {
             "name": "fc_presetFrq",
@@ -78,6 +80,7 @@
           "grade": 2,
           "name": "位置指令",
           "description": "测试用有符号位置指令，单位为编码器计数。",
+          "ecat_od": "607A-00h",
           "type": "S32",
           "variable": {
             "name": "fc_position",
@@ -104,6 +107,7 @@
           "grade": 3,
           "name": "编码器分辨率",
           "description": "编码器每机械圈对应的计数值。",
+          "ecat_od": "608F-01h",
           "type": "U32",
           "variable": {
             "name": "fc_encoderResolution",
@@ -130,6 +134,7 @@
           "grade": 4,
           "name": "电流限制",
           "description": "测试用电流限制，单位为 A。",
+          "ecat_od": "6073-00h",
           "type": "F32",
           "variable": {
             "name": "fc_currentLimit",
@@ -164,6 +169,7 @@
           "grade": 0,
           "name": "Product Code",
           "description": "设备产品代码；XMC4800_SERVO_TEST 固定为 1113。",
+          "ecat_od": "1018-02h",
           "hidden": true,
           "type": "U16",
           "variable": {
@@ -191,6 +197,7 @@
           "grade": 1,
           "name": "参数库版本",
           "description": "U32 版本值：bit23~16=major，bit15~8=minor，bit7~0=patch；1.0.0 为 0x00010000。",
+          "ecat_od": "2000-07h",
           "hidden": true,
           "type": "U32",
           "variable": {

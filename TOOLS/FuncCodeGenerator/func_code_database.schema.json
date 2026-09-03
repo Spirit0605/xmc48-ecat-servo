@@ -61,11 +61,15 @@
   "$defs": {
     "parameter": {
       "type": "object",
-      "required": ["grade", "name", "description", "type", "variable", "limits", "attribute", "eeprom"],
+      "required": ["grade", "name", "description", "ecat_od", "type", "variable", "limits", "attribute", "eeprom"],
       "properties": {
         "grade": { "type": "integer", "minimum": 0, "maximum": 255 },
         "name": { "type": "string", "minLength": 1 },
         "description": { "type": "string" },
+        "ecat_od": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{4}-[0-9A-Fa-f]{2}[hH]$"
+        },
         "hidden": { "type": "boolean" },
         "type": { "enum": ["U16", "S16", "U32", "S32", "F32"] },
         "variable": {
