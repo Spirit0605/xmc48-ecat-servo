@@ -38,6 +38,7 @@ WRITABLE_ENUM = {
 IDENTIFIER_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 GROUP_SYMBOL_RE = re.compile(r"^[A-Z][A-Z0-9_]*$")
 ECAT_OD_RE = re.compile(r"^(?P<index>[0-9A-Fa-f]{4})-(?P<subindex>[0-9A-Fa-f]{2})[hH]$")
+ECAT_TYPES = {"U8", "S8", "U16", "S16", "U32", "S32", "F32", "STRING"}
 
 
 class ConfigError(ValueError):
@@ -117,6 +118,25 @@ def resolve_default_value(value: Any,
     if value == "$model.product_code":
         return database["model"]["product_code"]
 
+    if value == "$model.serial_number":
+        return database["model"]["serial_number"]
+
+    if value == "$firmware_version":
+        version = database["firmware_version"]
+        for part in ("major", "minor", "patch", "build"):
+            if version[part] > 0xFF:
+                fail(path, f"引用 $firmware_version 时 {part} 必须位于 0..255")
+        return ((version["major"] << 24) |
+                (version["minor"] << 16) |
+                (version["patch"] << 8) |
+                version["build"])
+
+    if value == "$firmware_build.date":
+        return database["firmware_build"]["date"]
+
+    if value == "$firmware_build.time":
+        return database["firmware_build"]["time"]
+
     if value == "$parameter_version":
         version = database["parameter_version"]
         for part in ("major", "minor", "patch"):
@@ -138,8 +158,22 @@ def validate_database(root: dict[str, Any]) -> dict[str, Any]:
     for part in ("major", "minor", "patch"):
         require_int(version.get(part), f"database.parameter_version.{part}", 0, 0xFFFF)
 
+    firmware_version = require_dict(
+        database.get("firmware_version"), "database.firmware_version")
+    for part in ("major", "minor", "patch", "build"):
+        require_int(firmware_version.get(part),
+                    f"database.firmware_version.{part}", 0, 0xFF)
+
+    firmware_build = require_dict(
+        database.get("firmware_build"), "database.firmware_build")
+    require_int(firmware_build.get("date"),
+                "database.firmware_build.date", 0, 99991231)
+    require_int(firmware_build.get("time"),
+                "database.firmware_build.time", 0, 235959)
+
     model = require_dict(database.get("model"), "database.model")
     require_int(model.get("product_code"), "database.model.product_code", 0, 0xFFFF)
+    require_int(model.get("serial_number"), "database.model.serial_number", 0, 0xFFFFFFFF)
     for field in ("code", "name", "description"):
         require_string(model.get(field), f"database.model.{field}")
     require_string(database.get("description"), "database.description")
@@ -186,17 +220,29 @@ def validate_database(root: dict[str, Any]) -> dict[str, Any]:
                 fail(f"{base_path}.description", "必须是字符串")
             if ("hidden" in parameter) and not isinstance(parameter["hidden"], bool):
                 fail(f"{base_path}.hidden", "必须是 boolean")
+            if ("scan_feedback" in parameter) and not isinstance(parameter["scan_feedback"], bool):
+                fail(f"{base_path}.scan_feedback", "必须是 boolean")
 
-            ecat_od = require_string(parameter.get("ecat_od"), f"{base_path}.ecat_od")
-            ecat_od_match = ECAT_OD_RE.fullmatch(ecat_od)
-            if ecat_od_match is None:
-                fail(f"{base_path}.ecat_od", "格式必须为四位索引-两位子索引h，例如 2001-00h")
-            normalized_ecat_od = (
-                f"{ecat_od_match.group('index').upper()}-"
-                f"{ecat_od_match.group('subindex').upper()}h")
-            if normalized_ecat_od in ecat_od_names:
-                fail(f"{base_path}.ecat_od", "ECAT OD 索引与子索引重复")
-            ecat_od_names.add(normalized_ecat_od)
+            ecat_od = parameter.get("ecat_od")
+            ecat_type = parameter.get("ecat_type")
+            if ecat_od is None:
+                if ecat_type is not None:
+                    fail(f"{base_path}.ecat_type", "ECAT OD 未映射时必须为 null")
+                normalized_ecat_od = None
+            else:
+                ecat_od = require_string(ecat_od, f"{base_path}.ecat_od")
+                ecat_od_match = ECAT_OD_RE.fullmatch(ecat_od)
+                if ecat_od_match is None:
+                    fail(f"{base_path}.ecat_od", "格式必须为四位索引-两位子索引h，例如 2001-00h")
+                normalized_ecat_od = (
+                    f"{ecat_od_match.group('index').upper()}-"
+                    f"{ecat_od_match.group('subindex').upper()}h")
+                if normalized_ecat_od in ecat_od_names:
+                    fail(f"{base_path}.ecat_od", "ECAT OD 索引与子索引重复")
+                ecat_od_names.add(normalized_ecat_od)
+                ecat_type = require_string(ecat_type, f"{base_path}.ecat_type")
+                if ecat_type not in ECAT_TYPES:
+                    fail(f"{base_path}.ecat_type", f"未知 ECAT OD 类型 {ecat_type}")
 
             type_name = require_string(parameter.get("type"), f"{base_path}.type")
             if type_name not in TYPE_INFO:
@@ -264,6 +310,7 @@ def validate_database(root: dict[str, Any]) -> dict[str, Any]:
             normalized["_id_name"] = id_name
             normalized["_code"] = code
             normalized["_ecat_od"] = normalized_ecat_od
+            normalized["_ecat_type"] = ecat_type
             normalized["_type_info"] = TYPE_INFO[type_name]
             normalized["_values"] = {"lower": lower, "upper": upper, "default": default}
             normalized_parameters.append(normalized)
@@ -295,8 +342,14 @@ def doxygen_text(value: str) -> str:
 
 def parameter_doxygen(parameter: dict[str, Any]) -> str:
     """生成包含功能码和 EtherCAT OD 的单行 Doxygen 文本。"""
+    if parameter["_ecat_od"] is None:
+        ecat_text = "ECAT OD 未映射"
+    else:
+        ecat_text = (f"ECAT OD {parameter['_ecat_od']} "
+                     f"({parameter['_ecat_type']})")
+    scan_text = "；上位机扫描反馈" if parameter.get("scan_feedback", False) else ""
     return (f"{parameter['_code']}：{doxygen_text(parameter['name'])}；"
-            f"ECAT OD {parameter['_ecat_od']}。")
+            f"{ecat_text}{scan_text}。")
 
 
 def c_literal(type_name: str, value: int | float) -> str:
@@ -336,8 +389,18 @@ def render_header(config: dict[str, Any], source_name: str) -> str:
     database = config["database"]
     version = database["parameter_version"]
     version_string = f"{version['major']}.{version['minor']}.{version['patch']}"
+    firmware_version = database["firmware_version"]
+    firmware_version_value = ((firmware_version["major"] << 24) |
+                              (firmware_version["minor"] << 16) |
+                              (firmware_version["patch"] << 8) |
+                              firmware_version["build"])
+    firmware_build = database["firmware_build"]
     model = database["model"]
     parameters = flatten_parameters(config)
+    scan_parameters = [
+        parameter for _, parameter in parameters
+        if parameter.get("scan_feedback", False)
+    ]
     group_index_size = max(group["number"] for group in config["groups"]) + 1
     lines: list[str] = [
         "/**",
@@ -356,6 +419,10 @@ def render_header(config: dict[str, Any], source_name: str) -> str:
         f"#define FC_PARAMETER_VERSION_PATCH       ({version['patch']}U)",
         f"#define FC_PARAMETER_VERSION_STRING      {c_string(version_string)}",
         f"#define FC_DATABASE_PRODUCT_CODE         ({model['product_code']}U)",
+        f"#define FC_DATABASE_SERIAL_NUMBER        ({model['serial_number']}UL)",
+        f"#define FC_FIRMWARE_VERSION_VALUE        (0x{firmware_version_value:08X}UL)",
+        f"#define FC_FIRMWARE_BUILD_DATE           ({firmware_build['date']}UL)",
+        f"#define FC_FIRMWARE_BUILD_TIME           ({firmware_build['time']}UL)",
         f"#define FC_DATABASE_MODEL_CODE           {c_string(model['code'])}",
         f"#define FC_DATABASE_MODEL_NAME           {c_string(model['name'])}",
         f"#define FC_DATABASE_MODEL_DESCRIPTION    {c_string(model['description'])}",
@@ -368,7 +435,7 @@ def render_header(config: dict[str, Any], source_name: str) -> str:
         "\tuint16_t versionMinor;     /**< 次版本号。 */",
         "\tuint16_t versionPatch;     /**< 修订版本号。 */",
         "\tuint16_t parameterCount;   /**< 参数总数。 */",
-        "\tuint16_t productCode;      /**< 设备产品代码。 */",
+        "\tuint16_t productCode;      /**< CAN 扫描及参数库使用的设备型号代码。 */",
         "\tconst char *versionString; /**< 点分版本字符串。 */",
         "\tconst char *modelCode;     /**< 型号代码。 */",
         "\tconst char *modelName;     /**< 型号名称。 */",
@@ -400,10 +467,14 @@ def render_header(config: dict[str, Any], source_name: str) -> str:
     lines.extend([
         f"#define FC_GROUP_COUNT ({len(config['groups'])}U)",
         f"#define FC_GROUP_INDEX_SIZE ({group_index_size}U)",
+        f"#define FC_SCAN_FEEDBACK_COUNT ({len(scan_parameters)}U)",
         "",
         "extern const FC_DATABASE_INFO g_fcDatabaseInfo;",
         "extern const FC_ID g_fcGroupBase[FC_GROUP_INDEX_SIZE];",
         "extern const uint16_t g_fcGroupParamCount[FC_GROUP_INDEX_SIZE];",
+        "#if FC_SCAN_FEEDBACK_COUNT > 0U",
+        "extern const FC_ID g_fcScanFeedbackIds[FC_SCAN_FEEDBACK_COUNT];",
+        "#endif",
         "",
     ])
 
@@ -426,6 +497,10 @@ def render_header(config: dict[str, Any], source_name: str) -> str:
 
 def render_source(config: dict[str, Any], source_name: str) -> str:
     parameters = flatten_parameters(config)
+    scan_parameters = [
+        parameter for _, parameter in parameters
+        if parameter.get("scan_feedback", False)
+    ]
     lines: list[str] = [
         "/**",
         " * @file f_funcCode_generated.c",
@@ -501,6 +576,23 @@ def render_source(config: dict[str, Any], source_name: str) -> str:
     lines.extend([
         "};",
         "",
+    ])
+
+    if scan_parameters:
+        lines.extend([
+            "/** @brief 上位机扫描应反馈的参数 ID，顺序与 JSON 参数顺序一致。 */",
+            "const FC_ID g_fcScanFeedbackIds[FC_SCAN_FEEDBACK_COUNT] =",
+            "{",
+        ])
+        for index, parameter in enumerate(scan_parameters):
+            comma = "," if index + 1 < len(scan_parameters) else ""
+            lines.append(f"\t{parameter['_id_name']}{comma}")
+        lines.extend([
+            "};",
+            "",
+        ])
+
+    lines.extend([
         "const FC_ID g_fcGroupBase[FC_GROUP_INDEX_SIZE] =",
         "{",
     ])
