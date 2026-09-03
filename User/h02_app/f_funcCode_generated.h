@@ -11,8 +11,8 @@
 
 #define FC_PARAMETER_VERSION_MAJOR       (1U)
 #define FC_PARAMETER_VERSION_MINOR       (1U)
-#define FC_PARAMETER_VERSION_PATCH       (0U)
-#define FC_PARAMETER_VERSION_STRING      "1.1.0"
+#define FC_PARAMETER_VERSION_PATCH       (1U)
+#define FC_PARAMETER_VERSION_STRING      "1.1.1"
 #define FC_DATABASE_PRODUCT_CODE         (1113U)
 #define FC_DATABASE_SERIAL_NUMBER        (0UL)
 #define FC_FIRMWARE_VERSION_VALUE        (0x00030303UL)
@@ -122,55 +122,11 @@ extern uint32_t fc_firmwareVersion; /**< A0-02：固件版本号；ECAT OD 2000-
 extern uint32_t fc_firmwareBuildDate; /**< A0-03：固件编译日期；ECAT OD 2000-0Ah (STRING)；上位机扫描反馈。 */
 extern uint32_t fc_firmwareBuildTime; /**< A0-04：固件编译时间；ECAT OD 2000-0Bh (STRING)；上位机扫描反馈。 */
 extern volatile uint16_t fc_controlAuthority; /**< A2-00：设备控制权；ECAT OD 未映射。 */
-extern volatile uint16_t fc_canNodeAddress; /**< A2-01：CAN Node 地址；ECAT OD 未映射。 */
 extern volatile uint16_t fc_canControlTimeoutMs; /**< A2-02：CAN 通信控制超时时间；ECAT OD 未映射。 */
-extern volatile uint32_t fc_canRxFramesPerSecond; /**< A2-03：CAN 单位时间接收帧数；ECAT OD 未映射。 */
-extern volatile uint16_t fc_ecatSyncMode; /**< A2-04：EtherCAT Sync Mode；ECAT OD 1C32-01h (U16)。 */
-extern volatile uint32_t fc_ecatCycleTimeNs; /**< A2-05：EtherCAT Cycle Time；ECAT OD 1C32-02h (U32)。 */
-extern volatile uint32_t fc_ecatShiftTimeNs; /**< A2-06：EtherCAT Shift Time；ECAT OD 1C32-03h (U32)。 */
-extern volatile uint16_t fc_ecat603FErrorCode; /**< E6-00：错误代码；ECAT OD 603F-00h (U16)。 */
-extern volatile uint16_t fc_ecat6040ControlWord; /**< E6-01：控制字；ECAT OD 6040-00h (U16)。 */
-extern volatile uint16_t fc_ecat6041StatusWord; /**< E6-02：状态字；ECAT OD 6041-00h (U16)。 */
-extern volatile int16_t fc_ecat605AQuickStopOption; /**< E6-03：快速停机选项代码；ECAT OD 605A-00h (S16)。 */
-extern volatile int16_t fc_ecat605BShutdownOption; /**< E6-04：停机选项代码；ECAT OD 605B-00h (S16)。 */
-extern volatile int16_t fc_ecat605CDisableOperationOption; /**< E6-05：禁止运行选项代码；ECAT OD 605C-00h (S16)。 */
-extern volatile int16_t fc_ecat605DHaltOption; /**< E6-06：暂停选项代码；ECAT OD 605D-00h (S16)。 */
-extern volatile int16_t fc_ecat605EFaultReactionOption; /**< E6-07：故障反应选项代码；ECAT OD 605E-00h (S16)。 */
-extern volatile int16_t fc_ecat6060ModeOfOperation; /**< E6-08：运行模式；ECAT OD 6060-00h (S8)。 */
-extern volatile int16_t fc_ecat6061ModeDisplay; /**< E6-09：运行模式显示；ECAT OD 6061-00h (S8)。 */
-extern volatile int32_t fc_ecat6062PositionDemand; /**< E6-0A：位置给定值；ECAT OD 6062-00h (S32)。 */
-extern volatile int32_t fc_ecat6063PositionActualInternal; /**< E6-0B：内部实际位置；ECAT OD 6063-00h (S32)。 */
-extern volatile int32_t fc_ecat6064PositionActual; /**< E6-0C：实际位置；ECAT OD 6064-00h (S32)。 */
-extern volatile uint32_t fc_ecat6065FollowingErrorWindow; /**< E6-0D：跟随误差窗口；ECAT OD 6065-00h (U32)。 */
-extern volatile uint16_t fc_ecat6066FollowingErrorTimeout; /**< E6-0E：跟随误差超时时间；ECAT OD 6066-00h (U16)。 */
-extern volatile uint32_t fc_ecat6067PositionWindow; /**< E6-0F：位置窗口；ECAT OD 6067-00h (U32)。 */
-extern volatile uint16_t fc_ecat6068PositionWindowTime; /**< E6-10：位置窗口时间；ECAT OD 6068-00h (U16)。 */
-extern volatile int32_t fc_ecat606CVelocityActual; /**< E6-11：实际速度；ECAT OD 606C-00h (S32)。 */
-extern volatile int16_t fc_ecat6071TargetTorque; /**< E6-12：目标转矩；ECAT OD 6071-00h (S16)。 */
-extern volatile uint16_t fc_ecat6072MaxTorque; /**< E6-13：最大转矩；ECAT OD 6072-00h (U16)。 */
-extern volatile int16_t fc_ecat6077TorqueActual; /**< E6-14：实际转矩；ECAT OD 6077-00h (S16)。 */
-extern volatile int16_t fc_ecat6078CurrentActual; /**< E6-15：实际电流；ECAT OD 6078-00h (S16)。 */
-extern volatile int32_t fc_ecat607DMinPositionLimit; /**< E6-16：软件位置下限；ECAT OD 607D-01h (S32)。 */
-extern volatile int32_t fc_ecat607DMaxPositionLimit; /**< E6-17：软件位置上限；ECAT OD 607D-02h (S32)。 */
-extern volatile int32_t fc_ecat607ATargetPosition; /**< E6-18：目标位置；ECAT OD 607A-00h (S32)。 */
-extern volatile int32_t fc_ecat607CHomeOffset; /**< E6-19：原点偏置；ECAT OD 607C-00h (S32)。 */
 extern volatile uint16_t fc_ecat607EInvertDirection; /**< E6-1A：方向极性；ECAT OD 607E-00h (U8)。 */
-extern volatile uint32_t fc_ecat607FMaxProfileVelocity; /**< E6-1B：最大轮廓速度；ECAT OD 607F-00h (U32)。 */
-extern volatile uint32_t fc_ecat6080MaxMotorSpeed; /**< E6-1C：最大电机速度；ECAT OD 6080-00h (U32)。 */
-extern volatile uint32_t fc_ecat6081ProfileVelocity; /**< E6-1D：轮廓速度；ECAT OD 6081-00h (U32)。 */
-extern volatile uint32_t fc_ecat6083ProfileAcceleration; /**< E6-1E：轮廓加速度；ECAT OD 6083-00h (U32)。 */
-extern volatile uint32_t fc_ecat6084ProfileDeceleration; /**< E6-1F：轮廓减速度；ECAT OD 6084-00h (U32)。 */
-extern volatile uint32_t fc_ecat6085QuickStopDeceleration; /**< E6-20：快速停机减速度；ECAT OD 6085-00h (U32)。 */
 extern volatile int16_t fc_ecat6098HomingMethod; /**< E6-21：回零方式；ECAT OD 6098-00h (S8)。 */
-extern volatile uint32_t fc_ecat6099SearchSwitchSpeed; /**< E6-22：寻找开关速度；ECAT OD 6099-01h (U32)。 */
-extern volatile uint32_t fc_ecat6099SearchZeroSpeed; /**< E6-23：寻找零点速度；ECAT OD 6099-02h (U32)。 */
-extern volatile uint32_t fc_ecat609AHomingAcceleration; /**< E6-24：回零加速度；ECAT OD 609A-00h (U32)。 */
-extern volatile int16_t fc_ecat60B2TorqueOffset; /**< E6-25：转矩偏置；ECAT OD 60B2-00h (S16)。 */
 extern volatile uint16_t fc_ecat60C2InterpolationPeriod; /**< E6-26：插补周期值；ECAT OD 60C2-01h (U8)。 */
 extern volatile int16_t fc_ecat60C2InterpolationIndex; /**< E6-27：插补周期指数；ECAT OD 60C2-02h (S8)。 */
-extern volatile int32_t fc_ecat60FCPositionDemandInternal; /**< E6-28：内部位置给定；ECAT OD 60FC-00h (S32)。 */
-extern volatile int32_t fc_ecat60FFTargetVelocity; /**< E6-29：目标速度；ECAT OD 60FF-00h (S32)。 */
-extern volatile uint32_t fc_ecat6502SupportedDriveModes; /**< E6-2A：支持的驱动模式；ECAT OD 6502-00h (U32)。 */
 
 extern const FC_ITEM g_fcTable[FC_ID_MAX];
 

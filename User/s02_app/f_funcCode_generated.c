@@ -7,6 +7,10 @@
  */
 
 #include "h02_app\f_funcCode.h"
+#include "h03_user/rv_can_slave.h"
+#include "h03_user/rv_can_xmc.h"
+#include "../../SSC/Src/objdef.h"
+#include "../../SSC/Src/cia402appl.h"
 
 const FC_DATABASE_INFO g_fcDatabaseInfo =
 {
@@ -40,152 +44,20 @@ uint32_t fc_firmwareBuildTime = 0UL;
 /** A2-00：设备控制权；ECAT OD 未映射。 */
 volatile uint16_t fc_controlAuthority = 2U;
 
-/** A2-01：CAN Node 地址；ECAT OD 未映射。 */
-volatile uint16_t fc_canNodeAddress = 1U;
-
 /** A2-02：CAN 通信控制超时时间；ECAT OD 未映射。 */
 volatile uint16_t fc_canControlTimeoutMs = 500U;
-
-/** A2-03：CAN 单位时间接收帧数；ECAT OD 未映射。 */
-volatile uint32_t fc_canRxFramesPerSecond = 0UL;
-
-/** A2-04：EtherCAT Sync Mode；ECAT OD 1C32-01h (U16)。 */
-volatile uint16_t fc_ecatSyncMode = 0U;
-
-/** A2-05：EtherCAT Cycle Time；ECAT OD 1C32-02h (U32)。 */
-volatile uint32_t fc_ecatCycleTimeNs = 0UL;
-
-/** A2-06：EtherCAT Shift Time；ECAT OD 1C32-03h (U32)。 */
-volatile uint32_t fc_ecatShiftTimeNs = 0UL;
-
-/** E6-00：错误代码；ECAT OD 603F-00h (U16)。 */
-volatile uint16_t fc_ecat603FErrorCode = 0U;
-
-/** E6-01：控制字；ECAT OD 6040-00h (U16)。 */
-volatile uint16_t fc_ecat6040ControlWord = 0U;
-
-/** E6-02：状态字；ECAT OD 6041-00h (U16)。 */
-volatile uint16_t fc_ecat6041StatusWord = 0U;
-
-/** E6-03：快速停机选项代码；ECAT OD 605A-00h (S16)。 */
-volatile int16_t fc_ecat605AQuickStopOption = 2;
-
-/** E6-04：停机选项代码；ECAT OD 605B-00h (S16)。 */
-volatile int16_t fc_ecat605BShutdownOption = 0;
-
-/** E6-05：禁止运行选项代码；ECAT OD 605C-00h (S16)。 */
-volatile int16_t fc_ecat605CDisableOperationOption = 1;
-
-/** E6-06：暂停选项代码；ECAT OD 605D-00h (S16)。 */
-volatile int16_t fc_ecat605DHaltOption = 1;
-
-/** E6-07：故障反应选项代码；ECAT OD 605E-00h (S16)。 */
-volatile int16_t fc_ecat605EFaultReactionOption = 2;
-
-/** E6-08：运行模式；ECAT OD 6060-00h (S8)。 */
-volatile int16_t fc_ecat6060ModeOfOperation = 0;
-
-/** E6-09：运行模式显示；ECAT OD 6061-00h (S8)。 */
-volatile int16_t fc_ecat6061ModeDisplay = 0;
-
-/** E6-0A：位置给定值；ECAT OD 6062-00h (S32)。 */
-volatile int32_t fc_ecat6062PositionDemand = 0L;
-
-/** E6-0B：内部实际位置；ECAT OD 6063-00h (S32)。 */
-volatile int32_t fc_ecat6063PositionActualInternal = 0L;
-
-/** E6-0C：实际位置；ECAT OD 6064-00h (S32)。 */
-volatile int32_t fc_ecat6064PositionActual = 0L;
-
-/** E6-0D：跟随误差窗口；ECAT OD 6065-00h (U32)。 */
-volatile uint32_t fc_ecat6065FollowingErrorWindow = 0UL;
-
-/** E6-0E：跟随误差超时时间；ECAT OD 6066-00h (U16)。 */
-volatile uint16_t fc_ecat6066FollowingErrorTimeout = 0U;
-
-/** E6-0F：位置窗口；ECAT OD 6067-00h (U32)。 */
-volatile uint32_t fc_ecat6067PositionWindow = 0UL;
-
-/** E6-10：位置窗口时间；ECAT OD 6068-00h (U16)。 */
-volatile uint16_t fc_ecat6068PositionWindowTime = 2560U;
-
-/** E6-11：实际速度；ECAT OD 606C-00h (S32)。 */
-volatile int32_t fc_ecat606CVelocityActual = 0L;
-
-/** E6-12：目标转矩；ECAT OD 6071-00h (S16)。 */
-volatile int16_t fc_ecat6071TargetTorque = 0;
-
-/** E6-13：最大转矩；ECAT OD 6072-00h (U16)。 */
-volatile uint16_t fc_ecat6072MaxTorque = 1000U;
-
-/** E6-14：实际转矩；ECAT OD 6077-00h (S16)。 */
-volatile int16_t fc_ecat6077TorqueActual = 0;
-
-/** E6-15：实际电流；ECAT OD 6078-00h (S16)。 */
-volatile int16_t fc_ecat6078CurrentActual = 0;
-
-/** E6-16：软件位置下限；ECAT OD 607D-01h (S32)。 */
-volatile int32_t fc_ecat607DMinPositionLimit = -2000000000L;
-
-/** E6-17：软件位置上限；ECAT OD 607D-02h (S32)。 */
-volatile int32_t fc_ecat607DMaxPositionLimit = 2000000000L;
-
-/** E6-18：目标位置；ECAT OD 607A-00h (S32)。 */
-volatile int32_t fc_ecat607ATargetPosition = 0L;
-
-/** E6-19：原点偏置；ECAT OD 607C-00h (S32)。 */
-volatile int32_t fc_ecat607CHomeOffset = 0L;
 
 /** E6-1A：方向极性；ECAT OD 607E-00h (U8)。 */
 volatile uint16_t fc_ecat607EInvertDirection = 0U;
 
-/** E6-1B：最大轮廓速度；ECAT OD 607F-00h (U32)。 */
-volatile uint32_t fc_ecat607FMaxProfileVelocity = 4400UL;
-
-/** E6-1C：最大电机速度；ECAT OD 6080-00h (U32)。 */
-volatile uint32_t fc_ecat6080MaxMotorSpeed = 3300UL;
-
-/** E6-1D：轮廓速度；ECAT OD 6081-00h (U32)。 */
-volatile uint32_t fc_ecat6081ProfileVelocity = 300UL;
-
-/** E6-1E：轮廓加速度；ECAT OD 6083-00h (U32)。 */
-volatile uint32_t fc_ecat6083ProfileAcceleration = 60000UL;
-
-/** E6-1F：轮廓减速度；ECAT OD 6084-00h (U32)。 */
-volatile uint32_t fc_ecat6084ProfileDeceleration = 60000UL;
-
-/** E6-20：快速停机减速度；ECAT OD 6085-00h (U32)。 */
-volatile uint32_t fc_ecat6085QuickStopDeceleration = 600UL;
-
 /** E6-21：回零方式；ECAT OD 6098-00h (S8)。 */
 volatile int16_t fc_ecat6098HomingMethod = 0;
-
-/** E6-22：寻找开关速度；ECAT OD 6099-01h (U32)。 */
-volatile uint32_t fc_ecat6099SearchSwitchSpeed = 0UL;
-
-/** E6-23：寻找零点速度；ECAT OD 6099-02h (U32)。 */
-volatile uint32_t fc_ecat6099SearchZeroSpeed = 0UL;
-
-/** E6-24：回零加速度；ECAT OD 609A-00h (U32)。 */
-volatile uint32_t fc_ecat609AHomingAcceleration = 0UL;
-
-/** E6-25：转矩偏置；ECAT OD 60B2-00h (S16)。 */
-volatile int16_t fc_ecat60B2TorqueOffset = 0;
 
 /** E6-26：插补周期值；ECAT OD 60C2-01h (U8)。 */
 volatile uint16_t fc_ecat60C2InterpolationPeriod = 1U;
 
 /** E6-27：插补周期指数；ECAT OD 60C2-02h (S8)。 */
 volatile int16_t fc_ecat60C2InterpolationIndex = -3;
-
-/** E6-28：内部位置给定；ECAT OD 60FC-00h (S32)。 */
-volatile int32_t fc_ecat60FCPositionDemandInternal = 0L;
-
-/** E6-29：目标速度；ECAT OD 60FF-00h (S32)。 */
-volatile int32_t fc_ecat60FFTargetVelocity = 0L;
-
-/** E6-2A：支持的驱动模式；ECAT OD 6502-00h (U32)。 */
-volatile uint32_t fc_ecat6502SupportedDriveModes = 901UL;
 
 const FC_ITEM g_fcTable[FC_ID_MAX] =
 {
@@ -321,7 +193,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_A2,
 		.grade = 1U,
 		.type = FC_TYPE_U16,
-		.pVar = &fc_canNodeAddress,
+		.pVar = &g_rv_motor.motor_id,
 		.lower = FC_U16(1U),
 		.upper = FC_U16(2046U),
 		.init = FC_U16(1U),
@@ -363,7 +235,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_A2,
 		.grade = 3U,
 		.type = FC_TYPE_U32,
-		.pVar = &fc_canRxFramesPerSecond,
+		.pVar = &g_rv_can_status.rx_count,
 		.lower = FC_U32(0UL),
 		.upper = FC_U32(4294967295UL),
 		.init = FC_U32(0UL),
@@ -384,7 +256,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_A2,
 		.grade = 4U,
 		.type = FC_TYPE_U16,
-		.pVar = &fc_ecatSyncMode,
+		.pVar = &sSyncManOutPar.u16SyncType,
 		.lower = FC_U16(0U),
 		.upper = FC_U16(3U),
 		.init = FC_U16(0U),
@@ -405,7 +277,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_A2,
 		.grade = 5U,
 		.type = FC_TYPE_U32,
-		.pVar = &fc_ecatCycleTimeNs,
+		.pVar = &sSyncManOutPar.u32CycleTime,
 		.lower = FC_U32(0UL),
 		.upper = FC_U32(4294967295UL),
 		.init = FC_U32(0UL),
@@ -426,7 +298,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_A2,
 		.grade = 6U,
 		.type = FC_TYPE_U32,
-		.pVar = &fc_ecatShiftTimeNs,
+		.pVar = &sSyncManOutPar.u32Subindex003,
 		.lower = FC_U32(0UL),
 		.upper = FC_U32(0UL),
 		.init = FC_U32(0UL),
@@ -447,7 +319,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 0U,
 		.type = FC_TYPE_U16,
-		.pVar = &fc_ecat603FErrorCode,
+		.pVar = &LocalAxes[0].Objects.objErrorCode,
 		.lower = FC_U16(0U),
 		.upper = FC_U16(65535U),
 		.init = FC_U16(0U),
@@ -468,7 +340,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 1U,
 		.type = FC_TYPE_U16,
-		.pVar = &fc_ecat6040ControlWord,
+		.pVar = &LocalAxes[0].Objects.objControlWord,
 		.lower = FC_U16(0U),
 		.upper = FC_U16(65535U),
 		.init = FC_U16(0U),
@@ -489,7 +361,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 2U,
 		.type = FC_TYPE_U16,
-		.pVar = &fc_ecat6041StatusWord,
+		.pVar = &LocalAxes[0].Objects.objStatusWord,
 		.lower = FC_U16(0U),
 		.upper = FC_U16(65535U),
 		.init = FC_U16(0U),
@@ -510,7 +382,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 3U,
 		.type = FC_TYPE_S16,
-		.pVar = &fc_ecat605AQuickStopOption,
+		.pVar = &LocalAxes[0].Objects.objQuickStopOptionCode,
 		.lower = FC_S16(-32768),
 		.upper = FC_S16(32767),
 		.init = FC_S16(2),
@@ -531,7 +403,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 4U,
 		.type = FC_TYPE_S16,
-		.pVar = &fc_ecat605BShutdownOption,
+		.pVar = &LocalAxes[0].Objects.objShutdownOptionCode,
 		.lower = FC_S16(-32768),
 		.upper = FC_S16(32767),
 		.init = FC_S16(0),
@@ -552,7 +424,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 5U,
 		.type = FC_TYPE_S16,
-		.pVar = &fc_ecat605CDisableOperationOption,
+		.pVar = &LocalAxes[0].Objects.objDisableOperationOptionCode,
 		.lower = FC_S16(-32768),
 		.upper = FC_S16(32767),
 		.init = FC_S16(1),
@@ -573,7 +445,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 6U,
 		.type = FC_TYPE_S16,
-		.pVar = &fc_ecat605DHaltOption,
+		.pVar = &LocalAxes[0].Objects.objHaltOptionCode,
 		.lower = FC_S16(-32768),
 		.upper = FC_S16(32767),
 		.init = FC_S16(1),
@@ -594,7 +466,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 7U,
 		.type = FC_TYPE_S16,
-		.pVar = &fc_ecat605EFaultReactionOption,
+		.pVar = &LocalAxes[0].Objects.objFaultReactionCode,
 		.lower = FC_S16(-32768),
 		.upper = FC_S16(32767),
 		.init = FC_S16(2),
@@ -615,7 +487,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 8U,
 		.type = FC_TYPE_S16,
-		.pVar = &fc_ecat6060ModeOfOperation,
+		.pVar = &LocalAxes[0].Objects.objModesOfOperation,
 		.lower = FC_S16(-128),
 		.upper = FC_S16(127),
 		.init = FC_S16(0),
@@ -636,7 +508,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 9U,
 		.type = FC_TYPE_S16,
-		.pVar = &fc_ecat6061ModeDisplay,
+		.pVar = &LocalAxes[0].Objects.objModesOfOperationDisplay,
 		.lower = FC_S16(-128),
 		.upper = FC_S16(127),
 		.init = FC_S16(0),
@@ -657,7 +529,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 10U,
 		.type = FC_TYPE_S32,
-		.pVar = &fc_ecat6062PositionDemand,
+		.pVar = &LocalAxes[0].Objects.objPositionDemandValue,
 		.lower = FC_S32((-2147483647L - 1L)),
 		.upper = FC_S32(2147483647L),
 		.init = FC_S32(0L),
@@ -678,7 +550,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 11U,
 		.type = FC_TYPE_S32,
-		.pVar = &fc_ecat6063PositionActualInternal,
+		.pVar = &LocalAxes[0].Objects.objPositionActualInternalValue,
 		.lower = FC_S32((-2147483647L - 1L)),
 		.upper = FC_S32(2147483647L),
 		.init = FC_S32(0L),
@@ -699,7 +571,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 12U,
 		.type = FC_TYPE_S32,
-		.pVar = &fc_ecat6064PositionActual,
+		.pVar = &LocalAxes[0].Objects.objPositionActualValue,
 		.lower = FC_S32((-2147483647L - 1L)),
 		.upper = FC_S32(2147483647L),
 		.init = FC_S32(0L),
@@ -720,7 +592,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 13U,
 		.type = FC_TYPE_U32,
-		.pVar = &fc_ecat6065FollowingErrorWindow,
+		.pVar = &LocalAxes[0].Objects.objFollowingErrorWindow,
 		.lower = FC_U32(0UL),
 		.upper = FC_U32(4294967295UL),
 		.init = FC_U32(0UL),
@@ -741,7 +613,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 14U,
 		.type = FC_TYPE_U16,
-		.pVar = &fc_ecat6066FollowingErrorTimeout,
+		.pVar = &LocalAxes[0].Objects.objFollowingErrorTimeOut,
 		.lower = FC_U16(0U),
 		.upper = FC_U16(65535U),
 		.init = FC_U16(0U),
@@ -762,7 +634,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 15U,
 		.type = FC_TYPE_U32,
-		.pVar = &fc_ecat6067PositionWindow,
+		.pVar = &LocalAxes[0].Objects.objPositionWindow,
 		.lower = FC_U32(0UL),
 		.upper = FC_U32(4294967295UL),
 		.init = FC_U32(0UL),
@@ -783,7 +655,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 16U,
 		.type = FC_TYPE_U16,
-		.pVar = &fc_ecat6068PositionWindowTime,
+		.pVar = &LocalAxes[0].Objects.objPositionWindowTime,
 		.lower = FC_U16(0U),
 		.upper = FC_U16(65535U),
 		.init = FC_U16(2560U),
@@ -804,7 +676,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 17U,
 		.type = FC_TYPE_S32,
-		.pVar = &fc_ecat606CVelocityActual,
+		.pVar = &LocalAxes[0].Objects.objVelocityActualValue,
 		.lower = FC_S32((-2147483647L - 1L)),
 		.upper = FC_S32(2147483647L),
 		.init = FC_S32(0L),
@@ -825,7 +697,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 18U,
 		.type = FC_TYPE_S16,
-		.pVar = &fc_ecat6071TargetTorque,
+		.pVar = &LocalAxes[0].Objects.objTargetTorqueValue,
 		.lower = FC_S16(-32768),
 		.upper = FC_S16(32767),
 		.init = FC_S16(0),
@@ -846,7 +718,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 19U,
 		.type = FC_TYPE_U16,
-		.pVar = &fc_ecat6072MaxTorque,
+		.pVar = &LocalAxes[0].Objects.objMaxTorque,
 		.lower = FC_U16(0U),
 		.upper = FC_U16(65535U),
 		.init = FC_U16(1000U),
@@ -867,7 +739,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 20U,
 		.type = FC_TYPE_S16,
-		.pVar = &fc_ecat6077TorqueActual,
+		.pVar = &LocalAxes[0].Objects.objTorqueActualValue,
 		.lower = FC_S16(-32768),
 		.upper = FC_S16(32767),
 		.init = FC_S16(0),
@@ -888,7 +760,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 21U,
 		.type = FC_TYPE_S16,
-		.pVar = &fc_ecat6078CurrentActual,
+		.pVar = &LocalAxes[0].Objects.objCurrentActualValue,
 		.lower = FC_S16(-32768),
 		.upper = FC_S16(32767),
 		.init = FC_S16(0),
@@ -909,7 +781,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 22U,
 		.type = FC_TYPE_S32,
-		.pVar = &fc_ecat607DMinPositionLimit,
+		.pVar = &LocalAxes[0].Objects.objSoftwarePositionLimit.i32MinLimit,
 		.lower = FC_S32((-2147483647L - 1L)),
 		.upper = FC_S32(2147483647L),
 		.init = FC_S32(-2000000000L),
@@ -930,7 +802,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 23U,
 		.type = FC_TYPE_S32,
-		.pVar = &fc_ecat607DMaxPositionLimit,
+		.pVar = &LocalAxes[0].Objects.objSoftwarePositionLimit.i32MaxLimit,
 		.lower = FC_S32((-2147483647L - 1L)),
 		.upper = FC_S32(2147483647L),
 		.init = FC_S32(2000000000L),
@@ -951,7 +823,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 24U,
 		.type = FC_TYPE_S32,
-		.pVar = &fc_ecat607ATargetPosition,
+		.pVar = &LocalAxes[0].Objects.objTargetPosition,
 		.lower = FC_S32((-2147483647L - 1L)),
 		.upper = FC_S32(2147483647L),
 		.init = FC_S32(0L),
@@ -972,7 +844,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 25U,
 		.type = FC_TYPE_S32,
-		.pVar = &fc_ecat607CHomeOffset,
+		.pVar = &LocalAxes[0].Objects.objHomeOffset,
 		.lower = FC_S32((-2147483647L - 1L)),
 		.upper = FC_S32(2147483647L),
 		.init = FC_S32(0L),
@@ -1014,7 +886,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 27U,
 		.type = FC_TYPE_U32,
-		.pVar = &fc_ecat607FMaxProfileVelocity,
+		.pVar = &LocalAxes[0].Objects.objMaxProfileVelocity,
 		.lower = FC_U32(0UL),
 		.upper = FC_U32(4294967295UL),
 		.init = FC_U32(4400UL),
@@ -1035,7 +907,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 28U,
 		.type = FC_TYPE_U32,
-		.pVar = &fc_ecat6080MaxMotorSpeed,
+		.pVar = &LocalAxes[0].Objects.objMaxMotorSpeed,
 		.lower = FC_U32(0UL),
 		.upper = FC_U32(4294967295UL),
 		.init = FC_U32(3300UL),
@@ -1056,7 +928,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 29U,
 		.type = FC_TYPE_U32,
-		.pVar = &fc_ecat6081ProfileVelocity,
+		.pVar = &LocalAxes[0].Objects.objProfileVelocity,
 		.lower = FC_U32(0UL),
 		.upper = FC_U32(4294967295UL),
 		.init = FC_U32(300UL),
@@ -1077,7 +949,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 30U,
 		.type = FC_TYPE_U32,
-		.pVar = &fc_ecat6083ProfileAcceleration,
+		.pVar = &LocalAxes[0].Objects.objProfileAcceleration,
 		.lower = FC_U32(0UL),
 		.upper = FC_U32(4294967295UL),
 		.init = FC_U32(60000UL),
@@ -1098,7 +970,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 31U,
 		.type = FC_TYPE_U32,
-		.pVar = &fc_ecat6084ProfileDeceleration,
+		.pVar = &LocalAxes[0].Objects.objProfileDeceleration,
 		.lower = FC_U32(0UL),
 		.upper = FC_U32(4294967295UL),
 		.init = FC_U32(60000UL),
@@ -1119,7 +991,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 32U,
 		.type = FC_TYPE_U32,
-		.pVar = &fc_ecat6085QuickStopDeceleration,
+		.pVar = &LocalAxes[0].Objects.objQuickStopDeclaration,
 		.lower = FC_U32(0UL),
 		.upper = FC_U32(4294967295UL),
 		.init = FC_U32(600UL),
@@ -1161,7 +1033,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 34U,
 		.type = FC_TYPE_U32,
-		.pVar = &fc_ecat6099SearchSwitchSpeed,
+		.pVar = &LocalAxes[0].Objects.objHomingSpeeds.u32Speedduringsearchforswitch,
 		.lower = FC_U32(0UL),
 		.upper = FC_U32(4294967295UL),
 		.init = FC_U32(0UL),
@@ -1182,7 +1054,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 35U,
 		.type = FC_TYPE_U32,
-		.pVar = &fc_ecat6099SearchZeroSpeed,
+		.pVar = &LocalAxes[0].Objects.objHomingSpeeds.u32Speedduringsearchforzero,
 		.lower = FC_U32(0UL),
 		.upper = FC_U32(4294967295UL),
 		.init = FC_U32(0UL),
@@ -1203,7 +1075,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 36U,
 		.type = FC_TYPE_U32,
-		.pVar = &fc_ecat609AHomingAcceleration,
+		.pVar = &LocalAxes[0].Objects.objHomingAcceleration,
 		.lower = FC_U32(0UL),
 		.upper = FC_U32(4294967295UL),
 		.init = FC_U32(0UL),
@@ -1224,7 +1096,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 37U,
 		.type = FC_TYPE_S16,
-		.pVar = &fc_ecat60B2TorqueOffset,
+		.pVar = &LocalAxes[0].Objects.objTorqueOffset,
 		.lower = FC_S16(-32768),
 		.upper = FC_S16(32767),
 		.init = FC_S16(0),
@@ -1287,7 +1159,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 40U,
 		.type = FC_TYPE_S32,
-		.pVar = &fc_ecat60FCPositionDemandInternal,
+		.pVar = &LocalAxes[0].Objects.objPosDemand,
 		.lower = FC_S32((-2147483647L - 1L)),
 		.upper = FC_S32(2147483647L),
 		.init = FC_S32(0L),
@@ -1308,7 +1180,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 41U,
 		.type = FC_TYPE_S32,
-		.pVar = &fc_ecat60FFTargetVelocity,
+		.pVar = &LocalAxes[0].Objects.objTargetVelocity,
 		.lower = FC_S32((-2147483647L - 1L)),
 		.upper = FC_S32(2147483647L),
 		.init = FC_S32(0L),
@@ -1329,7 +1201,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_E6,
 		.grade = 42U,
 		.type = FC_TYPE_U32,
-		.pVar = &fc_ecat6502SupportedDriveModes,
+		.pVar = &LocalAxes[0].Objects.objSupportedDriveModes,
 		.lower = FC_U32(0UL),
 		.upper = FC_U32(4294967295UL),
 		.init = FC_U32(901UL),

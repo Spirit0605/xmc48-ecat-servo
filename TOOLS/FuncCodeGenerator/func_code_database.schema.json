@@ -108,6 +108,8 @@
           "properties": {
             "name": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
             "storage": { "enum": ["generated", "external"] },
+            "expression": { "type": "string", "minLength": 1 },
+            "include": { "type": "string", "minLength": 1 },
             "volatile": { "type": "boolean" }
           },
           "additionalProperties": false

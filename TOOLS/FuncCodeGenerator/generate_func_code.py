@@ -259,6 +259,19 @@ def validate_database(root: dict[str, Any]) -> dict[str, Any]:
                 fail(f"{base_path}.variable.storage", "必须是 generated 或 external")
             if not isinstance(variable.get("volatile"), bool):
                 fail(f"{base_path}.variable.volatile", "必须是 boolean")
+            storage = variable["storage"]
+            if storage == "external":
+                variable_expression = require_string(
+                    variable.get("expression"), f"{base_path}.variable.expression")
+                variable_include = variable.get("include")
+                if variable_include is not None:
+                    variable_include = require_string(
+                        variable_include, f"{base_path}.variable.include")
+            else:
+                if "expression" in variable or "include" in variable:
+                    fail(f"{base_path}.variable", "generated 变量不能提供 expression/include")
+                variable_expression = None
+                variable_include = None
 
             limits = require_dict(parameter.get("limits"), f"{base_path}.limits")
             lower = validate_value(limits.get("lower"), type_name, f"{base_path}.limits.lower")
@@ -271,7 +284,6 @@ def validate_database(root: dict[str, Any]) -> dict[str, Any]:
                 fail(f"{base_path}.limits", "lower 不能大于 upper")
             if default < lower or default > upper:
                 fail(f"{base_path}.limits.default", "默认值不在上下限范围内")
-
             attribute = require_dict(parameter.get("attribute"), f"{base_path}.attribute")
             require_int(attribute.get("point"), f"{base_path}.attribute.point", 0, 7)
             require_int(attribute.get("unit"), f"{base_path}.attribute.unit", 0, 7)
@@ -312,6 +324,8 @@ def validate_database(root: dict[str, Any]) -> dict[str, Any]:
             normalized["_ecat_od"] = normalized_ecat_od
             normalized["_ecat_type"] = ecat_type
             normalized["_type_info"] = TYPE_INFO[type_name]
+            normalized["_variable_expression"] = variable_expression
+            normalized["_variable_include"] = variable_include
             normalized["_values"] = {"lower": lower, "upper": upper, "default": default}
             normalized_parameters.append(normalized)
 
@@ -479,6 +493,8 @@ def render_header(config: dict[str, Any], source_name: str) -> str:
     ])
 
     for _, parameter in parameters:
+        if parameter["variable"]["storage"] != "generated":
+            continue
         qualifier = "volatile " if parameter["variable"]["volatile"] else ""
         c_type = parameter["_type_info"]["c_type"]
         lines.append(
@@ -497,6 +513,11 @@ def render_header(config: dict[str, Any], source_name: str) -> str:
 
 def render_source(config: dict[str, Any], source_name: str) -> str:
     parameters = flatten_parameters(config)
+    external_includes = list(dict.fromkeys(
+        parameter["_variable_include"]
+        for _, parameter in parameters
+        if parameter["_variable_include"] is not None
+    ))
     scan_parameters = [
         parameter for _, parameter in parameters
         if parameter.get("scan_feedback", False)
@@ -511,6 +532,10 @@ def render_source(config: dict[str, Any], source_name: str) -> str:
         " */",
         "",
         "#include \"h02_app\\f_funcCode.h\"",
+    ]
+    for include in external_includes:
+        lines.append(f"#include {c_string(include)}")
+    lines.extend([
         "",
         "const FC_DATABASE_INFO g_fcDatabaseInfo =",
         "{",
@@ -526,7 +551,7 @@ def render_source(config: dict[str, Any], source_name: str) -> str:
         "\t.databaseDescription = FC_DATABASE_DESCRIPTION",
         "};",
         "",
-    ]
+    ])
 
     for _, parameter in parameters:
         variable = parameter["variable"]
@@ -548,6 +573,10 @@ def render_source(config: dict[str, Any], source_name: str) -> str:
     for parameter_index, (group, parameter) in enumerate(parameters):
         attr = parameter["attribute"]
         eeprom = parameter["eeprom"]
+        if parameter["variable"]["storage"] == "external":
+            variable_address = parameter["_variable_expression"]
+        else:
+            variable_address = f"&{parameter['variable']['name']}"
         eeprom_index = "FC_EEPROM_INDEX_NONE" if eeprom["index"] is None else f"0x{int(eeprom['index']):04X}U"
         comma = "," if parameter_index + 1 < len(parameters) else ""
         lines.extend([
@@ -557,7 +586,7 @@ def render_source(config: dict[str, Any], source_name: str) -> str:
             f"\t\t.group = FC_GROUP_{group['symbol']},",
             f"\t\t.grade = {parameter['grade']}U,",
             f"\t\t.type = {parameter['_type_info']['fc_type']},",
-            f"\t\t.pVar = &{parameter['variable']['name']},",
+            f"\t\t.pVar = {variable_address},",
             f"\t\t.lower = {value_initializer(parameter, 'lower')},",
             f"\t\t.upper = {value_initializer(parameter, 'upper')},",
             f"\t\t.init = {value_initializer(parameter, 'default')},",

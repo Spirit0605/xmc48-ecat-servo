@@ -57,12 +57,14 @@ U32 编码依次占用 Bit[31:24]、Bit[23:16]、Bit[15:8] 和 Bit[7:0]。
 - `group.number`：0～255 的协议组号；不同组不要求连续，例如可同时使用 0 和 255。
 - `hidden`：可选的隐藏参数标记，供上位机或后续导出工具过滤，不影响固件通过 CAN 访问。
 - `scan_feedback`：可选布尔值；为 `true` 时声明该参数属于上位机扫描反馈数据集，并进入生成的 `g_fcScanFeedbackIds[]`。扫描帧打包仍由 CAN 协议层实现。
-- `ecat_od`：EtherCAT 对象字典索引和子索引，格式为 `2001-00h`；无对应对象时填 `null`。当前仅生成代码注释，不建立 OD 变量绑定。
+- `ecat_od`：EtherCAT 对象字典索引和子索引，格式为 `2001-00h`；无对应对象时填 `null`。它用于生成注释，实际变量绑定由 `variable` 字段决定。
 - `ecat_type`：OD 原生类型；无 OD 时填 `null`。它与 CAN 功能码的 `type` 独立，因此 S8/U8 OD 可暂时通过 S16/U16 承载。
 - `type`：`U16`、`S16`、`U32`、`S32` 或 `F32`。
-- `variable.name`：真实 C 参数变量名。
-- `variable.storage`：`generated` 由生成文件定义；`external` 只生成 `extern` 声明，由其他模块定义。
-- `variable.volatile`：是否生成 `volatile` 限定。
+- `variable.name`：参数的稳定逻辑名称；`generated` 时也是生成的 C 变量名。
+- `variable.storage`：`generated` 表示由生成文件声明和定义变量；`external` 表示直接复用工程中的已有变量，不再重复定义。
+- `variable.expression`：仅 `external` 使用，填写地址表达式，例如 `&g_rv_motor.motor_id` 或 `&LocalAxes[0].Objects.objStatusWord`。
+- `variable.include`：`external` 可选字段，填写地址表达式所需的头文件，例如 `cia402appl.h`；生成源文件会自动包含并去重。
+- `variable.volatile`：`generated` 变量是否生成 `volatile` 限定；外部变量的限定由其原始声明决定。
 - `limits`：下限、上限和默认值。
 - `limits.default`：通常填写数值；也可引用 `$model.product_code`、`$model.serial_number`、`$firmware_version`、`$firmware_build.date`、`$firmware_build.time` 或 `$parameter_version`，避免重复维护。
 - `attribute.point`：小数点位数，范围 0～7。
@@ -82,3 +84,6 @@ JSON 的结构约束另见 `func_code_database.schema.json`。支持 JSON Schema
 5. 运行 `--check` 和工程编译。
 
 功能码业务 API 仍维护在 `f_funcCode.h/.c`，不会被生成器覆盖。
+
+当前实现只直接绑定与功能码 `type` 宽度一致的外部变量。少数真实存储为
+`UINT8/INT8` 的 OD 字段仍保留 16 位生成变量，避免为了四个字段修改公共读写结构。

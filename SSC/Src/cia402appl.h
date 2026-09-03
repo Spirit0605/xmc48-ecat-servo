@@ -658,6 +658,9 @@ typedef struct
     TOBJECT OBJMEM        * ObjDic; /**< \brief Pointer to Axis specific object dictionary*/
 }
 TCiA402Axis, *pTCiA402Axis;
+
+/** \brief Axis runtime objects shared by CiA402 application and FuncCode database. */
+extern TCiA402Axis LocalAxes[MAX_AXES];
 /** @}*/
 
 #endif //_CIA402_H_
