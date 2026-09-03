@@ -6,6 +6,7 @@
 #include <string.h>
 
 #define RV_CAN_STANDARD_ID_MAX  0x7FFu
+#define RV_CAN_EXTENDED_ID_MAX  0x1FFFFFFFUL
 
 volatile RV_CAN_STATUS_T g_rv_can_status = {0u, 0u, 0u, 0u, 0u, 0u};
 
@@ -19,7 +20,7 @@ static uint8_t RV_CAN_XMC_TransmitNow(const RV_CAN_MSG_T *message)
     XMC_CAN_MO_t *tx_mo = CAN_NODE_0_LMO_02_Config.mo_ptr;
 
     if ((message == 0) ||
-        (message->can_id > RV_CAN_STANDARD_ID_MAX) ||
+        (message->can_id > RV_CAN_EXTENDED_ID_MAX) ||
         (message->can_data_length > 8u))
     {
         g_rv_can_status.error_count++;
@@ -36,7 +37,14 @@ static uint8_t RV_CAN_XMC_TransmitNow(const RV_CAN_MSG_T *message)
            message->data.can_data_byte,
            message->can_data_length);
 
-    XMC_CAN_MO_SetStandardID(tx_mo);
+    if (message->can_id <= RV_CAN_STANDARD_ID_MAX)
+    {
+        XMC_CAN_MO_SetStandardID(tx_mo);
+    }
+    else
+    {
+        XMC_CAN_MO_SetExtendedID(tx_mo);
+    }
     XMC_CAN_MO_SetIdentifier(tx_mo, message->can_id);
     XMC_CAN_MO_SetDataLengthCode(tx_mo, message->can_data_length);
 
@@ -101,11 +109,12 @@ void RV_CAN_XMC_Init(uint16_t motor_id)
     g_rv_can_status.error_count = 0u;
     g_rv_can_status.alert_count = 0u;
 
-    /* LMO_04 accepts every standard frame; the protocol layer filters IDs. */
+    /* LMO_04 接收标准帧和扩展帧，具体 ID 由协议层过滤。 */
     XMC_CAN_MO_ResetStatus(rx_mo, XMC_CAN_MO_RESET_STATUS_MESSAGE_VALID);
     XMC_CAN_MO_SetStandardID(rx_mo);
     XMC_CAN_MO_SetIdentifier(rx_mo, 0u);
     XMC_CAN_MO_SetAcceptanceMask(rx_mo, 0u);
+    XMC_CAN_MO_AcceptStandardAndExtendedID(rx_mo);
     XMC_CAN_MO_ResetStatus(rx_mo,
                            XMC_CAN_MO_RESET_STATUS_RX_PENDING |
                            XMC_CAN_MO_RESET_STATUS_NEW_DATA |
@@ -140,7 +149,7 @@ void RV_CAN_XMC_IRQHandler(void)
 
         if (XMC_CAN_MO_Receive(rx_mo) == XMC_CAN_STATUS_SUCCESS)
         {
-            rx_message.can_id = (uint16_t)rx_mo->can_identifier;
+            rx_message.can_id = rx_mo->can_identifier;
             rx_message.can_data_length = rx_mo->can_data_length;
             memcpy(rx_message.data.can_data,
                    rx_mo->can_data,

@@ -97,7 +97,8 @@ int16_t Fc_FindId(uint16_t group, uint16_t grade, FC_ID *id)
 	if (id == NULL)
 		return FC_ERR_ARGUMENT;
 
-	if ((group >= FC_GROUP_COUNT) || (grade >= g_fcGroupParamCount[group]))
+	if ((group >= FC_GROUP_INDEX_SIZE) ||
+		(grade >= g_fcGroupParamCount[group]))
 		return FC_ERR_NOT_FOUND;
 
 	tableIndex = (uint32_t)g_fcGroupBase[group] + (uint32_t)grade;

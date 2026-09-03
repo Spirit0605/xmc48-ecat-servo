@@ -111,6 +111,12 @@ static int16_t RV_ReadI16BE(const uint8_t *data)
     return (int16_t)RV_ReadU16BE(data);
 }
 
+/** @brief 按 RC_Para 协议的小端顺序读取 16 位原始值。 */
+static uint16_t RV_ReadU16LE(const uint8_t *data)
+{
+    return (uint16_t)((uint16_t)data[0] | ((uint16_t)data[1] << 8));
+}
+
 static uint32_t RV_ReadU32BE(const uint8_t *data)
 {
     return ((uint32_t)data[0] << 24) |
@@ -130,10 +136,26 @@ static int32_t RV_ReadI32BE(const uint8_t *data)
     return -1 - (int32_t)(0xFFFFFFFFu - value);
 }
 
+/** @brief 按 RC_Para 协议的小端顺序读取 32 位原始值。 */
+static uint32_t RV_ReadU32LE(const uint8_t *data)
+{
+    return (uint32_t)data[0] |
+           ((uint32_t)data[1] << 8) |
+           ((uint32_t)data[2] << 16) |
+           ((uint32_t)data[3] << 24);
+}
+
 static void RV_WriteU16BE(uint8_t *data, uint16_t value)
 {
     data[0] = (uint8_t)(value >> 8);
     data[1] = (uint8_t)value;
+}
+
+/** @brief 按 FB_Para 协议的小端顺序写入 16 位原始值。 */
+static void RV_WriteU16LE(uint8_t *data, uint16_t value)
+{
+    data[0] = (uint8_t)value;
+    data[1] = (uint8_t)(value >> 8);
 }
 
 static void RV_WriteU32BE(uint8_t *data, uint32_t value)
@@ -142,6 +164,15 @@ static void RV_WriteU32BE(uint8_t *data, uint32_t value)
     data[1] = (uint8_t)(value >> 16);
     data[2] = (uint8_t)(value >> 8);
     data[3] = (uint8_t)value;
+}
+
+/** @brief 按 FB_Para 协议的小端顺序写入 32 位原始值。 */
+static void RV_WriteU32LE(uint8_t *data, uint32_t value)
+{
+    data[0] = (uint8_t)value;
+    data[1] = (uint8_t)(value >> 8);
+    data[2] = (uint8_t)(value >> 16);
+    data[3] = (uint8_t)(value >> 24);
 }
 
 static float RV_ReadFloatBE(const uint8_t *data)
@@ -199,6 +230,303 @@ static void RV_ClearTx(RV_CAN_MSG_T *tx_message)
     tx_message->can_id = 0u;
     tx_message->can_data_length = 0u;
     memset(tx_message->data.can_data_byte, 0, sizeof(tx_message->data.can_data_byte));
+}
+
+/** @brief 将功能码内部类型换算为 RC_Para/FB_Para 类型编码。 */
+static uint8_t RV_FuncCodeTypeToParaType(FC_DATA_TYPE type,
+                                         uint8_t *para_type)
+{
+    if (para_type == NULL)
+    {
+        return 0u;
+    }
+
+    switch (type)
+    {
+        case FC_TYPE_U16:
+            *para_type = (uint8_t)RV_CAN_PARA_TYPE_U16;
+            break;
+        case FC_TYPE_S16:
+            *para_type = (uint8_t)RV_CAN_PARA_TYPE_S16;
+            break;
+        case FC_TYPE_U32:
+            *para_type = (uint8_t)RV_CAN_PARA_TYPE_U32;
+            break;
+        case FC_TYPE_S32:
+            *para_type = (uint8_t)RV_CAN_PARA_TYPE_S32;
+            break;
+        case FC_TYPE_F32:
+            *para_type = (uint8_t)RV_CAN_PARA_TYPE_F32;
+            break;
+        default:
+            return 0u;
+    }
+
+    return 1u;
+}
+
+/** @brief 把协议中的 32 位原始位模式转换为功能码值。 */
+static uint8_t RV_ParaRawToFuncCodeValue(FC_DATA_TYPE type,
+                                         uint32_t raw,
+                                         FC_VALUE *value)
+{
+    RV_FLOAT_U float_value;
+    uint16_t raw_u16;
+
+    if (value == NULL)
+    {
+        return 0u;
+    }
+
+    switch (type)
+    {
+        case FC_TYPE_U16:
+            value->u16 = (uint16_t)raw;
+            break;
+
+        case FC_TYPE_S16:
+            raw_u16 = (uint16_t)raw;
+            if (raw_u16 <= 0x7FFFu)
+            {
+                value->s16 = (int16_t)raw_u16;
+            }
+            else
+            {
+                value->s16 = (int16_t)(-1 - (int16_t)(0xFFFFu - raw_u16));
+            }
+            break;
+
+        case FC_TYPE_U32:
+            value->u32 = raw;
+            break;
+
+        case FC_TYPE_S32:
+            if (raw <= 0x7FFFFFFFu)
+            {
+                value->s32 = (int32_t)raw;
+            }
+            else
+            {
+                value->s32 = -1 - (int32_t)(0xFFFFFFFFu - raw);
+            }
+            break;
+
+        case FC_TYPE_F32:
+            float_value.u32 = raw;
+            value->f32 = float_value.f32;
+            break;
+
+        default:
+            return 0u;
+    }
+
+    return 1u;
+}
+
+/** @brief 把功能码值转换为 FB_Para 的 32 位原始位模式。 */
+static uint8_t RV_FuncCodeValueToParaRaw(FC_DATA_TYPE type,
+                                         const FC_VALUE *value,
+                                         uint32_t *raw)
+{
+    RV_FLOAT_U float_value;
+
+    if ((value == NULL) || (raw == NULL))
+    {
+        return 0u;
+    }
+
+    switch (type)
+    {
+        case FC_TYPE_U16:
+            *raw = (uint32_t)value->u16;
+            break;
+        case FC_TYPE_S16:
+            *raw = (uint32_t)(uint16_t)value->s16;
+            break;
+        case FC_TYPE_U32:
+            *raw = value->u32;
+            break;
+        case FC_TYPE_S32:
+            *raw = (uint32_t)value->s32;
+            break;
+        case FC_TYPE_F32:
+            float_value.f32 = value->f32;
+            *raw = float_value.u32;
+            break;
+        default:
+            return 0u;
+    }
+
+    return 1u;
+}
+
+/** @brief 将功能码 API 返回值映射为 FB_Para 状态码。 */
+static uint8_t RV_FuncCodeResultToParaStatus(int16_t result)
+{
+    switch (result)
+    {
+        case FC_OK:
+            return (uint8_t)RV_CAN_PARA_STATUS_OK;
+        case FC_ERR_RANGE:
+            return (uint8_t)RV_CAN_PARA_STATUS_INVALID_VALUE;
+        case FC_ERR_READ_ONLY:
+            return (uint8_t)RV_CAN_PARA_STATUS_READ_ONLY;
+        case FC_ERR_STATE:
+            return (uint8_t)RV_CAN_PARA_STATUS_STOP_REQUIRED;
+        case FC_ERR_EFFECT_TIMING:
+            return (uint8_t)RV_CAN_PARA_STATUS_NEED_REBOOT;
+        case FC_ERR_ARGUMENT:
+            return (uint8_t)RV_CAN_PARA_STATUS_INVALID_INDEX;
+        case FC_ERR_TYPE:
+        default:
+            return (uint8_t)RV_CAN_PARA_STATUS_INTERNAL_ERROR;
+    }
+}
+
+/** @brief 构造固定 8 字节的 FB_Para 扩展帧。 */
+static void RV_BuildParaResponse(RV_CAN_MSG_T *tx_message,
+                                 uint16_t index,
+                                 uint8_t status,
+                                 uint8_t para_type,
+                                 uint32_t raw)
+{
+    uint8_t *data;
+
+    RV_ClearTx(tx_message);
+    tx_message->can_id = RV_CAN_ID_FB_PARA((uint8_t)g_rv_motor.motor_id);
+    tx_message->can_data_length = 8u;
+    data = tx_message->data.can_data_byte;
+
+    RV_WriteU16LE(&data[0], index);
+    data[2] = 0u;
+    data[3] = (uint8_t)((status & 0x0Fu) | ((para_type & 0x0Fu) << 4));
+    RV_WriteU32LE(&data[4], raw);
+}
+
+/**
+ * @brief 处理 can-tools.sym 定义的 RC_Para 参数读写协议。
+ *
+ * 请求和应答均使用 29 位扩展帧及 8 字节小端数据。Index 高字节为 group，
+ * 低字节为 grade；支持读取、写入和恢复默认值。当前未实现 EEPROM，因而
+ * Save_to_EEPROM=1 时返回 RV_CAN_PARA_STATUS_UNSUPPORTED_OPERATION。
+ */
+static RV_CAN_RESULT_E RV_ProcessPara(const RV_CAN_MSG_T *rx_message,
+                                      RV_CAN_MSG_T *tx_message)
+{
+    const uint8_t *data = rx_message->data.can_data_byte;
+    const FC_ITEM *item;
+    FC_VALUE value;
+    FC_ID id;
+    uint16_t index = 0u;
+    uint32_t raw = 0u;
+    uint8_t requested_type = 0u;
+    uint8_t actual_type = 0u;
+    uint8_t operation = 3u;
+    uint8_t save_to_eeprom = 0u;
+    uint8_t status = (uint8_t)RV_CAN_PARA_STATUS_UNSUPPORTED_OPERATION;
+    int16_t result;
+
+    if (rx_message->can_data_length >= 2u)
+    {
+        index = RV_ReadU16LE(&data[0]);
+    }
+    if (rx_message->can_data_length >= 4u)
+    {
+        requested_type = (uint8_t)(data[3] & 0x0Fu);
+        operation = (uint8_t)((data[3] >> 5) & 0x03u);
+        save_to_eeprom = (uint8_t)(data[3] >> 7);
+    }
+
+    if (rx_message->can_data_length != 8u)
+    {
+        RV_BuildParaResponse(tx_message, index, status, requested_type, raw);
+        return RV_CAN_REPLY_READY;
+    }
+
+    if ((data[2] != 0u) || ((data[3] & 0x10u) != 0u) ||
+        (operation > (uint8_t)RV_CAN_PARA_RESET))
+    {
+        RV_BuildParaResponse(tx_message, index, status, requested_type, raw);
+        return RV_CAN_REPLY_READY;
+    }
+
+    if (Fc_FindId((uint16_t)(index >> 8),
+                  (uint16_t)(index & 0x00FFu), &id) != FC_OK)
+    {
+        status = (uint8_t)RV_CAN_PARA_STATUS_INVALID_INDEX;
+        RV_BuildParaResponse(tx_message, index, status, requested_type, raw);
+        return RV_CAN_REPLY_READY;
+    }
+
+    item = Fc_GetItem(id);
+    if ((item == NULL) ||
+        (RV_FuncCodeTypeToParaType(item->type, &actual_type) == 0u))
+    {
+        status = (uint8_t)RV_CAN_PARA_STATUS_INTERNAL_ERROR;
+        RV_BuildParaResponse(tx_message, index, status, requested_type, raw);
+        return RV_CAN_REPLY_READY;
+    }
+
+    /* 已知参数的应答始终携带数据库中的真实类型和当前值。 */
+    result = Fc_Read(id, &value);
+    if ((result != FC_OK) ||
+        (RV_FuncCodeValueToParaRaw(item->type, &value, &raw) == 0u))
+    {
+        status = (uint8_t)RV_CAN_PARA_STATUS_INTERNAL_ERROR;
+        RV_BuildParaResponse(tx_message, index, status, actual_type, raw);
+        return RV_CAN_REPLY_READY;
+    }
+
+    if (requested_type != actual_type)
+    {
+        status = (uint8_t)RV_CAN_PARA_STATUS_TYPE_MISMATCH;
+    }
+    else if (save_to_eeprom != 0u)
+    {
+        status = (uint8_t)RV_CAN_PARA_STATUS_UNSUPPORTED_OPERATION;
+    }
+    else if (operation == (uint8_t)RV_CAN_PARA_READ)
+    {
+        status = (uint8_t)RV_CAN_PARA_STATUS_OK;
+    }
+    else
+    {
+        result = Fc_CheckWriteAccess(
+            id, (Motor0_stcRunPar.u8Status == MOTOR_STOP) ? 0u : 1u);
+        status = RV_FuncCodeResultToParaStatus(result);
+
+        if (result == FC_OK)
+        {
+            if (operation == (uint8_t)RV_CAN_PARA_WRITE)
+            {
+                if (RV_ParaRawToFuncCodeValue(item->type,
+                                              RV_ReadU32LE(&data[4]),
+                                              &value) == 0u)
+                {
+                    status = (uint8_t)RV_CAN_PARA_STATUS_INTERNAL_ERROR;
+                }
+                else
+                {
+                    status = RV_FuncCodeResultToParaStatus(Fc_Write(id, &value));
+                }
+            }
+            else
+            {
+                status = RV_FuncCodeResultToParaStatus(Fc_Reset(id));
+            }
+        }
+    }
+
+    /* 写入或复位成功后回读；错误应答返回未被修改的当前值。 */
+    if ((Fc_Read(id, &value) != FC_OK) ||
+        (RV_FuncCodeValueToParaRaw(item->type, &value, &raw) == 0u))
+    {
+        status = (uint8_t)RV_CAN_PARA_STATUS_INTERNAL_ERROR;
+        raw = 0u;
+    }
+
+    RV_BuildParaResponse(tx_message, index, status, actual_type, raw);
+    return RV_CAN_REPLY_READY;
 }
 
 static uint8_t RV_TargetIdMatched(const uint8_t *data)
@@ -1534,6 +1862,12 @@ RV_CAN_RESULT_E RV_CAN_Slave_Process(const RV_CAN_MSG_T *rx_message,
     }
 
     RV_ClearTx(tx_message);
+
+    if (rx_message->can_id ==
+        RV_CAN_ID_RC_PARA((uint8_t)g_rv_motor.motor_id))
+    {
+        return RV_ProcessPara(rx_message, tx_message);
+    }
 
     if (rx_message->can_id == RV_CAN_ID_SETTING)
     {

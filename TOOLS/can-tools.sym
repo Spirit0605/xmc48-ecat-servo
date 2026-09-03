@@ -1,0 +1,150 @@
+FormatVersion=5.0 // Do not edit this line!
+Title="scan"
+
+{ENUMS}
+enum EcatState(0="INIT", 1="PreOP", 2="SafeOP", 3="OP")
+enum DriveState(0="Enable", 1="Disable", 2="Fault")
+enum Product_Code(1111="XMC75", 1112="XMC30", 1113="XMC4800_SERVO_TEST")
+enum Ctrl(0="Disable", // 失能
+  1="Enable", // 使能
+  2="Forward", // 正转
+  3="Reverse", // 反转
+  4="FaultReset", // 故障复位
+  5="SoftReset")// 软重启
+enum Para_statu(0="OK", 1="Need_Reboot", 2="Invalid_Index", 3="Invalid_Value", 
+  4="Type_Mismatch", 5="Read_Only", 6="Stop_Required", 7="EEPROM_Error", 
+  8="Unsupported_Operation", 9="Busy", 10="Internal_Error")
+enum data_type(2="U16", 3="S16", 4="U32", 5="S32", 6="F32")
+enum RW(0="Read", 1="Write", 
+  2="Reset")// 恢复该参数默认值
+enum EEPROM(0="RAM", // 不保存，只修改 RAM
+  1="EEPROM")// 写入并保存 EEPROM
+enum ParaInfoCommand(0="Read_Parameter_Database_Info")
+enum MotionMode(0="Current", 1="Velocity", 2="Position", 3="Profile Velocity", 
+  4="Profile Position")
+enum Motion_Feedback(0="Motion Feedback Enable", 1="Status Feedback Enable")
+enum ControlSource(0="NOT", 1="CAN", 2="EtherCAT")
+
+{SENDRECEIVE}
+
+[Scan_Motors]
+ID=0034FF00h	// DA=FF 广播，SA=00 主机地址
+Type=J1939PG
+DLC=8
+CycleTime=1200
+Var=Var1 unsigned 0,8
+Var=Var2 unsigned 8,32 /f:0.01
+
+[FB_Status_Position_Velocity]
+ID=1C1100FEh
+Type=J1939PG
+DLC=8
+CycleTime=100
+Var=Position_Actual_value signed 0,32
+Var=Velocity_actual_value signed 32,32
+
+[FB_Status]
+ID=0C12FEFEh
+Type=J1939PG
+DLC=8
+CycleTime=100
+Color=000000h
+Var=ECATstatus unsigned 0,2 /e:EcatState
+Var=DriveState unsigned 2,2 /e:DriveState
+Var=TEMP1 unsigned 12,8 /o:-50
+Var=BUSV unsigned 4,8 /u:V
+Var=MotorCurrent unsigned 20,12 /u:A /f:0.1
+Var=MotionMode unsigned 32,4
+Var=Current unsigned 36,12 /f:0.1
+Var=ControlSource unsigned 48,2 /e:ControlSource
+
+[FB_SCAN]
+ID=1C1000FEh	// DA=00 主机地址，ID 低 8 位替换为电机源地址
+Type=J1939PG
+DLC=8
+Color=008000h
+Var=Product_Code unsigned 0,16 /e:Product_Code
+Var=Firmware_Version unsigned 32,16 /ln:"固件版本"
+Var=Serial_Number unsigned 16,16
+Var=Var1 unsigned 48,16
+
+[RC_Operate]
+ID=0020FEFEh
+Type=J1939PG
+DLC=8
+Var=Motion_Mode unsigned 8,8 /e:MotionMode
+Var=Operate_Mode unsigned 0,8 /e:Ctrl
+Var=Motion_Feedback_Enable unsigned 16,1 /e:Motion_Feedback
+Var=Status_Feedback_Enable unsigned 17,1
+Var=Reserved unsigned 18,6
+
+[FB_Para]
+ID=181300FEh	// DA=00 主机地址，ID 低 8 位替换为电机源地址
+Type=J1939PG
+DLC=8
+Var=Index unsigned 0,16	// little-endian; Index=(group<<8)|grade
+Var=Reserved unsigned 16,8	// 固定为 0
+Var=Status unsigned 24,4 /e:Para_statu
+Var=datatype unsigned 28,4 /e:data_type
+Var=Raw_Data unsigned 32,32	// 32 位原始位模式，little-endian
+
+[RC_Para]
+ID=1C21FE00h	// ID 中 DA 字节替换为目标电机地址，SA=00 主机地址
+Type=J1939PG
+DLC=8
+Var=Index unsigned 0,16	// little-endian; Index=(group<<8)|grade
+Var=Reserved unsigned 16,8	// 固定为 0
+Var=datatype unsigned 24,4 /e:data_type
+Var=Reserved_Type unsigned 28,1	// 固定为 0
+Var=RW unsigned 29,2 /e:RW
+Var=Save_to_EEPROM unsigned 31,1 /e:EEPROM
+Var=Raw_Data unsigned 32,32	// 32 位原始位模式，little-endian
+
+[RC_Para_Info]
+ID=1C22FE00h	// ID 中 DA 字节替换为目标电机地址，SA=00 主机地址
+Type=J1939PG
+DLC=8
+Var=Command unsigned 0,8 /e:ParaInfoCommand
+Var=Reserved_1 unsigned 8,24
+Var=Reserved_2 unsigned 32,32
+
+[FB_Para_Info]
+ID=181500FEh	// DA=00 主机地址，ID 低 8 位替换为电机源地址
+Type=J1939PG
+DLC=8
+Var=Product_Code unsigned 0,16 /e:Product_Code
+Var=Schema_Version unsigned 16,8
+Var=Parameter_Version_Major unsigned 24,8
+Var=Parameter_Version_Minor unsigned 32,8
+Var=Parameter_Version_Patch unsigned 40,8
+Var=Reserved unsigned 48,16
+
+[FB_Scope0]
+ID=041400FEh
+Type=J1939PG
+DLC=8
+Var=Var1 unsigned 0,32
+Var=Var2 unsigned 32,32
+
+[FB_Scope1]
+ID=0414FEFEh
+Type=J1939PG
+DLC=8
+Var=Var1 unsigned 0,32
+Var=Var2 unsigned 32,32
+
+[FB_ERR]
+ID=0001FEFEh
+Type=J1939PG
+DLC=8
+Var=RUN_Time unsigned 16,32
+Var=ERR_Code unsigned 0,16
+
+[FB_Motion_rad]
+ID=0811FEFEh
+Type=J1939PG
+DLC=8
+Var=Position_Actual signed 0,16 /u:rad /f:0.01
+Var=Velocity_actual signed 16,16 /u:rad/s /f:0.01
+Var=Motor_current unsigned 32,16 /u:A /f:0.1
+

@@ -14,6 +14,7 @@ const FC_DATABASE_INFO g_fcDatabaseInfo =
 	.versionMinor = FC_PARAMETER_VERSION_MINOR,
 	.versionPatch = FC_PARAMETER_VERSION_PATCH,
 	.parameterCount = (uint16_t)FC_ID_MAX,
+	.productCode = FC_DATABASE_PRODUCT_CODE,
 	.versionString = FC_PARAMETER_VERSION_STRING,
 	.modelCode = FC_DATABASE_MODEL_CODE,
 	.modelName = FC_DATABASE_MODEL_NAME,
@@ -35,6 +36,12 @@ volatile uint32_t fc_encoderResolution = 131072UL;
 
 /** F0-04：电流限制。 */
 volatile float32_t fc_currentLimit = 10.0f;
+
+/** N0-00：Product Code。 */
+uint16_t fc_productCode = 1113U;
+
+/** N0-01：参数库版本。 */
+uint32_t fc_parameterVersion = 65536UL;
 
 const FC_ITEM g_fcTable[FC_ID_MAX] =
 {
@@ -141,16 +148,60 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		} },
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
+	},
+
+	/** N0-00：Product Code。 */
+	[FC_ID_N0_00] =
+	{
+		.group = FC_GROUP_N0,
+		.grade = 0U,
+		.type = FC_TYPE_U16,
+		.pVar = &fc_productCode,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(65535U),
+		.init = FC_U16(1113U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** N0-01：参数库版本。 */
+	[FC_ID_N0_01] =
+	{
+		.group = FC_GROUP_N0,
+		.grade = 1U,
+		.type = FC_TYPE_U32,
+		.pVar = &fc_parameterVersion,
+		.lower = FC_U32(0UL),
+		.upper = FC_U32(16777215UL),
+		.init = FC_U32(65536UL),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
 	}
 
 };
 
-const FC_ID g_fcGroupBase[FC_GROUP_COUNT] =
+const FC_ID g_fcGroupBase[FC_GROUP_INDEX_SIZE] =
 {
-	FC_ID_F0_00
+	[FC_GROUP_F0] = FC_ID_F0_00,
+	[FC_GROUP_N0] = FC_ID_N0_00
 };
 
-const uint16_t g_fcGroupParamCount[FC_GROUP_COUNT] =
+const uint16_t g_fcGroupParamCount[FC_GROUP_INDEX_SIZE] =
 {
-	FC_GRADE_F0_COUNT
+	[FC_GROUP_F0] = FC_GRADE_F0_COUNT,
+	[FC_GROUP_N0] = FC_GRADE_N0_COUNT
 };

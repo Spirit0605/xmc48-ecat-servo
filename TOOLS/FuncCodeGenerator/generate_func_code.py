@@ -106,6 +106,28 @@ def validate_value(value: Any, type_name: str, path: str) -> int | float:
     return number
 
 
+def resolve_default_value(value: Any,
+                          database: dict[str, Any],
+                          path: str) -> Any:
+    """解析参数默认值对数据库身份字段的引用。"""
+    if not isinstance(value, str):
+        return value
+
+    if value == "$model.product_code":
+        return database["model"]["product_code"]
+
+    if value == "$parameter_version":
+        version = database["parameter_version"]
+        for part in ("major", "minor", "patch"):
+            if version[part] > 0xFF:
+                fail(path, f"引用 $parameter_version 时 {part} 必须位于 0..255")
+        return ((version["major"] << 16) |
+                (version["minor"] << 8) |
+                version["patch"])
+
+    fail(path, f"未知默认值引用 {value}")
+
+
 def validate_database(root: dict[str, Any]) -> dict[str, Any]:
     database = require_dict(root.get("database"), "database")
     if database.get("schema_version") != 1:
@@ -116,6 +138,7 @@ def validate_database(root: dict[str, Any]) -> dict[str, Any]:
         require_int(version.get(part), f"database.parameter_version.{part}", 0, 0xFFFF)
 
     model = require_dict(database.get("model"), "database.model")
+    require_int(model.get("product_code"), "database.model.product_code", 0, 0xFFFF)
     for field in ("code", "name", "description"):
         require_string(model.get(field), f"database.model.{field}")
     require_string(database.get("description"), "database.description")
@@ -127,6 +150,8 @@ def validate_database(root: dict[str, Any]) -> dict[str, Any]:
     normalized_groups: list[dict[str, Any]] = []
     variable_names: set[str] = set()
     id_names: set[str] = set()
+    group_numbers: set[int] = set()
+    group_symbols: set[str] = set()
     eeprom_ranges: list[tuple[int, int, str]] = []
 
     for group_index, raw_group in enumerate(groups):
@@ -135,6 +160,12 @@ def validate_database(root: dict[str, Any]) -> dict[str, Any]:
         if not GROUP_SYMBOL_RE.fullmatch(symbol):
             fail(f"groups[{group_index}].symbol", "必须是大写 C 标识符")
         number = require_int(group.get("number"), f"groups[{group_index}].number", 0, 0xFF)
+        if symbol in group_symbols:
+            fail(f"groups[{group_index}].symbol", "参数组符号重复")
+        if number in group_numbers:
+            fail(f"groups[{group_index}].number", "参数组编号重复")
+        group_symbols.add(symbol)
+        group_numbers.add(number)
         require_string(group.get("name"), f"groups[{group_index}].name")
         if not isinstance(group.get("description"), str):
             fail(f"groups[{group_index}].description", "必须是字符串")
@@ -151,6 +182,8 @@ def validate_database(root: dict[str, Any]) -> dict[str, Any]:
             name = require_string(parameter.get("name"), f"{base_path}.name")
             if not isinstance(parameter.get("description"), str):
                 fail(f"{base_path}.description", "必须是字符串")
+            if ("hidden" in parameter) and not isinstance(parameter["hidden"], bool):
+                fail(f"{base_path}.hidden", "必须是 boolean")
 
             type_name = require_string(parameter.get("type"), f"{base_path}.type")
             if type_name not in TYPE_INFO:
@@ -171,7 +204,10 @@ def validate_database(root: dict[str, Any]) -> dict[str, Any]:
             limits = require_dict(parameter.get("limits"), f"{base_path}.limits")
             lower = validate_value(limits.get("lower"), type_name, f"{base_path}.limits.lower")
             upper = validate_value(limits.get("upper"), type_name, f"{base_path}.limits.upper")
-            default = validate_value(limits.get("default"), type_name, f"{base_path}.limits.default")
+            default_path = f"{base_path}.limits.default"
+            default_source = resolve_default_value(
+                limits.get("default"), database, default_path)
+            default = validate_value(default_source, type_name, default_path)
             if lower > upper:
                 fail(f"{base_path}.limits", "lower 不能大于 upper")
             if default < lower or default > upper:
@@ -229,10 +265,6 @@ def validate_database(root: dict[str, Any]) -> dict[str, Any]:
         normalized_groups.append(normalized_group)
 
     normalized_groups.sort(key=lambda item: item["number"])
-    actual_numbers = [item["number"] for item in normalized_groups]
-    expected_numbers = list(range(len(normalized_groups)))
-    if actual_numbers != expected_numbers:
-        fail("groups", f"group number 必须从 0 连续排列，当前为 {actual_numbers}")
 
     result = dict(root)
     result["groups"] = normalized_groups
@@ -286,6 +318,7 @@ def render_header(config: dict[str, Any], source_name: str) -> str:
     version_string = f"{version['major']}.{version['minor']}.{version['patch']}"
     model = database["model"]
     parameters = flatten_parameters(config)
+    group_index_size = max(group["number"] for group in config["groups"]) + 1
     lines: list[str] = [
         "/**",
         " * @file f_funcCode_generated.h",
@@ -302,6 +335,7 @@ def render_header(config: dict[str, Any], source_name: str) -> str:
         f"#define FC_PARAMETER_VERSION_MINOR       ({version['minor']}U)",
         f"#define FC_PARAMETER_VERSION_PATCH       ({version['patch']}U)",
         f"#define FC_PARAMETER_VERSION_STRING      {c_string(version_string)}",
+        f"#define FC_DATABASE_PRODUCT_CODE         ({model['product_code']}U)",
         f"#define FC_DATABASE_MODEL_CODE           {c_string(model['code'])}",
         f"#define FC_DATABASE_MODEL_NAME           {c_string(model['name'])}",
         f"#define FC_DATABASE_MODEL_DESCRIPTION    {c_string(model['description'])}",
@@ -314,6 +348,7 @@ def render_header(config: dict[str, Any], source_name: str) -> str:
         "\tuint16_t versionMinor;     /**< 次版本号。 */",
         "\tuint16_t versionPatch;     /**< 修订版本号。 */",
         "\tuint16_t parameterCount;   /**< 参数总数。 */",
+        "\tuint16_t productCode;      /**< 设备产品代码。 */",
         "\tconst char *versionString; /**< 点分版本字符串。 */",
         "\tconst char *modelCode;     /**< 型号代码。 */",
         "\tconst char *modelName;     /**< 型号名称。 */",
@@ -344,10 +379,11 @@ def render_header(config: dict[str, Any], source_name: str) -> str:
         ])
     lines.extend([
         f"#define FC_GROUP_COUNT ({len(config['groups'])}U)",
+        f"#define FC_GROUP_INDEX_SIZE ({group_index_size}U)",
         "",
         "extern const FC_DATABASE_INFO g_fcDatabaseInfo;",
-        "extern const FC_ID g_fcGroupBase[FC_GROUP_COUNT];",
-        "extern const uint16_t g_fcGroupParamCount[FC_GROUP_COUNT];",
+        "extern const FC_ID g_fcGroupBase[FC_GROUP_INDEX_SIZE];",
+        "extern const uint16_t g_fcGroupParamCount[FC_GROUP_INDEX_SIZE];",
         "",
     ])
 
@@ -387,6 +423,7 @@ def render_source(config: dict[str, Any], source_name: str) -> str:
         "\t.versionMinor = FC_PARAMETER_VERSION_MINOR,",
         "\t.versionPatch = FC_PARAMETER_VERSION_PATCH,",
         "\t.parameterCount = (uint16_t)FC_ID_MAX,",
+        "\t.productCode = FC_DATABASE_PRODUCT_CODE,",
         "\t.versionString = FC_PARAMETER_VERSION_STRING,",
         "\t.modelCode = FC_DATABASE_MODEL_CODE,",
         "\t.modelName = FC_DATABASE_MODEL_NAME,",
@@ -444,21 +481,21 @@ def render_source(config: dict[str, Any], source_name: str) -> str:
     lines.extend([
         "};",
         "",
-        "const FC_ID g_fcGroupBase[FC_GROUP_COUNT] =",
+        "const FC_ID g_fcGroupBase[FC_GROUP_INDEX_SIZE] =",
         "{",
     ])
     for index, group in enumerate(config["groups"]):
         comma = "," if index + 1 < len(config["groups"]) else ""
-        lines.append(f"\t{group['parameters'][0]['_id_name']}{comma}")
+        lines.append(f"\t[FC_GROUP_{group['symbol']}] = {group['parameters'][0]['_id_name']}{comma}")
     lines.extend([
         "};",
         "",
-        "const uint16_t g_fcGroupParamCount[FC_GROUP_COUNT] =",
+        "const uint16_t g_fcGroupParamCount[FC_GROUP_INDEX_SIZE] =",
         "{",
     ])
     for index, group in enumerate(config["groups"]):
         comma = "," if index + 1 < len(config["groups"]) else ""
-        lines.append(f"\tFC_GRADE_{group['symbol']}_COUNT{comma}")
+        lines.append(f"\t[FC_GROUP_{group['symbol']}] = FC_GRADE_{group['symbol']}_COUNT{comma}")
     lines.extend([
         "};",
         "",

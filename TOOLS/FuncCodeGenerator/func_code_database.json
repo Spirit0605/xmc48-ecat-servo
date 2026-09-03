@@ -8,11 +8,12 @@
       "patch": 0
     },
     "model": {
+      "product_code": 1113,
       "code": "XMC4800_SERVO_TEST",
       "name": "XMC4800 EtherCAT Servo",
       "description": "UNION DRIVE XMC4800 EtherCAT 伺服驱动器功能码测试参数库"
     },
-    "description": "FuncCode 参数数据库；当前包含 F0 组的 5 个 CAN 读写验证参数。"
+    "description": "FuncCode 参数数据库；当前包含 F0 组的 5 个读写验证参数和 N0 组的 2 个隐藏身份参数。"
   },
   "groups": [
     {
@@ -145,6 +146,68 @@
             "unit": 0,
             "effect_timing": "real_time",
             "writable": "read_write"
+          },
+          "eeprom": {
+            "save": false,
+            "index": null
+          }
+        }
+      ]
+    },
+    {
+      "symbol": "N0",
+      "number": 255,
+      "name": "参数库身份",
+      "description": "上位机校验参数库使用的隐藏只读参数。",
+      "parameters": [
+        {
+          "grade": 0,
+          "name": "Product Code",
+          "description": "设备产品代码；XMC4800_SERVO_TEST 固定为 1113。",
+          "hidden": true,
+          "type": "U16",
+          "variable": {
+            "name": "fc_productCode",
+            "storage": "generated",
+            "volatile": false
+          },
+          "limits": {
+            "lower": 0,
+            "upper": 65535,
+            "default": "$model.product_code"
+          },
+          "attribute": {
+            "point": 0,
+            "unit": 0,
+            "effect_timing": "real_time",
+            "writable": "read_only"
+          },
+          "eeprom": {
+            "save": false,
+            "index": null
+          }
+        },
+        {
+          "grade": 1,
+          "name": "参数库版本",
+          "description": "U32 版本值：bit23~16=major，bit15~8=minor，bit7~0=patch；1.0.0 为 0x00010000。",
+          "hidden": true,
+          "type": "U32",
+          "variable": {
+            "name": "fc_parameterVersion",
+            "storage": "generated",
+            "volatile": false
+          },
+          "limits": {
+            "lower": 0,
+            "upper": 16777215,
+            "default": "$parameter_version"
+          },
+          "attribute": {
+            "point": 0,
+            "unit": 0,
+            "effect_timing": "real_time",
+            "writable": "read_only"
           },
           "eeprom": {
             "save": false,

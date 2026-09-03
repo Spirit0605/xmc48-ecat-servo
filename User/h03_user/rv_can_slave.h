@@ -16,6 +16,51 @@
 #define RV_CAN_ID_AUTO_CURRENT_5_8   0x2FFu
 #define RV_CAN_ID_AUTO_FEEDBACK_BASE 0x204u
 
+/** @brief RC_Para 请求帧固定部分，目标地址填入 Bit[15:8]。 */
+#define RV_CAN_ID_RC_PARA_BASE        0x1C210000UL
+/** @brief FB_Para 应答帧固定部分，从机地址填入 Bit[7:0]。 */
+#define RV_CAN_ID_FB_PARA_BASE        0x18130000UL
+/** @brief 生成指定 8 位从机地址的 RC_Para 请求扩展帧 ID。 */
+#define RV_CAN_ID_RC_PARA(address_) \
+    (RV_CAN_ID_RC_PARA_BASE | ((uint32_t)((uint8_t)(address_)) << 8))
+/** @brief 生成指定 8 位从机地址的 FB_Para 应答扩展帧 ID。 */
+#define RV_CAN_ID_FB_PARA(address_) \
+    (RV_CAN_ID_FB_PARA_BASE | (uint32_t)((uint8_t)(address_)))
+
+/** @brief RC_Para/FB_Para 协议数据类型编码。 */
+typedef enum
+{
+    RV_CAN_PARA_TYPE_U16 = 2u,
+    RV_CAN_PARA_TYPE_S16 = 3u,
+    RV_CAN_PARA_TYPE_U32 = 4u,
+    RV_CAN_PARA_TYPE_S32 = 5u,
+    RV_CAN_PARA_TYPE_F32 = 6u
+} RV_CAN_PARA_TYPE_E;
+
+/** @brief RC_Para 的读写操作编码。 */
+typedef enum
+{
+    RV_CAN_PARA_READ  = 0u,
+    RV_CAN_PARA_WRITE = 1u,
+    RV_CAN_PARA_RESET = 2u
+} RV_CAN_PARA_RW_E;
+
+/** @brief FB_Para 的执行状态编码。 */
+typedef enum
+{
+    RV_CAN_PARA_STATUS_OK                    = 0u,
+    RV_CAN_PARA_STATUS_NEED_REBOOT           = 1u,
+    RV_CAN_PARA_STATUS_INVALID_INDEX         = 2u,
+    RV_CAN_PARA_STATUS_INVALID_VALUE         = 3u,
+    RV_CAN_PARA_STATUS_TYPE_MISMATCH         = 4u,
+    RV_CAN_PARA_STATUS_READ_ONLY             = 5u,
+    RV_CAN_PARA_STATUS_STOP_REQUIRED         = 6u,
+    RV_CAN_PARA_STATUS_EEPROM_ERROR           = 7u,
+    RV_CAN_PARA_STATUS_UNSUPPORTED_OPERATION = 8u,
+    RV_CAN_PARA_STATUS_BUSY                  = 9u,
+    RV_CAN_PARA_STATUS_INTERNAL_ERROR        = 10u
+} RV_CAN_PARA_STATUS_E;
+
 #define RV_HEARTBEAT_TIMEOUT_MS      500u
 #define RV_AUTO_FEEDBACK_PERIOD_MS   1u
 
@@ -57,7 +102,7 @@ typedef union
 
 typedef struct
 {
-    uint16_t can_id;          /* 11 位标准 CAN ID，范围 0x000~0x7FF */
+    uint32_t can_id;          /* 11 位标准 ID 或 29 位扩展 ID。 */
     uint8_t  can_data_length; /* DLC，范围 0~8 */
     RV_CAN_DATA_U data;
 } RV_CAN_MSG_T;

@@ -241,7 +241,7 @@ typedef struct
 | `eepromIndex` | EEPROM 16 位字索引；当前均为 `0xFFFF` |
 | `saveEnable` | EEPROM 保存使能；当前均为 0 |
 
-## 7. 当前 5 个测试参数
+## 7. 当前参数
 
 | 功能码 | ID | 类型 | 真实变量 | 下限 | 上限 | 默认值 | 属性字 | 生效时序 | 写权限 |
 |---|---|---|---|---:|---:|---:|---:|---|---|
@@ -250,6 +250,12 @@ typedef struct
 | F0-02 | `FC_ID_F0_02` | S32 | `fc_position` | -100000000 | 100000000 | 0 | `0x0000` | 实时生效 | 可读写 |
 | F0-03 | `FC_ID_F0_03` | U32 | `fc_encoderResolution` | 1 | `0xFFFFFFFF` | 131072 | `0x0080` | 再上电生效 | 可读写 |
 | F0-04 | `FC_ID_F0_04` | F32 | `fc_currentLimit` | 0.0 | 100.0 | 10.0 | `0x0000` | 实时生效 | 可读写 |
+| N0-00 | `FC_ID_N0_00` | U16 | `fc_productCode` | 0 | 65535 | `$model.product_code` | `0x0200` | 实时生效 | 只读 |
+| N0-01 | `FC_ID_N0_01` | U32 | `fc_parameterVersion` | 0 | `0x00FFFFFF` | `$parameter_version` | `0x0200` | 实时生效 | 只读 |
+
+N0 的协议组号为 255，用于保存上位机校验所需的隐藏身份参数。组号允许稀疏分配，因此 F0 的组号 0 与 N0 的组号 255 可以同时通过 `Fc_FindId()` 直接定位。
+
+`$model.product_code` 和 `$parameter_version` 由生成器从数据库顶部元信息解析，版本值编码为 `major<<16 | minor<<8 | patch`，无需在身份参数中再次手工填写数值。
 
 F0-01 的 `point=2`、`unit=1`，所以属性字为：
 
@@ -574,7 +580,7 @@ RV_FuncCodeWrite()
 参数定义现在以 JSON 为准。增加新参数时完成以下步骤：
 
 1. 在 `func_code_database.json` 的对应组末尾增加参数；
-2. 保证组号和组内 `grade` 均从 0 连续排列；
+2. 保证同一组内的 `grade` 从 0 连续排列；不同组号允许不连续；
 3. 选择 `generated` 自动定义变量，或用 `external` 映射其他模块的已有变量；
 4. 确保 `type` 与真实 C 变量类型一致，并填写上下限、默认值和属性；
 5. 按兼容性影响更新 `database.parameter_version`；
@@ -585,7 +591,7 @@ py -3 TOOLS\FuncCodeGenerator\generate_func_code.py
 py -3 TOOLS\FuncCodeGenerator\generate_func_code.py --check
 ```
 
-生成器会检查字段类型、数值范围、默认值、组号/grade 连续性、C 标识符重复及 EEPROM 地址冲突，并自动更新 `FC_ID`、组数量、组起始 ID 和 `g_fcTable`。
+生成器会检查字段类型、数值范围、默认值、组号唯一性、组内 grade 连续性、C 标识符重复及 EEPROM 地址冲突，并自动更新 `FC_ID`、组索引和 `g_fcTable`。
 
 ## 13. EEPROM 扩展原则
 
