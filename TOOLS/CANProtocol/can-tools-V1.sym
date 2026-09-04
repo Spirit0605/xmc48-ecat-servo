@@ -1,0 +1,73 @@
+FormatVersion=5.0 // Do not edit this line!
+Title="scan"
+
+{ENUMS}
+enum EcatState(0="INIT", 1="PreOP", 2="SafeOP", 3="OP")
+enum DriveState(0="Enable", 1="Disable", 2="Fault")
+enum Product_Code(1111="XMC75", 1112="XMC30", 1113="XMC4800_SERVO_TEST")
+enum Ctrl(0="Disable", // 失能
+  1="Enable", // 使能
+  2="Forward", // 正转
+  3="Reverse", // 反转
+  4="FaultReset", // 故障复位
+  5="SoftReset")// 软重启
+enum Para_statu(0="OK", 1="INVALID_PARAMETER", 2="INVALID_OPERATION", 
+  3="TYPE_MISMATCH", 4="OUT_OF_RANGE", 5="READ_ONLY", 6="STOP_REQUIRED", 
+  7="SAVE_FAILED", 8="INVALID_OPERATION", 9="Busy", 10="Internal_Error")
+enum data_type(0="NONE", 1="U16", 2="S16", 3="U32", 4="S32", 5="F32")
+enum RW(0="Read", 1="Write", 
+  2="Reset")// 恢复该参数默认值
+enum EEPROM(0="RAM", // 不保存，只修改 RAM
+  1="EEPROM")// 写入并保存 EEPROM
+enum MotionMode(0="Current", 1="Velocity", 2="Position", 3="Profile Velocity", 
+  4="Profile Position")
+enum Motion_Feedback(0="Motion Feedback Enable", 1="Status Feedback Enable")
+enum ControlSource(0="NOT", 1="CAN", 2="EtherCAT")
+
+{SENDRECEIVE}
+
+[Scan_Motors]
+ID=1820FF00h	// 上位机广播参数请求，忽略所有数据
+Type=J1939PG
+DLC=8
+Var=Var1 unsigned 0,64
+
+[FB_Status]
+ID=0C12FEFEh
+Type=J1939PG
+DLC=8
+CycleTime=100
+Color=000000h
+Var=ECATstatus unsigned 0,2 /e:EcatState
+Var=DriveState unsigned 2,2 /e:DriveState
+Var=TEMP1 unsigned 12,8 /o:-50
+Var=BUSV unsigned 4,8 /u:V
+Var=MotorCurrent unsigned 20,12 /u:A /f:0.1
+Var=MotionMode unsigned 32,4
+Var=Current unsigned 36,12 /f:0.1
+Var=ControlSource unsigned 48,2 /e:ControlSource
+
+[FB_Para]
+ID=18210005h	// SA=05h 设备向上位机返回参数响应
+Type=J1939PG
+DLC=8
+Var=group unsigned 0,8 -h	// little-endian; Index=(group<<8)|grade
+Var=Reserved unsigned 16,8	// 固定为 0
+Var=Status unsigned 28,4 /e:Para_statu
+Var=datatype unsigned 24,4 /e:data_type
+Var=Raw_Data unsigned 32,32	// 32 位原始位模式，little-endian
+Var=grade unsigned 8,8
+
+[RC_Para]
+ID=18200500h	// 上位机向 SA=05h 发送参数请求
+Type=J1939PG
+DLC=8
+Var=group unsigned 0,8 -h	// 参数组编号
+Var=Reserved unsigned 16,8	// 固定为 0
+Var=datatype unsigned 24,4 /e:data_type
+Var=Reserved_Type unsigned 31,1	// 固定为 0
+Var=RW unsigned 28,2 /e:RW
+Var=Save_to_EEPROM unsigned 30,1 /e:EEPROM
+Var=Raw_Data unsigned 32,32	// 32 位原始位模式，little-endian
+Var=grade unsigned 8,8 /e:data_type	// 参数编号
+

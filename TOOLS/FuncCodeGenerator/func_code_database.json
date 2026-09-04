@@ -16,7 +16,7 @@
   },
   "groups": [
     {
-      "symbol": "A0",
+      "symbol": "A1",
       "number": 1,
       "name": "基础信息",
       "description": "上位机扫描设备后需要反馈的只读身份和固件构建信息；scan_feedback=true 表示属于扫描反馈数据集。",
