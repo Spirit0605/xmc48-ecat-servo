@@ -41,6 +41,9 @@ uint32_t fc_firmwareBuildDate = 20260716UL;
 /** A0-04：固件编译时间；ECAT OD 2000-0Bh (STRING)；上位机扫描反馈。 */
 uint32_t fc_firmwareBuildTime = 0UL;
 
+/** A0-05：参数库版本；ECAT OD 未映射。 */
+uint32_t fc_parameterVersion = 65793UL;
+
 /** A2-00：设备控制权；ECAT OD 未映射。 */
 volatile uint16_t fc_controlAuthority = 2U;
 
@@ -155,6 +158,27 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.lower = FC_U32(0UL),
 		.upper = FC_U32(235959UL),
 		.init = FC_U32(0UL),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** A0-05：参数库版本；ECAT OD 未映射。 */
+	[FC_ID_A0_05] =
+	{
+		.group = FC_GROUP_A0,
+		.grade = 5U,
+		.type = FC_TYPE_U32,
+		.pVar = &fc_parameterVersion,
+		.lower = FC_U32(0UL),
+		.upper = FC_U32(16777215UL),
+		.init = FC_U32(65793UL),
 		.attribute = { .bits = {
 			.point = 0U,
 			.unit = 0U,

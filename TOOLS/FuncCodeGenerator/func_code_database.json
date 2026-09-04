@@ -70,7 +70,19 @@
           "limits": { "lower": 0, "upper": 235959, "default": "$firmware_build.time" },
           "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" },
           "eeprom": { "save": false, "index": null }
+        },
+        {
+          "grade": 5,
+          "name": "参数库版本",
+          "description": "U32 版本值：bit23~16=major，bit15~8=minor，bit7~0=patch；1.0.0 为 0x00010000。",
+          "hidden": true,
+          "ecat_od": null, "ecat_type": null, "type": "U32",
+          "variable": { "name": "fc_parameterVersion", "storage": "generated", "volatile": false },
+          "limits": { "lower": 0, "upper": 16777215, "default": "$parameter_version" },
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" },
+          "eeprom": { "save": false, "index": null }
         }
+
       ]
     },
     {

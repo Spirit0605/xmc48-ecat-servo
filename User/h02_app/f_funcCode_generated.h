@@ -46,6 +46,7 @@ typedef enum
 	FC_ID_A0_02, /**< A0-02：固件版本号；ECAT OD 2000-06h (STRING)；上位机扫描反馈。 */
 	FC_ID_A0_03, /**< A0-03：固件编译日期；ECAT OD 2000-0Ah (STRING)；上位机扫描反馈。 */
 	FC_ID_A0_04, /**< A0-04：固件编译时间；ECAT OD 2000-0Bh (STRING)；上位机扫描反馈。 */
+	FC_ID_A0_05, /**< A0-05：参数库版本；ECAT OD 未映射。 */
 	FC_ID_A2_00, /**< A2-00：设备控制权；ECAT OD 未映射。 */
 	FC_ID_A2_01, /**< A2-01：CAN Node 地址；ECAT OD 未映射。 */
 	FC_ID_A2_02, /**< A2-02：CAN 通信控制超时时间；ECAT OD 未映射。 */
@@ -100,7 +101,7 @@ typedef enum
 } FC_ID;
 
 #define FC_GROUP_A0 (1U)
-#define FC_GRADE_A0_COUNT (5U)
+#define FC_GRADE_A0_COUNT (6U)
 #define FC_GROUP_A2 (2U)
 #define FC_GRADE_A2_COUNT (7U)
 #define FC_GROUP_E6 (60U)
@@ -121,6 +122,7 @@ extern uint32_t fc_deviceSerialNumber; /**< A0-01：设备序列号；ECAT OD 20
 extern uint32_t fc_firmwareVersion; /**< A0-02：固件版本号；ECAT OD 2000-06h (STRING)；上位机扫描反馈。 */
 extern uint32_t fc_firmwareBuildDate; /**< A0-03：固件编译日期；ECAT OD 2000-0Ah (STRING)；上位机扫描反馈。 */
 extern uint32_t fc_firmwareBuildTime; /**< A0-04：固件编译时间；ECAT OD 2000-0Bh (STRING)；上位机扫描反馈。 */
+extern uint32_t fc_parameterVersion; /**< A0-05：参数库版本；ECAT OD 未映射。 */
 extern volatile uint16_t fc_controlAuthority; /**< A2-00：设备控制权；ECAT OD 未映射。 */
 extern volatile uint16_t fc_canControlTimeoutMs; /**< A2-02：CAN 通信控制超时时间；ECAT OD 未映射。 */
 extern volatile uint16_t fc_ecat607EInvertDirection; /**< E6-1A：方向极性；ECAT OD 607E-00h (U8)。 */
