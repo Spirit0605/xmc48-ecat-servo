@@ -64,16 +64,24 @@ static int8_t s_i8CstSpeedRegDirection = 0;
 
 /* 力传只修正原CST的Iq前馈，失效时自动退回原控制。 */
 #define CST_TORQUE_SENSOR_KP_A_PER_NM          (0.05f)
-#define CST_TORQUE_SENSOR_CORRECTION_PERCENT   (20) /* 最大修正为目标Iq的20%。 */
+#define CST_TORQUE_SENSOR_CORRECTION_PERCENT   (50) /* 最大修正为目标Iq的50%。 */
 #define CST_TORQUE_SENSOR_SLEW_Q8              (5)  /* 每个控制周期最多变化约0.02 A。 */
+#define CST_TORQUE_SENSOR_EXIT_NM               (60.0f)
+#define CST_TORQUE_SENSOR_REENTER_NM            (55.0f)
 
 uint8_t Motor0_u8TorqueSensorControlActive = 0U;
 int32_t Motor0_i32Q8TorqueSensorCorrectionIq = 0;
+#if (TorqueSensorEnable == 1U)
+static uint8_t s_u8TorqueSensorOverRange = 0U;
+#endif
 
 static void CiA402_ResetTorqueSensorControl(void)
 {
     Motor0_u8TorqueSensorControlActive = 0U;
     Motor0_i32Q8TorqueSensorCorrectionIq = 0;
+#if (TorqueSensorEnable == 1U)
+    s_u8TorqueSensorOverRange = 0U;
+#endif
 }
 
 static int32_t CiA402_ApplyTorqueSensorControl(int32_t iq_target, int32_t iq_max)
@@ -82,11 +90,30 @@ static int32_t CiA402_ApplyTorqueSensorControl(int32_t iq_target, int32_t iq_max
     int32_t correction_target = 0;
     int32_t correction_limit = (int32_t)(((int64_t)abs(iq_target) *
                                           CST_TORQUE_SENSOR_CORRECTION_PERCENT) / 100);
+    float torque_target_nm = (float)iq_target * Iq2Torque_Factor / 256.0f;
+    float torque_target_abs_nm = (torque_target_nm < 0.0f) ? -torque_target_nm : torque_target_nm;
+    float torque_actual_abs_nm = (TorqueSensor.fTorqueNm < 0.0f) ?
+                                 -TorqueSensor.fTorqueNm : TorqueSensor.fTorqueNm;
+
+    /* 目标或有效实测转矩超过60 Nm后仅使用Iq；两者均降至55 Nm才恢复力传。 */
+    if(s_u8TorqueSensorOverRange == 0U)
+    {
+        if((torque_target_abs_nm > CST_TORQUE_SENSOR_EXIT_NM) ||
+           ((TorqueSensor.u8Valid != 0U) &&
+            (torque_actual_abs_nm > CST_TORQUE_SENSOR_EXIT_NM)))
+            s_u8TorqueSensorOverRange = 1U;
+    }
+    else if((torque_target_abs_nm <= CST_TORQUE_SENSOR_REENTER_NM) &&
+            (TorqueSensor.u8Valid != 0U) &&
+            (torque_actual_abs_nm <= CST_TORQUE_SENSOR_REENTER_NM))
+    {
+        s_u8TorqueSensorOverRange = 0U;
+    }
 
     if((TorqueSensor.u8Valid != 0U) &&
+       (s_u8TorqueSensorOverRange == 0U) &&
        (correction_limit > 0))
     {
-        float torque_target_nm = (float)iq_target * Iq2Torque_Factor / 256.0f;
         float torque_error_nm = torque_target_nm - TorqueSensor.fTorqueNm;
 
         correction_target = (int32_t)(torque_error_nm *
@@ -370,11 +397,10 @@ static void CiA402_PpControl(TCiA402Axis *axis)
                        s_stPpState.active.profile_deceleration);
 }
 
-static uint8_t CiA402_CstSpeedHoldRequired(TCiA402Axis *axis, int32_t iq_target)
+static uint8_t Motor_TorqueSpeedHoldRequired(uint32_t max_speed, int32_t iq_target)
 {
     int32_t speed_rpm = Motor_GetVelocity();
     uint32_t speed_abs = (speed_rpm < 0) ? (uint32_t)(-(int64_t)speed_rpm) : (uint32_t)speed_rpm;
-    uint32_t max_speed = axis->Objects.objMaxMotorSpeed;
     uint32_t target_speed;
     uint32_t enter_speed;
     int8_t command_direction = (iq_target > 0) ? 1 : ((iq_target < 0) ? -1 : 0);
@@ -417,6 +443,51 @@ static uint8_t CiA402_CstSpeedHoldRequired(TCiA402Axis *axis, int32_t iq_target)
     return s_u8CstSpeedRegActive;
 }
 
+void Motor_ResetTorqueControl(void)
+{
+    CiA402_ResetTorqueSensorControl();
+    CiA402_ResetCstSpeedGovernor();
+}
+
+void Motor_ApplyTorqueControl(int32_t iq_target, int32_t iq_max,
+                              uint32_t max_speed_rpm)
+{
+    uint32_t internal_speed_rpm = (uint32_t)(ui_M0_i32SpdRpmMax >> 8);
+
+    if(iq_max < 0)
+        iq_max = (int32_t)(-(int64_t)iq_max);
+    if(iq_max > Motor0_stcRunPar.i32Q8CmdIqRefMax)
+        iq_max = Motor0_stcRunPar.i32Q8CmdIqRefMax;
+    if(iq_max > CV0_stcLimit.i32Q8_IqMax)
+        iq_max = CV0_stcLimit.i32Q8_IqMax;
+    if(iq_max < 0)
+        iq_max = 0;
+
+    if(iq_target > iq_max)
+        iq_target = iq_max;
+    else if(iq_target < -iq_max)
+        iq_target = -iq_max;
+
+    iq_target = CiA402_ApplyTorqueSensorControl(iq_target, iq_max);
+
+    if((internal_speed_rpm > 0U) &&
+       (max_speed_rpm > internal_speed_rpm))
+        max_speed_rpm = internal_speed_rpm;
+
+    if(Motor_TorqueSpeedHoldRequired(max_speed_rpm, iq_target))
+    {
+        int32_t hold_speed = (max_speed_rpm < CST_SPEED_REG_TARGET_RPM) ?
+                             (int32_t)max_speed_rpm :
+                             (int32_t)CST_SPEED_REG_TARGET_RPM;
+        Motor0_SetCstSpeedIqLimit(1U, iq_target);
+        Motor_SetCsvTarget((iq_target >= 0) ? hold_speed : -hold_speed);
+    }
+    else
+    {
+        Motor_SetCstTarget(iq_target);
+    }
+}
+
 /////////////////////////////////////////////////////////////////////////////////////////
 /**YQY.030035——260403
  \brief    CiA402_RealMotionControl
@@ -454,11 +525,11 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
             (axis->i16State == STATE_OPERATION_ENABLED) ? 1u : 0u);
     uint8_t motion_mode_valid = CiA402_IsMotionMode(axis->Objects.objModesOfOperation);
 
-    if((ethercat_control_allowed == 0U) ||
-       (axis->Objects.objModesOfOperationDisplay != CYCLIC_SYNC_TORQUE_MODE) ||
-       (motion_mode_valid == 0U) ||
-       (sElecCalib != 0) || (Set_RunMode == 1) || (Set_RunMode == 2) ||
-       (Motor_BrakeIsMotionAllowed() == 0U))
+    if((ethercat_control_allowed != 0U) &&
+       ((axis->Objects.objModesOfOperationDisplay != CYCLIC_SYNC_TORQUE_MODE) ||
+        (motion_mode_valid == 0U) ||
+        (sElecCalib != 0) || (Set_RunMode == 1) || (Set_RunMode == 2) ||
+        (Motor_BrakeIsMotionAllowed() == 0U)))
     {
         CiA402_ResetTorqueSensorControl();
     }
@@ -468,7 +539,6 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
         /* CAN当前拥有控制权，EtherCAT不得改写控制模式和目标值。 */
         brake_hold_active = 0U;
         operation_enabled_last = 0U;
-        CiA402_ResetCstSpeedGovernor();
         CiA402_PpReset();
         return;
     }
@@ -626,35 +696,8 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
                                  ((int64_t)1000 * torque_factor_q16));
            Iq_target += Iq_offset;
 
-           /* CST最终Iq上限(Q8 A)同时受0x6072、全局命令电流上限和
-              温度降额后的电流矢量圆限制。 */
-           if (Iq_max > Motor0_stcRunPar.i32Q8CmdIqRefMax)
-               Iq_max = Motor0_stcRunPar.i32Q8CmdIqRefMax;
-           if (Iq_max > CV0_stcLimit.i32Q8_IqMax)
-               Iq_max = CV0_stcLimit.i32Q8_IqMax;
-           if (Iq_max < 0)
-               Iq_max = 0;
-
-           Iq_target = (Iq_target > Iq_max) ? Iq_max : Iq_target;
-           Iq_target = (Iq_target < -Iq_max) ? -Iq_max : Iq_target;
-
-           /* 无力传或力传失效时返回值等于原Iq目标。 */
-           Iq_target = CiA402_ApplyTorqueSensorControl(Iq_target, Iq_max);
-
-           /* Above the CST supervision threshold, reuse the tuned PV speed
-              loop instead of switching a second custom PI around the motor. */
-           if (CiA402_CstSpeedHoldRequired(axis, Iq_target))
-           {
-               int32_t hold_speed = (axis->Objects.objMaxMotorSpeed < CST_SPEED_REG_TARGET_RPM) ?
-                                    (int32_t)axis->Objects.objMaxMotorSpeed :
-                                    (int32_t)CST_SPEED_REG_TARGET_RPM;
-               Motor0_SetCstSpeedIqLimit(1U, Iq_target);
-               Motor_SetCsvTarget((Iq_target >= 0) ? hold_speed : -hold_speed);
-           }
-           else
-           {
-               Motor_SetCstTarget(Iq_target);
-           }
+           Motor_ApplyTorqueControl(Iq_target, Iq_max,
+                                    axis->Objects.objMaxMotorSpeed);
             break;
         }
 
@@ -697,7 +740,8 @@ void CiA402_RealMotionFeedBack(TCiA402Axis *axis)
     axis->Objects.objPositionActualInternalValue = axis->Objects.objPositionActualValue;
     axis->Objects.objVelocityActualValue = Motor_GetVelocity();
 #if (TorqueSensorEnable == 1U)
-    if(TorqueSensor.u8Valid != 0U)
+    if((TorqueSensor.u8Valid != 0U) &&
+       (s_u8TorqueSensorOverRange == 0U))
     {
         int32_t torque_per_mille = (int32_t)(TorqueSensor.fTorqueNm * 1000.0f /
                                              ui_M0_f32RatedTorqueNm);

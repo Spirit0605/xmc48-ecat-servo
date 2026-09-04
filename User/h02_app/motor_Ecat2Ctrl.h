@@ -58,6 +58,11 @@ extern int32_t Motor0_i32Q8TorqueSensorCorrectionIq;
 
 void CiA402_RealMotionControl(TCiA402Axis *axis);
 
+/* EtherCAT CST、CAN转矩和MIT共用的转矩控制入口。 */
+void Motor_ApplyTorqueControl(int32_t iq_target, int32_t iq_max,
+                              uint32_t max_speed_rpm);
+void Motor_ResetTorqueControl(void);
+
 uint8_t CiA402_IsMotionMode(int16_t mode);
 
 void CiA402_RealMotionFeedBack(TCiA402Axis *axis);

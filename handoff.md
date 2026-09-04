@@ -135,7 +135,7 @@ PP、PV、CSP、CSV、CST 已能运行，但当前还不能称为完整、量产
 - 两通道固定相差达到204 ADC码即视为一次失配。
 - 连续10次失配（约10 ms）才置`TorqueSensor.u8ChannelMismatch=1`和`TorqueSensor.u8Valid=0`。
 - 已失准后，连续10次正常采样才恢复有效；恢复确认期间不更新力矩值。
-- `TorqueSensorEnable=1`时，CST保留原Iq前馈并允许力传做最大约20%的有限斜率比例修正；力传无效时平滑退回原CST。宏为0时控制路径与原CST一致。
+- 力传量程为±60 Nm，零点为1.65 V；`TorqueSensorEnable=1`时，CST保留原Iq前馈并允许力传做最大约50%的有限斜率比例修正。目标转矩或有效力传实测值任一超过60 Nm后改用Iq，二者都降至55 Nm才恢复力传修正。力传无效时平滑退回原CST，宏为0时控制路径与原CST一致。
 
 ### 3.7 8.31A EtherCAT掉线抱闸请求修复
 
@@ -384,9 +384,9 @@ ControlWord 6 -> 7 -> 15
 
 力矩传感器零点通过Debug置`TorqueSensorZeroSaveCmd=1`保存；仅在电机停止、无故障、力传数据有效且ADC处于0～4095时执行。写入成功后`TorqueSensorZeroWriteOk=1`，并立即将所保存的`TorqueSensor.i16RawAdc`用于`TorqueSensor.fZeroOffset`；上电校验记录有效后自动恢复，否则使用默认1.65 V零点。
 
-力传零点附近设置±3 ADC码死区（约±0.04 Nm）；进入死区时`TorqueSensor.fTorqueNm`直接清零，超出死区后继续使用原比例换算和一阶低通滤波。
+力传零点附近设置±3 ADC码死区（约±0.09 Nm）；进入死区时`TorqueSensor.fTorqueNm`直接清零，超出死区后继续使用原比例换算和一阶低通滤波。
 
-力传两个ADC通道来自同一个传感器。两通道固定差值达到204 ADC码，或任一通道持续接近ADC上下限，并连续出现10次时，置`TorqueSensor.u8ChannelMismatch=1`、`TorqueSensor.u8Valid=0`并停止更新力矩。CST中原Iq目标仍是主控制量，力传仅提供最大20%的比例修正，失效后修正量平滑回零；0x6077同步回退到Iq估算值。
+力传两个ADC通道来自同一个±60 Nm传感器。当前硬件ADC方向与电机正转矩方向相反，换算时通过`TORQUE_SENSOR_DIRECTION=-1.0f`统一到电机转矩坐标系；ADC原值和零点保持不变。两通道固定差值达到204 ADC码，或任一通道持续接近ADC上下限，并连续出现10次时，置`TorqueSensor.u8ChannelMismatch=1`、`TorqueSensor.u8Valid=0`并停止更新力矩。EtherCAT CST、CAN转矩模式和CAN MIT共用同一转矩入口及`Iq2Torque_Factor`，原Iq目标仍是主控制量，力传仅提供最大50%的比例修正；目标转矩或有效力传实测值任一绝对值超过60 Nm后退出力传修正，二者都降至55 Nm才恢复。三种模式均复用3000 rpm监管和最终电流限幅。失效或超量程后修正量均平滑回零；0x6077同步回退到Iq估算值。CAN纯电流模式仍按A直接给Iq，不叠加力传修正。
 
 EtherCAT 机械零点坐标的接入规则：
 

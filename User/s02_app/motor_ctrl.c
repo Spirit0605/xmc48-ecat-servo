@@ -805,8 +805,9 @@ stc_TorqueSensor_t TorqueSensor;
 #define TORQUE_FILTER_ALPHA    (0.05f)
 #define TORQUE_ADC_REF_VOLTAGE (3.3f)
 #define TORQUE_ADC_FULL_SCALE  (4095.0f)
-#define TORQUE_SENSOR_RATED_NM (25.0f)
+#define TORQUE_SENSOR_RATED_NM (60.0f)
 #define TORQUE_SENSOR_ZERO_V   (1.65f)
+#define TORQUE_SENSOR_DIRECTION (-1.0f)
 #define TORQUE_SENSOR_ZERO_ADC (TORQUE_SENSOR_ZERO_V * TORQUE_ADC_FULL_SCALE / TORQUE_ADC_REF_VOLTAGE)
 #define TORQUE_SENSOR_NM_PER_ADC (TORQUE_SENSOR_RATED_NM / (TORQUE_ADC_FULL_SCALE - TORQUE_SENSOR_ZERO_ADC))
 #define TORQUE_SENSOR_EEPROM_ADDR (0x0810U)
@@ -956,7 +957,8 @@ void TorqueSensor_Read(void)
 	}
 	else
 	{
-		torque_raw = adc_error * TorqueSensor.fScaleFactor;
+		/* 本机力传ADC方向与电机正转矩方向相反，统一到电机转矩坐标系。 */
+		torque_raw = adc_error * TorqueSensor.fScaleFactor * TORQUE_SENSOR_DIRECTION;
 		TorqueSensor.fTorqueNm = TorqueSensor.fTorqueNm * (1.0f - TorqueSensor.fLowpassCoeff)
 							 + torque_raw * TorqueSensor.fLowpassCoeff;
 	}
