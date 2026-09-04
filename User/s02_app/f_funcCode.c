@@ -7,6 +7,58 @@
  */
 
 #include "h02_app\f_funcCode.h"
+#include "h02_app\Motor_ctrlInit.h"
+#include "h02_app\motor_SetRunMode.h"
+
+typedef union
+{
+	float32_t f32;
+	uint32_t u32;
+} FC_RAW_FLOAT;
+
+static int16_t Fc_ValueToRaw(FC_DATA_TYPE type,
+						 const FC_VALUE *value,
+						 uint32_t *rawData)
+{
+	FC_RAW_FLOAT raw;
+
+	if ((value == NULL) || (rawData == NULL)) return FC_ERR_ARGUMENT;
+	switch (type)
+	{
+		case FC_TYPE_U16: *rawData = value->u16; break;
+		case FC_TYPE_S16: *rawData = (uint16_t)value->s16; break;
+		case FC_TYPE_U32: *rawData = value->u32; break;
+		case FC_TYPE_S32: *rawData = (uint32_t)value->s32; break;
+		case FC_TYPE_F32:
+			raw.f32 = value->f32;
+			*rawData = raw.u32;
+			break;
+		default: return FC_ERR_TYPE;
+	}
+	return FC_OK;
+}
+
+static int16_t Fc_RawToValue(FC_DATA_TYPE type,
+						 uint32_t rawData,
+						 FC_VALUE *value)
+{
+	FC_RAW_FLOAT raw;
+
+	if (value == NULL) return FC_ERR_ARGUMENT;
+	switch (type)
+	{
+		case FC_TYPE_U16: value->u16 = (uint16_t)rawData; break;
+		case FC_TYPE_S16: value->s16 = (int16_t)(uint16_t)rawData; break;
+		case FC_TYPE_U32: value->u32 = rawData; break;
+		case FC_TYPE_S32: value->s32 = (int32_t)rawData; break;
+		case FC_TYPE_F32:
+			raw.u32 = rawData;
+			value->f32 = raw.f32;
+			break;
+		default: return FC_ERR_TYPE;
+	}
+	return FC_OK;
+}
 
 /**
  * @brief 获取参数数据库版本和适用型号信息。
@@ -114,21 +166,7 @@ int16_t Fc_FindId(uint16_t group, uint16_t grade, FC_ID *id)
 	return FC_OK;
 }
 
-/**
- * @brief 根据参数组和组内序号查找参数描述项。
- * @param[in] group 参数组编号。
- * @param[in] grade 参数在组内的序号。
- * @return 成功时返回参数描述项指针；未找到时返回 NULL。
- */
-const FC_ITEM *Fc_Find(uint16_t group, uint16_t grade)
-{
-	FC_ID id;
 
-	if (Fc_FindId(group, grade, &id) != FC_OK)
-		return NULL;
-
-	return &g_fcTable[id];
-}
 
 /**
  * @brief 从真实参数变量读取当前值。
@@ -253,6 +291,66 @@ int16_t Fc_Reset(FC_ID id)
 		return FC_ERR_ARGUMENT;
 
 	return Fc_Write(id, &item->init);
+}
+
+int16_t Fc_Access(uint16_t group,
+				  uint16_t grade,
+				  uint8_t datatype,
+				  uint8_t rw,
+				  uint32_t rawData,
+				  FC_ACCESS_RESULT *output)
+{
+	const FC_ITEM *item;
+	FC_VALUE value;
+	FC_ID id;
+	uint8_t actualType;
+	int16_t result;
+
+	if (output == NULL) return FC_ERR_ARGUMENT;
+	output->datatype = FC_TYPE_NONE;
+	output->rawData = 0U;
+
+	result = Fc_FindId(group, grade, &id);
+	if (result != FC_OK) return result;
+	item = Fc_GetItem(id);
+	if (item == NULL) return FC_ERR_NOT_FOUND;
+
+	actualType = (uint8_t)item->type;
+	if ((actualType <= FC_TYPE_NONE) || (actualType >= FC_TYPE_MAX))
+		return FC_ERR_TYPE;
+	output->datatype = actualType;
+
+	if (rw == FC_ACCESS_READ)
+	{
+		if ((datatype != FC_TYPE_NONE) && (datatype != actualType))
+			return FC_ERR_TYPE;
+	}
+	else if ((rw == FC_ACCESS_WRITE) || (rw == FC_ACCESS_RESET))
+	{
+		if ((rw == FC_ACCESS_WRITE) && (datatype != actualType))
+			return FC_ERR_TYPE;
+		result = Fc_CheckWriteAccess(
+			id, (Motor0_stcRunPar.u8Status == MOTOR_STOP) ? 0U : 1U);
+		if (result != FC_OK) return result;
+		if (rw == FC_ACCESS_WRITE)
+		{
+			result = Fc_RawToValue(item->type, rawData, &value);
+			if (result == FC_OK) result = Fc_Write(id, &value);
+		}
+		else
+		{
+			result = Fc_Reset(id);
+		}
+		if (result != FC_OK) return result;
+	}
+	else
+	{
+		return FC_ERR_OPERATION;
+	}
+
+	result = Fc_Read(id, &value);
+	if (result != FC_OK) return result;
+	return Fc_ValueToRaw(item->type, &value, &output->rawData);
 }
 
 /**

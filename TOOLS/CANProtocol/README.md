@@ -43,12 +43,35 @@
 协议，予以保留。旧协议删除是删除其 ID、枚举、解析分支、响应构造和周期任务，
 不是删除底层 CAN 外设驱动。
 
+### 2.2 软件分层与依赖方向
+
+协议解析、参数数据库和 XMC CAN 外设采用单向依赖，协议层不包含功能码库头文件，
+也不访问 `FC_ITEM`、参数变量或电机控制变量：
+
+```text
+rc_can_xmc.c                 CAN MO、中断、收发队列
+       │
+       ▼
+rc_can_protocol.c            解析/构造 RC_CAN 线协议
+       │
+       ▼
+Fc_Access()                  group/grade/type/RW/rawData 单一入口
+       │
+       ▼
+f_funcCode.c                 查找、属性检查、类型转换及真实变量访问
+```
+
+CAN 协议只把帧中的五个参数字段交给 `Fc_Access()`，不执行功能码 ID 查找、
+联合体转换、范围检查或属性检查。修改 CAN 控制器或 MO 配置时只修改
+`rc_can_xmc.c`；参数实际变量、存储地址和检查规则均由功能码库负责。电机桥由
+`main.c` 独立初始化和调度，不属于 RC_CAN 协议层。
+
 `RC_Para` 和 `FB_Para` 中的 `0x05` 是源文件给出的示例设备地址。根据这两个
 示例 ID，可得到参数帧 ID 的地址替换形式：
 
 ```c
-#define RV_CAN_ID_RC_PARA(da_)  (0x18200000UL | ((uint32_t)(da_) << 8))
-#define RV_CAN_ID_FB_PARA(sa_)  (0x18210000UL |  (uint32_t)(sa_))
+#define RC_CAN_ID_RC_PARA(da_)  (0x18200000UL | ((uint32_t)(da_) << 8))
+#define RC_CAN_ID_FB_PARA(sa_)  (0x18210000UL |  (uint32_t)(sa_))
 ```
 
 即请求帧中的目标地址位于 ID 的 Bit[15:8]，响应帧中的设备源地址位于 ID 的
@@ -469,14 +492,14 @@ CycleTime : 100 ms
 
 | 逻辑 MO | 类型 | 精确接收 ID | 用途 |
 |---|---|---:|---|
-| RX MO 1 | Extended 29 bit RX | `RV_CAN_ID_RC_PARA(localSa)` | 本机定向参数请求 |
-| RX MO 2 | Extended 29 bit RX | `RV_CAN_ID_RC_PARA(0xFFU)` | 广播扫描请求 |
+| RX MO 1 | Extended 29 bit RX | `RC_CAN_ID_RC_PARA(localSa)` | 本机定向参数请求 |
+| RX MO 2 | Extended 29 bit RX | `RC_CAN_ID_RC_PARA(0xFFU)` | 广播扫描请求 |
 
 ### 8.1 本机定向参数 MO
 
 ```c
 can_mo_type    = XMC_CAN_MO_TYPE_RECMSGOBJ;
-can_identifier = RV_CAN_ID_RC_PARA(localSa);
+can_identifier = RC_CAN_ID_RC_PARA(localSa);
 can_id_mask    = 0x1FFFFFFFUL;  /* 29 位全部精确匹配。 */
 can_id_mode    = XMC_CAN_FRAME_TYPE_EXTENDED_29BITS;
 can_ide_mask   = 1U;            /* IDE 也必须匹配。 */
@@ -493,7 +516,7 @@ can_data_length = 8U;
 
 ```c
 can_mo_type    = XMC_CAN_MO_TYPE_RECMSGOBJ;
-can_identifier = RV_CAN_ID_RC_PARA(0xFFU);
+can_identifier = RC_CAN_ID_RC_PARA(0xFFU);
 can_id_mask    = 0x1FFFFFFFUL;
 can_id_mode    = XMC_CAN_FRAME_TYPE_EXTENDED_29BITS;
 can_ide_mask   = 1U;
@@ -538,11 +561,11 @@ RX event         = Enable
 RX service line  = 两个 MO 可使用同一条接收中断服务线
 ```
 
-当前工程的 `CAN_NODE_0_LMO_04` 是接收 MO，但现有初始化代码把它配置成了
-`mask=0` 且同时接收标准帧和扩展帧。要采用本节方案，必须把它改为上述精确过滤
-之一，并在 DAVE 中新增一个 RX MO，或把确认未使用的 MO 改成第二个 RX MO。
-不要直接手工修改
-`Dave/Generated/CAN_NODE/can_node_conf.c`，否则重新生成 DAVE 代码时会被覆盖。
+当前实现使用 `CAN_NODE_0_LMO_04` 作为本机参数 RX MO，并将原先未使用的
+`CAN_NODE_0_LMO_03` 在 `RC_CAN_XMC_Init()` 中重新配置为广播扫描 RX MO。
+两个 MO 都使用同一个接收中断服务线。不要直接手工修改
+`Dave/Generated/CAN_NODE/can_node_conf.c`，否则重新生成 DAVE 代码时会被覆盖；
+运行时重配置集中放在 `rc_can_xmc.c` 中。
 
 发送 MO 与这两个 RX MO 分离，现有 `CAN_NODE_0_LMO_02` 可继续作为参数响应和
 状态反馈的发送 MO。
@@ -555,13 +578,13 @@ RX service line  = 两个 MO 可使用同一条接收中断服务线
 if (LocalParamRxMoPending() != 0U)
 {
     /* 读取本机 MO，并按第 5 章解析 RC_Para。 */
-    RV_CAN_ProcessLocalParameterRequest();
+    RC_CAN_ProcessLocalParameterRequest();
 }
 
 if (BroadcastParamRxMoPending() != 0U)
 {
     /* 不解析 DATA，返回 A2-01 CAN Node 地址。 */
-    RV_CAN_ProcessScanRequest();
+    RC_CAN_ProcessScanRequest();
 }
 ```
 
@@ -585,7 +608,7 @@ XMC_CAN_MO_ResetStatus(local_rx_mo,
 
 XMC_CAN_MO_SetExtendedID(local_rx_mo);
 XMC_CAN_MO_SetIdentifier(local_rx_mo,
-                         RV_CAN_ID_RC_PARA(newSa));
+                         RC_CAN_ID_RC_PARA(newSa));
 XMC_CAN_MO_SetAcceptanceMask(local_rx_mo, 0x1FFFFFFFUL);
 XMC_CAN_MO_AcceptOnlyMatchingIDE(local_rx_mo);
 

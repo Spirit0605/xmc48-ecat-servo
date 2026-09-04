@@ -30,7 +30,7 @@
 | `User/h02_app/f_funcCode_generated.h` | 自动生成的版本、型号、ID、变量和参数表声明 |
 | `User/s02_app/f_funcCode.c` | 查找、权限检查、读写和复位 API 实现 |
 | `User/s02_app/f_funcCode_generated.c` | 自动生成的参数变量、描述表、组索引和数据库信息 |
-| `User/s03_user/rv_can_slave.c` | CAN 参数读写协议接入和属性检查调用 |
+| `User/s03_user/rc_can_protocol.c` | RC_CAN 参数读写协议接入和属性检查调用 |
 | `XMC4800ServoMotor.ewp` | IAR 工程文件，包含功能码库源文件 |
 
 `f_funcCode_generated.h/.c` 禁止手工修改；修改参数时应编辑 JSON 后重新生成。
@@ -268,13 +268,17 @@ F0-01 的 `point=2`、`unit=1`，所以属性字为：
 | 返回值 | 宏 | 含义 |
 |---:|---|---|
 | 0 | `FC_OK` | 成功 |
-| -1 | `FC_ERR_ARGUMENT` | ID、指针或参数无效 |
-| -2 | `FC_ERR_RANGE` | 数值越界或浮点值为 NaN |
-| -3 | `FC_ERR_TYPE` | 类型无效或不支持 |
-| -5 | `FC_ERR_NOT_FOUND` | group/grade 对应参数不存在 |
-| -6 | `FC_ERR_READ_ONLY` | 参数只读 |
-| -7 | `FC_ERR_STATE` | 当前运行状态不允许写入或生效 |
-| -8 | `FC_ERR_EFFECT_TIMING` | 再上电生效或保留时序，当前在线流程不支持 |
+| 1 | `FC_ERR_ARGUMENT` / `FC_ERR_NOT_FOUND` | 参数无效或 group/grade 不存在 |
+| 2 | `FC_ERR_OPERATION` / `FC_ERR_EFFECT_TIMING` | 操作无效或当前生效时序不支持 |
+| 3 | `FC_ERR_TYPE` | 类型不匹配或不支持 |
+| 4 | `FC_ERR_RANGE` | 数值越界或浮点值为 NaN |
+| 5 | `FC_ERR_READ_ONLY` | 参数只读 |
+| 6 | `FC_ERR_STATE` | 当前运行状态不允许写入或生效 |
+| 7 | `FC_ERR_SAVE` | EEPROM 保存失败 |
+| 9 | `FC_ERR_BUSY` | 参数服务忙 |
+| 10 | `FC_ERR_INTERNAL` | 功能码库内部错误 |
+
+这些值与 RC_CAN `Para_status` 完全一致，CAN 协议层直接填写返回值，不执行映射。
 
 ## 9. 公共 API
 
@@ -415,164 +419,39 @@ void Fc_ResetAll(void);
 
 遍历全部 ID 并恢复默认值。当前实现忽略单项复位返回值。
 
+### 9.10 `Fc_Access`
+
+```c
+int16_t Fc_Access(uint16_t group,
+                  uint16_t grade,
+                  uint8_t datatype,
+                  uint8_t rw,
+                  uint32_t rawData,
+                  FC_ACCESS_RESULT *output);
+```
+
+这是 CAN、菜单和其他通信通道共用的参数访问入口。它在功能码层内部完成
+group/grade 查找、数据类型检查、Raw_Data 转换、属性检查、范围检查、真实变量
+读写以及返回值读取。调用方不需要操作 `FC_ID` 或 `FC_VALUE`。
+
 ## 10. CAN 参数协议
 
-### 10.1 通用规则
-
-- CAN ID：当前电机 `MotorID`；
-- 多字节整数：大端；
-- S16/S32：二进制补码；
-- F32：IEEE 754 单精度原始位，大端发送；
-- `group` 和 `grade` 当前各占 1 字节；
-- 写请求使用控制模式 6（配置模式）；
-- 读请求使用控制模式 7（查询模式）。
-
-### 10.2 写参数命令 `0x60`
-
-请求格式：
-
-```text
-Byte0    0xC0：不要求应答；0xC1：要求应答
-Byte1    0x60
-Byte2    group
-Byte3    grade
-Byte4..  参数值
-```
-
-| 参数类型 | DLC | 数据位置 |
-|---|---:|---|
-| U16/S16 | 6 | Byte4～Byte5 |
-| U32/S32/F32 | 8 | Byte4～Byte7 |
-
-要求应答时返回类型 4：
-
-```text
-Byte0    0x80～0x9F，低 5 位为当前电机紧凑故障码
-Byte1    0x60
-Byte2    0x01 写入成功；0x00 写入失败
-DLC      3
-```
-
-当前 CAN 应答只返回成功/失败，不区分越界、只读、运行状态和生效时序错误。详细原因只存在于内部 API 返回码中。
-
-示例——停机状态写 F0-00 为 2：
-
-```text
-发送：C1 60 00 00 00 02
-成功：8x 60 01
-失败：8x 60 00
-```
-
-示例——写 F0-02 为 -100000：
-
-```text
--100000 = 0xFFFE7960
-发送：C1 60 00 02 FF FE 79 60
-```
-
-示例——写 F0-04 为 10.5f：
-
-```text
-10.5f = 0x41280000
-发送：C1 60 00 04 41 28 00 00
-```
-
-F0-03 为“再次上电生效”，当前没有 EEPROM 暂存，所以在线写请求返回失败。
-
-### 10.3 读参数值命令 `0x60`
-
-请求：
-
-```text
-Byte0    0xE0
-Byte1    0x60
-Byte2    group
-Byte3    grade
-DLC      4
-```
-
-U16/S16 应答：
-
-```text
-Byte0    0xA0～0xBF，低 5 位为当前电机紧凑故障码
-Byte1    0x60
-Byte2    group
-Byte3    grade
-Byte4～5 参数值
-DLC      6
-```
-
-U32/S32/F32 应答：
-
-```text
-Byte0    0xA0～0xBF
-Byte1    0x60
-Byte2    group
-Byte3    grade
-Byte4～7 参数值
-DLC      8
-```
-
-示例——读取 F0-00：
-
-```text
-发送：E0 60 00 00
-若值为2，返回：Ax 60 00 00 00 02
-```
-
-### 10.4 读属性字命令 `0x61`
-
-请求：
-
-```text
-Byte0    0xE0
-Byte1    0x61
-Byte2    group
-Byte3    grade
-DLC      4
-```
-
-应答：
-
-```text
-Byte0    0xA0～0xBF
-Byte1    0x61
-Byte2    group
-Byte3    grade
-Byte4    attribute.all 高字节
-Byte5    attribute.all 低字节
-DLC      6
-```
-
-示例：
-
-```text
-读取 F0-00：E0 61 00 00 → Ax 61 00 00 01 40
-读取 F0-03：E0 61 00 03 → Ax 61 00 03 00 80
-```
-
-对于不存在的 group/grade，当前查询流程不构造应答。
+当前 CAN 参数帧使用 `RC_Para/FB_Para`，固定 DLC=8，多字节 Raw_Data 为
+little-endian。完整帧定义以 `TOOLS/CANProtocol/README.md` 为准；旧的控制模式
+6/7、命令 `0x60/0x61` 和大端参数格式已经废弃。
 
 ## 11. CAN 写入调用链
 
 ```text
-RV_CAN_Slave_Process()
+RC_CAN_Process()
         │
         ▼
-RV_ProcessResponseMode()
-        │ 控制模式 6
-        ▼
-RV_ProcessConfig()
-        │ 命令 0x60
-        ▼
-RV_FuncCodeWrite()
-        ├── Fc_FindId(group, grade)
-        ├── Fc_GetItem(id)
-        ├── Fc_CheckWriteAccess(id, isRunning)
-        ├── 按 type 解析大端 CAN 数据
-        └── Fc_Write(id, &value)
-                ├── 范围检查
-                └── 写入 pVar 指向的真实变量
+Fc_Access(group, grade, datatype, RW, Raw_Data, &output)
+        ├── 查找 FC_ID 和 FC_ITEM
+        ├── 检查 datatype 与 attribute
+        ├── Raw_Data 与 FC_VALUE 转换
+        ├── Fc_Read/Fc_Write/Fc_Reset
+        └── 返回真实 datatype 和操作后的 Raw_Data
 ```
 
 ## 12. 增加新参数

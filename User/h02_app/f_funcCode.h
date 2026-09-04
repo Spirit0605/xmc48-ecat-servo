@@ -20,7 +20,8 @@ extern "C" {
  */
 typedef enum
 {
-	FC_TYPE_U16 = 0, /**< 16 位无符号整数。 */
+	FC_TYPE_NONE = 0, /**< 未指定类型，仅允许用于读取请求。 */
+	FC_TYPE_U16 = 1, /**< 16 位无符号整数。 */
 	FC_TYPE_S16,     /**< 16 位有符号整数。 */
 	FC_TYPE_U32,     /**< 32 位无符号整数。 */
 	FC_TYPE_S32,     /**< 32 位有符号整数。 */
@@ -43,25 +44,52 @@ typedef union
 	float32_t f32; /**< 32 位单精度浮点值。 */
 } FC_VALUE;
 
+/** @brief 面向通信接口的参数操作编码。 */
+typedef enum
+{
+	FC_ACCESS_READ  = 0U,
+	FC_ACCESS_WRITE = 1U,
+	FC_ACCESS_RESET = 2U
+} FC_ACCESS_RW;
+
+/** @brief Fc_Access() 返回的参数类型和 32 位原始值。 */
+typedef struct
+{
+	uint8_t datatype;
+	uint32_t rawData;
+} FC_ACCESS_RESULT;
+
 /** @brief 表示参数当前未分配 EEPROM 索引。 */
 #define FC_EEPROM_INDEX_NONE       (0xFFFFU)
 
+/**
+ * @brief 功能码访问状态。
+ * @note 数值与 RC_CAN 的 Para_status 线编码完全一致，协议层无需转换。
+ */
 /** @brief 接口执行成功。 */
 #define FC_OK                      ((int16_t)0)
 /** @brief 输入参数、功能码 ID 或指针无效。 */
-#define FC_ERR_ARGUMENT            ((int16_t)-1)
+#define FC_ERR_ARGUMENT            ((int16_t)1)
+/** @brief 操作码无效，或当前生效方式不支持该操作。 */
+#define FC_ERR_OPERATION           ((int16_t)2)
 /** @brief 待写入值超出参数允许范围。 */
-#define FC_ERR_RANGE               ((int16_t)-2)
+#define FC_ERR_RANGE               ((int16_t)4)
 /** @brief 参数数据类型无效或暂不支持。 */
-#define FC_ERR_TYPE                ((int16_t)-3)
+#define FC_ERR_TYPE                ((int16_t)3)
 /** @brief 未找到指定 group 和 grade 对应的参数。 */
-#define FC_ERR_NOT_FOUND           ((int16_t)-5)
+#define FC_ERR_NOT_FOUND           ((int16_t)1)
 /** @brief 参数属性为始终只读，禁止写入。 */
-#define FC_ERR_READ_ONLY           ((int16_t)-6)
+#define FC_ERR_READ_ONLY           ((int16_t)5)
 /** @brief 当前电机运行状态不允许写入或生效。 */
-#define FC_ERR_STATE               ((int16_t)-7)
+#define FC_ERR_STATE               ((int16_t)6)
 /** @brief 参数需要再次上电生效，当前在线写入流程暂不支持。 */
-#define FC_ERR_EFFECT_TIMING       ((int16_t)-8)
+#define FC_ERR_EFFECT_TIMING       FC_ERR_OPERATION
+/** @brief EEPROM 保存失败。 */
+#define FC_ERR_SAVE                ((int16_t)7)
+/** @brief 参数服务忙。 */
+#define FC_ERR_BUSY                ((int16_t)9)
+/** @brief 功能码库内部错误。 */
+#define FC_ERR_INTERNAL            ((int16_t)10)
 
 /** @brief 生成 uint16_t 类型的 FC_VALUE 静态初始化器。 */
 #define FC_U16(value_)             { .u16 = (uint16_t)(value_) }
@@ -228,6 +256,24 @@ int16_t Fc_Write(FC_ID id, const FC_VALUE *value);
  * @retval FC_ERR_TYPE 参数类型无效。
  */
 int16_t Fc_Reset(FC_ID id);
+
+/**
+ * @brief 使用 group、grade、datatype、RW 和 Raw_Data 完成一次参数访问。
+ * @param[in] group 参数组编号。
+ * @param[in] grade 参数组内编号。
+ * @param[in] datatype 数据类型，读取时允许为 FC_TYPE_NONE。
+ * @param[in] rw 操作类型，取值见 FC_ACCESS_RW。
+ * @param[in] rawData 写入时使用的 32 位原始数据；读和复位时忽略。
+ * @param[out] output 返回参数真实类型和操作后的实际原始值。
+ * @return FC_OK 或 FC_ERR_* 错误码。
+ * @note 本接口不包含任何 CAN 定义，可供 CAN、菜单或其他通信通道共同使用。
+ */
+int16_t Fc_Access(uint16_t group,
+				  uint16_t grade,
+				  uint8_t datatype,
+				  uint8_t rw,
+				  uint32_t rawData,
+				  FC_ACCESS_RESULT *output);
 
 /**
  * @brief 将参数表中的所有参数恢复为默认值。

@@ -42,8 +42,8 @@
 #include "h03_user\chip_init.h"
 #include "h03_user\hardware_config.h"
 #include "h03_user\customer_interface.h"
-#include "h03_user\rv_can_xmc.h"
-#include "h02_app\f_funcCode.h"
+#include "h03_user\rc_can_xmc.h"
+#include "h03_user\rv_motor_bridge.h"
 
 //#include "h03_user\tse_calibration.h"
 #include "h02_app\position_set.h"
@@ -83,7 +83,7 @@ volatile uint8_t classb_error; // for debug watch
 /* Local variable definitions ('static')                                      */
 /******************************************************************************/
 static uint8_t Systick1msFlag = 0; // systick 1ms timer cycle flag
-static uint8_t RvCan1msMainFlag = 0; // run CAN/motor bridge outside SysTick ISR
+static uint8_t RcCan1msMainFlag = 0; /* run CAN and motor bridge outside SysTick ISR */
 static uint8_t Systick100msCnt = 0; // systick 100ms timer cycle flag
 static uint8_t WDT_TimerFlag = 0; // watch dog timer cycle flag
 
@@ -154,7 +154,7 @@ static void FirmwareUpdate_ResetToBootloader(void)
 
 void CAN_node_IRQHandler(void)
 {
-    RV_CAN_XMC_IRQHandler();
+    RC_CAN_XMC_IRQHandler();
 }
 
 
@@ -181,7 +181,8 @@ void CAN_node_IRQHandler(void)
   }
 
   __disable_irq();
-  RV_CAN_XMC_Init(1u);
+  RC_CAN_XMC_Init(1u);
+  RV_MotorBridge_Init();
 
   XMC_GPIO_SetOutputLevel(XMC_GPIO_PORT0,15U,XMC_GPIO_OUTPUT_LEVEL_LOW);
   //XMC_MATH_Enable();    //clock enable
@@ -272,7 +273,7 @@ void CAN_node_IRQHandler(void)
 	if(Systick1msFlag == 1) 
 	{
 		Systick1msFlag = 0;
-		RvCan1msMainFlag = 1;
+		RcCan1msMainFlag = 1;
 		
 		/* class B clcok 1ms counter */
 		#if defined (__ICCARM__)
@@ -304,10 +305,11 @@ void CAN_node_IRQHandler(void)
 	/* 1ms systick timer event for low priority foc function */
 	Timer0_Event();
 	TorqueSensor_FlashTask();
-	if(RvCan1msMainFlag != 0u)
+	if(RcCan1msMainFlag != 0u)
 	{
-		RvCan1msMainFlag = 0u;
-		RV_CAN_XMC_1msTask();
+		RcCan1msMainFlag = 0u;
+		RC_CAN_XMC_1msTask();
+		RV_MotorBridge_1msTask();
 	}
 	
 	/* user set speed command variable: Motor0_stcRunPar.i32CmdSpdRpm */

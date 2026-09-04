@@ -99,10 +99,10 @@
           "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
         },
         {
-          "grade": 1, "name": "CAN Node 地址", "description": "范围与 RV_MOTOR_ID_MIN/RV_MOTOR_ID_MAX 一致，为 1~0x7FE；建议仅停机修改。",
+          "grade": 1, "name": "CAN Node 地址", "description": "RC_CAN 的 8 位设备地址，范围 1~0xFD；仅允许停机修改。",
           "ecat_od": null, "ecat_type": null, "type": "U16",
-          "variable": { "name": "fc_canNodeAddress", "storage": "external", "expression": "&g_rv_motor.motor_id", "include": "h03_user/rv_can_slave.h", "volatile": true },
-          "limits": { "lower": 1, "upper": 2046, "default": 1 },
+          "variable": { "name": "fc_canNodeAddress", "storage": "external", "expression": "&g_rc_can_node_address", "include": "h03_user/rc_can_protocol.h", "volatile": true },
+          "limits": { "lower": 1, "upper": 253, "default": 1 },
           "attribute": { "point": 0, "unit": 0, "effect_timing": "after_stop", "writable": "stop_only" }, "eeprom": { "save": false, "index": null }
         },
         {
@@ -113,9 +113,9 @@
           "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
         },
         {
-          "grade": 3, "name": "CAN 单位时间接收帧数", "description": "当前直接映射累计接收计数 g_rv_can_status.rx_count；上位机按采样周期差分可换算 frame/s，只读。",
+          "grade": 3, "name": "CAN 单位时间接收帧数", "description": "当前直接映射累计接收计数 g_rc_can_status.rx_count；上位机按采样周期差分可换算 frame/s，只读。",
           "ecat_od": null, "ecat_type": null, "type": "U32",
-          "variable": { "name": "fc_canRxFramesPerSecond", "storage": "external", "expression": "&g_rv_can_status.rx_count", "include": "h03_user/rv_can_xmc.h", "volatile": true },
+          "variable": { "name": "fc_canRxFramesPerSecond", "storage": "external", "expression": "&g_rc_can_status.rx_count", "include": "h03_user/rc_can_xmc.h", "volatile": true },
           "limits": { "lower": 0, "upper": 4294967295, "default": 0 },
           "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null }
         },

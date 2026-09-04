@@ -7,8 +7,8 @@
  */
 
 #include "h02_app\f_funcCode.h"
-#include "h03_user/rv_can_slave.h"
-#include "h03_user/rv_can_xmc.h"
+#include "h03_user/rc_can_protocol.h"
+#include "h03_user/rc_can_xmc.h"
 #include "../../SSC/Src/objdef.h"
 #include "../../SSC/Src/cia402appl.h"
 
@@ -26,22 +26,22 @@ const FC_DATABASE_INFO g_fcDatabaseInfo =
 	.databaseDescription = FC_DATABASE_DESCRIPTION
 };
 
-/** A0-00：设备型号代码；ECAT OD 2000-04h (STRING)；上位机扫描反馈。 */
+/** A1-00：设备型号代码；ECAT OD 2000-04h (STRING)；上位机扫描反馈。 */
 uint16_t fc_deviceModelCode = 1113U;
 
-/** A0-01：设备序列号；ECAT OD 2000-01h (STRING)；上位机扫描反馈。 */
+/** A1-01：设备序列号；ECAT OD 2000-01h (STRING)；上位机扫描反馈。 */
 uint32_t fc_deviceSerialNumber = 0UL;
 
-/** A0-02：固件版本号；ECAT OD 2000-06h (STRING)；上位机扫描反馈。 */
+/** A1-02：固件版本号；ECAT OD 2000-06h (STRING)；上位机扫描反馈。 */
 uint32_t fc_firmwareVersion = 197379UL;
 
-/** A0-03：固件编译日期；ECAT OD 2000-0Ah (STRING)；上位机扫描反馈。 */
+/** A1-03：固件编译日期；ECAT OD 2000-0Ah (STRING)；上位机扫描反馈。 */
 uint32_t fc_firmwareBuildDate = 20260716UL;
 
-/** A0-04：固件编译时间；ECAT OD 2000-0Bh (STRING)；上位机扫描反馈。 */
+/** A1-04：固件编译时间；ECAT OD 2000-0Bh (STRING)；上位机扫描反馈。 */
 uint32_t fc_firmwareBuildTime = 0UL;
 
-/** A0-05：参数库版本；ECAT OD 未映射。 */
+/** A1-05：参数库版本；ECAT OD 未映射。 */
 uint32_t fc_parameterVersion = 65793UL;
 
 /** A2-00：设备控制权；ECAT OD 未映射。 */
@@ -64,10 +64,10 @@ volatile int16_t fc_ecat60C2InterpolationIndex = -3;
 
 const FC_ITEM g_fcTable[FC_ID_MAX] =
 {
-	/** A0-00：设备型号代码；ECAT OD 2000-04h (STRING)；上位机扫描反馈。 */
-	[FC_ID_A0_00] =
+	/** A1-00：设备型号代码；ECAT OD 2000-04h (STRING)；上位机扫描反馈。 */
+	[FC_ID_A1_00] =
 	{
-		.group = FC_GROUP_A0,
+		.group = FC_GROUP_A1,
 		.grade = 0U,
 		.type = FC_TYPE_U16,
 		.pVar = &fc_deviceModelCode,
@@ -85,10 +85,10 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.saveEnable = 0U
 	},
 
-	/** A0-01：设备序列号；ECAT OD 2000-01h (STRING)；上位机扫描反馈。 */
-	[FC_ID_A0_01] =
+	/** A1-01：设备序列号；ECAT OD 2000-01h (STRING)；上位机扫描反馈。 */
+	[FC_ID_A1_01] =
 	{
-		.group = FC_GROUP_A0,
+		.group = FC_GROUP_A1,
 		.grade = 1U,
 		.type = FC_TYPE_U32,
 		.pVar = &fc_deviceSerialNumber,
@@ -106,10 +106,10 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.saveEnable = 0U
 	},
 
-	/** A0-02：固件版本号；ECAT OD 2000-06h (STRING)；上位机扫描反馈。 */
-	[FC_ID_A0_02] =
+	/** A1-02：固件版本号；ECAT OD 2000-06h (STRING)；上位机扫描反馈。 */
+	[FC_ID_A1_02] =
 	{
-		.group = FC_GROUP_A0,
+		.group = FC_GROUP_A1,
 		.grade = 2U,
 		.type = FC_TYPE_U32,
 		.pVar = &fc_firmwareVersion,
@@ -127,10 +127,10 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.saveEnable = 0U
 	},
 
-	/** A0-03：固件编译日期；ECAT OD 2000-0Ah (STRING)；上位机扫描反馈。 */
-	[FC_ID_A0_03] =
+	/** A1-03：固件编译日期；ECAT OD 2000-0Ah (STRING)；上位机扫描反馈。 */
+	[FC_ID_A1_03] =
 	{
-		.group = FC_GROUP_A0,
+		.group = FC_GROUP_A1,
 		.grade = 3U,
 		.type = FC_TYPE_U32,
 		.pVar = &fc_firmwareBuildDate,
@@ -148,10 +148,10 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.saveEnable = 0U
 	},
 
-	/** A0-04：固件编译时间；ECAT OD 2000-0Bh (STRING)；上位机扫描反馈。 */
-	[FC_ID_A0_04] =
+	/** A1-04：固件编译时间；ECAT OD 2000-0Bh (STRING)；上位机扫描反馈。 */
+	[FC_ID_A1_04] =
 	{
-		.group = FC_GROUP_A0,
+		.group = FC_GROUP_A1,
 		.grade = 4U,
 		.type = FC_TYPE_U32,
 		.pVar = &fc_firmwareBuildTime,
@@ -169,10 +169,10 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.saveEnable = 0U
 	},
 
-	/** A0-05：参数库版本；ECAT OD 未映射。 */
-	[FC_ID_A0_05] =
+	/** A1-05：参数库版本；ECAT OD 未映射。 */
+	[FC_ID_A1_05] =
 	{
-		.group = FC_GROUP_A0,
+		.group = FC_GROUP_A1,
 		.grade = 5U,
 		.type = FC_TYPE_U32,
 		.pVar = &fc_parameterVersion,
@@ -217,9 +217,9 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_A2,
 		.grade = 1U,
 		.type = FC_TYPE_U16,
-		.pVar = &g_rv_motor.motor_id,
+		.pVar = &g_rc_can_node_address,
 		.lower = FC_U16(1U),
-		.upper = FC_U16(2046U),
+		.upper = FC_U16(253U),
 		.init = FC_U16(1U),
 		.attribute = { .bits = {
 			.point = 0U,
@@ -259,7 +259,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.group = FC_GROUP_A2,
 		.grade = 3U,
 		.type = FC_TYPE_U32,
-		.pVar = &g_rv_can_status.rx_count,
+		.pVar = &g_rc_can_status.rx_count,
 		.lower = FC_U32(0UL),
 		.upper = FC_U32(4294967295UL),
 		.init = FC_U32(0UL),
@@ -1245,23 +1245,23 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 /** @brief 上位机扫描应反馈的参数 ID，顺序与 JSON 参数顺序一致。 */
 const FC_ID g_fcScanFeedbackIds[FC_SCAN_FEEDBACK_COUNT] =
 {
-	FC_ID_A0_00,
-	FC_ID_A0_01,
-	FC_ID_A0_02,
-	FC_ID_A0_03,
-	FC_ID_A0_04
+	FC_ID_A1_00,
+	FC_ID_A1_01,
+	FC_ID_A1_02,
+	FC_ID_A1_03,
+	FC_ID_A1_04
 };
 
 const FC_ID g_fcGroupBase[FC_GROUP_INDEX_SIZE] =
 {
-	[FC_GROUP_A0] = FC_ID_A0_00,
+	[FC_GROUP_A1] = FC_ID_A1_00,
 	[FC_GROUP_A2] = FC_ID_A2_00,
 	[FC_GROUP_E6] = FC_ID_E6_00
 };
 
 const uint16_t g_fcGroupParamCount[FC_GROUP_INDEX_SIZE] =
 {
-	[FC_GROUP_A0] = FC_GRADE_A0_COUNT,
+	[FC_GROUP_A1] = FC_GRADE_A1_COUNT,
 	[FC_GROUP_A2] = FC_GRADE_A2_COUNT,
 	[FC_GROUP_E6] = FC_GRADE_E6_COUNT
 };
