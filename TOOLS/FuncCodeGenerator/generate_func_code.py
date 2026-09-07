@@ -222,6 +222,8 @@ def validate_database(root: dict[str, Any]) -> dict[str, Any]:
                 fail(f"{base_path}.hidden", "必须是 boolean")
             if ("scan_feedback" in parameter) and not isinstance(parameter["scan_feedback"], bool):
                 fail(f"{base_path}.scan_feedback", "必须是 boolean")
+            if ("live_watch" in parameter) and not isinstance(parameter["live_watch"], bool):
+                fail(f"{base_path}.live_watch", "必须是 boolean")
 
             ecat_od = parameter.get("ecat_od")
             ecat_type = parameter.get("ecat_type")
@@ -362,8 +364,9 @@ def parameter_doxygen(parameter: dict[str, Any]) -> str:
         ecat_text = (f"ECAT OD {parameter['_ecat_od']} "
                      f"({parameter['_ecat_type']})")
     scan_text = "；上位机扫描反馈" if parameter.get("scan_feedback", False) else ""
+    live_watch_text = "；上位机 Live Watch" if parameter.get("live_watch", False) else ""
     return (f"{parameter['_code']}：{doxygen_text(parameter['name'])}；"
-            f"{ecat_text}{scan_text}。")
+            f"{ecat_text}{scan_text}{live_watch_text}。")
 
 
 def c_literal(type_name: str, value: int | float) -> str:
@@ -415,6 +418,10 @@ def render_header(config: dict[str, Any], source_name: str) -> str:
         parameter for _, parameter in parameters
         if parameter.get("scan_feedback", False)
     ]
+    live_watch_parameters = [
+        (group, parameter) for group, parameter in parameters
+        if parameter.get("live_watch", False)
+    ]
     group_index_size = max(group["number"] for group in config["groups"]) + 1
     lines: list[str] = [
         "/**",
@@ -457,6 +464,13 @@ def render_header(config: dict[str, Any], source_name: str) -> str:
         "\tconst char *databaseDescription; /**< 参数库说明。 */",
         "} FC_DATABASE_INFO;",
         "",
+        "/** @brief 参数在线地址，由 group 与 grade 组成，不包含 RAM 地址。 */",
+        "typedef struct",
+        "{",
+        "\tuint16_t group; /**< 参数组编号。 */",
+        "\tuint16_t grade; /**< 参数组内编号。 */",
+        "} FC_PARAMETER_ADDRESS;",
+        "",
         "/** @brief 功能码逻辑 ID，由 JSON 中的组号和 grade 生成。 */",
         "typedef enum",
         "{",
@@ -482,12 +496,16 @@ def render_header(config: dict[str, Any], source_name: str) -> str:
         f"#define FC_GROUP_COUNT ({len(config['groups'])}U)",
         f"#define FC_GROUP_INDEX_SIZE ({group_index_size}U)",
         f"#define FC_SCAN_FEEDBACK_COUNT ({len(scan_parameters)}U)",
+        f"#define FC_LIVE_WATCH_COUNT ({len(live_watch_parameters)}U)",
         "",
         "extern const FC_DATABASE_INFO g_fcDatabaseInfo;",
         "extern const FC_ID g_fcGroupBase[FC_GROUP_INDEX_SIZE];",
         "extern const uint16_t g_fcGroupParamCount[FC_GROUP_INDEX_SIZE];",
         "#if FC_SCAN_FEEDBACK_COUNT > 0U",
         "extern const FC_ID g_fcScanFeedbackIds[FC_SCAN_FEEDBACK_COUNT];",
+        "#endif",
+        "#if FC_LIVE_WATCH_COUNT > 0U",
+        "extern const FC_PARAMETER_ADDRESS g_fcLiveWatchParameters[FC_LIVE_WATCH_COUNT];",
         "#endif",
         "",
     ])
@@ -521,6 +539,10 @@ def render_source(config: dict[str, Any], source_name: str) -> str:
     scan_parameters = [
         parameter for _, parameter in parameters
         if parameter.get("scan_feedback", False)
+    ]
+    live_watch_parameters = [
+        (group, parameter) for group, parameter in parameters
+        if parameter.get("live_watch", False)
     ]
     lines: list[str] = [
         "/**",
@@ -616,6 +638,22 @@ def render_source(config: dict[str, Any], source_name: str) -> str:
         for index, parameter in enumerate(scan_parameters):
             comma = "," if index + 1 < len(scan_parameters) else ""
             lines.append(f"\t{parameter['_id_name']}{comma}")
+        lines.extend([
+            "};",
+            "",
+        ])
+
+    if live_watch_parameters:
+        lines.extend([
+            "/** @brief Live Watch 固定轮询参数地址，顺序与 JSON 参数顺序一致。 */",
+            "const FC_PARAMETER_ADDRESS g_fcLiveWatchParameters[FC_LIVE_WATCH_COUNT] =",
+            "{",
+        ])
+        for index, (group, parameter) in enumerate(live_watch_parameters):
+            comma = "," if index + 1 < len(live_watch_parameters) else ""
+            lines.append(
+                f"\t{{ FC_GROUP_{group['symbol']}, {parameter['grade']}U }}{comma}"
+            )
         lines.extend([
             "};",
             "",

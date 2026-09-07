@@ -10,9 +10,9 @@
 #define __F_FUNCCODE_GENERATED_H__
 
 #define FC_PARAMETER_VERSION_MAJOR       (1U)
-#define FC_PARAMETER_VERSION_MINOR       (1U)
-#define FC_PARAMETER_VERSION_PATCH       (1U)
-#define FC_PARAMETER_VERSION_STRING      "1.1.1"
+#define FC_PARAMETER_VERSION_MINOR       (2U)
+#define FC_PARAMETER_VERSION_PATCH       (0U)
+#define FC_PARAMETER_VERSION_STRING      "1.2.0"
 #define FC_DATABASE_PRODUCT_CODE         (1113U)
 #define FC_DATABASE_SERIAL_NUMBER        (0UL)
 #define FC_FIRMWARE_VERSION_VALUE        (0x00030303UL)
@@ -21,7 +21,7 @@
 #define FC_DATABASE_MODEL_CODE           "XMC4800_SERVO_TEST"
 #define FC_DATABASE_MODEL_NAME           "XMC4800 EtherCAT Servo"
 #define FC_DATABASE_MODEL_DESCRIPTION    "UNION DRIVE XMC4800 EtherCAT 伺服驱动器测试型号"
-#define FC_DATABASE_DESCRIPTION          "FuncCode 测试参数数据库；包含 A0 基础信息、A2 通信配置和 E6 当前固件 CiA402 6000h 对象。"
+#define FC_DATABASE_DESCRIPTION          "FuncCode 测试参数数据库；包含 A1 基础信息、A2 通信配置、M0 Live Watch 和 E6 当前固件 CiA402 6000h 对象。"
 
 /** @brief 参数数据库版本和适用型号信息。 */
 typedef struct
@@ -37,6 +37,13 @@ typedef struct
 	const char *modelDescription; /**< 型号说明。 */
 	const char *databaseDescription; /**< 参数库说明。 */
 } FC_DATABASE_INFO;
+
+/** @brief 参数在线地址，由 group 与 grade 组成，不包含 RAM 地址。 */
+typedef struct
+{
+	uint16_t group; /**< 参数组编号。 */
+	uint16_t grade; /**< 参数组内编号。 */
+} FC_PARAMETER_ADDRESS;
 
 /** @brief 功能码逻辑 ID，由 JSON 中的组号和 grade 生成。 */
 typedef enum
@@ -54,6 +61,11 @@ typedef enum
 	FC_ID_A2_04, /**< A2-04：EtherCAT Sync Mode；ECAT OD 1C32-01h (U16)。 */
 	FC_ID_A2_05, /**< A2-05：EtherCAT Cycle Time；ECAT OD 1C32-02h (U32)。 */
 	FC_ID_A2_06, /**< A2-06：EtherCAT Shift Time；ECAT OD 1C32-03h (U32)。 */
+	FC_ID_M0_00, /**< M0-00：编码器单圈位置；ECAT OD 未映射；上位机 Live Watch。 */
+	FC_ID_M0_01, /**< M0-01：机械实际位置；ECAT OD 未映射；上位机 Live Watch。 */
+	FC_ID_M0_02, /**< M0-02：机械目标位置；ECAT OD 未映射；上位机 Live Watch。 */
+	FC_ID_M0_03, /**< M0-03：电机实际速度；ECAT OD 未映射；上位机 Live Watch。 */
+	FC_ID_M0_04, /**< M0-04：电机目标速度；ECAT OD 未映射；上位机 Live Watch。 */
 	FC_ID_E6_00, /**< E6-00：错误代码；ECAT OD 603F-00h (U16)。 */
 	FC_ID_E6_01, /**< E6-01：控制字；ECAT OD 6040-00h (U16)。 */
 	FC_ID_E6_02, /**< E6-02：状态字；ECAT OD 6041-00h (U16)。 */
@@ -104,17 +116,23 @@ typedef enum
 #define FC_GRADE_A1_COUNT (6U)
 #define FC_GROUP_A2 (2U)
 #define FC_GRADE_A2_COUNT (7U)
+#define FC_GROUP_M0 (16U)
+#define FC_GRADE_M0_COUNT (5U)
 #define FC_GROUP_E6 (60U)
 #define FC_GRADE_E6_COUNT (43U)
-#define FC_GROUP_COUNT (3U)
+#define FC_GROUP_COUNT (4U)
 #define FC_GROUP_INDEX_SIZE (61U)
 #define FC_SCAN_FEEDBACK_COUNT (5U)
+#define FC_LIVE_WATCH_COUNT (5U)
 
 extern const FC_DATABASE_INFO g_fcDatabaseInfo;
 extern const FC_ID g_fcGroupBase[FC_GROUP_INDEX_SIZE];
 extern const uint16_t g_fcGroupParamCount[FC_GROUP_INDEX_SIZE];
 #if FC_SCAN_FEEDBACK_COUNT > 0U
 extern const FC_ID g_fcScanFeedbackIds[FC_SCAN_FEEDBACK_COUNT];
+#endif
+#if FC_LIVE_WATCH_COUNT > 0U
+extern const FC_PARAMETER_ADDRESS g_fcLiveWatchParameters[FC_LIVE_WATCH_COUNT];
 #endif
 
 extern uint16_t fc_deviceModelCode; /**< A1-00：设备型号代码；ECAT OD 2000-04h (STRING)；上位机扫描反馈。 */

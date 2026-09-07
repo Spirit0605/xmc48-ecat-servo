@@ -10,6 +10,8 @@
 #include "h03_user/rc_can_protocol.h"
 #include "h03_user/rc_can_xmc.h"
 #include "../../SSC/Src/objdef.h"
+#include "h02_app/Motor_ctrlInit.h"
+#include "h02_app/position_set.h"
 #include "../../SSC/Src/cia402appl.h"
 
 const FC_DATABASE_INFO g_fcDatabaseInfo =
@@ -42,7 +44,7 @@ uint32_t fc_firmwareBuildDate = 20260716UL;
 uint32_t fc_firmwareBuildTime = 0UL;
 
 /** A1-05：参数库版本；ECAT OD 未映射。 */
-uint32_t fc_parameterVersion = 65793UL;
+uint32_t fc_parameterVersion = 66048UL;
 
 /** A2-00：设备控制权；ECAT OD 未映射。 */
 volatile uint16_t fc_controlAuthority = 2U;
@@ -178,7 +180,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.pVar = &fc_parameterVersion,
 		.lower = FC_U32(0UL),
 		.upper = FC_U32(16777215UL),
-		.init = FC_U32(65793UL),
+		.init = FC_U32(66048UL),
 		.attribute = { .bits = {
 			.point = 0U,
 			.unit = 0U,
@@ -326,6 +328,111 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.lower = FC_U32(0UL),
 		.upper = FC_U32(0UL),
 		.init = FC_U32(0UL),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** M0-00：编码器单圈位置；ECAT OD 未映射；上位机 Live Watch。 */
+	[FC_ID_M0_00] =
+	{
+		.group = FC_GROUP_M0,
+		.grade = 0U,
+		.type = FC_TYPE_S32,
+		.pVar = &Motor0_stcAngleSensor.i32PosAngleValue,
+		.lower = FC_S32((-2147483647L - 1L)),
+		.upper = FC_S32(2147483647L),
+		.init = FC_S32(0L),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** M0-01：机械实际位置；ECAT OD 未映射；上位机 Live Watch。 */
+	[FC_ID_M0_01] =
+	{
+		.group = FC_GROUP_M0,
+		.grade = 1U,
+		.type = FC_TYPE_S32,
+		.pVar = &Motor0_stcAngleSensor.i32MechAngleValue,
+		.lower = FC_S32((-2147483647L - 1L)),
+		.upper = FC_S32(2147483647L),
+		.init = FC_S32(0L),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** M0-02：机械目标位置；ECAT OD 未映射；上位机 Live Watch。 */
+	[FC_ID_M0_02] =
+	{
+		.group = FC_GROUP_M0,
+		.grade = 2U,
+		.type = FC_TYPE_S32,
+		.pVar = &Motor0_stcPosSet.i32PosAngleTargetValue,
+		.lower = FC_S32((-2147483647L - 1L)),
+		.upper = FC_S32(2147483647L),
+		.init = FC_S32(0L),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** M0-03：电机实际速度；ECAT OD 未映射；上位机 Live Watch。 */
+	[FC_ID_M0_03] =
+	{
+		.group = FC_GROUP_M0,
+		.grade = 3U,
+		.type = FC_TYPE_S32,
+		.pVar = &Motor0_stcRunPar.i32Q8_EstimWmHzf,
+		.lower = FC_S32((-2147483647L - 1L)),
+		.upper = FC_S32(2147483647L),
+		.init = FC_S32(0L),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** M0-04：电机目标速度；ECAT OD 未映射；上位机 Live Watch。 */
+	[FC_ID_M0_04] =
+	{
+		.group = FC_GROUP_M0,
+		.grade = 4U,
+		.type = FC_TYPE_S32,
+		.pVar = &Motor0_stcRunPar.i32Q8_TargetSpeedWmHz,
+		.lower = FC_S32((-2147483647L - 1L)),
+		.upper = FC_S32(2147483647L),
+		.init = FC_S32(0L),
 		.attribute = { .bits = {
 			.point = 0U,
 			.unit = 0U,
@@ -1252,10 +1359,21 @@ const FC_ID g_fcScanFeedbackIds[FC_SCAN_FEEDBACK_COUNT] =
 	FC_ID_A1_04
 };
 
+/** @brief Live Watch 固定轮询参数地址，顺序与 JSON 参数顺序一致。 */
+const FC_PARAMETER_ADDRESS g_fcLiveWatchParameters[FC_LIVE_WATCH_COUNT] =
+{
+	{ FC_GROUP_M0, 0U },
+	{ FC_GROUP_M0, 1U },
+	{ FC_GROUP_M0, 2U },
+	{ FC_GROUP_M0, 3U },
+	{ FC_GROUP_M0, 4U }
+};
+
 const FC_ID g_fcGroupBase[FC_GROUP_INDEX_SIZE] =
 {
 	[FC_GROUP_A1] = FC_ID_A1_00,
 	[FC_GROUP_A2] = FC_ID_A2_00,
+	[FC_GROUP_M0] = FC_ID_M0_00,
 	[FC_GROUP_E6] = FC_ID_E6_00
 };
 
@@ -1263,5 +1381,6 @@ const uint16_t g_fcGroupParamCount[FC_GROUP_INDEX_SIZE] =
 {
 	[FC_GROUP_A1] = FC_GRADE_A1_COUNT,
 	[FC_GROUP_A2] = FC_GRADE_A2_COUNT,
+	[FC_GROUP_M0] = FC_GRADE_M0_COUNT,
 	[FC_GROUP_E6] = FC_GRADE_E6_COUNT
 };

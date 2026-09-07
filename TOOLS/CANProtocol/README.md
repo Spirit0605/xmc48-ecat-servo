@@ -2,8 +2,9 @@
 
 ## 1. 文档依据
 
-本文档根据 [`can-tools-V1.sym`](can-tools-V1.sym) 以及已确认的扫描
-规则整理，不引用其他源码或数据库文件，也不引入新的帧、字段或操作码。
+本文档根据 [`can-tools-V1.sym`](can-tools-V1.sym)、已确认的扫描规则以及本次
+确认的 Live Watch 扩展整理。固定监控参数来自唯一数据库
+`TOOLS/FuncCodeGenerator/func_code_database.json`。
 
 源文件属性：
 
@@ -12,7 +13,7 @@
 | `FormatVersion` | `5.0` |
 | `Title` | `scan` |
 | CAN 帧类型 | `J1939PG` |
-| 帧长度 | 固定 8 Byte |
+| 帧长度 | 参数/反馈帧 8 Byte；Live Watch 启动/续租请求 0 Byte |
 
 源文件中的信号起始位置和长度均以 bit 表示。bit 0 是 Byte 0 的最低位；多字节
 参数按源文件注释采用 little-endian。
@@ -25,6 +26,8 @@
 | `FB_Status` | `0x0C12FEFE` | 8 | 100 ms | 设备状态反馈 |
 | `RC_Para` | `0x18200500` | 8 | 未定义 | 上位机向示例地址 `SA=0x05` 发送参数请求 |
 | `FB_Para` | `0x18210005` | 8 | 未定义 | 示例地址 `SA=0x05` 返回参数响应 |
+| `RC_LiveWatch` | `0x18220500` | **0** | 上位机续租周期应小于 1000 ms | 启动或续租示例地址 `SA=0x05` 的固定监控流 |
+| `FB_LiveWatch` | `0x18230005` | 8 | 1 ms | 示例地址 `SA=0x05` 每次返回一个固定监控参数 |
 
 ### 2.1 协议替换范围
 
@@ -34,6 +37,7 @@
 2. `RC_Para`：本机参数读、写和恢复默认值。
 3. `FB_Para`：参数处理结果反馈及扫描地址反馈。
 4. `FB_Status`：设备状态周期反馈。
+5. `RC_LiveWatch` / `FB_LiveWatch`：固定数据库参数的实时轮询反馈。
 
 凡是未出现在 `can-tools-V1.sym` 中的旧 CAN 帧、命令字、响应格式和自动反馈
 模式均废弃。设备收到旧协议 ID 时必须保持静默，不返回兼容应答；上位机也不得
@@ -45,8 +49,9 @@
 
 ### 2.2 软件分层与依赖方向
 
-协议解析、参数数据库和 XMC CAN 外设采用单向依赖，协议层不包含功能码库头文件，
-也不访问 `FC_ITEM`、参数变量或电机控制变量：
+协议解析、参数数据库和 XMC CAN 外设采用单向依赖。协议层只使用功能码库公开的
+`group + grade + datatype + RW + Raw_Data` 接口，不访问 `FC_ITEM`、参数变量或
+电机控制变量：
 
 ```text
 rc_can_xmc.c                 CAN MO、中断、收发队列
@@ -72,6 +77,8 @@ CAN 协议只把帧中的五个参数字段交给 `Fc_Access()`，不执行功�
 ```c
 #define RC_CAN_ID_RC_PARA(da_)  (0x18200000UL | ((uint32_t)(da_) << 8))
 #define RC_CAN_ID_FB_PARA(sa_)  (0x18210000UL |  (uint32_t)(sa_))
+#define RC_CAN_ID_RC_LIVE_WATCH(da_) (0x18220000UL | ((uint32_t)(da_) << 8))
+#define RC_CAN_ID_FB_LIVE_WATCH(sa_) (0x18230000UL |  (uint32_t)(sa_))
 ```
 
 即请求帧中的目标地址位于 ID 的 Bit[15:8]，响应帧中的设备源地址位于 ID 的
@@ -484,34 +491,89 @@ CycleTime : 100 ms
 注意：源文件虽然声明了 `MotionMode` 枚举，但 `FB_Status.MotionMode` 信号没有
 使用 `/e:MotionMode` 绑定。本文档不擅自补充该绑定。
 
-## 8. Message Object 配置与过滤
+## 8. Live Watch 固定参数监控
+
+### 8.1 启动与续租请求
+
+上位机向目标设备发送一次下列扩展帧即可启动 Live Watch；运行期间发送相同帧即
+续租。请求不携带参数索引，也不携带 RAM 地址：
+
+```text
+CAN ID = 0x1822NN00   （NN 为目标设备 SA）
+DLC    = 0
+DATA   = 无
+```
+
+设备每次收到合法请求都把租期恢复为 1000 ms。首次启动从固定列表第一个参数
+开始；续租不打断当前轮询顺序。连续 1000 ms 未收到续租请求后，设备发送完本
+租期最后一个周期帧并自动停止。协议不定义单独的停止命令。
+
+### 8.2 周期反馈
+
+启用期间，设备每 1 ms 返回一个固定参数，多个参数按数据库顺序循环：
+
+```text
+CAN ID = 0x182300NN   （NN 为设备 SA）
+DLC    = 8
+```
+
+| Byte | 字段 | 说明 |
+|---:|---|---|
+| 0 | `group` | 数据库参数组编号 |
+| 1 | `grade` | 组内参数编号 |
+| 2 | `sequence` | 每发一帧加 1，8 bit 自然回绕 |
+| 3 Bit[3:0] | `datatype` | 与第 3.6 节及 `FC_DATA_TYPE` 数值一致 |
+| 3 Bit[7:4] | `status` | 与第 3.5 节及 `FC_*` 返回值一致 |
+| 4~7 | `Raw_Data` | 32 bit little-endian；S16/U16 使用低 16 bit |
+
+### 8.3 固定监控参数与上位机解析
+
+固定列表只维护在参数数据库中，参数项使用 `live_watch: true` 声明。生成器自动
+生成 `g_fcLiveWatchParameters[]` 的 `group + grade` 列表；协议层逐项调用
+`Fc_Access(group, grade, FC_TYPE_NONE, FC_ACCESS_READ, 0, ...)`，不访问真实变量
+地址。当前参数库版本为 1.2.0，列表如下：
+
+| 顺序 | 功能码 | datatype | 含义与解析方式 |
+|---:|---|---|---|
+| 0 | `M0-00` | S32 | 编码器单圈原始计数；一圈为 524288 count |
+| 1 | `M0-01` | S32 | 多圈机械实际位置，Q19 圈；圈=`raw/524288`，度=`raw*360/524288` |
+| 2 | `M0-02` | S32 | 机械目标位置，Q19 圈；解析同 `M0-01` |
+| 3 | `M0-03` | S32 | 电机实际机械速度，Q8 Hz；Hz=`raw/256`，rpm=`raw*60/256` |
+| 4 | `M0-04` | S32 | 电机目标机械速度，Q8 Hz；解析同 `M0-03` |
+
+因此每 1 ms 产生一帧，而每个参数每 5 ms 更新一次。上位机必须先按 `datatype`
+把 `Raw_Data` 解释为有符号或无符号值，再应用表中的 Q 格式换算。
+
+## 9. Message Object 配置与过滤
 
 设备使用两个独立的接收 Message Object。这里的“RX MO 1”和“RX MO 2”表示
 逻辑用途，不限定 XMC4800 的物理 `CAN_MOxx` 编号；实际编号由 DAVE 分配。
 
-| 逻辑 MO | 类型 | 精确接收 ID | 用途 |
+| 逻辑 MO | 类型 | 基准 ID / 掩码 | 用途 |
 |---|---|---:|---|
-| RX MO 1 | Extended 29 bit RX | `RC_CAN_ID_RC_PARA(localSa)` | 本机定向参数请求 |
-| RX MO 2 | Extended 29 bit RX | `RC_CAN_ID_RC_PARA(0xFFU)` | 广播扫描请求 |
+| RX MO 1 | Extended 29 bit RX | `RC_CAN_ID_RC_PARA(localSa)` / `0x1FFDFFFF` | 本机参数及 Live Watch 请求 |
+| RX MO 2 | Extended 29 bit RX | `RC_CAN_ID_RC_PARA(0xFFU)` / `0x1FFFFFFF` | 广播扫描请求 |
 
-### 8.1 本机定向参数 MO
+### 9.1 本机定向参数与 Live Watch MO
 
 ```c
 can_mo_type    = XMC_CAN_MO_TYPE_RECMSGOBJ;
 can_identifier = RC_CAN_ID_RC_PARA(localSa);
-can_id_mask    = 0x1FFFFFFFUL;  /* 29 位全部精确匹配。 */
+can_id_mask    = 0x1FFDFFFFUL;  /* 仅忽略 Bit17。 */
 can_id_mode    = XMC_CAN_FRAME_TYPE_EXTENDED_29BITS;
 can_ide_mask   = 1U;            /* IDE 也必须匹配。 */
 can_data_length = 8U;
 ```
 
-当 `localSa=0x05` 时，该 MO 只接收：
+当 `localSa=0x05` 时，ID Bit17 被屏蔽，因此该 MO 只接收以下两个服务 ID；DLC
+由协议层继续检查：
 
 ```text
 18200500h
+18220500h
 ```
 
-### 8.2 广播参数 MO
+### 9.2 广播参数 MO
 
 ```c
 can_mo_type    = XMC_CAN_MO_TYPE_RECMSGOBJ;
@@ -531,23 +593,26 @@ can_data_length = 8U;
 当前协议中 `0x1820FF00` 就是 `Scan_Motors`。广播 MO 收到该 ID 后直接触发
 第 4 章的扫描响应，忽略数据区内容。
 
-### 8.3 过滤结果
+### 9.3 过滤结果
 
 以下示例假设 `localSa=0x05`：
 
 | 接收到的帧 | 本机 MO | 广播 MO | 结果 |
 |---:|:---:|:---:|---|
 | `0x18200500` Extended | 接收 | 拒绝 | 处理本机 `RC_Para` |
+| `0x18220500` Extended | 接收 | 拒绝 | DLC=0 时启动/续租 Live Watch |
 | `0x1820FF00` Extended | 拒绝 | 接收 | 返回 `A2-01` |
 | `0x18200600` Extended | 拒绝 | 拒绝 | 其他设备请求，硬件丢弃 |
 | `0x18210005` Extended | 拒绝 | 拒绝 | 参数响应，不是设备请求 |
 | `0x00000500` Standard | 拒绝 | 拒绝 | IDE 不匹配 |
 
+本机 MO 的 `can_id_mask=0x1FFDFFFF` 只忽略区分 `RC_Para` 与
+`RC_LiveWatch` 的 Bit17，地址和其余服务位仍必须相等。广播 MO 的
 `can_id_mask=0x1FFFFFFF` 要求扩展 ID 的 29 bit 全部相等；`can_ide_mask=1` 要求
 IDE 位也相等。因此，其他 Service、DA 或 SA 的帧不会进入参数接收中断。
 旧协议帧也不会命中这两个 RX MO，应由硬件直接丢弃，不再进入软件兼容分支。
 
-### 8.4 DAVE 配置要求
+### 9.4 DAVE 配置要求
 
 两个 MO 必须在 DAVE 中配置为 Receive Message Object，并满足：
 
@@ -569,7 +634,7 @@ RX service line  = 两个 MO 可使用同一条接收中断服务线
 发送 MO 与这两个 RX MO 分离，现有 `CAN_NODE_0_LMO_02` 可继续作为参数响应和
 状态反馈的发送 MO。
 
-### 8.5 接收中断分流
+### 9.5 接收中断分流
 
 两个 RX MO 可以共用同一个 ISR，但必须分别检查各自的 `RX_PENDING`：
 
@@ -597,7 +662,7 @@ if (BroadcastParamRxMoPending() != 0U)
 广播 MO 已由硬件精确限定为扫描 ID，因此广播路径不再检查 `group/grade`，而是
 固定返回 `A2-01`。
 
-### 8.6 本机地址变化
+### 9.6 本机地址变化
 
 CAN Node 地址变化时，广播 MO 保持不变，只更新本机定向参数 MO：
 
@@ -623,7 +688,7 @@ XMC_CAN_MO_SetStatus(local_rx_mo,
 更新过滤器前应先校验 `newSa` 的合法范围。更新期间先清除 Message Valid，避免
 MO 在 ID 和掩码尚未全部更新时接收错误帧。
 
-## 9. 当前文件未定义的协议内容
+## 10. 当前文件未定义的协议内容
 
 以下内容不能仅凭 `can-tools-V1.sym` 实现，必须先在该源文件或后续协议版本中
 补充定义：
@@ -631,7 +696,7 @@ MO 在 ID 和掩码尚未全部更新时接收错误帧。
 1. 多设备同时响应扫描时的错峰发送规则。
 2. 相同 CAN Node 地址设备的检测方法。
 3. 目标设备选择和新地址写入流程。
-4. A0 各基础信息参数的具体 grade 和数据类型；这些由参数数据库定义。
+4. A1 各基础信息参数的具体 grade 和数据类型；这些由参数数据库定义。
 5. 参数组读取、分页或多帧传输方式。
 6. 参数请求流水号、响应匹配及幂等重试规则。
 7. `FB_Status` ID 中目标地址和源地址的动态替换规则。

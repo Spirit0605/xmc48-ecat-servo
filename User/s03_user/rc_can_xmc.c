@@ -93,16 +93,17 @@ static void RC_CAN_XMC_SendPending(void)
     }
 }
 
-/** @brief 将已有 DAVE LMO 重配为 29 位扩展帧精确接收 MO。 */
-static void RC_CAN_XMC_ConfigExactRx(const CAN_NODE_LMO_t *lmo,
-                                     uint32_t identifier)
+/** @brief 将已有 DAVE LMO 重配为 29 位扩展帧接收 MO。 */
+static void RC_CAN_XMC_ConfigRx(const CAN_NODE_LMO_t *lmo,
+                                uint32_t identifier,
+                                uint32_t identifier_mask)
 {
     XMC_CAN_MO_t *mo = lmo->mo_ptr;
 
     mo->can_mo_type = XMC_CAN_MO_TYPE_RECMSGOBJ;
     mo->can_id_mode = XMC_CAN_FRAME_TYPE_EXTENDED_29BITS;
     mo->can_identifier = identifier;
-    mo->can_id_mask = RC_CAN_EXTENDED_ID_MAX;
+    mo->can_id_mask = identifier_mask;
     mo->can_ide_mask = 1u;
     mo->can_data_length = RC_CAN_DLC;
 
@@ -127,11 +128,13 @@ void RC_CAN_XMC_Init(uint16_t node_address)
     g_rc_can_status.error_count = 0u;
     g_rc_can_status.alert_count = 0u;
 
-    /* LMO_04：本机参数；LMO_03：广播扫描。两者均精确匹配 29 位 ID。 */
-    RC_CAN_XMC_ConfigExactRx(&CAN_NODE_0_LMO_04_Config,
-        RC_CAN_ID_RC_PARA(s_local_node_address));
-    RC_CAN_XMC_ConfigExactRx(&CAN_NODE_0_LMO_03_Config,
-        RC_CAN_ID_RC_PARA(RC_CAN_BROADCAST_ADDRESS));
+    /* LMO_04 同时接收本机参数请求和 Live Watch 请求（忽略 ID Bit17）。 */
+    RC_CAN_XMC_ConfigRx(&CAN_NODE_0_LMO_04_Config,
+        RC_CAN_ID_RC_PARA(s_local_node_address), 0x1FFDFFFFUL);
+    /* LMO_03 只精确接收广播参数扫描请求。 */
+    RC_CAN_XMC_ConfigRx(&CAN_NODE_0_LMO_03_Config,
+        RC_CAN_ID_RC_PARA(RC_CAN_BROADCAST_ADDRESS),
+        RC_CAN_EXTENDED_ID_MAX);
 
     CAN_NODE_MO_ClearStatus(&CAN_NODE_0_LMO_02_Config,
                             XMC_CAN_MO_RESET_STATUS_TX_PENDING);
@@ -210,15 +213,22 @@ void RC_CAN_XMC_IRQHandler(void)
 void RC_CAN_XMC_1msTask(void)
 {
     uint8_t current_address = (uint8_t)g_rc_can_node_address;
+    RC_CAN_MSG_T live_watch_message;
 
     RC_CAN_XMC_SendPending();
+
+    if (RC_CAN_LiveWatch1ms(&live_watch_message) == RC_CAN_REPLY_READY)
+    {
+        RC_CAN_XMC_SendOrQueue(&live_watch_message, 0u);
+    }
 
     if ((current_address != s_local_node_address) &&
         (current_address >= RC_CAN_NODE_ADDRESS_MIN) &&
         (current_address <= RC_CAN_NODE_ADDRESS_MAX))
     {
-        RC_CAN_XMC_ConfigExactRx(&CAN_NODE_0_LMO_04_Config,
-                                 RC_CAN_ID_RC_PARA(current_address));
+        RC_CAN_XMC_ConfigRx(&CAN_NODE_0_LMO_04_Config,
+                            RC_CAN_ID_RC_PARA(current_address),
+                            0x1FFDFFFFUL);
         s_local_node_address = current_address;
     }
 }
