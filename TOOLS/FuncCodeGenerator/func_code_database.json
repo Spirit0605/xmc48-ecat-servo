@@ -2,7 +2,7 @@
   "$schema": "func_code_database.schema.json",
   "database": {
     "schema_version": 1,
-    "parameter_version": { "major": 1, "minor": 3, "patch": 0 },
+    "parameter_version": { "major": 1, "minor": 2, "patch": 0 },
     "firmware_version": { "major": 0, "minor": 3, "patch": 3, "build": 3 },
     "firmware_build": { "date": 20260716, "time": 0 },
     "model": {
@@ -12,7 +12,7 @@
       "name": "XMC4800 EtherCAT Servo",
       "description": "UNION DRIVE XMC4800 EtherCAT 伺服驱动器测试型号"
     },
-    "description": "FuncCode 测试参数数据库；包含 A1 基础信息、A2 通信配置、M0 Live Watch（含启动/续租控制与状态）和 E6 当前固件 CiA402 6000h 对象。"
+    "description": "FuncCode 测试参数数据库；包含 A1 基础信息、A2 通信配置、M0 Live Watch 和 E6 当前固件 CiA402 6000h 对象。"
   },
   "groups": [
     {
@@ -146,7 +146,7 @@
       "symbol": "M0",
       "number": 16,
       "name": "Live Watch 实时监控",
-      "description": "上位机 Live Watch 固定轮询数据集及启动/续租控制；设备按数据库 live_watch 声明顺序每 1 ms 发送一个参数，M0-05 为写入式请求，不进入周期流。",
+      "description": "上位机 Live Watch 参数清单；上位机通过 RC_Para.Read 按该清单轮询，FB_Para 以 group/grade 标识响应参数；固件不实现专用 Live Watch 周期流。",
       "parameters": [
         {
           "grade": 0, "name": "编码器单圈位置", "description": "编码器单圈原始计数；上位机按一圈 524288 count 解析。",
@@ -181,34 +181,6 @@
           "ecat_od": null, "ecat_type": null, "live_watch": true, "type": "S32",
           "variable": { "name": "fc_liveTargetSpeed", "storage": "external", "expression": "&Motor0_stcRunPar.i32Q8_TargetSpeedWmHz", "include": "h02_app/Motor_ctrlInit.h", "volatile": true },
           "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null }
-        },
-        {
-          "grade": 5, "name": "Live Watch 启动/续租请求", "description": "上位机写入 1 触发启动或续租：未运行时启动并从固定列表第一个参数开始，已运行时把租期恢复为 1000 ms；设备在参数写入处理中触发动作并自动清 0。写入 0 不触发动作。该参数用于替代专用启动/续租 CAN 请求帧，不进入周期反馈流。",
-          "ecat_od": null, "ecat_type": null, "type": "U16",
-          "variable": { "name": "g_rc_can_live_watch_command", "storage": "external", "expression": "&g_rc_can_live_watch_command", "include": "h03_user/rc_can_protocol.h", "volatile": true },
-          "limits": { "lower": 0, "upper": 1, "default": 0 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
-        },
-        {
-          "grade": 6, "name": "Live Watch 运行状态", "description": "0=未运行，1=运行中；运行中表示设备仍在租期内并周期发送 FB_LiveWatch。运行状态由 RC_CAN 协议模块维护。",
-          "ecat_od": null, "ecat_type": null, "live_watch": true, "type": "U16",
-          "variable": { "name": "g_rc_can_live_watch_active", "storage": "external", "expression": "&g_rc_can_live_watch_active", "include": "h03_user/rc_can_protocol.h", "volatile": true },
-          "limits": { "lower": 0, "upper": 1, "default": 0 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null }
-        },
-        {
-          "grade": 7, "name": "Live Watch 剩余租期", "description": "单位 ms；设备收到启动/续租请求后恢复为 1000，此后每 1 ms 减 1，减到 0 时自动停止。读取该参数可确认续租是否持续生效。",
-          "ecat_od": null, "ecat_type": null, "live_watch": true, "type": "U16",
-          "variable": { "name": "g_rc_can_live_watch_timeout_ms", "storage": "external", "expression": "&g_rc_can_live_watch_timeout_ms", "include": "h03_user/rc_can_protocol.h", "volatile": true },
-          "limits": { "lower": 0, "upper": 1000, "default": 0 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null }
-        },
-        {
-          "grade": 8, "name": "Live Watch 累计请求数", "description": "设备上电/协议初始化以来成功触发的启动或续租请求累计次数；上位机可据此确认每次 M0-05 写入都已生效。",
-          "ecat_od": null, "ecat_type": null, "live_watch": true, "type": "U32",
-          "variable": { "name": "g_rc_can_live_watch_request_count", "storage": "external", "expression": "&g_rc_can_live_watch_request_count", "include": "h03_user/rc_can_protocol.h", "volatile": true },
-          "limits": { "lower": 0, "upper": 4294967295, "default": 0 },
           "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null }
         }
       ]

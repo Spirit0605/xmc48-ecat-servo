@@ -214,14 +214,8 @@ void RC_CAN_XMC_IRQHandler(void)
 void RC_CAN_XMC_1msTask(void)
 {
     uint8_t current_address = (uint8_t)g_rc_can_node_address;
-    RC_CAN_MSG_T live_watch_message;
 
     RC_CAN_XMC_SendPending();
-
-    if (RC_CAN_LiveWatch1ms(&live_watch_message) == RC_CAN_REPLY_READY)
-    {
-        RC_CAN_XMC_SendOrQueue(&live_watch_message, 0u);
-    }
 
     if ((current_address != s_local_node_address) &&
         (current_address >= RC_CAN_NODE_ADDRESS_MIN) &&

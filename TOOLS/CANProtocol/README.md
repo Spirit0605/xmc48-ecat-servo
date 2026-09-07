@@ -2,9 +2,10 @@
 
 ## 1. 文档依据
 
-本文档根据 [`can-tools-V1.sym`](can-tools-V1.sym)、已确认的扫描规则以及本次
-确认的 Live Watch 扩展整理。固定监控参数来自唯一数据库
-`TOOLS/FuncCodeGenerator/func_code_database.json`。
+本文档根据 [`can-tools-V1.sym`](can-tools-V1.sym) 以及已确认的扫描和参数读写
+规则整理。Live Watch 只表示数据库中的固定监控参数清单
+（`live_watch: true`），由上位机通过既有 `RC_Para.Read` / `FB_Para` 轮询，
+协议层不定义专用 Live Watch 帧。
 
 源文件属性：
 
@@ -13,7 +14,7 @@
 | `FormatVersion` | `5.0` |
 | `Title` | `scan` |
 | CAN 帧类型 | `J1939PG` |
-| 帧长度 | 参数/反馈帧 8 Byte；Live Watch 无专用启动/续租帧，请求经 `RC_Para` 写入 `M0-05` 参数 |
+| 帧长度 | 参数/反馈帧 8 Byte；Live Watch 无专用协议帧 |
 
 源文件中的信号起始位置和长度均以 bit 表示。bit 0 是 Byte 0 的最低位；多字节
 参数按源文件注释采用 little-endian。
@@ -26,7 +27,6 @@
 | `FB_Status` | `0x0C12FEFE` | 8 | 100 ms | 设备状态反馈 |
 | `RC_Para` | `0x18200500` | 8 | 未定义 | 上位机向示例地址 `SA=0x05` 发送参数请求 |
 | `FB_Para` | `0x18210005` | 8 | 未定义 | 示例地址 `SA=0x05` 返回参数响应 |
-| `FB_LiveWatch` | `0x18230005` | 8 | 1 ms | 示例地址 `SA=0x05` 每次返回一个固定监控参数 |
 
 ### 2.1 协议替换范围
 
@@ -36,8 +36,6 @@
 2. `RC_Para`：本机参数读、写和恢复默认值。
 3. `FB_Para`：参数处理结果反馈及扫描地址反馈。
 4. `FB_Status`：设备状态周期反馈。
-5. `FB_LiveWatch`：固定数据库参数的实时轮询反馈；启动/续租通过 `RC_Para`
-   写入数据库参数 `M0-05` 完成，不定义专用请求帧。
 
 凡是未出现在 `can-tools-V1.sym` 中的旧 CAN 帧、命令字、响应格式和自动反馈
 模式均废弃。设备收到旧协议 ID 时必须保持静默，不返回兼容应答；上位机也不得
@@ -77,11 +75,10 @@ CAN 协议只把帧中的五个参数字段交给 `Fc_Access()`，不执行功�
 ```c
 #define RC_CAN_ID_RC_PARA(da_)  (0x18200000UL | ((uint32_t)(da_) << 8))
 #define RC_CAN_ID_FB_PARA(sa_)  (0x18210000UL |  (uint32_t)(sa_))
-#define RC_CAN_ID_FB_LIVE_WATCH(sa_) (0x18230000UL |  (uint32_t)(sa_))
 ```
 
-即参数请求帧中的目标地址位于 ID 的 Bit[15:8]，参数/FB_LiveWatch 响应帧中的
-设备源地址位于 ID 的 Bit[7:0]。服务字段与地址字段不重叠。
+即参数请求帧中的目标地址位于 ID 的 Bit[15:8]，参数响应帧中的设备源地址位于
+ID 的 Bit[7:0]。服务字段与地址字段不重叠。
 
 ## 3. 枚举定义
 
@@ -490,75 +487,26 @@ CycleTime : 100 ms
 注意：源文件虽然声明了 `MotionMode` 枚举，但 `FB_Status.MotionMode` 信号没有
 使用 `/e:MotionMode` 绑定。本文档不擅自补充该绑定。
 
-## 8. Live Watch 固定参数监控
+## 8. Live Watch 参数清单与上位机轮询
 
-### 8.1 启动与续租请求
+Live Watch 不定义任何专用 CAN 帧，固件也不维护启动/续租/租期/周期流状态。
+参数库中声明 `live_watch: true` 的参数构成上位机“实时监控”页的固定清单。
+当前参数库版本为 1.2.0，清单如下：
 
-Live Watch 不定义专用的启动/续租 CAN 帧。上位机通过现有 `RC_Para.Write`
-向目标设备写入参数 `M0-05（Live Watch 启动/续租请求）= 1` 即可启动或续租：
+| 功能码 | datatype | 含义与解析方式 |
+|---|---|---|
+| `M0-00` | S32 | 编码器单圈原始计数；一圈为 524288 count |
+| `M0-01` | S32 | 多圈机械实际位置，Q19 圈；圈=`raw/524288`，度=`raw*360/524288` |
+| `M0-02` | S32 | 机械目标位置，Q19 圈；解析同 `M0-01` |
+| `M0-03` | S32 | 电机实际机械速度，Q8 Hz；Hz=`raw/256`，rpm=`raw*60/256` |
+| `M0-04` | S32 | 电机目标机械速度，Q8 Hz；解析同 `M0-03` |
 
-```text
-CAN ID : 0x1820NN00   （NN 为目标设备 SA）
-DLC    : 8
-DATA   : 10 05 00 11 01 00 00 00
-```
-
-其中 Byte 0~1 为 `group=0x10`、`grade=0x05`（即 `M0-05`），Byte 3 的低 4 bit
-为 `datatype=U16`、Bit[5:4] 为 `RW=Write`，Byte 4~7 为写入值 `1`。设备通过
-现有 `FB_Para` 返回处理结果。写入成功后，参数处理路径直接触发请求并把租期
-恢复为 1000 ms：
-
-- 未运行时：启动 Live Watch，并从固定列表第一个参数开始；
-- 已运行时：续租，不打断当前轮询顺序。
-
-请求触发后 `M0-05` 自动清 0，`M0-08（Live Watch 累计请求数）` 加 1。上位机
-应至少每 1000 ms 续租一次（推荐 500 ms）。连续 1000 ms 未收到续租请求后，
-设备发送完本租期最后一个周期帧并自动停止。协议不定义单独的停止命令。
-上位机可通过周期反馈流或 `RC_Para.Read` 读取 `M0-06`（运行状态）与 `M0-07`
-（剩余租期）确认启动/续租是否生效。
-
-固件通过 `rc_can_protocol.h` 中 `RC_CAN_LIVE_WATCH_REQUEST_GROUP/GRADE` 识别
-该命令参数；若数据库调整 M0 组号或 grade，必须同步修改这两个常量。
-
-### 8.2 周期反馈
-
-启用期间，设备每 1 ms 返回一个固定参数，多个参数按数据库顺序循环：
-
-```text
-CAN ID = 0x182300NN   （NN 为设备 SA）
-DLC    = 8
-```
-
-| Byte | 字段 | 说明 |
-|---:|---|---|
-| 0 | `group` | 数据库参数组编号 |
-| 1 | `grade` | 组内参数编号 |
-| 2 | `sequence` | 每发一帧加 1，8 bit 自然回绕 |
-| 3 Bit[3:0] | `datatype` | 与第 3.6 节及 `FC_DATA_TYPE` 数值一致 |
-| 3 Bit[7:4] | `status` | 与第 3.5 节及 `FC_*` 返回值一致 |
-| 4~7 | `Raw_Data` | 32 bit little-endian；S16/U16 使用低 16 bit |
-
-### 8.3 固定监控参数与上位机解析
-
-固定列表只维护在参数数据库中，参数项使用 `live_watch: true` 声明。生成器自动
-生成 `g_fcLiveWatchParameters[]` 的 `group + grade` 列表；协议层逐项调用
-`Fc_Access(group, grade, FC_TYPE_NONE, FC_ACCESS_READ, 0, ...)`，不访问真实变量
-地址。当前参数库版本为 1.3.0，列表如下：
-
-| 顺序 | 功能码 | datatype | 含义与解析方式 |
-|---:|---|---|---|
-| 0 | `M0-00` | S32 | 编码器单圈原始计数；一圈为 524288 count |
-| 1 | `M0-01` | S32 | 多圈机械实际位置，Q19 圈；圈=`raw/524288`，度=`raw*360/524288` |
-| 2 | `M0-02` | S32 | 机械目标位置，Q19 圈；解析同 `M0-01` |
-| 3 | `M0-03` | S32 | 电机实际机械速度，Q8 Hz；Hz=`raw/256`，rpm=`raw*60/256` |
-| 4 | `M0-04` | S32 | 电机目标机械速度，Q8 Hz；解析同 `M0-03` |
-| 5 | `M0-06` | U16 | Live Watch 运行状态；0=停止，1=运行中 |
-| 6 | `M0-07` | U16 | Live Watch 剩余租期；单位 ms，启动/续租后为 1000 并逐 ms 递减 |
-| 7 | `M0-08` | U32 | Live Watch 累计请求数；设备已成功触发的启动/续租请求次数 |
-
-因此每 1 ms 产生一帧，而每个参数每 8 ms 更新一次。`M0-05` 是写入式命令参数，
-不标记 `live_watch`，因此不会出现在周期流中。上位机必须先按 `datatype` 把
-`Raw_Data` 解释为有符号或无符号值，再应用表中的 Q 格式换算。
+上位机按清单串行发送 `RC_Para.Read`（任一时刻只保留一个未完成请求），固件按
+第 5、6 章返回普通 `FB_Para`。每个 `FB_Para` 的 Byte 0~1 已携带
+`group + grade`，上位机直接凭索引回填表格或示波器，不需要专用的反馈序号或
+专用反馈帧。轮询是否启动、轮询间隔和停止只影响上位机本地行为，不修改任何
+固件状态。上位机必须先按 `datatype` 把 `Raw_Data` 解释为有符号或无符号值，
+再应用表中的 Q 格式换算。
 
 ## 9. Message Object 配置与过滤
 
@@ -620,10 +568,9 @@ can_data_length = 8U;
 | `0x00000500` Standard | 拒绝 | 拒绝 | IDE 不匹配 |
 
 本机 MO 与广播 MO 的 `can_id_mask=0x1FFFFFFF` 均要求扩展 ID 的 29 bit 全部
-相等；`can_ide_mask=1` 要求 IDE 位也相等。Live Watch 没有专用请求帧，因此
-`0x1822xxxx` 不会命中任何 RX MO。其他 Service、DA 或 SA 的帧不会进入参数
-接收中断。旧协议帧也不会命中这两个 RX MO，应由硬件直接丢弃，不再进入软件
-兼容分支。
+相等；`can_ide_mask=1` 要求 IDE 位也相等。因此其他 Service、DA 或 SA 的帧
+不会进入参数接收中断。旧协议帧也不会命中这两个 RX MO，应由硬件直接丢弃，
+不再进入软件兼容分支。
 
 ### 9.4 DAVE 配置要求
 
