@@ -10,9 +10,9 @@
 #define __F_FUNCCODE_GENERATED_H__
 
 #define FC_PARAMETER_VERSION_MAJOR       (1U)
-#define FC_PARAMETER_VERSION_MINOR       (2U)
+#define FC_PARAMETER_VERSION_MINOR       (3U)
 #define FC_PARAMETER_VERSION_PATCH       (0U)
-#define FC_PARAMETER_VERSION_STRING      "1.2.0"
+#define FC_PARAMETER_VERSION_STRING      "1.3.0"
 #define FC_DATABASE_PRODUCT_CODE         (1113U)
 #define FC_DATABASE_SERIAL_NUMBER        (0UL)
 #define FC_FIRMWARE_VERSION_VALUE        (0x00030303UL)
@@ -21,7 +21,7 @@
 #define FC_DATABASE_MODEL_CODE           "XMC4800_SERVO_TEST"
 #define FC_DATABASE_MODEL_NAME           "XMC4800 EtherCAT Servo"
 #define FC_DATABASE_MODEL_DESCRIPTION    "UNION DRIVE XMC4800 EtherCAT 伺服驱动器测试型号"
-#define FC_DATABASE_DESCRIPTION          "FuncCode 测试参数数据库；包含 A1 基础信息、A2 通信配置、M0 Live Watch 和 E6 当前固件 CiA402 6000h 对象。"
+#define FC_DATABASE_DESCRIPTION          "FuncCode 测试参数数据库；包含 A1 基础信息、A2 通信配置、M0 Live Watch（含启动/续租控制与状态）和 E6 当前固件 CiA402 6000h 对象。"
 
 /** @brief 参数数据库版本和适用型号信息。 */
 typedef struct
@@ -66,6 +66,10 @@ typedef enum
 	FC_ID_M0_02, /**< M0-02：机械目标位置；ECAT OD 未映射；上位机 Live Watch。 */
 	FC_ID_M0_03, /**< M0-03：电机实际速度；ECAT OD 未映射；上位机 Live Watch。 */
 	FC_ID_M0_04, /**< M0-04：电机目标速度；ECAT OD 未映射；上位机 Live Watch。 */
+	FC_ID_M0_05, /**< M0-05：Live Watch 启动/续租请求；ECAT OD 未映射。 */
+	FC_ID_M0_06, /**< M0-06：Live Watch 运行状态；ECAT OD 未映射；上位机 Live Watch。 */
+	FC_ID_M0_07, /**< M0-07：Live Watch 剩余租期；ECAT OD 未映射；上位机 Live Watch。 */
+	FC_ID_M0_08, /**< M0-08：Live Watch 累计请求数；ECAT OD 未映射；上位机 Live Watch。 */
 	FC_ID_E6_00, /**< E6-00：错误代码；ECAT OD 603F-00h (U16)。 */
 	FC_ID_E6_01, /**< E6-01：控制字；ECAT OD 6040-00h (U16)。 */
 	FC_ID_E6_02, /**< E6-02：状态字；ECAT OD 6041-00h (U16)。 */
@@ -117,13 +121,13 @@ typedef enum
 #define FC_GROUP_A2 (2U)
 #define FC_GRADE_A2_COUNT (7U)
 #define FC_GROUP_M0 (16U)
-#define FC_GRADE_M0_COUNT (5U)
+#define FC_GRADE_M0_COUNT (9U)
 #define FC_GROUP_E6 (60U)
 #define FC_GRADE_E6_COUNT (43U)
 #define FC_GROUP_COUNT (4U)
 #define FC_GROUP_INDEX_SIZE (61U)
 #define FC_SCAN_FEEDBACK_COUNT (5U)
-#define FC_LIVE_WATCH_COUNT (5U)
+#define FC_LIVE_WATCH_COUNT (8U)
 
 extern const FC_DATABASE_INFO g_fcDatabaseInfo;
 extern const FC_ID g_fcGroupBase[FC_GROUP_INDEX_SIZE];

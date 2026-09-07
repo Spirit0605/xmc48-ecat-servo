@@ -44,7 +44,7 @@ uint32_t fc_firmwareBuildDate = 20260716UL;
 uint32_t fc_firmwareBuildTime = 0UL;
 
 /** A1-05：参数库版本；ECAT OD 未映射。 */
-uint32_t fc_parameterVersion = 66048UL;
+uint32_t fc_parameterVersion = 66304UL;
 
 /** A2-00：设备控制权；ECAT OD 未映射。 */
 volatile uint16_t fc_controlAuthority = 2U;
@@ -180,7 +180,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.pVar = &fc_parameterVersion,
 		.lower = FC_U32(0UL),
 		.upper = FC_U32(16777215UL),
-		.init = FC_U32(66048UL),
+		.init = FC_U32(66304UL),
 		.attribute = { .bits = {
 			.point = 0U,
 			.unit = 0U,
@@ -433,6 +433,90 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.lower = FC_S32((-2147483647L - 1L)),
 		.upper = FC_S32(2147483647L),
 		.init = FC_S32(0L),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** M0-05：Live Watch 启动/续租请求；ECAT OD 未映射。 */
+	[FC_ID_M0_05] =
+	{
+		.group = FC_GROUP_M0,
+		.grade = 5U,
+		.type = FC_TYPE_U16,
+		.pVar = &g_rc_can_live_watch_command,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(1U),
+		.init = FC_U16(0U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_WRITE,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** M0-06：Live Watch 运行状态；ECAT OD 未映射；上位机 Live Watch。 */
+	[FC_ID_M0_06] =
+	{
+		.group = FC_GROUP_M0,
+		.grade = 6U,
+		.type = FC_TYPE_U16,
+		.pVar = &g_rc_can_live_watch_active,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(1U),
+		.init = FC_U16(0U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** M0-07：Live Watch 剩余租期；ECAT OD 未映射；上位机 Live Watch。 */
+	[FC_ID_M0_07] =
+	{
+		.group = FC_GROUP_M0,
+		.grade = 7U,
+		.type = FC_TYPE_U16,
+		.pVar = &g_rc_can_live_watch_timeout_ms,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(1000U),
+		.init = FC_U16(0U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** M0-08：Live Watch 累计请求数；ECAT OD 未映射；上位机 Live Watch。 */
+	[FC_ID_M0_08] =
+	{
+		.group = FC_GROUP_M0,
+		.grade = 8U,
+		.type = FC_TYPE_U32,
+		.pVar = &g_rc_can_live_watch_request_count,
+		.lower = FC_U32(0UL),
+		.upper = FC_U32(4294967295UL),
+		.init = FC_U32(0UL),
 		.attribute = { .bits = {
 			.point = 0U,
 			.unit = 0U,
@@ -1366,7 +1450,10 @@ const FC_PARAMETER_ADDRESS g_fcLiveWatchParameters[FC_LIVE_WATCH_COUNT] =
 	{ FC_GROUP_M0, 1U },
 	{ FC_GROUP_M0, 2U },
 	{ FC_GROUP_M0, 3U },
-	{ FC_GROUP_M0, 4U }
+	{ FC_GROUP_M0, 4U },
+	{ FC_GROUP_M0, 6U },
+	{ FC_GROUP_M0, 7U },
+	{ FC_GROUP_M0, 8U }
 };
 
 const FC_ID g_fcGroupBase[FC_GROUP_INDEX_SIZE] =

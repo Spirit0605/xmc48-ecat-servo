@@ -5,8 +5,11 @@
 
 volatile uint16_t g_rc_can_node_address = RC_CAN_NODE_ADDRESS_MIN;
 
-static volatile uint16_t s_live_watch_timeout_ms;
-static volatile uint8_t s_live_watch_active;
+volatile uint16_t g_rc_can_live_watch_command = 0u;
+volatile uint16_t g_rc_can_live_watch_active = 0u;
+volatile uint16_t g_rc_can_live_watch_timeout_ms = 0u;
+volatile uint32_t g_rc_can_live_watch_request_count = 0UL;
+
 static uint8_t s_live_watch_cursor;
 static uint8_t s_live_watch_sequence;
 
@@ -61,18 +64,46 @@ static void RC_CAN_BuildParameterResponse(RC_CAN_MSG_T *message,
     RC_CAN_WriteU32LE(&data[4], (value != 0) ? value->rawData : 0u);
 }
 
+/** @brief 处理上位机通过参数写入（数据库 M0-05）提交的启动/续租请求。 */
+static void RC_CAN_LiveWatchServiceRequest(void)
+{
+    if (g_rc_can_live_watch_command == 0u)
+    {
+        return;
+    }
+
+    g_rc_can_live_watch_command = 0u;
+    if (g_rc_can_live_watch_active == 0u)
+    {
+        s_live_watch_cursor = 0u;
+        s_live_watch_sequence = 0u;
+    }
+
+    g_rc_can_live_watch_timeout_ms = RC_CAN_LIVE_WATCH_TIMEOUT_MS;
+    g_rc_can_live_watch_active = 1u;
+    if (g_rc_can_live_watch_request_count < 0xFFFFFFFFUL)
+    {
+        g_rc_can_live_watch_request_count++;
+    }
+}
+
 static RC_CAN_RESULT_E RC_CAN_ProcessParameter(const RC_CAN_MSG_T *request,
                                                 RC_CAN_MSG_T *response)
 {
     const uint8_t *data = request->data.can_data_byte;
     RC_CAN_REQUEST_CONTROL_U control;
     FC_ACCESS_RESULT value;
+    uint8_t is_live_watch_request;
     int16_t parameter_result;
     uint8_t status;
 
     control.all = data[3];
     value.datatype = FC_TYPE_NONE;
     value.rawData = 0u;
+    is_live_watch_request =
+        (uint8_t)((control.bit.RW == RC_CAN_PARA_WRITE) &&
+                  (data[0] == (uint8_t)RC_CAN_LIVE_WATCH_REQUEST_GROUP) &&
+                  (data[1] == RC_CAN_LIVE_WATCH_REQUEST_GRADE));
 
     if ((data[2] != 0u) || (control.bit.reserved != 0u) ||
         (control.bit.RW > RC_CAN_PARA_RESET))
@@ -92,6 +123,11 @@ static RC_CAN_RESULT_E RC_CAN_ProcessParameter(const RC_CAN_MSG_T *request,
     parameter_result = Fc_Access(data[0], data[1],
         control.bit.datatype, control.bit.RW,
         RC_CAN_ReadU32LE(&data[4]), &value);
+
+    if ((parameter_result == FC_OK) && (is_live_watch_request != 0u))
+    {
+        RC_CAN_LiveWatchServiceRequest();
+    }
 
     status = (uint8_t)parameter_result;
     if (parameter_result != FC_OK)
@@ -119,24 +155,12 @@ static RC_CAN_RESULT_E RC_CAN_ProcessScan(RC_CAN_MSG_T *response)
     return RC_CAN_REPLY_READY;
 }
 
-/** @brief 接收 DLC=0 的 Live Watch 启动或续租请求。 */
-static RC_CAN_RESULT_E RC_CAN_ProcessLiveWatchRequest(void)
-{
-    if (s_live_watch_active == 0u)
-    {
-        s_live_watch_cursor = 0u;
-        s_live_watch_sequence = 0u;
-    }
-
-    s_live_watch_timeout_ms = RC_CAN_LIVE_WATCH_TIMEOUT_MS;
-    s_live_watch_active = 1u;
-    return RC_CAN_ACCEPTED;
-}
-
 void RC_CAN_ProtocolInit(uint16_t node_address)
 {
-    s_live_watch_timeout_ms = 0u;
-    s_live_watch_active = 0u;
+    g_rc_can_live_watch_command = 0u;
+    g_rc_can_live_watch_active = 0u;
+    g_rc_can_live_watch_timeout_ms = 0u;
+    g_rc_can_live_watch_request_count = 0UL;
     s_live_watch_cursor = 0u;
     s_live_watch_sequence = 0u;
 
@@ -153,16 +177,6 @@ RC_CAN_RESULT_E RC_CAN_Process(const RC_CAN_MSG_T *request,
     if ((request == 0) || (response == 0))
     {
         return RC_CAN_IGNORED;
-    }
-
-    if (request->can_id ==
-        RC_CAN_ID_RC_LIVE_WATCH((uint8_t)g_rc_can_node_address))
-    {
-        if (request->can_data_length != RC_CAN_LIVE_WATCH_REQUEST_DLC)
-        {
-            return RC_CAN_IGNORED;
-        }
-        return RC_CAN_ProcessLiveWatchRequest();
     }
 
     if (request->can_data_length != RC_CAN_DLC)
@@ -192,7 +206,7 @@ RC_CAN_RESULT_E RC_CAN_LiveWatch1ms(RC_CAN_MSG_T *response)
     FC_ACCESS_RESULT value;
     int16_t result;
 
-    if ((response == 0) || (s_live_watch_active == 0u))
+    if ((response == 0) || (g_rc_can_live_watch_active == 0u))
     {
         return RC_CAN_IGNORED;
     }
@@ -216,13 +230,13 @@ RC_CAN_RESULT_E RC_CAN_LiveWatch1ms(RC_CAN_MSG_T *response)
         s_live_watch_cursor = 0u;
     }
 
-    if (s_live_watch_timeout_ms > 0u)
+    if (g_rc_can_live_watch_timeout_ms > 0u)
     {
-        s_live_watch_timeout_ms--;
+        g_rc_can_live_watch_timeout_ms--;
     }
-    if (s_live_watch_timeout_ms == 0u)
+    if (g_rc_can_live_watch_timeout_ms == 0u)
     {
-        s_live_watch_active = 0u;
+        g_rc_can_live_watch_active = 0u;
     }
     return RC_CAN_REPLY_READY;
 #else

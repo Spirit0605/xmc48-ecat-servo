@@ -128,9 +128,10 @@ void RC_CAN_XMC_Init(uint16_t node_address)
     g_rc_can_status.error_count = 0u;
     g_rc_can_status.alert_count = 0u;
 
-    /* LMO_04 同时接收本机参数请求和 Live Watch 请求（忽略 ID Bit17）。 */
+    /* LMO_04 精确接收本机参数请求。 */
     RC_CAN_XMC_ConfigRx(&CAN_NODE_0_LMO_04_Config,
-        RC_CAN_ID_RC_PARA(s_local_node_address), 0x1FFDFFFFUL);
+        RC_CAN_ID_RC_PARA(s_local_node_address),
+        RC_CAN_EXTENDED_ID_MAX);
     /* LMO_03 只精确接收广播参数扫描请求。 */
     RC_CAN_XMC_ConfigRx(&CAN_NODE_0_LMO_03_Config,
         RC_CAN_ID_RC_PARA(RC_CAN_BROADCAST_ADDRESS),
@@ -228,7 +229,7 @@ void RC_CAN_XMC_1msTask(void)
     {
         RC_CAN_XMC_ConfigRx(&CAN_NODE_0_LMO_04_Config,
                             RC_CAN_ID_RC_PARA(current_address),
-                            0x1FFDFFFFUL);
+                            RC_CAN_EXTENDED_ID_MAX);
         s_local_node_address = current_address;
     }
 }
