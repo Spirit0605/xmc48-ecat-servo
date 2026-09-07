@@ -417,10 +417,8 @@ __RAM_FUNC void Protect_LockRotor0(int32_t i32SpdInput, int32_t i32Edf, int32_t 
 		}
 		else
 		{
-			if(pstc->u16SpdLockCnt > 0)
-			{
-				pstc->u16SpdLockCnt--;
-			}
+			/* 实际转速恢复到门槛以上即重新计时，堵转必须连续成立。 */
+			pstc->u16SpdLockCnt = 0;
 		}
 		pstc->i32SpdErrorInter = 0;
 	}

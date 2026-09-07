@@ -57,10 +57,6 @@
 #endif
 
 /* Current project approximation: reducer-output torque per motor Iq ampere. */
-#ifndef RV_BRIDGE_TORQUE_NM_PER_AMP
-#define RV_BRIDGE_TORQUE_NM_PER_AMP         5.0f
-#endif
-
 typedef struct
 {
     uint8_t can_control_active;

@@ -118,9 +118,9 @@ float ui_M0_f32qKi           = 0.05/4;//0.1/2;//0.05f;     // q PI Ki
 float ui_M0_f32qKp           = 0.9/8;//0.9/2;//0.3f;    // q PI Kp
 
 #if (MOTOR_TYPE == 1) /* 75 Nm */
-float ui_M0_f32spdKi         = 0.0002f;
-float ui_M0_f32spdKp         = 0.4f;
-float ui_M0_f32spdKi_start   = 0.00005f;
+float ui_M0_f32spdKi         = 0.0004f;
+float ui_M0_f32spdKp         = 0.8f;
+float ui_M0_f32spdKi_start   = 0.0001f;
 float ui_M0_f32spdKp_start   = 0.05f;
 float ui_M0_f32spdKp_pos     = 0.8f;
 float ui_M0_f32spdKi_pos     = 0.0004f;
@@ -320,7 +320,7 @@ uint16_t  ui_M0_u16VbusErrorClearTimeMs  = 2000;      // (ms) time delay to clea
 /* SW/HW over current error */
 uint8_t   ui_M0_u8SwOcProtectEn          = 1;         // enable or disable software over current protect
 #if (MOTOR_TYPE == 1) /* 75 Nm */
-float     ui_M0_f32CurrentMaxA           = 55.0f;
+float     ui_M0_f32CurrentMaxA           = 55.0f; // 临时测试：75 Nm瞬时软件过流，正常值55 A
 #else                 /* 30 Nm */
 float     ui_M0_f32CurrentMaxA           = 30.0f;
 #endif
@@ -336,13 +336,8 @@ float     ui_M0_f32CurrentAverMaxA	 = 25.0f;
 uint8_t   ui_M0_f32CurrentAverTimeAcc	 = 50;		  // (ms)software over average current time accuracy, 50ms record once
 /* lock rotor error */
 uint8_t   ui_M0_u8LockProtectEn           = 1;        // enable or disable lock rotor protect
-#if (MOTOR_TYPE == 1)
-uint16_t  ui_M0_u16LockRotorRpm           = 200;
-uint16_t  ui_M0_u16LockRotorTimeMs        = 1000;
-#else
-uint16_t  ui_M0_u16LockRotorRpm           = 100;
+uint16_t  ui_M0_u16LockRotorRpm           = 30;
 uint16_t  ui_M0_u16LockRotorTimeMs        = 500;
-#endif
 float     ui_M0_f32LockRotorMinCurrentA   = 4.0f;
 uint16_t  ui_M0_u16StepOutTimeMs          = 400; 
 float     ui_M0_f32StepOutEmfRatio        = 0.8f;     // rotor step-out threshold: tan(theta_err)

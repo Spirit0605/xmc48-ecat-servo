@@ -556,18 +556,21 @@ static void RV_Bridge_ServoStateMachine(uint8_t enable_request,
 static uint8_t RV_Bridge_ApplyCurrentTorque(const RV_MOTOR_COMMAND_T *command)
 {
     float current_a;
+    int32_t iq_target;
 
     if (command->sub_mode == RV_BRAKE_CURRENT)
     {
         current_a = command->target_current_a;
+        Motor_SetCstTarget(RV_Bridge_CurrentAToQ8(current_a));
+        return 1u;
     }
     else if (command->sub_mode == RV_BRAKE_TORQUE)
     {
-        if (RV_BRIDGE_TORQUE_NM_PER_AMP <= 0.0f)
+        if (Iq2Torque_Factor <= 0.0f)
         {
             return 0u;
         }
-        current_a = command->target_torque_nm / RV_BRIDGE_TORQUE_NM_PER_AMP;
+        current_a = command->target_torque_nm / Iq2Torque_Factor;
     }
     else
     {
@@ -575,7 +578,10 @@ static uint8_t RV_Bridge_ApplyCurrentTorque(const RV_MOTOR_COMMAND_T *command)
         return 0u;
     }
 
-    Motor_SetCstTarget(RV_Bridge_CurrentAToQ8(current_a));
+    iq_target = RV_Bridge_CurrentAToQ8(current_a);
+    Motor_ApplyTorqueControl(iq_target,
+                             RV_Bridge_CurrentAToQ8(RV_Bridge_GetProjectMaxCurrentA()),
+                             CIA402_DEFAULT_MAX_MOTOR_SPEED);
     return 1u;
 }
 
@@ -586,7 +592,7 @@ static uint8_t RV_Bridge_ApplyMit(const RV_MOTOR_COMMAND_T *command)
     float torque_nm;
     float current_a;
 
-    if (RV_BRIDGE_TORQUE_NM_PER_AMP <= 0.0f)
+    if (Iq2Torque_Factor <= 0.0f)
     {
         return 0u;
     }
@@ -600,9 +606,11 @@ static uint8_t RV_Bridge_ApplyMit(const RV_MOTOR_COMMAND_T *command)
     torque_nm = command->kp * (command->target_position_rad - actual_position_rad) +
                 command->kd * (command->target_speed_rad_s - actual_speed_rad_s) +
                 command->target_torque_nm;
-    current_a = torque_nm / RV_BRIDGE_TORQUE_NM_PER_AMP;
+    current_a = torque_nm / Iq2Torque_Factor;
 
-    Motor_SetCstTarget(RV_Bridge_CurrentAToQ8(current_a));
+    Motor_ApplyTorqueControl(RV_Bridge_CurrentAToQ8(current_a),
+                             RV_Bridge_CurrentAToQ8(RV_Bridge_GetProjectMaxCurrentA()),
+                             CIA402_DEFAULT_MAX_MOTOR_SPEED);
     return 1u;
 }
 
@@ -731,6 +739,11 @@ static uint8_t RV_Bridge_ApplyCommand(
                                 parameter->acceleration);
     uint32_t target_speed_rpm;
 
+    if((command->mode != RV_CTRL_MIT) &&
+       !((command->mode == RV_CTRL_CURRENT_TORQUE) &&
+         (command->sub_mode == RV_BRAKE_TORQUE)))
+        Motor_ResetTorqueControl();
+
     switch (command->mode)
     {
         case RV_CTRL_MIT:
@@ -838,7 +851,7 @@ void RV_MotorBridge_UpdateFeedback(void)
     torque_current_a = (float)CV0_stcLimit.i32Q8_Iqf /
                        RV_BRIDGE_Q8_SCALE * RV_BRIDGE_CURRENT_DIRECTION;
     feedback.torque_current_a = torque_current_a;
-    feedback.torque_nm = torque_current_a * RV_BRIDGE_TORQUE_NM_PER_AMP;
+    feedback.torque_nm = torque_current_a * Iq2Torque_Factor;
     feedback.power_w = (float)Motor0_stcPowerPar.i32PowerLpf;
     /* No motor winding sensor is present; keep its explicit placeholder at 0 C. */
     feedback.motor_temperature_c = 0.0f;

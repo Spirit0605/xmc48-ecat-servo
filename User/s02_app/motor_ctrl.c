@@ -513,17 +513,16 @@ __RAM_FUNC void Motor0_SpdReg(void)
 			}
 			u8StartupDonePrev = Motor0_stcRunPar.u8StartupCompleteFlag;
 
-			/* 误差突变时预置E1消除P项尖峰: 仅在加减速ramp期间生效, 稳态不触发 */
+			/* 斜坡期间仅预置E1抑制P项尖峰；保留PI的小数余量，保证重载时积分正常建立。 */
 			if (Motor0_stcRunPar.u8StartupCompleteFlag == 1)
 			{
-				/* CmdSpdHz≠TargetSpeedWmHz → 正在ramp加减速 → 需要P尖峰抑制+I清零 */
+				/* CmdSpdHz≠TargetSpeedWmHz表示正在加减速，仅抑制误差突变产生的P项尖峰。 */
 				if (Motor0_stcRunPar.i32Q8_CmdSpdHz != Motor0_stcRunPar.i32Q8_TargetSpeedWmHz)
 				{
 					int32_t delta = TempSpeedError - Motor0_stcPidQ15_SpdReg.i32_E1;
 					if (delta > Q8(0.5f) || delta < -Q8(0.5f))
 					{
 						Motor0_stcPidQ15_SpdReg.i32_E1 = TempSpeedError;
-						Motor0_stcPidQ15_SpdReg.i32QN_Iout = 0;  // 清I累加, 避免高速稳态I拖慢减速
 					}
 				}
 			}
@@ -805,8 +804,9 @@ stc_TorqueSensor_t TorqueSensor;
 #define TORQUE_FILTER_ALPHA    (0.05f)
 #define TORQUE_ADC_REF_VOLTAGE (3.3f)
 #define TORQUE_ADC_FULL_SCALE  (4095.0f)
-#define TORQUE_SENSOR_RATED_NM (25.0f)
+#define TORQUE_SENSOR_RATED_NM (60.0f)
 #define TORQUE_SENSOR_ZERO_V   (1.65f)
+#define TORQUE_SENSOR_DIRECTION (-1.0f)
 #define TORQUE_SENSOR_ZERO_ADC (TORQUE_SENSOR_ZERO_V * TORQUE_ADC_FULL_SCALE / TORQUE_ADC_REF_VOLTAGE)
 #define TORQUE_SENSOR_NM_PER_ADC (TORQUE_SENSOR_RATED_NM / (TORQUE_ADC_FULL_SCALE - TORQUE_SENSOR_ZERO_ADC))
 #define TORQUE_SENSOR_EEPROM_ADDR (0x0810U)
@@ -956,7 +956,8 @@ void TorqueSensor_Read(void)
 	}
 	else
 	{
-		torque_raw = adc_error * TorqueSensor.fScaleFactor;
+		/* 本机力传ADC方向与电机正转矩方向相反，统一到电机转矩坐标系。 */
+		torque_raw = adc_error * TorqueSensor.fScaleFactor * TORQUE_SENSOR_DIRECTION;
 		TorqueSensor.fTorqueNm = TorqueSensor.fTorqueNm * (1.0f - TorqueSensor.fLowpassCoeff)
 							 + torque_raw * TorqueSensor.fLowpassCoeff;
 	}
