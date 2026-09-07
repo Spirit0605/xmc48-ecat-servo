@@ -156,7 +156,7 @@ void CAN_node_IRQHandler(void)
 }
 
 
- int main(void) // XMC4800-2048   
+int main(void) // XMC4800-2048   
 {
   DAVE_STATUS_t status;
 

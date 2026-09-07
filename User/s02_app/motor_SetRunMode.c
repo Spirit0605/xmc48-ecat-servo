@@ -141,7 +141,13 @@ uint8_t Motor_BrakeIsReleased(void)
 
 uint8_t Motor_BrakeIsEngaged(void)
 {
+#if (BK_HARDWRAD_ENABLE == 1U)
   return (Motor0_eBrakeState == MOTOR_BRAKE_ENGAGED) ? 1U : 0U;
+#else
+  /* 无抱闸硬件时，合闸等待条件视为已满足，避免停用流程永久卡住。 */
+  (void)Motor0_eBrakeState;
+  return 1U;
+#endif
 }
 
 uint8_t Motor_BrakeIsMotionAllowed(void)

@@ -513,17 +513,16 @@ __RAM_FUNC void Motor0_SpdReg(void)
 			}
 			u8StartupDonePrev = Motor0_stcRunPar.u8StartupCompleteFlag;
 
-			/* 误差突变时预置E1消除P项尖峰: 仅在加减速ramp期间生效, 稳态不触发 */
+			/* 斜坡期间仅预置E1抑制P项尖峰；保留PI的小数余量，保证重载时积分正常建立。 */
 			if (Motor0_stcRunPar.u8StartupCompleteFlag == 1)
 			{
-				/* CmdSpdHz≠TargetSpeedWmHz → 正在ramp加减速 → 需要P尖峰抑制+I清零 */
+				/* CmdSpdHz≠TargetSpeedWmHz表示正在加减速，仅抑制误差突变产生的P项尖峰。 */
 				if (Motor0_stcRunPar.i32Q8_CmdSpdHz != Motor0_stcRunPar.i32Q8_TargetSpeedWmHz)
 				{
 					int32_t delta = TempSpeedError - Motor0_stcPidQ15_SpdReg.i32_E1;
 					if (delta > Q8(0.5f) || delta < -Q8(0.5f))
 					{
 						Motor0_stcPidQ15_SpdReg.i32_E1 = TempSpeedError;
-						Motor0_stcPidQ15_SpdReg.i32QN_Iout = 0;  // 清I累加, 避免高速稳态I拖慢减速
 					}
 				}
 			}
