@@ -43,7 +43,6 @@
 #include "h03_user\hardware_config.h"
 #include "h03_user\customer_interface.h"
 #include "h03_user\rc_can_xmc.h"
-#include "h03_user\rv_motor_bridge.h"
 
 //#include "h03_user\tse_calibration.h"
 #include "h02_app\position_set.h"
@@ -182,7 +181,6 @@ void CAN_node_IRQHandler(void)
 
   __disable_irq();
   RC_CAN_XMC_Init(1u);
-  RV_MotorBridge_Init();
 
   XMC_GPIO_SetOutputLevel(XMC_GPIO_PORT0,15U,XMC_GPIO_OUTPUT_LEVEL_LOW);
   //XMC_MATH_Enable();    //clock enable
@@ -309,7 +307,6 @@ void CAN_node_IRQHandler(void)
 	{
 		RcCan1msMainFlag = 0u;
 		RC_CAN_XMC_1msTask();
-		RV_MotorBridge_1msTask();
 	}
 	
 	/* user set speed command variable: Motor0_stcRunPar.i32CmdSpdRpm */

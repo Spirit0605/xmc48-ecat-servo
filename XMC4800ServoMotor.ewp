@@ -5302,9 +5302,6 @@
             <file>
                 <name>$PROJ_DIR$\User\h03_user\rc_can_xmc.h</name>
             </file>
-            <file>
-                <name>$PROJ_DIR$\User\h03_user\rv_motor_bridge.h</name>
-            </file>
         </group>
         <group>
             <name>s01_module</name>
@@ -5385,9 +5382,6 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\User\s03_user\rc_can_xmc.c</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\User\s03_user\rv_motor_bridge.c</name>
             </file>
         </group>
         <file>

@@ -63,7 +63,7 @@ V4.30 : create file (state machine; handling state transition options; input fee
 #undef _CiA402_
 
 #include "h02_app\motor_Ecat2Ctrl.h"
-#include "h03_user\rv_motor_bridge.h"
+#include "h02_app\f_funcCode.h"
 
 extern uint8_t g_u8FaultRecoveryCnt; // protect.c, FaultReset清零
 
@@ -112,8 +112,7 @@ static void CiA402_StopAxesOnOutputLoss(void)
         pAxis->Objects.objStatusWord |= STATUSWORD_STATE_SWITCHEDONDISABLED;
     }
 
-    if ((RV_MotorBridge_CanControlActive() == 0u) &&
-        (Motor_BrakeNeedsTorqueHold() == 0U))
+    if (Motor_BrakeNeedsTorqueHold() == 0U)
     {
         Motor_CommandStop();
     }
@@ -967,15 +966,8 @@ void CiA402_Application(TCiA402Axis *pCiA402Axis)
         }
         break;
     }
-    /*
-     * Preserve CiA402's raw StatusWord while publishing its mapped state to
-     * the shared actual-servo-status display used by the CAN host tool.
-     */
-    RV_MotorBridge_UpdateCiA402ServoState((uint16_t)pCiA402Axis->i16State);
-
-    /* Keep CAN/EtherCAT ownership current even when no DC motion cycle runs. */
-    ethercat_control_allowed = RV_MotorBridge_EthercatControlAllowed(
-        (pCiA402Axis->i16State == STATE_OPERATION_ENABLED) ? 1u : 0u);
+    /* 新 CAN 协议仅提供参数通道，控制权直接由 A2-00 参数决定。 */
+    ethercat_control_allowed = (fc_controlAuthority == 2U) ? 1U : 0U;
     /* 抱闸请求由周期状态机维护，不依赖DC运动控制继续运行。 */
     Motor_BrakeSetEthercatRequest(ethercat_control_allowed,
         ((pCiA402Axis->bBrakeApplied == FALSE) &&
@@ -995,7 +987,6 @@ void CiA402_Application(TCiA402Axis *pCiA402Axis)
     //防止切换模式后模式没有正确归零 YQYQ.030035_260414
     if((pCiA402Axis->i16State != STATE_OPERATION_ENABLED) &&
        CIA402_Debug_Close &&
-       (RV_MotorBridge_CanControlActive() == 0u) &&
        (Motor_BrakeNeedsTorqueHold() == 0U))
     {
         /*clear target values if the drive is not in operation enabled state*/
@@ -1353,7 +1344,7 @@ UINT16 APPL_StopOutputHandler(void)
 {
     /* OP输出停止时立即撤销松闸请求，不能等待DC周期再次运行。 */
     Motor_BrakeSetEthercatRequest(
-        RV_MotorBridge_EthercatControlAllowed(0u), 0u);
+        (fc_controlAuthority == 2U) ? 1U : 0U, 0U);
     CiA402_StopAxesOnOutputLoss();
 
     return ALSTATUSCODE_NOERROR;
