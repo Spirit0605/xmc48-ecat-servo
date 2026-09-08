@@ -587,7 +587,9 @@ __RAM_FUNC void Motor0_SpdReg(void)
 }
 
 //位置环
-__RAM_FUNC void Motor0_PosReg(void) 
+volatile stc_PositionTrace_t Motor0_stcPositionTrace;
+
+__RAM_FUNC void Motor0_PosReg(void)
 {
 	/* 位置 PI 控制器函数
 	   - 由 1ms 任务以 PosLoopCyl 周期调用（PosLoopCyl 设定位置采样周期倍数）
@@ -606,12 +608,25 @@ __RAM_FUNC void Motor0_PosReg(void)
 			int32_t TempPosError = 
 			(Motor0_stcPosSet.i32PosAngleTargetValue - Motor0_stcAngleSensor.i32MechAngleValue)/Q2(1);///Qn_Qm(1,0 ,11);//Q19→Q8 = /Q(1,0,11) = >>3
 
+			/* 只在请求时记录同一周期数据，避免Watch跨周期读数误导诊断。 */
+			if (Motor0_stcPositionTrace.state == 1U)
+			{
+				Motor0_stcPositionTrace.demand = Motor0_stcPosSet.i32PosAngleTargetValue;
+				Motor0_stcPositionTrace.actual = Motor0_stcAngleSensor.i32MechAngleValue;
+				Motor0_stcPositionTrace.out_before = Motor0_stcPidQ15_PosReg.i32_Out;
+				Motor0_stcPositionTrace.state = 3U;
+			}
 			Pid_Pos(TempPosError, &Motor0_stcPidQ15_PosReg, 15);
 
 			// Motor0_stcRunPar.i32Q8_CmdSpdHz = -Motor0_stcPidQ15_PosReg.i32_Out;
 			Motor0_stcRunPar.i32CmdSpdRpm = Motor0_stcPidQ15_PosReg.i32_Out << 8;// PID Q0→i32CmdSpdRpm Q8
 			Motor0_stcRunPar.i32Q8_CmdSpdHz = Motor0_stcRunPar.i32CmdSpdRpm / 60;
 			Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Motor0_stcRunPar.i32Q8_CmdSpdHz;
+			if (Motor0_stcPositionTrace.state == 3U)
+			{
+				Motor0_stcPositionTrace.pid_after = Motor0_stcPidQ15_PosReg;
+				Motor0_stcPositionTrace.cmd_after_pos_q8 = Motor0_stcRunPar.i32CmdSpdRpm;
+			}
 
 		}
 	}
@@ -660,6 +675,13 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 
 		Motor0_PosReg();
 		Motor0_SpdReg();//move the function from 1ms ISR to main loop
+		if (Motor0_stcPositionTrace.state == 3U)
+		{
+			Motor0_stcPositionTrace.out_after_speed = Motor0_stcPidQ15_PosReg.i32_Out;
+			Motor0_stcPositionTrace.cmd_after_speed_q8 = Motor0_stcRunPar.i32CmdSpdRpm;
+			Motor0_stcPositionTrace.iq_ref_q8 = Motor0_stcIdqRef.i32Q8_Xq;
+			Motor0_stcPositionTrace.state = 2U;
+		}
 		
 		#if(MOTOR0_TYPE == MOTOR_COMPRESSOR) // suggest drive compressor on XMC14
 			AverSpd_Calc(&Motor0_stcAverSpd, Motor0_stcPll.i32Q22_Theta);
