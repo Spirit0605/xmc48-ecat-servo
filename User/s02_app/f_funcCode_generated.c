@@ -12,6 +12,7 @@
 #include "../../SSC/Src/objdef.h"
 #include "h02_app/Motor_ctrlInit.h"
 #include "h02_app/position_set.h"
+#include "h03_user/rc_can_ctrl.h"
 #include "../../SSC/Src/cia402appl.h"
 
 const FC_DATABASE_INFO g_fcDatabaseInfo =
@@ -44,7 +45,7 @@ uint32_t fc_firmwareBuildDate = 20260716UL;
 uint32_t fc_firmwareBuildTime = 0UL;
 
 /** A1-05：参数库版本；ECAT OD 未映射。 */
-uint32_t fc_parameterVersion = 66048UL;
+uint32_t fc_parameterVersion = 66304UL;
 
 /** A2-00：设备控制权；ECAT OD 未映射。 */
 volatile uint16_t fc_controlAuthority = 2U;
@@ -180,7 +181,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.pVar = &fc_parameterVersion,
 		.lower = FC_U32(0UL),
 		.upper = FC_U32(16777215UL),
-		.init = FC_U32(66048UL),
+		.init = FC_U32(66304UL),
 		.attribute = { .bits = {
 			.point = 0U,
 			.unit = 0U,
@@ -433,6 +434,615 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.lower = FC_S32((-2147483647L - 1L)),
 		.upper = FC_S32(2147483647L),
 		.init = FC_S32(0L),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-00：试运行模式；ECAT OD 未映射。 */
+	[FC_ID_T0_00] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 0U,
+		.type = FC_TYPE_U16,
+		.pVar = &rcCanT0Mode,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(2U),
+		.init = FC_U16(0U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_WRITE,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-01：控制命令；ECAT OD 未映射。 */
+	[FC_ID_T0_01] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 1U,
+		.type = FC_TYPE_U16,
+		.pVar = &rcCanT0ControlCommand,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(8U),
+		.init = FC_U16(0U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_WRITE,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-02：点动方向；ECAT OD 未映射。 */
+	[FC_ID_T0_02] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 2U,
+		.type = FC_TYPE_S16,
+		.pVar = &rcCanT0JogDirection,
+		.lower = FC_S16(-1),
+		.upper = FC_S16(1),
+		.init = FC_S16(0),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_WRITE,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-03：控制心跳；ECAT OD 未映射。 */
+	[FC_ID_T0_03] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 3U,
+		.type = FC_TYPE_U16,
+		.pVar = &rcCanT0Heartbeat,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(65535U),
+		.init = FC_U16(0U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_WRITE,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-04：命令序号；ECAT OD 未映射。 */
+	[FC_ID_T0_04] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 4U,
+		.type = FC_TYPE_U16,
+		.pVar = &rcCanT0CommandSequence,
+		.lower = FC_U16(1U),
+		.upper = FC_U16(65535U),
+		.init = FC_U16(1U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_WRITE,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-05：点动目标速度；ECAT OD 未映射。 */
+	[FC_ID_T0_05] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 5U,
+		.type = FC_TYPE_U16,
+		.pVar = &rcCanT0JogTargetSpeed,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(10000U),
+		.init = FC_U16(100U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 1U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_WRITE,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-06：点动上升时间；ECAT OD 未映射。 */
+	[FC_ID_T0_06] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 6U,
+		.type = FC_TYPE_U16,
+		.pVar = &rcCanT0JogAccelerationTime,
+		.lower = FC_U16(1U),
+		.upper = FC_U16(65535U),
+		.init = FC_U16(100U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 2U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_WRITE,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-07：点动下降时间；ECAT OD 未映射。 */
+	[FC_ID_T0_07] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 7U,
+		.type = FC_TYPE_U16,
+		.pVar = &rcCanT0JogDecelerationTime,
+		.lower = FC_U16(1U),
+		.upper = FC_U16(65535U),
+		.init = FC_U16(100U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 2U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_WRITE,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-08：点动最大速度；ECAT OD 未映射。 */
+	[FC_ID_T0_08] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 8U,
+		.type = FC_TYPE_U16,
+		.pVar = &rcCanT0JogMaxSpeed,
+		.lower = FC_U16(1U),
+		.upper = FC_U16(10000U),
+		.init = FC_U16(1000U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 1U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_WRITE,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-09：点到点运行速度；ECAT OD 未映射。 */
+	[FC_ID_T0_09] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 9U,
+		.type = FC_TYPE_U16,
+		.pVar = &rcCanT0PtpSpeed,
+		.lower = FC_U16(1U),
+		.upper = FC_U16(10000U),
+		.init = FC_U16(200U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 1U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_WRITE,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-0A：点到点加速时间；ECAT OD 未映射。 */
+	[FC_ID_T0_0A] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 10U,
+		.type = FC_TYPE_U16,
+		.pVar = &rcCanT0PtpAccelerationTime,
+		.lower = FC_U16(2U),
+		.upper = FC_U16(65535U),
+		.init = FC_U16(100U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 2U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_WRITE,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-0B：点到点减速时间；ECAT OD 未映射。 */
+	[FC_ID_T0_0B] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 11U,
+		.type = FC_TYPE_U16,
+		.pVar = &rcCanT0PtpDecelerationTime,
+		.lower = FC_U16(2U),
+		.upper = FC_U16(65535U),
+		.init = FC_U16(100U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 2U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_WRITE,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-0C：到位等待时间；ECAT OD 未映射。 */
+	[FC_ID_T0_0C] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 12U,
+		.type = FC_TYPE_U16,
+		.pVar = &rcCanT0InPositionWaitTime,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(65535U),
+		.init = FC_U16(100U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 2U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_WRITE,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-0D：绝对位置目标 1；ECAT OD 未映射。 */
+	[FC_ID_T0_0D] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 13U,
+		.type = FC_TYPE_S32,
+		.pVar = &rcCanT0PositionTarget1,
+		.lower = FC_S32((-2147483647L - 1L)),
+		.upper = FC_S32(2147483647L),
+		.init = FC_S32(0L),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 3U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_WRITE,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-0E：绝对位置目标 2；ECAT OD 未映射。 */
+	[FC_ID_T0_0E] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 14U,
+		.type = FC_TYPE_S32,
+		.pVar = &rcCanT0PositionTarget2,
+		.lower = FC_S32((-2147483647L - 1L)),
+		.upper = FC_S32(2147483647L),
+		.init = FC_S32(1310720L),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 3U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_WRITE,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-0F：循环次数；ECAT OD 未映射。 */
+	[FC_ID_T0_0F] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 15U,
+		.type = FC_TYPE_U16,
+		.pVar = &rcCanT0CycleCount,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(65535U),
+		.init = FC_U16(1U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_WRITE,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-10：点到点任务类型；ECAT OD 未映射。 */
+	[FC_ID_T0_10] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 16U,
+		.type = FC_TYPE_U16,
+		.pVar = &rcCanT0PtpTaskType,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(1U),
+		.init = FC_U16(0U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_WRITE,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-11：到位位置窗口；ECAT OD 未映射。 */
+	[FC_ID_T0_11] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 17U,
+		.type = FC_TYPE_U32,
+		.pVar = &rcCanT0PositionWindow,
+		.lower = FC_U32(0UL),
+		.upper = FC_U32(524288UL),
+		.init = FC_U32(100UL),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 3U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_WRITE,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-12：到位稳定时间；ECAT OD 未映射。 */
+	[FC_ID_T0_12] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 18U,
+		.type = FC_TYPE_U16,
+		.pVar = &rcCanT0InPositionStableTime,
+		.lower = FC_U16(1U),
+		.upper = FC_U16(65535U),
+		.init = FC_U16(20U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 2U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_WRITE,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-13：到位/零速速度窗口；ECAT OD 未映射。 */
+	[FC_ID_T0_13] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 19U,
+		.type = FC_TYPE_U16,
+		.pVar = &rcCanT0VelocityWindow,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(100U),
+		.init = FC_U16(1U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 1U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_WRITE,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-14：试运行状态；ECAT OD 未映射。 */
+	[FC_ID_T0_14] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 20U,
+		.type = FC_TYPE_U16,
+		.pVar = &rcCanT0Status,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(9U),
+		.init = FC_U16(0U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-15：实际使能；ECAT OD 未映射。 */
+	[FC_ID_T0_15] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 21U,
+		.type = FC_TYPE_U16,
+		.pVar = &rcCanT0ActualEnable,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(1U),
+		.init = FC_U16(0U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-16：当前目标编号；ECAT OD 未映射。 */
+	[FC_ID_T0_16] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 22U,
+		.type = FC_TYPE_U16,
+		.pVar = &rcCanT0CurrentTarget,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(2U),
+		.init = FC_U16(0U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-17：剩余循环次数；ECAT OD 未映射。 */
+	[FC_ID_T0_17] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 23U,
+		.type = FC_TYPE_U16,
+		.pVar = &rcCanT0RemainingCycles,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(65535U),
+		.init = FC_U16(0U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-18：试运行错误；ECAT OD 未映射。 */
+	[FC_ID_T0_18] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 24U,
+		.type = FC_TYPE_U16,
+		.pVar = &rcCanT0Error,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(9U),
+		.init = FC_U16(0U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-19：已处理命令序号；ECAT OD 未映射。 */
+	[FC_ID_T0_19] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 25U,
+		.type = FC_TYPE_U16,
+		.pVar = &rcCanT0ProcessedCommandSequence,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(65535U),
+		.init = FC_U16(0U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-1A：命令结果；ECAT OD 未映射。 */
+	[FC_ID_T0_1A] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 26U,
+		.type = FC_TYPE_U16,
+		.pVar = &rcCanT0CommandResult,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(2U),
+		.init = FC_U16(0U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-1B：生效配置版本；ECAT OD 未映射。 */
+	[FC_ID_T0_1B] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 27U,
+		.type = FC_TYPE_U32,
+		.pVar = &rcCanT0AppliedConfigVersion,
+		.lower = FC_U32(0UL),
+		.upper = FC_U32(4294967295UL),
+		.init = FC_U32(0UL),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-1C：最近处理命令；ECAT OD 未映射。 */
+	[FC_ID_T0_1C] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 28U,
+		.type = FC_TYPE_U16,
+		.pVar = &rcCanT0LastCommand,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(6U),
+		.init = FC_U16(0U),
 		.attribute = { .bits = {
 			.point = 0U,
 			.unit = 0U,
@@ -1364,6 +1974,7 @@ const FC_ID g_fcGroupBase[FC_GROUP_INDEX_SIZE] =
 	[FC_GROUP_A1] = FC_ID_A1_00,
 	[FC_GROUP_A2] = FC_ID_A2_00,
 	[FC_GROUP_M0] = FC_ID_M0_00,
+	[FC_GROUP_T0] = FC_ID_T0_00,
 	[FC_GROUP_E6] = FC_ID_E6_00
 };
 
@@ -1372,5 +1983,6 @@ const uint16_t g_fcGroupParamCount[FC_GROUP_INDEX_SIZE] =
 	[FC_GROUP_A1] = FC_GRADE_A1_COUNT,
 	[FC_GROUP_A2] = FC_GRADE_A2_COUNT,
 	[FC_GROUP_M0] = FC_GRADE_M0_COUNT,
+	[FC_GROUP_T0] = FC_GRADE_T0_COUNT,
 	[FC_GROUP_E6] = FC_GRADE_E6_COUNT
 };

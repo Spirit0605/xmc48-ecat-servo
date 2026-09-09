@@ -10,9 +10,9 @@
 #define __F_FUNCCODE_GENERATED_H__
 
 #define FC_PARAMETER_VERSION_MAJOR       (1U)
-#define FC_PARAMETER_VERSION_MINOR       (2U)
+#define FC_PARAMETER_VERSION_MINOR       (3U)
 #define FC_PARAMETER_VERSION_PATCH       (0U)
-#define FC_PARAMETER_VERSION_STRING      "1.2.0"
+#define FC_PARAMETER_VERSION_STRING      "1.3.0"
 #define FC_DATABASE_PRODUCT_CODE         (1113U)
 #define FC_DATABASE_SERIAL_NUMBER        (0UL)
 #define FC_FIRMWARE_VERSION_VALUE        (0x00030303UL)
@@ -21,7 +21,7 @@
 #define FC_DATABASE_MODEL_CODE           "XMC4800_SERVO_TEST"
 #define FC_DATABASE_MODEL_NAME           "XMC4800 EtherCAT Servo"
 #define FC_DATABASE_MODEL_DESCRIPTION    "UNION DRIVE XMC4800 EtherCAT 伺服驱动器测试型号"
-#define FC_DATABASE_DESCRIPTION          "FuncCode 测试参数数据库；包含 A1 基础信息、A2 通信配置、M0 Live Watch 和 E6 当前固件 CiA402 6000h 对象。"
+#define FC_DATABASE_DESCRIPTION          "FuncCode 测试参数数据库；包含 A1 基础信息、A2 通信配置、M0 Live Watch、E6 CiA402 对象和独立 T0 CAN 试运行参数。"
 
 /** @brief 参数数据库版本和适用型号信息。 */
 typedef struct
@@ -59,6 +59,35 @@ typedef enum
 	FC_ID_M0_02, /**< M0-02：机械目标位置；ECAT OD 未映射；上位机 Live Watch。 */
 	FC_ID_M0_03, /**< M0-03：电机实际速度；ECAT OD 未映射；上位机 Live Watch。 */
 	FC_ID_M0_04, /**< M0-04：电机目标速度；ECAT OD 未映射；上位机 Live Watch。 */
+	FC_ID_T0_00, /**< T0-00：试运行模式；ECAT OD 未映射。 */
+	FC_ID_T0_01, /**< T0-01：控制命令；ECAT OD 未映射。 */
+	FC_ID_T0_02, /**< T0-02：点动方向；ECAT OD 未映射。 */
+	FC_ID_T0_03, /**< T0-03：控制心跳；ECAT OD 未映射。 */
+	FC_ID_T0_04, /**< T0-04：命令序号；ECAT OD 未映射。 */
+	FC_ID_T0_05, /**< T0-05：点动目标速度；ECAT OD 未映射。 */
+	FC_ID_T0_06, /**< T0-06：点动上升时间；ECAT OD 未映射。 */
+	FC_ID_T0_07, /**< T0-07：点动下降时间；ECAT OD 未映射。 */
+	FC_ID_T0_08, /**< T0-08：点动最大速度；ECAT OD 未映射。 */
+	FC_ID_T0_09, /**< T0-09：点到点运行速度；ECAT OD 未映射。 */
+	FC_ID_T0_0A, /**< T0-0A：点到点加速时间；ECAT OD 未映射。 */
+	FC_ID_T0_0B, /**< T0-0B：点到点减速时间；ECAT OD 未映射。 */
+	FC_ID_T0_0C, /**< T0-0C：到位等待时间；ECAT OD 未映射。 */
+	FC_ID_T0_0D, /**< T0-0D：绝对位置目标 1；ECAT OD 未映射。 */
+	FC_ID_T0_0E, /**< T0-0E：绝对位置目标 2；ECAT OD 未映射。 */
+	FC_ID_T0_0F, /**< T0-0F：循环次数；ECAT OD 未映射。 */
+	FC_ID_T0_10, /**< T0-10：点到点任务类型；ECAT OD 未映射。 */
+	FC_ID_T0_11, /**< T0-11：到位位置窗口；ECAT OD 未映射。 */
+	FC_ID_T0_12, /**< T0-12：到位稳定时间；ECAT OD 未映射。 */
+	FC_ID_T0_13, /**< T0-13：到位/零速速度窗口；ECAT OD 未映射。 */
+	FC_ID_T0_14, /**< T0-14：试运行状态；ECAT OD 未映射。 */
+	FC_ID_T0_15, /**< T0-15：实际使能；ECAT OD 未映射。 */
+	FC_ID_T0_16, /**< T0-16：当前目标编号；ECAT OD 未映射。 */
+	FC_ID_T0_17, /**< T0-17：剩余循环次数；ECAT OD 未映射。 */
+	FC_ID_T0_18, /**< T0-18：试运行错误；ECAT OD 未映射。 */
+	FC_ID_T0_19, /**< T0-19：已处理命令序号；ECAT OD 未映射。 */
+	FC_ID_T0_1A, /**< T0-1A：命令结果；ECAT OD 未映射。 */
+	FC_ID_T0_1B, /**< T0-1B：生效配置版本；ECAT OD 未映射。 */
+	FC_ID_T0_1C, /**< T0-1C：最近处理命令；ECAT OD 未映射。 */
 	FC_ID_E6_00, /**< E6-00：错误代码；ECAT OD 603F-00h (U16)。 */
 	FC_ID_E6_01, /**< E6-01：控制字；ECAT OD 6040-00h (U16)。 */
 	FC_ID_E6_02, /**< E6-02：状态字；ECAT OD 6041-00h (U16)。 */
@@ -111,9 +140,11 @@ typedef enum
 #define FC_GRADE_A2_COUNT (7U)
 #define FC_GROUP_M0 (16U)
 #define FC_GRADE_M0_COUNT (5U)
+#define FC_GROUP_T0 (32U)
+#define FC_GRADE_T0_COUNT (29U)
 #define FC_GROUP_E6 (60U)
 #define FC_GRADE_E6_COUNT (43U)
-#define FC_GROUP_COUNT (4U)
+#define FC_GROUP_COUNT (5U)
 #define FC_GROUP_INDEX_SIZE (61U)
 #define FC_SCAN_FEEDBACK_COUNT (5U)
 

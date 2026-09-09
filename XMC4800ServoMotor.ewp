@@ -5383,6 +5383,9 @@
             <file>
                 <name>$PROJ_DIR$\User\s03_user\rc_can_xmc.c</name>
             </file>
+            <file>
+                <name>$PROJ_DIR$\User\s03_user\rc_can_ctrl.c</name>
+            </file>
         </group>
         <file>
             <name>$PROJ_DIR$\User\define.h</name>
