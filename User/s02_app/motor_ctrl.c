@@ -806,6 +806,10 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 			Motor0_stcSvmCalc.i32QN_VaIn = Motor0_stcVabRef.i32Q8_Xa;
 			Motor0_stcSvmCalc.i32QN_VbIn = Motor0_stcVabRef.i32Q8_Xb;
 			Motor0_stcSvmCalc.i32QN_VdcIn = Motor0_stcRunPar.i32Q8_Vbus;
+			/* 新削顶算法仅在启动完成后使用，寻相仍走原调制。 */
+			if (ui_M0_u8SvmOverModulateEn == 2U &&
+			    Motor0_stcRunPar.u8StartupCompleteFlag == 1U)
+				Svm_Overmodulate(&Motor0_stcSvmCalc);
 			#if(MOTOR0_MATH_EN == TRUE)
 			  Svm_Calc_hwDiv(&Motor0_stcSvmCalc);
 			#else

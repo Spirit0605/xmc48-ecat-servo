@@ -946,7 +946,7 @@ DEVICE_HW_VERSION_LEN: Length of 'DEVICE_HW_VERSION' without '\0' */
 /** 
 DEVICE_SW_VERSION: Software version of the slave device (Object 0x100A) */
 #ifndef DEVICE_SW_VERSION
-#define DEVICE_SW_VERSION                         "9.09A"
+#define DEVICE_SW_VERSION                         "9.09B"
 #endif
 
 /** 

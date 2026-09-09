@@ -92,7 +92,7 @@ float   ui_M0_f32AdcSingleShuntTrigOffsetUs   = 0.1f;//0.6f; // (us) offset time
 uint8_t  ui_M0_u8Svm5SegEn               = 0;     // en or dis 5 segment modulate
 float    ui_M0_f32Svm5SegDuty            = 0.5f;  // 5 segment enable after pwm duty reach this setting
 uint16_t ui_M0_u32Svm5SegSpdRpm          = 400;   // (rpm) > 400rpm en 5 segment svpwm
-uint8_t  ui_M0_u8SvmOverModulateEn       = 1;     // 0: disable over modulation
+uint8_t  ui_M0_u8SvmOverModulateEn       = 2;     // 0：线性预算，1：原调制，2：新削顶过调制（台架验证）
 float    ui_M0_u8SvmOverModulateMaxRatio = 1.0f;  // 0.95→1.0 榨满电压
 
 /*******************************************************************************

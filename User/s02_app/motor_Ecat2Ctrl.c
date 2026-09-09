@@ -1048,7 +1048,7 @@ void ManufacturerObj_Update(void)
     sIdRef     = Motor0_stcIdqRef.i32Q8_Xd;
     sSpeedHz   = Motor0_stcRunPar.i32Q8_EstimWmHzf;
 
-    /* ---- 0x2025 速度环输出 (速度PI输出, Q8=Iq参考) ---- */
+    /* 0x2025：速度PI输出，Q8电流。 */
     sSpdLoopOut = Motor0_stcPidQ15_SpdReg.i32_Out;
 
     /* ---- PID 监控 (0x2030~0x2039) Q15/Q12 原始值 ---- */
@@ -1066,7 +1066,7 @@ void ManufacturerObj_Update(void)
     /* 位置环输出 (Q0 rpm) */
     sPosOutRpm     = Motor0_stcPidQ15_PosReg.i32_Out;
 
-    /* 电流环输出Vq (Q8) */
+    /* 0x2040：q轴电流PI输出Vq，Q8电压。 */
     sVqOut         = Motor0_stcPidQ12_IqReg.i32_Out;
     sI2tAccum      = Motor0_stcProtectOverload.i32Accum;
 }
