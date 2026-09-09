@@ -94,7 +94,6 @@ float    ui_M0_f32Svm5SegDuty            = 0.5f;  // 5 segment enable after pwm 
 uint16_t ui_M0_u32Svm5SegSpdRpm          = 400;   // (rpm) > 400rpm en 5 segment svpwm
 uint8_t  ui_M0_u8SvmOverModulateEn       = 1;     // 0: disable over modulation
 float    ui_M0_u8SvmOverModulateMaxRatio = 1.0f;  // 0.95→1.0 榨满电压
-float    ui_M0_f32VsUseBoost             = 1.25f; // 1.0→1.25: 榨满电压, VsUseRate≈0.80(方波极限)
 
 /*******************************************************************************
  * Motor IPM/IGBT/MOS bsc charge parameter

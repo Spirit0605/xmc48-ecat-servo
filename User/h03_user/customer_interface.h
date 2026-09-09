@@ -167,7 +167,6 @@ extern float    ui_M0_f32Svm5SegDuty;
 extern uint16_t ui_M0_u32Svm5SegSpdRpm;
 extern uint8_t  ui_M0_u8SvmOverModulateEn;;
 extern float    ui_M0_u8SvmOverModulateMaxRatio;
-extern float    ui_M0_f32VsUseBoost;
 
 #if 0
 /*******************************************************************************

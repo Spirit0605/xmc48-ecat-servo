@@ -105,25 +105,33 @@ void CV0_LimitCtrl(void)
 	Filter_OneOderLpf(Motor0_stcIdq.i32Q8_Xd, &CV0_stcLimit.i32Q8_Idf, &CV0_stcLimit.stcIdLpf);
 	Filter_OneOderLpf(Motor0_stcIdq.i32Q8_Xq, &CV0_stcLimit.i32Q8_Iqf, &CV0_stcLimit.stcIqLpf);
 
-	/* 计算最大可用矢量电压 Vs（基于母线电压与SVM过调比） */
+	/* 计算最大可用矢量电压 Vs（基于母线电压与SVM过调比），Q8
+	   电流环每个采样点按 |Vdq|<=Vs 做统一矢量限幅时读取该值 */
 	i32Temp0 = CV0_stcLimit.i32Q8_Vbusf * CV0_stcLimit.i32Q12_VsUseRate >> 12;
+	CV0_stcLimit.i32Q8_VsUse = i32Temp0;
 
-	/* d轴电压限制：占用比例 VdUseRate，控制或限制d轴电压输出 */
-	i32Temp1 = i32Temp0 * CV0_stcLimit.i32Q8_VdUseRate >> 8; //Vs*VdUseRate,Q8
-
-	Motor0_stcPidQ12_IdReg.i32_OutMax = i32Temp1;
-	Motor0_stcPidQ12_IdReg.i32_OutMin = -i32Temp1;
-
-	/* Q轴电压限制计算: 依据三相电压矢量约束 Vs² = Vd² + Vq²，求得 VqMax */
+	/* 统一dq电压矢量限幅(新方案)：
+	 * - 不再给d轴固定50%电压额度(VdUseRate)。d、q两个电流PI都允许使用整个矢量
+	 *   预算 ±Vs，实际约束(矢量圆)由电流环每个采样点执行(见 motor_ctrl.c
+	 *   Motor0_CtrlProcess)，两轴按各自需求在总电压内动态分配。
+	 * - VqMax 仍按 Vs² - Vdf² 计算，作为"当前d轴占用后q轴剩余电压"的1ms估计，
+	 *   供监测使用，不再是q轴PI的硬限幅。
+	 */
+	Motor0_stcPidQ12_IdReg.i32_OutMax = i32Temp0;
+	Motor0_stcPidQ12_IdReg.i32_OutMin = -i32Temp0;
+	Motor0_stcPidQ12_IqReg.i32_OutMax = i32Temp0;
+	Motor0_stcPidQ12_IqReg.i32_OutMin = -i32Temp0;
+	/* Q轴剩余电压估计: Vs² - Vdf² */
 	i32Temp1 = (i32Temp0 >> 4) * i32Temp0; 	 // ** vs*vs, Q12
 	i32Temp2 = (CV0_stcLimit.i32Q8_Vdf >> 4) * CV0_stcLimit.i32Q8_Vdf; // Vd*Vd, Q12
-	if (i32Temp1 > i32Temp2) 
+	if (i32Temp1 > i32Temp2)
 	{
 		i32Temp0 = i32Temp1 - i32Temp2; 		  // Vs^2 - Vd^2, Q12
 		CV0_stcLimit.i32Q8_VqMax = (Math_Sqrt(i32Temp0) * Q12(1)) >> 10; // Q8
-		/* Iq PI OutMax与外部VqRef钳位一致, 避免PI内部超限导致积分饱和 */
-		Motor0_stcPidQ12_IqReg.i32_OutMax = CV0_stcLimit.i32Q8_VqMax;
-		Motor0_stcPidQ12_IqReg.i32_OutMin = -CV0_stcLimit.i32Q8_VqMax;
+	}
+	else
+	{
+		CV0_stcLimit.i32Q8_VqMax = 0;   // d轴已占满矢量，q轴无剩余电压
 	}
 	/* 温度降额: 叠加到最大电流限制(用临时量, 不改 i32Q8_IsMax 避免每周期累积) */
 	{
@@ -157,13 +165,15 @@ void CV0_LimitInit(void)
 	CV0_stcLimit.stcVbusMaxLpf.DO_Q12_LPFK = Q12(0.001); // Up > Down: Get the max dc voltage
 	CV0_stcLimit.stcVbusMaxLpf.Q20_LowBits = 0;
 
+	/* 新方案: 按理论调制上限设置预算，SVM库的实际利用率仍需实测。
+	   1/√3=0.577(线性SVM) → 2/π=0.637(六步方波) 是理论极限，
+	   不再乘 VsUseBoost(=1.25) 虚增电压额度，避免控制器按不可能达到的
+	   电压积分(实际由SVPWM截顶造成电流环隐式饱和)。 */
 	if(ui_M0_u8SvmOverModulateEn == 1)
 	{
-		/* 电压利用率: 1/√3=0.577(线性) → 2/π=0.637(六步方波)
-		   乘boost因子榨取更多电压裕量 */
-		CV0_stcLimit.i32Q12_VsUseRate = Q12(2/PI*ui_M0_u8SvmOverModulateMaxRatio * ui_M0_f32VsUseBoost);
+		CV0_stcLimit.i32Q12_VsUseRate = Q12(2/PI*ui_M0_u8SvmOverModulateMaxRatio);
 	}
-	else 
+	else
 	{
 		CV0_stcLimit.i32Q12_VsUseRate = Q12(0.577f);
 	}
