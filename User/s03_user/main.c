@@ -42,6 +42,7 @@
 #include "h03_user\chip_init.h"
 #include "h03_user\hardware_config.h"
 #include "h03_user\customer_interface.h"
+#include "h03_user\rc_can_ctrl.h"
 #include "h03_user\rc_can_xmc.h"
 
 //#include "h03_user\tse_calibration.h"
@@ -306,7 +307,9 @@ void CAN_node_IRQHandler(void)
 	if(RcCan1msMainFlag != 0u)
 	{
 		RcCan1msMainFlag = 0u;
+		/* 先处理 CAN 收发及参数写入，再执行 CAN 电机控制状态任务。 */
 		RC_CAN_XMC_1msTask();
+		RC_CAN_ControlTask1ms();
 	}
 	
 	/* user set speed command variable: Motor0_stcRunPar.i32CmdSpdRpm */

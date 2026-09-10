@@ -10,9 +10,9 @@
 #define __F_FUNCCODE_GENERATED_H__
 
 #define FC_PARAMETER_VERSION_MAJOR       (1U)
-#define FC_PARAMETER_VERSION_MINOR       (3U)
+#define FC_PARAMETER_VERSION_MINOR       (4U)
 #define FC_PARAMETER_VERSION_PATCH       (0U)
-#define FC_PARAMETER_VERSION_STRING      "1.3.0"
+#define FC_PARAMETER_VERSION_STRING      "1.4.0"
 #define FC_DATABASE_PRODUCT_CODE         (1113U)
 #define FC_DATABASE_SERIAL_NUMBER        (0UL)
 #define FC_FIRMWARE_VERSION_VALUE        (0x00030303UL)
@@ -63,7 +63,7 @@ typedef enum
 	FC_ID_T0_01, /**< T0-01：控制命令；ECAT OD 未映射。 */
 	FC_ID_T0_02, /**< T0-02：点动方向；ECAT OD 未映射。 */
 	FC_ID_T0_03, /**< T0-03：控制心跳；ECAT OD 未映射。 */
-	FC_ID_T0_04, /**< T0-04：命令序号；ECAT OD 未映射。 */
+	FC_ID_T0_04, /**< T0-04：保留；ECAT OD 未映射。 */
 	FC_ID_T0_05, /**< T0-05：点动目标速度；ECAT OD 未映射。 */
 	FC_ID_T0_06, /**< T0-06：点动上升时间；ECAT OD 未映射。 */
 	FC_ID_T0_07, /**< T0-07：点动下降时间；ECAT OD 未映射。 */
@@ -84,10 +84,6 @@ typedef enum
 	FC_ID_T0_16, /**< T0-16：当前目标编号；ECAT OD 未映射。 */
 	FC_ID_T0_17, /**< T0-17：剩余循环次数；ECAT OD 未映射。 */
 	FC_ID_T0_18, /**< T0-18：试运行错误；ECAT OD 未映射。 */
-	FC_ID_T0_19, /**< T0-19：已处理命令序号；ECAT OD 未映射。 */
-	FC_ID_T0_1A, /**< T0-1A：命令结果；ECAT OD 未映射。 */
-	FC_ID_T0_1B, /**< T0-1B：生效配置版本；ECAT OD 未映射。 */
-	FC_ID_T0_1C, /**< T0-1C：最近处理命令；ECAT OD 未映射。 */
 	FC_ID_E6_00, /**< E6-00：错误代码；ECAT OD 603F-00h (U16)。 */
 	FC_ID_E6_01, /**< E6-01：控制字；ECAT OD 6040-00h (U16)。 */
 	FC_ID_E6_02, /**< E6-02：状态字；ECAT OD 6041-00h (U16)。 */
@@ -141,7 +137,7 @@ typedef enum
 #define FC_GROUP_M0 (16U)
 #define FC_GRADE_M0_COUNT (5U)
 #define FC_GROUP_T0 (32U)
-#define FC_GRADE_T0_COUNT (29U)
+#define FC_GRADE_T0_COUNT (25U)
 #define FC_GROUP_E6 (60U)
 #define FC_GRADE_E6_COUNT (43U)
 #define FC_GROUP_COUNT (5U)
