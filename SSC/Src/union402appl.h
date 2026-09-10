@@ -257,7 +257,7 @@ UNION402_PROTO UINT8 sPhaseSeqDir
 #endif
 ;
 
-/* QXZ.030079: 0x2013 抱闸控制 (RW, UINT8). 0=抱闸启用/锁紧(BK_IO低,上电默认), 1=抱闸释放(BK_IO高) */
+/* 0x2013独立EtherCAT请求：0受控停机合闸，1自动管理；sBrakeCtrl仅保留CAN用途。 */
 #ifdef _CiA402_
 OBJCONST TSDOINFOENTRYDESC OBJMEM asEntryDesc0x2013[] = {
    {DEFTYPE_UNSIGNED8, 8, ACCESS_READ | ACCESS_WRITE}};

@@ -68,7 +68,7 @@ __RAM_FUNC void Pid_Pos(int32_t Error, stc_pid_t *pstcPid, uint8_t Qn)
     }
 
     // 3. 比例项计算 P = Kp * Error / 32768 (Q15)
-    pstcPid->i32_Pout = (pstcPid->i32_E0 * pstcPid->i32QN_Kp) / 32768;
+    pstcPid->i32_Pout = (int32_t)(((int64_t)pstcPid->i32_E0 * pstcPid->i32QN_Kp) / 32768);
 
     // 4. 积分项计算（高精度累加 + 整数提取）
     pstcPid->i32QN_Iout += (pstcPid->i32QN_Ki * pstcPid->i32_E0);
@@ -115,7 +115,8 @@ __RAM_FUNC void Pid_Pos(int32_t Error, stc_pid_t *pstcPid, uint8_t Qn)
 __RAM_FUNC void Pid_Inc(int32_t Error, stc_pid_t *pstcPid, uint8_t Qn)
 {
 
-	int32_t i32_Temp;
+	int64_t proportional, integral;
+	int64_t accumulator, increment;
 
 	pstcPid->i32_E0 = Error;
 	if(pstcPid->i32_E0 > pstcPid->i32_E0Max)
@@ -126,24 +127,32 @@ __RAM_FUNC void Pid_Inc(int32_t Error, stc_pid_t *pstcPid, uint8_t Qn)
 	{
 		pstcPid->i32_E0 = pstcPid->i32_E0Min;
 	}
-	pstcPid->i32_Pout = (pstcPid->i32_E0 - pstcPid->i32_E1) * pstcPid->i32QN_Kp;
-	pstcPid->i32_Iout = pstcPid->i32_E0 * pstcPid->i32QN_Ki;
+	/* 先扩位再相减、相乘；控制计算不能经过32位诊断字段。 */
+	proportional = ((int64_t)pstcPid->i32_E0 - pstcPid->i32_E1) * pstcPid->i32QN_Kp;
+	integral = (int64_t)pstcPid->i32_E0 * pstcPid->i32QN_Ki;
+	/* 仅诊断显示限于32位，未溢出时与原值一致。 */
+	pstcPid->i32_Pout = proportional > INT32_MAX ? INT32_MAX :
+	    (proportional < INT32_MIN ? INT32_MIN : (int32_t)proportional);
+	pstcPid->i32_Iout = integral > INT32_MAX ? INT32_MAX :
+	    (integral < INT32_MIN ? INT32_MIN : (int32_t)integral);
 
-	/* 简单的输出限幅抗饱和: 仅限制最终输出, 允许I项自由累积 */
-	pstcPid->i32QN_Iout += (pstcPid->i32_Pout + pstcPid->i32_Iout);
-
-	i32_Temp = pstcPid->i32QN_Iout >> Qn;
-	pstcPid->i32QN_Iout -= (i32_Temp << Qn);
-	pstcPid->i32_Out = pstcPid->i32_OutPre + i32_Temp;
-	if(pstcPid->i32_Out > pstcPid->i32_OutMax)
+	accumulator = (int64_t)pstcPid->i32QN_Iout + proportional + integral;
+	increment = accumulator >> Qn; /* 保留原算术右移及积分余数。 */
+	pstcPid->i32QN_Iout = (int32_t)(accumulator - increment * ((int64_t)1 << Qn));
+	accumulator = (int64_t)pstcPid->i32_OutPre + increment;
+	if(accumulator > pstcPid->i32_OutMax)
 	{
 		pstcPid->i32_Out = pstcPid->i32_OutMax;
 		pstcPid->i32QN_Iout = 0;
 	}
-	else if(pstcPid->i32_Out < pstcPid->i32_OutMin)
+	else if(accumulator < pstcPid->i32_OutMin)
 	{
 		pstcPid->i32_Out = pstcPid->i32_OutMin;
 		pstcPid->i32QN_Iout = 0;
+	}
+	else
+	{
+		pstcPid->i32_Out = (int32_t)accumulator;
 	}
 	pstcPid->i32_OutPre = pstcPid->i32_Out;
 	pstcPid->i32_E1 = pstcPid->i32_E0;
