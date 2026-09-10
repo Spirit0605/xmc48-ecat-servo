@@ -841,14 +841,19 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 
 	}
 
-	/* I²t 过载保护: 停机时继续跑冷却 */
-	if (Motor0_stcRunPar.u8StartupCompleteFlag == 1)
+	/* 75 Nm停机也更新热模型；30 Nm保留启动完成后的原调用条件。 */
+	if ((MOTOR_TYPE == 1) || Motor0_stcRunPar.u8StartupCompleteFlag == 1)
 	{
 		static uint8_t s8OverloadCnt = 0;
 		if (++s8OverloadCnt >= 20)
 		{
 			s8OverloadCnt = 0;
-			Protect_Overload0(CV0_stcLimit.i32Q8_Iqf, &Motor0_stcProtectOverload);
+			int32_t iq = CV0_stcLimit.i32Q8_Iqf;
+			/* 75 Nm封波后按零电流冷却，不能用停机前的旧滤波值继续加热。 */
+			if ((MOTOR_TYPE == 1) && (Motor0_stcRunPar.u8ControlDoingFlag == 0U ||
+			                        Motor0_stcStartup.u8DisablePwmFlag != 0U))
+				iq = 0;
+			Protect_Overload0(iq, &Motor0_stcProtectOverload);
 		}
 	}
 }

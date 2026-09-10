@@ -65,12 +65,23 @@ const uint16_t Board_NTC_table[35]=	 // IPM NTC table
  * weight = Q8(基准时间 / 允许时间), 基准 = 1.0×额定允许时间(208s)
  * 实测(48V): 0.7×连续 / 0.85×=296s / 1.0×=208s / 1.1×=169s / 1.2×=124s
  *            1.5×=76s / 2.0×=15s / 3.0×=1s */
+#if (MOTOR_TYPE == 1) /* 75 Nm：倍数使用Q16，保留三位小数的曲线精度。 */
+static const int32_t I2tRatioTbl[] = {
+    Q16(0.411), Q16(0.567), Q16(0.700), Q16(0.844),
+    Q16(1.016), Q16(1.069), Q16(1.200), Q16(1.533)
+};
+/* 每毫秒累加Q8权重=1200*256/允许秒数；低于首点冷却。 */
+static const int32_t I2tWeightTbl[] = {
+    0, 256, 819, 2048, 5120, 5585, 10240, 15360
+};
+#else /* 30 Nm保持原曲线与Q8倍数。 */
 static const int32_t I2tRatioTbl[] = {
     Q8(0.70), Q8(0.85), Q8(1.00), Q8(1.10), Q8(1.20), Q8(1.50), Q8(2.00), Q8(3.00)
 };
 static const int32_t I2tWeightTbl[] = {
     0, 180, 256, 315, 429, 701, 3550, 53248
 };
+#endif
 #define I2T_TBL_NUM  8
 
 /*****************************************************************************/
@@ -1038,23 +1049,24 @@ void LedAlarmFlickControl0(stc_ledstate_t* pstc)
 
 /*******************************************************************************
  * I²t overload protection
- * 基于实测过载曲线: (I/I_rated)² × time = trip_threshold
- *   1.0×额定: 可长时间(208s)
- *   1.5×额定: 76s
- *   2.0×额定: 15s (30s轻微损害)
- *   3.0×额定: 1s  (5s严重损害)
- *   低于额定时自然冷却
+ * 按电机类型查实测负载曲线，累积热量；不是单一平方律。
+ * 每1ms调用；从零累积起算各档时间，已有热量时提前触发。
+ * 75 Nm在≤0.411倍冷却；30 Nm保留≤0.5倍冷却、0.5～0.7倍保持。
  ******************************************************************************/
 void Protect_Overload0(int32_t i32Q8_Iq, stc_ProtectOverload_t* pstc)
 {
-    if (pstc->u8EnFlg == 0) return;
+    if (pstc->u8EnFlg == 0 || pstc->i32RatedIqQ8 <= 0) return;
 
     int32_t i32IqAbs = (i32Q8_Iq >= 0) ? i32Q8_Iq : -i32Q8_Iq;
 
-    /* 当前过载倍数 ratio = |Iq| / 额定Iq, Q8 */
-    int64_t ratio = ((int64_t)i32IqAbs << 8) / pstc->i32RatedIqQ8; // Q8
+    /* 电流折算负载倍数：75 Nm用Q16，30 Nm保留Q8。 */
+#if (MOTOR_TYPE == 1)
+    int64_t ratio = ((int64_t)i32IqAbs << 16) / pstc->i32RatedIqQ8;
+#else
+    int64_t ratio = ((int64_t)i32IqAbs << 8) / pstc->i32RatedIqQ8;
+#endif
 
-    /* 查表插值累积权重: ratio≤0.7×连续(weight=0), 越高累积越快 */
+    /* 首点以下不加热；点间按加热速率插值，末点以上保持最快速率。 */
     int32_t weight = 0;
     if (ratio > I2tRatioTbl[0])
     {
@@ -1082,12 +1094,23 @@ void Protect_Overload0(int32_t i32Q8_Iq, stc_ProtectOverload_t* pstc)
     if (weight > 0)
     {
         /* 过载: 按权重累积等效时间 */
+        /* 75 Nm持续饱和时不让累计量溢出；保留原判故的严格大于条件。 */
+#if (MOTOR_TYPE == 1)
+        int64_t accumulated = (int64_t)pstc->i32Accum + weight;
+        pstc->i32Accum = (accumulated > pstc->i32TripThreshold) ?
+                         pstc->i32TripThreshold + 1 : (int32_t)accumulated;
+#else
         pstc->i32Accum += weight;
+#endif
     }
     else
     {
-        /* weight==0 → ratio≤0.7×: ≤0.5×满速冷却, 0.5~0.7×热平衡保持(不累积也不冷却) */
-        if (i32IqAbs <= (pstc->i32RatedIqQ8 >> 1))  /* ≤0.5×额定 */
+        /* 冷却门槛按电机类型区分，沿用配置的冷却时间。 */
+#if (MOTOR_TYPE == 1)
+        if (ratio <= I2tRatioTbl[0]) /* 75 Nm：≤0.411倍衰减热累积。 */
+#else
+        if (i32IqAbs <= (pstc->i32RatedIqQ8 >> 1))  /* 30 Nm：≤0.5倍冷却。 */
+#endif
         {
             if (pstc->i32Accum > 0)
             {

@@ -310,7 +310,7 @@ void Motor0_ProtectInit(int32_t sample_freq)
 		Motor0_stcProtectOverload.u8ErrorFlg = 0;
 		Motor0_stcProtectOverload.i32Accum = 0;
 		Motor0_stcProtectOverload.i32RatedIqQ8 = Q8(ui_M0_f32OverloadRatedIqA);
-		/* trip = Q8(TripS×1000): 1.0×额定满载 TripS 秒跳闸, Q8单位 */
+		/* 累积阈值=Q8(基准秒数×1000)，具体触发时间由电机曲线权重决定。 */
 		Motor0_stcProtectOverload.i32TripThreshold = (int32_t)(ui_M0_f32OverloadTripS * 1000.0f * 256.0f);
 		/* 冷却: 从满累积回到0约 CoolDownS 秒, Q8单位 */
 		Motor0_stcProtectOverload.i32CoolDownRate = Motor0_stcProtectOverload.i32TripThreshold

@@ -365,14 +365,17 @@ uint8_t  ui_M0_u8MotorTempProtectEn       = 0;    // 关闭电机过温保护(NT
 uint8_t  ui_M0_u8MotorTempMax             = 120;  // (celsius degree) max protect temperature
 uint8_t  ui_M0_u8MotorTempExtHigh         = 110;  // (celsius degree) recover temperature
 
-/* I²t overload: 基于实测曲线, 1.0x额定可长时间(208s), 3.0x额定仅1s */
-uint8_t  ui_M0_u8OverloadProtectEn  =0;  // I²t过载保护开启
-#if (MOTOR_TYPE == 1)
-float    ui_M0_f32OverloadRatedIqA  = 24.3f; /* 75Nm / 3.086Nm/A torque-bench calibration */
-#else
-float    ui_M0_f32OverloadRatedIqA  = 10.25f;
+/* 热累积保护：按电机类型选择实测曲线和额定Iq。 */
+
+uint8_t ui_M0_u8OverloadProtectEn = 1; /* 总开关：0关闭，1开启 */
+
+#if (MOTOR_TYPE == 1) /* 75 Nm */
+float ui_M0_f32OverloadRatedIqA = 24.3f;
+float ui_M0_f32OverloadTripS    = 1200.0f;
+#else                 /* 30 Nm */
+float ui_M0_f32OverloadRatedIqA = 10.25f;
+float ui_M0_f32OverloadTripS    = 208.0f;
 #endif
-float    ui_M0_f32OverloadTripS      = 208.0f;
 float    ui_M0_f32OverloadCoolDownS  = 300.0f;
 int16_t  ui_M0_i16TempDerateStart         = 90;   // (℃) 降额起始温度, ≤此温度不降额
 uint8_t  ui_M0_u8TempDerateMinPct         = 50;   // (%)  最低电流百分比, 温度≥MaxTemp 时降至该比例
