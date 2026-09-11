@@ -1241,6 +1241,13 @@ void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
 
   if(Motor_PpAbsDiffI32(TargetPosition, actual_position) <= PP_ARRIVE_THRESHOLD)
   {
+    /* 首次切到最终位置时去掉规划阶段的积分速度，避免零误差仍继续前冲。
+     * 只清位置积分；速度PI保留带载保持电流，到位保持期间允许重新积分。 */
+    if(Motor0_stcPpPlan1.target_reached == 0U)
+    {
+      Motor0_stcPidQ15_PosReg.i32_Iout = 0;
+      Motor0_stcPidQ15_PosReg.i32QN_Iout = 0;
+    }
     Motor0_stcPpPlan1.target_reached = 1;
     g_u8PpTargetReached = 1;
     Motor0_stcPpPlan1.plan_speed_rpm = 0.0f;

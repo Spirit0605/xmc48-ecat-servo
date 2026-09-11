@@ -67,7 +67,7 @@ stc_DtComp_t       Motor0_stcDeadTimeComp;
 //PID
 stc_pid_t          Motor0_stcPidQ12_IdReg;  //Q12 format q axis current PI
 stc_pid_t          Motor0_stcPidQ12_IqReg;  //Q12 format d axis current PI
-stc_pid_t          Motor0_stcPidQ15_SpdReg; //Q15 format speed axis PI
+stc_pid_t          Motor0_stcPidQ15_SpdReg; //速度PI：Kp Q15，Ki及积分余数Q24，输出Q8电流
 stc_pid_t		   Motor0_stcPidQ15_PosReg; //Q12 format position Loop PI
 
 //motor control
@@ -446,7 +446,7 @@ void Motor0_PidInit(void)
     Motor0_stcPidQ12_IqReg.i32_E0Min = Q8(-20);//-2A
 
     Motor0_stcPidQ15_SpdReg.i32QN_Kp = Q15(ui_M0_f32spdKp_start);
-    Motor0_stcPidQ15_SpdReg.i32QN_Ki = Q15(ui_M0_f32spdKi_start);
+    Motor0_stcPidQ15_SpdReg.i32QN_Ki = Q24(ui_M0_f32spdKi_start);
     Motor0_stcPidQ15_SpdReg.i32_Pout = 0;
     Motor0_stcPidQ15_SpdReg.i32_Iout = 0;
     Motor0_stcPidQ15_SpdReg.i32_Out = 0;

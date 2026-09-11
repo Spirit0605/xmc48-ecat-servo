@@ -414,7 +414,7 @@ void Motor0_SpdReg1ms(void)
 	Deadtime_CurrentFilterSet(Motor0_stcRunPar.i32Q8_TargetSpeedWmHz, &Motor0_stcDeadTimeComp);	
 }
 
-int32_t Spd_PID_para_Linear(float run_para, float start_para)
+static float Spd_PID_para_Linear(float run_para, float start_para)
 {
 	int32_t cmd_hz_q8 = ABS(Motor0_stcRunPar.i32Q8_CmdSpdHz);
 	int32_t target_hz_q8 = ABS(Motor0_stcRunPar.i32Q8_TargetSpeedWmHz);
@@ -430,11 +430,11 @@ int32_t Spd_PID_para_Linear(float run_para, float start_para)
 		((Motor0_stcRunPar.i32Q8_TargetSpeedWmHz < 0) !=
 		 (Motor0_stcRunPar.i32Q8_CmdSpdHz < 0)))
 	{
-		return Q15(run_para);
+		return run_para;
 	}
 
-	return Q15(start_para + (run_para - start_para) *
-		   (float)target_hz_q8 / (float)cmd_hz_q8);
+	return start_para + (run_para - start_para) *
+		   (float)target_hz_q8 / (float)cmd_hz_q8;
 }
 
 //转速环
@@ -490,12 +490,12 @@ __RAM_FUNC void Motor0_SpdReg(void)
 				if (Motor0_stcPosSet.i32PosCtrlEn == 1)
 				{
 					Motor0_stcPidQ15_SpdReg.i32QN_Kp = Q15(ui_M0_f32spdKp_pos);
-					Motor0_stcPidQ15_SpdReg.i32QN_Ki = Q15(ui_M0_f32spdKi_pos);
+					Motor0_stcPidQ15_SpdReg.i32QN_Ki = Q24(ui_M0_f32spdKi_pos);
 				}
 				else
 				{
-					Motor0_stcPidQ15_SpdReg.i32QN_Kp = Spd_PID_para_Linear(ui_M0_f32spdKp,ui_M0_f32spdKp_start);
-					Motor0_stcPidQ15_SpdReg.i32QN_Ki = Spd_PID_para_Linear(ui_M0_f32spdKi,ui_M0_f32spdKi_start);
+					Motor0_stcPidQ15_SpdReg.i32QN_Kp = Q15(Spd_PID_para_Linear(ui_M0_f32spdKp,ui_M0_f32spdKp_start));
+					Motor0_stcPidQ15_SpdReg.i32QN_Ki = Q24(Spd_PID_para_Linear(ui_M0_f32spdKi,ui_M0_f32spdKi_start));
 				}
 			}
 
@@ -534,7 +534,7 @@ __RAM_FUNC void Motor0_SpdReg(void)
 			   the PV anti-windup rewrite must not change arrival dynamics. */
 			if (Motor0_stcPosSet.i32PosCtrlEn == 1)
 			{
-				Pid_Inc(TempSpeedError, &Motor0_stcPidQ15_SpdReg, 15);
+				Pid_IncKiQ24(TempSpeedError, &Motor0_stcPidQ15_SpdReg);
 				i32SpdFf = (int32_t)(ui_M0_f32SpdFfK *
 					(float)Motor0_stcRunPar.i32Q8_TargetSpeedWmHz);
 				Motor0_stcIdqRef.i32Q8_Xq = Motor0_stcPidQ15_SpdReg.i32_Out + i32SpdFf;
@@ -570,7 +570,7 @@ __RAM_FUNC void Motor0_SpdReg(void)
 				{
 					Motor0_stcPidQ15_SpdReg.i32QN_Ki = 0;
 				}
-				Pid_Inc(TempSpeedError, &Motor0_stcPidQ15_SpdReg, 15);
+				Pid_IncKiQ24(TempSpeedError, &Motor0_stcPidQ15_SpdReg);
 				Motor0_stcPidQ15_SpdReg.i32QN_Ki = speed_ki;
 				Motor0_stcIdqRef.i32Q8_Xq = Motor0_stcPidQ15_SpdReg.i32_Out + i32SpdFf;
 				if (Motor0_stcIdqRef.i32Q8_Xq > i32IqRefMax)
@@ -589,28 +589,29 @@ __RAM_FUNC void Motor0_SpdReg(void)
 __RAM_FUNC void Motor0_PosReg(void)
 {
 	/* 位置 PI 控制器函数
-	   - 由 1ms 任务以 PosLoopCyl 周期调用（PosLoopCyl 设定位置采样周期倍数）
+	   - 在FOC中断中分频执行；20 kHz下LoopCyl=20对应1 ms。
 	   - 仅当 u8PosPiEn 开启时执行 PI 计算，提高系统灵活性
 	*/
 	if(Motor0_stcPosSet.i32PosCtrlEn == 1)
 	{ 
 		Motor0_stcRunPar.u8SpeedPiEn = 1;  // 确保速度环在跑
 		Motor0_stcPidQ15_SpdReg.i32QN_Kp = Q15(ui_M0_f32spdKp_pos); // 强制用pos增益
-		Motor0_stcPidQ15_SpdReg.i32QN_Ki = Q15(ui_M0_f32spdKi_pos);
+		Motor0_stcPidQ15_SpdReg.i32QN_Ki = Q24(ui_M0_f32spdKi_pos);
 		Motor0_PosLoopCtrl.LoopCnt++;
 		if(Motor0_PosLoopCtrl.LoopCnt >= Motor0_PosLoopCtrl.LoopCyl) 
 		{
 			Motor0_PosLoopCtrl.LoopCnt = 0;
 
 			int32_t TempPosError = 
-			(Motor0_stcPosSet.i32PosAngleTargetValue - Motor0_stcAngleSensor.i32MechAngleValue)/Q2(1);///Qn_Qm(1,0 ,11);//Q19→Q8 = /Q(1,0,11) = >>3
+			(int32_t)(((int64_t)Motor0_stcPosSet.i32PosAngleTargetValue -
+			Motor0_stcAngleSensor.i32MechAngleValue) / 4); // Q19位置差缩小4倍后送位置PI
 
 			/* 只在请求时记录同一周期数据，避免Watch跨周期读数误导诊断。 */
 
 			Pid_Pos(TempPosError, &Motor0_stcPidQ15_PosReg, 15);
 
 			// Motor0_stcRunPar.i32Q8_CmdSpdHz = -Motor0_stcPidQ15_PosReg.i32_Out;
-			Motor0_stcRunPar.i32CmdSpdRpm = Motor0_stcPidQ15_PosReg.i32_Out << 8;// PID Q0→i32CmdSpdRpm Q8
+			Motor0_stcRunPar.i32CmdSpdRpm = Motor0_stcPidQ15_PosReg.i32_Out * 256; // Q0 rpm转Q8；支持负转速
 			Motor0_stcRunPar.i32Q8_CmdSpdHz = Motor0_stcRunPar.i32CmdSpdRpm / 60;
 			Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Motor0_stcRunPar.i32Q8_CmdSpdHz;
 

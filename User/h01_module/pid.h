@@ -29,12 +29,12 @@
 typedef struct
 {
     int32_t i32QN_Kp;
-    int32_t i32QN_Ki;
+    int32_t i32QN_Ki; /* 普通PI为Qn；Pid_IncKiQ24速度环为Q24。 */
     int32_t i32_Pout;
     int32_t i32_Iout;
     int32_t i32_Out;
     int32_t i32_OutPre;
-    int32_t i32QN_Iout;
+    int32_t i32QN_Iout; /* 增量PI余数与Ki同格式；位置PI沿用原格式。 */
     int32_t i32_OutMax;
     int32_t i32_OutMin;
 	int32_t i32_IOutMax;
@@ -74,5 +74,7 @@ extern __RAM_FUNC void Pid_Pos(int32_t Error, stc_pid_t *pstcPid, uint8_t Qn);
  ** \retval   *pstcPid.i32_Out
  ******************************************************************************/
 extern __RAM_FUNC void Pid_Inc(int32_t Error, stc_pid_t *pstcPid, uint8_t Qn);
+/* 速度环专用：Kp Q15、Ki Q24，输出及限幅单位不变。 */
+extern __RAM_FUNC void Pid_IncKiQ24(int32_t Error, stc_pid_t *pstcPid);
 
 #endif

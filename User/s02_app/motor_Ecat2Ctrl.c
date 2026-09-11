@@ -1087,7 +1087,7 @@ void ManufacturerObj_Update(void)
 
     /* ---- PID 监控 (0x2030~0x2039) Q15/Q12 原始值 ---- */
     sSpdKpMon      = Motor0_stcPidQ15_SpdReg.i32QN_Kp;
-    sSpdKiMon      = Motor0_stcPidQ15_SpdReg.i32QN_Ki;
+    sSpdKiMon      = Motor0_stcPidQ15_SpdReg.i32QN_Ki >> 9; /* 内部Q24，监控保持原Q15协议。 */
     sSpdKpStartMon = Q15(ui_M0_f32spdKp_start);
     sSpdKiStartMon = Q15(ui_M0_f32spdKi_start);
     sPosKpMon      = Motor0_stcPidQ15_PosReg.i32QN_Kp;
