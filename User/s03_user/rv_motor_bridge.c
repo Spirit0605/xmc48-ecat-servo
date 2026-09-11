@@ -762,8 +762,8 @@ static uint8_t RV_Bridge_ApplyCommand(
         case RV_CTRL_SPEED:
             Motor_SetPvTarget(RV_Bridge_SpeedRpmToProject(
                                   command->target_speed_rpm),
-                              (int32_t)acceleration,
-                              (int32_t)acceleration);
+                              acceleration,
+                              acceleration);
             return 1u;
 
         case RV_CTRL_CURRENT_TORQUE:

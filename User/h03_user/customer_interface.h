@@ -167,7 +167,6 @@ extern float    ui_M0_f32Svm5SegDuty;
 extern uint16_t ui_M0_u32Svm5SegSpdRpm;
 extern uint8_t  ui_M0_u8SvmOverModulateEn;;
 extern float    ui_M0_u8SvmOverModulateMaxRatio;
-extern float    ui_M0_f32VsUseBoost;
 
 #if 0
 /*******************************************************************************
@@ -321,7 +320,7 @@ extern uint8_t  ui_M0_u8MotorTempExtHigh;
 /* I²t overload protection */
 extern uint8_t  ui_M0_u8OverloadProtectEn;
 extern float    ui_M0_f32OverloadRatedIqA;
-extern float    ui_M0_f32OverloadTripS;     // 1.0x额定时的trip时间(s)
+extern float    ui_M0_f32OverloadTripS;     // 查表权重基准时间(s)，与各电机曲线配套
 extern float    ui_M0_f32OverloadCoolDownS; // 冷却时间常数(s)
 
 /* 温度降额 (Temperature Derating) */

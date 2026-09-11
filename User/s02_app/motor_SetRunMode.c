@@ -43,6 +43,7 @@ typedef enum
 } MOTOR_BRAKE_STATE_ENUM;
 
 static MOTOR_BRAKE_STATE_ENUM Motor0_eBrakeState = MOTOR_BRAKE_ENGAGED;
+volatile uint8_t Motor0_u8EthercatBrakeControl = 1U;
 #if (BK_HARDWRAD_ENABLE == 1U)
 static uint16_t Motor0_u16BrakeTimerMs = 0;
 static uint16_t Motor0_u16BrakeLowSpeedMs = 0;
@@ -62,6 +63,14 @@ float Set_F = 0,Set_Pos = 0;//freq of ele (HZ)
 int32_t Set_Id = 0,Set_Iq = 0;//Q8格式1A为256
 
 int32_t Set_Spd = 0;//RPM
+
+/* Hz/s转1ms步进Q22：转换前检查范围，避免大加速度溢出成负数。 */
+static int32_t Motor_AccelerationToQ22(float acceleration_hz_s)
+{
+  if (!(acceleration_hz_s > 0.0f)) return 0;
+  if (acceleration_hz_s >= 512000.0f) return INT32_MAX;
+  return Q22(acceleration_hz_s / 1000.0f);
+}
 
 /* 写后读回验证: 校准写Flash(0x800)后读回, IAR watch 看是否与偏移一致且非0 */
 int32_t sVerifyOffset = 0;
@@ -124,6 +133,8 @@ void Motor_BrakeSetEthercatRequest(uint8_t active, uint8_t release)
 #if (BK_HARDWRAD_ENABLE == 1U)
   Motor0_u8EthercatBrakeActive = (active != 0U) ? 1U : 0U;
   Motor0_u8EthercatBrakeRelease = (release != 0U) ? 1U : 0U;
+  if (active == 0U)
+    Motor0_u8EthercatBrakeControl = 1U; /* 交出控制权后不残留EtherCAT手动请求。 */
 #else
   (void)active;
   (void)release;
@@ -183,6 +194,10 @@ void Motor_BrakeManager1ms(void)
     release_request = ((sBrakeCtrl != 0U) || (g_u8BkCtrl != 0U)) ? 1U : 0U;
 
   if (Motor0_stcRunPar.u32ErrorType != ERROR_NONE)
+    release_request = 0U;
+
+  /* SDO只取消释放请求，减速、保持、低速确认和落闸仍走原状态机。 */
+  if ((Motor0_u8EthercatBrakeActive != 0U) && (Motor0_u8EthercatBrakeControl == 0U))
     release_request = 0U;
 
   switch (Motor0_eBrakeState)
@@ -468,7 +483,13 @@ void Motor0_SetCtrlMode()
       Motor0_stcRunPar.u8ChangeSpeedEn = 1; //速度斜坡
       Motor0_stcAngleSensor.i32PosCtrlEn = 0;//位置环禁止
 
-      Motor0_stcRunPar.i32CmdSpdRpm = Set_Spd << 8; // Q0→Q8 rpm
+      /* 先按现有速度上限钳位，再转Q8；负速度用乘法，避免负数左移。 */
+      if (Set_Spd > Motor0_stcRunPar.i32CmdSpdRpmMax / 256)
+        Motor0_stcRunPar.i32CmdSpdRpm = Motor0_stcRunPar.i32CmdSpdRpmMax;
+      else if (Set_Spd < -(Motor0_stcRunPar.i32CmdSpdRpmMax / 256))
+        Motor0_stcRunPar.i32CmdSpdRpm = -Motor0_stcRunPar.i32CmdSpdRpmMax;
+      else
+        Motor0_stcRunPar.i32CmdSpdRpm = Set_Spd * 256;
 
       break;
     case FOC_POS:
@@ -515,6 +536,7 @@ uint8_t Motor_RequestElecAngleCalibration(void)
   return 0;
 #else
   if ((Set_RunMode != RUN_MODE) ||
+      (Motor0_u8EthercatBrakeControl == 0U) ||
       (sElecCalib != 0) ||
       (Motor0_u8ElecAlignState == MOTOR_ELEC_ALIGN_REQUESTED) ||
       (Motor0_u8ElecAlignState == MOTOR_ELEC_ALIGN_RUNNING))
@@ -549,6 +571,8 @@ void Motor0_SetRunMode()
 #endif
 
   /* 主站触发电角度校准: EtherCAT 0x2018 或 CAN 请求写1 → 执行校准 */
+  if ((sElecCalib == 1) && (Motor0_u8EthercatBrakeControl == 0U))
+    sElecCalib = 0; /* 手动合闸未解除时，不允许寻相抢占停机并松闸。 */
   if (sElecCalib == 1)
   {
       EleAngle_ResetProgress();
@@ -797,8 +821,8 @@ void Motor_SetPpTarget(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_
     float SpdAccHz = (float)acc / 60.0f;
     float SpdDecHz = (float)dec / 60.0f;
 
-  Motor0_stcRunPar.i32Q22_TargetWmIncTs = Q22(SpdAccHz / 1000.0f);
-  Motor0_stcRunPar.i32Q22_TargetWmDecTs = Q22(SpdDecHz / 1000.0f);
+  Motor0_stcRunPar.i32Q22_TargetWmIncTs = Motor_AccelerationToQ22(SpdAccHz);
+  Motor0_stcRunPar.i32Q22_TargetWmDecTs = Motor_AccelerationToQ22(SpdDecHz);
 
 }
 
@@ -875,7 +899,8 @@ static int32_t Motor_PpLimitProfileVelocity(uint32_t profile_velocity)
 
 static int32_t Motor_PpSpeedLimitByDistance(uint32_t acc_rpm_s, int32_t distance_q19)
 {
-  float distance_rev = (float)distance_q19 / 524288.0f;
+  /* MU128是输出轴Q19位置，规划速度/加速度是电机侧，先换成电机圈数。 */
+  float distance_rev = (float)distance_q19 * (float)OVelo2Ivelo_Factor / 524288.0f;
   float rpm = Motor_PpSqrtF(120.0f * (float)acc_rpm_s * distance_rev);
 
   return (int32_t)rpm;
@@ -899,7 +924,8 @@ static float Motor_PpCalcPeakSpeedRpm(int32_t distance_q19, int32_t profile_limi
     return 0.0f;
   }
 
-  distance_rev = (float)distance_q19 / 524288.0f;
+  /* 与电机侧rpm、rpm/s保持同一轴侧，复用现有减速比。 */
+  distance_rev = (float)distance_q19 * (float)OVelo2Ivelo_Factor / 524288.0f;
   profile_speed = (float)profile_limit_rpm;
   full_speed_distance_rev =
     (profile_speed * profile_speed) / (120.0f * (float)acc_rpm_s) +
@@ -973,16 +999,10 @@ static void Motor_PpResetPositionPid(void)
   Motor0_stcPidQ15_PosReg.i32QN_Iout = 0;
 }
 
-static void Motor_PpClearPositionIntegral(void)
-{
-  Motor0_stcPidQ15_PosReg.i32_Iout = 0;
-  Motor0_stcPidQ15_PosReg.i32QN_Iout = 0;
-}
-
 static void Motor_Pp1UpdateSpeed(int32_t actual_position)
 {
   int32_t remain_distance = Motor_PpAbsDiffI32(Motor0_stcPpPlan1.target_position, actual_position);
-  float stop_distance_q19;
+  float speed_limit_rpm;
   float acc_step_rpm;
   float dec_step_rpm;
 
@@ -992,20 +1012,28 @@ static void Motor_Pp1UpdateSpeed(int32_t actual_position)
     return;
   }
 
-  stop_distance_q19 =
-    ((Motor0_stcPpPlan1.plan_speed_rpm * Motor0_stcPpPlan1.plan_speed_rpm) /
-    (120.0f * (float)Motor0_stcPpPlan1.profile_dec)) * 524288.0f;
+  /* 按剩余距离连续计算制动速度，不再用固定500码提前量减到零。
+   * 输出轴距离先换成电机侧；仍按6083/6084逐周期加减速。 */
+  speed_limit_rpm = Motor_PpSqrtF((float)remain_distance *
+                    (float)OVelo2Ivelo_Factor * 120.0f *
+                    (float)Motor0_stcPpPlan1.profile_dec / 524288.0f);
+  if(speed_limit_rpm > Motor0_stcPpPlan1.peak_speed_rpm)
+    speed_limit_rpm = Motor0_stcPpPlan1.peak_speed_rpm;
 
   acc_step_rpm = (float)Motor0_stcPpPlan1.profile_acc / 1000.0f;
   dec_step_rpm = (float)Motor0_stcPpPlan1.profile_dec / 1000.0f;
 
-  if((float)remain_distance <= (stop_distance_q19 + 500.0f))
+  if(Motor0_stcPpPlan1.plan_speed_rpm > speed_limit_rpm)
   {
     Motor0_stcPpPlan1.plan_speed_rpm -= dec_step_rpm;
+    if(Motor0_stcPpPlan1.plan_speed_rpm < speed_limit_rpm)
+      Motor0_stcPpPlan1.plan_speed_rpm = speed_limit_rpm;
   }
   else
   {
     Motor0_stcPpPlan1.plan_speed_rpm += acc_step_rpm;
+    if(Motor0_stcPpPlan1.plan_speed_rpm > speed_limit_rpm)
+      Motor0_stcPpPlan1.plan_speed_rpm = speed_limit_rpm;
   }
 
   if(Motor0_stcPpPlan1.plan_speed_rpm > Motor0_stcPpPlan1.peak_speed_rpm)
@@ -1020,9 +1048,9 @@ static void Motor_Pp1UpdateSpeed(int32_t actual_position)
 
 static int32_t Motor_Pp1CalcVirtualTarget(int32_t actual_position)
 {
-  int32_t speed_cmd_rpm = (int32_t)((float)Motor0_stcPpPlan1.direction * Motor0_stcPpPlan1.plan_speed_rpm);
+  float speed_cmd_rpm = (float)Motor0_stcPpPlan1.direction * Motor0_stcPpPlan1.plan_speed_rpm;
   int32_t kp = Motor0_stcPidQ15_PosReg.i32QN_Kp;
-  int64_t pos_error_q15;
+  int64_t pos_error_q19;
   int64_t virtual_target;
 
   if((Motor0_stcPpPlan1.plan_speed_rpm <= 0.0f) || (kp <= 0))
@@ -1030,20 +1058,17 @@ static int32_t Motor_Pp1CalcVirtualTarget(int32_t actual_position)
     return Motor0_stcPpPlan1.target_position;
   }
 
-  pos_error_q15 = ((int64_t)speed_cmd_rpm * 32768LL) / (int64_t)kp;
-  /* Motor0_PosReg divides the Q19 position error by Q2(1)=4 before
-     Pid_Pos, so the inverse mapping factor is 4. */
-  virtual_target = (int64_t)actual_position + (pos_error_q15 * 4LL);
+  /* 位置PI输出=P+I，反推P时扣除已有积分，避免积分抵消纠偏或推高速度。
+   * 先换成Q19误差再取整，保留不足1 rpm的规划精度。 */
+  pos_error_q19 = (int64_t)((speed_cmd_rpm -
+                   (float)Motor0_stcPidQ15_PosReg.i32_Iout) * 131072.0f / (float)kp);
+  virtual_target = (int64_t)actual_position + pos_error_q19;
 
   if(Motor0_stcPpPlan1.direction > 0)
   {
     if(virtual_target > Motor0_stcPpPlan1.target_position)
     {
       virtual_target = Motor0_stcPpPlan1.target_position;
-    }
-    if(virtual_target < actual_position)
-    {
-      virtual_target = actual_position;
     }
   }
   else
@@ -1052,12 +1077,11 @@ static int32_t Motor_Pp1CalcVirtualTarget(int32_t actual_position)
     {
       virtual_target = Motor0_stcPpPlan1.target_position;
     }
-    if(virtual_target > actual_position)
-    {
-      virtual_target = actual_position;
-    }
   }
 
+  /* 保留最终目标侧的限幅；允许P项反向抵消同向积分，不能钳回实际位置。 */
+  if(virtual_target > INT32_MAX) virtual_target = INT32_MAX;
+  if(virtual_target < INT32_MIN) virtual_target = INT32_MIN;
   return (int32_t)virtual_target;
 }
 
@@ -1104,8 +1128,8 @@ void Motor_SetPpTarget0(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
   }
 
   Motor_PpApplySpeedLimit(Motor_PpCalcSpeedLimit(Motor0_stcAngleSensor.i32MechAngleValue));
-  Motor0_stcRunPar.i32Q22_TargetWmIncTs = Q22(((float)acc / 60.0f) / 1000.0f);
-  Motor0_stcRunPar.i32Q22_TargetWmDecTs = Q22(((float)dec / 60.0f) / 1000.0f);
+  Motor0_stcRunPar.i32Q22_TargetWmIncTs = Motor_AccelerationToQ22((float)acc / 60.0f);
+  Motor0_stcRunPar.i32Q22_TargetWmDecTs = Motor_AccelerationToQ22((float)dec / 60.0f);
 }
 
 uint8_t Motor_PpTargetReached0(void)
@@ -1132,10 +1156,18 @@ void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
   int32_t actual_position = Motor0_stcAngleSensor.i32MechAngleValue;
   int32_t profile_velocity_limit = Motor_PpLimitProfileVelocity(ProfileVelocity);
   int32_t virtual_target;
+  /* 越过目标且离开到位窗口后，按剩余误差重新规划方向。
+   * 正在反向减速时先完成原流程，避免每周期重置制动速度。 */
+  uint8_t direction_changed =
+    (Motor0_stcPpPlan1.reversing == 0U) &&
+    (Motor_PpAbsDiffI32(TargetPosition, actual_position) > PP_ARRIVE_THRESHOLD) &&
+    (Motor0_stcPpPlan1.direction != ((TargetPosition > actual_position) ? 1 : -1));
   uint8_t new_plan =
+    direction_changed ||
     (Motor0_stcPpPlan1.active == 0) ||
     (Set_CtrlMode != FOC_POS) ||
-    (Motor0_stcPpPlan1.target_position != TargetPosition) ||
+    /* ±1/±2分档最多变化4码，只更新终点，不重启轨迹和清积分。 */
+    (Motor_PpAbsDiffI32(Motor0_stcPpPlan1.target_position, TargetPosition) > 4) ||
     (Motor0_stcPpPlan1.profile_velocity != ProfileVelocity) ||
     (Motor0_stcPpPlan1.profile_acc != acc) ||
     (Motor0_stcPpPlan1.profile_dec != dec);
@@ -1145,8 +1177,8 @@ void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
   Motor0_u8PosModeTargetValid = 1;
   Set_Spd = 0;
   Motor0_stcRunPar.u8ChangeSpeedEn = 0;
-  Motor0_stcRunPar.i32Q22_TargetWmIncTs = Q22(((float)acc / 60.0f) / 1000.0f);
-  Motor0_stcRunPar.i32Q22_TargetWmDecTs = Q22(((float)dec / 60.0f) / 1000.0f);
+  Motor0_stcRunPar.i32Q22_TargetWmIncTs = Motor_AccelerationToQ22((float)acc / 60.0f);
+  Motor0_stcRunPar.i32Q22_TargetWmDecTs = Motor_AccelerationToQ22((float)dec / 60.0f);
   Motor_PpApplySpeedLimit(profile_velocity_limit);
 
   /*
@@ -1198,9 +1230,14 @@ void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
       (actual_speed_rpm >= 0) ? (float)actual_speed_rpm : (float)(-actual_speed_rpm);
     Motor0_stcPpPlan1.peak_speed_rpm =
       Motor_PpCalcPeakSpeedRpm(Motor0_stcPpPlan1.total_distance, profile_velocity_limit, acc, dec);
-    if (pos_changed)
+    /* 方向修正时清位置积分，避免旧方向积分抵消新的纠偏速度。
+     * 速度环状态仍沿用原流程，保留带载保持电流。 */
+    if (pos_changed || direction_changed)
       Motor_PpResetPositionPid();
   }
+
+  /* 微调终点同样立即生效，但不改变当前规划速度。 */
+  Motor0_stcPpPlan1.target_position = TargetPosition;
 
   if(Motor_PpAbsDiffI32(TargetPosition, actual_position) <= PP_ARRIVE_THRESHOLD)
   {
@@ -1210,9 +1247,12 @@ void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
     Set_MechPos = (float)TargetPosition / 524288.0f;
     Motor0_u8PosModeTargetValid = 1;
     Motor_PpApplySpeedLimit(profile_velocity_limit);
-    Motor_PpClearPositionIntegral();
+    /* 到位后继续闭环保持，不反复清位置积分。 */
     return;
   }
+
+  Motor0_stcPpPlan1.target_reached = 0;
+  g_u8PpTargetReached = 0;
 
   /* A new target on the opposite side must not flip the speed command while
      the rotor is still moving in the old direction.  Ramp the old-direction
@@ -1235,7 +1275,9 @@ void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
                                 Motor0_stcPpPlan1.reverse_speed_rpm);
     if(kp > 0)
     {
-      reverse_error_q15 = ((int64_t)reverse_cmd_rpm * 32768LL) / (int64_t)kp;
+      /* 制动阶段同样按P+I反推，零速指令不能叠加遗留位置积分。 */
+      reverse_error_q15 = (((int64_t)reverse_cmd_rpm -
+                           (int64_t)Motor0_stcPidQ15_PosReg.i32_Iout) * 32768LL) / (int64_t)kp;
       virtual_target = (int32_t)((int64_t)actual_position + reverse_error_q15 * 4LL);
     }
     else
@@ -1251,7 +1293,7 @@ void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
     {
       Motor0_stcPpPlan1.reversing = 0U;
       Motor_PpResetPositionPid();
-      Motor0_ResetSpeedPidState();
+      /* 只复位位置规划状态；保留零速时抵抗负载的速度PI电流。 */
     }
     return;
   }
@@ -1264,7 +1306,7 @@ void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
 }
 
 //PV模式下输入目标速度，单位rpm，正反转由正负号控制,输入加速度和减速度，单位rpm/s
-void Motor_SetPvTarget(int32_t TargetVelocity,int32_t acc,int32_t dec)
+void Motor_SetPvTarget(int32_t TargetVelocity,uint32_t acc,uint32_t dec)
 {
   Set_CtrlMode = FOC_SPEED;
    Motor0_stcRunPar.u8ChangeSpeedEn = 1;
@@ -1277,8 +1319,8 @@ void Motor_SetPvTarget(int32_t TargetVelocity,int32_t acc,int32_t dec)
     if (SpdDecHz <= 0.0f) SpdDecHz = ui_M0_f32SpdDecHz;
 
     // 1ms周期速度斜坡步进，单位 Q22 Hz/tick(rps/ms)
-    Motor0_stcRunPar.i32Q22_TargetWmIncTs = Q22(SpdAccHz / 1000.0f);
-    Motor0_stcRunPar.i32Q22_TargetWmDecTs = Q22(SpdDecHz / 1000.0f);
+    Motor0_stcRunPar.i32Q22_TargetWmIncTs = Motor_AccelerationToQ22(SpdAccHz);
+    Motor0_stcRunPar.i32Q22_TargetWmDecTs = Motor_AccelerationToQ22(SpdDecHz);
 
   Set_Spd = TargetVelocity;
 }
@@ -1289,6 +1331,8 @@ void Motor_SetPtTarget(int32_t TargetTorque)
 }
 void Motor_SetCspTarget(int32_t TargetPosition)
 {
+  /* 直接位置保持/跟随不使用PP轨迹；下次PP指令必须重新规划。 */
+  Motor0_stcPpPlan1.active = 0U;
   Motor_PreparePositionModeEntry();
   Set_CtrlMode = FOC_POS;
   Set_MechPos =  (float)(TargetPosition)/524288.0f;
@@ -1302,8 +1346,8 @@ void Motor_SetCsvTarget(int32_t TargetVelocity)
   Set_Spd = TargetVelocity;
 
   /* CSV 使用 customer_interface 默认加减速，避免继承旧模式斜坡值 */
-  Motor0_stcRunPar.i32Q22_TargetWmIncTs = Q22(ui_M0_f32SpdAccHz / 1000.0f);
-  Motor0_stcRunPar.i32Q22_TargetWmDecTs = Q22(ui_M0_f32SpdDecHz / 1000.0f);
+  Motor0_stcRunPar.i32Q22_TargetWmIncTs = Motor_AccelerationToQ22(ui_M0_f32SpdAccHz);
+  Motor0_stcRunPar.i32Q22_TargetWmDecTs = Motor_AccelerationToQ22(ui_M0_f32SpdDecHz);
 }
 void Motor_SetCstTarget(int32_t TargetTorque)
 {  

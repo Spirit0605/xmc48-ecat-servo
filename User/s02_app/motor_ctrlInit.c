@@ -310,7 +310,7 @@ void Motor0_ProtectInit(int32_t sample_freq)
 		Motor0_stcProtectOverload.u8ErrorFlg = 0;
 		Motor0_stcProtectOverload.i32Accum = 0;
 		Motor0_stcProtectOverload.i32RatedIqQ8 = Q8(ui_M0_f32OverloadRatedIqA);
-		/* trip = Q8(TripS×1000): 1.0×额定满载 TripS 秒跳闸, Q8单位 */
+		/* 累积阈值=Q8(基准秒数×1000)，具体触发时间由电机曲线权重决定。 */
 		Motor0_stcProtectOverload.i32TripThreshold = (int32_t)(ui_M0_f32OverloadTripS * 1000.0f * 256.0f);
 		/* 冷却: 从满累积回到0约 CoolDownS 秒, Q8单位 */
 		Motor0_stcProtectOverload.i32CoolDownRate = Motor0_stcProtectOverload.i32TripThreshold
@@ -502,6 +502,7 @@ void Motor0_PowerSpdLimitInit(void)
 	Motor0_stcPowerSpdLimit.u32PowerOverCnt = 0;
 	Motor0_stcPowerSpdLimit.u32PowerOverCntMaxMs = 1000*ui_M0_u16PowerOverTimeS;
 	Motor0_stcPowerSpdLimit.u8PiRegulateCycleMs = 10;  //10ms
+	Motor0_stcPowerSpdLimit.u8PiRegulateCnt = 0;
 	Motor0_stcPowerSpdLimit.u32PowerOverCnt = 0;
 	Motor0_stcPowerSpdLimit.u32PowerFaultClearTime5Ms = 1000/5*ui_M0_u16PowerFultClearTimeS;
 	Motor0_stcPowerSpdLimit.i32Q8_SpdPiCurrentMax = Q8(ui_M0_f32CloseLoopIsMaxA);  // 初始化为最大电流，避免前10ms速度PI输出被钳位为0导致PP模式无法运行
@@ -512,7 +513,7 @@ void Motor0_PowerSpdLimitInit(void)
 	{
 		Motor0_stcPowerSpdLimit.stcPiPower.i32QN_Kp = 0;
 		Motor0_stcPowerSpdLimit.stcPiPower.i32QN_Iout = 0;
-		Motor0_stcPowerSpdLimit.stcPiPower.i32QN_Iout = 0;
+		Motor0_stcPowerSpdLimit.stcPiPower.i32_Out = Q8(ui_M0_f32CloseLoopIsMaxA);
 		Motor0_stcPowerSpdLimit.stcPiPower.i32_OutPre = Q8(ui_M0_f32CloseLoopIsMaxA);
 		Motor0_stcPowerSpdLimit.stcPiPower.i32_OutMax = Q8(ui_M0_f32CloseLoopIsMaxA);
 		Motor0_stcPowerSpdLimit.stcPiPower.i32_OutMin = 0;
@@ -522,8 +523,10 @@ void Motor0_PowerSpdLimitInit(void)
 		int16_t ErrorMax1 = 20; // 20 watt
 		Motor0_stcPowerSpdLimit.stcPiPower.i32_E0Max = ErrorMax1;
 		Motor0_stcPowerSpdLimit.stcPiPower.i32_E0Min = -ErrorMax1;
-		/* configure Ki based on system inertia: in this fan example, configure 200*10ms reach to max current */
-		Motor0_stcPowerSpdLimit.stcPiPower.i32QN_Ki = Q15(ui_M0_f32CloseLoopIsMaxA/200/ErrorMax1);  // 2 seconds reach to max current: 
+		/* 功率误差为Q0 W，输出为Q8 A，Ki必须按Q8电流量程计算。
+		 * 误差达到20 W时，200次×10 ms约2秒走完全量程；不清速度环保持电流。 */
+		Motor0_stcPowerSpdLimit.stcPiPower.i32QN_Ki =
+			Q15((float)Motor0_stcPowerSpdLimit.stcPiPower.i32_OutMax / 200.0f / (float)ErrorMax1);
 		if(Motor0_stcPowerSpdLimit.stcPiPower.i32QN_Ki < 1) Motor0_stcPowerSpdLimit.stcPiPower.i32QN_Ki = 1;
 	}
 	else if(Motor0_stcPowerSpdLimit.u8PowerSpdLimitMode == POWER_LIMIT_BY_SPEED_DOWN)

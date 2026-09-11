@@ -1184,6 +1184,7 @@ PROTO TOBJF030 sConfiguredModuleIdentList
 ;
 
 PROTO UINT8 Write0xF030( UINT16 index, UINT8 subindex, UINT32 dataSize, UINT16 MBXMEM * pData, UINT8 bCompleteAccess );
+PROTO UINT8 Write0x2013(UINT16 index, UINT8 subindex, UINT32 dataSize, UINT16 MBXMEM *pData, UINT8 bCompleteAccess);
 
 
 /** 
@@ -1292,7 +1293,7 @@ PROTO TOBJECT    OBJMEM ApplicationObjDic[]
    {NULL,NULL, 0x2010, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2010, aName0x2010, &sZeroPointOffset, NULL, NULL, 0x0000 },
    {NULL,NULL, 0x2011, {DEFTYPE_UNSIGNED8,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2011, aName0x2011, &sPosCtrlMode, NULL, NULL, 0x0000 },
    {NULL,NULL, 0x2012, {DEFTYPE_UNSIGNED8,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2012, aName0x2012, &sPhaseSeqDir, NULL, NULL, 0x0000 },
-   {NULL,NULL, 0x2013, {DEFTYPE_UNSIGNED8,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2013, aName0x2013, &sBrakeCtrl, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x2013, {DEFTYPE_UNSIGNED8,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2013, aName0x2013, (void *)&Motor0_u8EthercatBrakeControl, NULL, Write0x2013, 0x0000 },
    /* Protection Thresholds: 0x2014~0x2015 (RW) */
    {NULL,NULL, 0x2014, {DEFTYPE_UNSIGNED16, 0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2014, aName0x2014, &sOverVoltageThr, NULL, NULL, 0x0000 },
    {NULL,NULL, 0x2015, {DEFTYPE_UNSIGNED16, 0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2015, aName0x2015, &sUnderVoltageThr, NULL, NULL, 0x0000 },

@@ -57,6 +57,7 @@ V4.30 : create file (state machine; handling state transition options; input fee
 
 #include "coeappl.h"
 #include "../Bootloader/firmwareupdate_SSC.h"
+#include "h02_app\motor_SetRunMode.h"
 
 #define _CiA402_
 #include "cia402appl.h"
@@ -1040,6 +1041,42 @@ void CiA402_Application(TCiA402Axis *pCiA402Axis)
 
  \brief    This function writes "Configured Modules" Object 0xF030
 *////////////////////////////////////////////////////////////////////////////////////////
+
+/* 0x2013：0锁存受控停机合闸，1恢复自动管理；不改Controlword，不直接操作BK。 */
+UINT8 Write0x2013(UINT16 index, UINT8 subindex, UINT32 dataSize, UINT16 MBXMEM *pData, UINT8 bCompleteAccess)
+{
+    UINT8 request;
+    (void)index;
+    if (bCompleteAccess)
+        return ABORTIDX_COMPLETE_ACCESS_NOT_SUPPORTED;
+    if (subindex != 0U)
+        return ABORTIDX_SUBINDEX_NOT_EXISTING;
+    if (dataSize != 1U)
+        return ABORTIDX_PARAM_LENGTH_ERROR;
+    request = (UINT8)(SWAPWORD(pData[0]) & 0xFFU);
+    if (request > 1U)
+        return ABORTIDX_VALUE_EXCEEDED;
+
+#if (BK_HARDWRAD_ENABLE == 0U)
+    return ABORTIDX_IN_THIS_STATE_DATA_CANNOT_BE_READ_OR_STORED;
+#else
+    if ((RV_MotorBridge_EthercatControlAllowed(
+            (LocalAxes[0].i16State == STATE_OPERATION_ENABLED) ? 1U : 0U) == 0U) ||
+        (Set_RunMode == ZERO_ALIGN_MODE) || (sElecCalib != 0) ||
+        (CIA402_Debug_Close == 0U))
+        return ABORTIDX_IN_THIS_STATE_DATA_CANNOT_BE_READ_OR_STORED;
+
+    /* 必须先完成合闸和封波，不能写1中途取消减速而恢复旧运动。 */
+    if ((request != 0U) && (Motor0_u8EthercatBrakeControl == 0U) &&
+        ((Motor_BrakeIsEngaged() == 0U) ||
+         (Motor0_stcRunPar.u8Status != MOTOR_STOP) || (Set_RunMode != RUN_MODE) ||
+         (Motor0_stcRunPar.u32ErrorType != ERROR_NONE)))
+        return ABORTIDX_IN_THIS_STATE_DATA_CANNOT_BE_READ_OR_STORED;
+
+    Motor0_u8EthercatBrakeControl = request;
+    return 0U;
+#endif
+}
 
 UINT8 Write0xF030( UINT16 index, UINT8 subindex, UINT32 dataSize, UINT16 MBXMEM * pData, UINT8 bCompleteAccess )
 {

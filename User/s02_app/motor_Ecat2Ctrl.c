@@ -36,6 +36,7 @@ typedef struct
     CiA402_PpCommand_t pending;
     int32_t last_accepted_target;
     uint8_t initialized;
+    uint8_t target_accepted; /* 本次使能已接收PP目标，不能用运动结束标志代替。 */
     uint8_t previous_new_set_point;
     uint8_t set_point_acknowledge;
     uint8_t motion_active;
@@ -241,6 +242,7 @@ static uint32_t CiA402_PpLimitVelocity(TCiA402Axis *axis,
 static void CiA402_PpReset(void)
 {
     s_stPpState.initialized = 0U;
+    s_stPpState.target_accepted = 0U;
     s_stPpState.previous_new_set_point = 0U;
     s_stPpState.set_point_acknowledge = 0U;
     s_stPpState.motion_active = 0U;
@@ -262,6 +264,7 @@ static void CiA402_PpInitialize(TCiA402Axis *axis, uint8_t new_set_point)
     s_stPpState.motion_active = 0U;
     s_stPpState.pending_valid = 0U;
     s_stPpState.initialized = 1U;
+    s_stPpState.target_accepted = 0U;
     s_i32EffectivePositionTarget = actual_position;
     s_u8PositionLimitActive = 0U;
 }
@@ -270,6 +273,7 @@ static void CiA402_PpActivate(const CiA402_PpCommand_t *command)
 {
     s_stPpState.active = *command;
     s_stPpState.motion_active = 1U;
+    s_stPpState.target_accepted = 1U;
     s_i32EffectivePositionTarget = command->target_position;
     s_u8PositionLimitActive = command->internal_limit_active;
 }
@@ -389,6 +393,13 @@ static void CiA402_PpControl(TCiA402Axis *axis)
             CiA402_PpAcceptSetPoint(axis, change_immediately, relative);
 
     s_stPpState.previous_new_set_point = new_set_point;
+
+    /* 尚未收到bit4上升沿：只保持锁存位置，不规划运动，也不追随0x607A。 */
+    if (s_stPpState.target_accepted == 0U)
+    {
+        Motor_SetCspTarget(CiA402_UserPositionToRaw(s_stPpState.active.target_position));
+        return;
+    }
 
     planner_target = CiA402_PpGetPlannerTarget(axis);
     Motor_SetPpTarget1(CiA402_UserPositionToRaw(planner_target),
@@ -543,7 +554,30 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
         return;
     }
 
-    if (operation_enabled_last == 0U)
+    /* Controlword仍为15时，SDO合闸也必须让出运动控制，直到明确写1恢复。 */
+    if (Motor0_u8EthercatBrakeControl == 0U)
+    {
+        brake_hold_active = 0U;
+        operation_enabled_last = 0U;
+        CiA402_PpReset();
+        CiA402_ResetTorqueSensorControl();
+        /* 只退出CST限速，不能清掉抱闸管理器刚接管的承载电流积分。 */
+        s_u8CstSpeedRegActive = 0U;
+        s_i8CstSpeedRegDirection = 0;
+        s_u8CstSpeedLimitActive = 0U;
+        Motor0_SetCstSpeedIqLimit(0U, 0);
+        if (Motor_BrakeNeedsTorqueHold() == 0U)
+            Motor_CommandStop();
+        return;
+    }
+
+    if (axis->i16State != STATE_OPERATION_ENABLED)
+    {
+        /* 控制权不等于使能；退出使能即丢弃旧PP指令，抱闸停机流程仍照常执行。 */
+        operation_enabled_last = 0U;
+        CiA402_PpReset();
+    }
+    else if (operation_enabled_last == 0U)
     {
         /* 6→7→15重新使能时从实际转速接管，不能继承上次速度环输出。 */
         CiA402_ResetSpeedEntryState();
@@ -1048,7 +1082,7 @@ void ManufacturerObj_Update(void)
     sIdRef     = Motor0_stcIdqRef.i32Q8_Xd;
     sSpeedHz   = Motor0_stcRunPar.i32Q8_EstimWmHzf;
 
-    /* ---- 0x2025 速度环输出 (速度PI输出, Q8=Iq参考) ---- */
+    /* 0x2025：速度PI输出，Q8电流。 */
     sSpdLoopOut = Motor0_stcPidQ15_SpdReg.i32_Out;
 
     /* ---- PID 监控 (0x2030~0x2039) Q15/Q12 原始值 ---- */
@@ -1066,7 +1100,7 @@ void ManufacturerObj_Update(void)
     /* 位置环输出 (Q0 rpm) */
     sPosOutRpm     = Motor0_stcPidQ15_PosReg.i32_Out;
 
-    /* 电流环输出Vq (Q8) */
+    /* 0x2040：q轴电流PI输出Vq，Q8电压。 */
     sVqOut         = Motor0_stcPidQ12_IqReg.i32_Out;
     sI2tAccum      = Motor0_stcProtectOverload.i32Accum;
 }
