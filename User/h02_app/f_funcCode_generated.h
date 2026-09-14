@@ -10,9 +10,9 @@
 #define __F_FUNCCODE_GENERATED_H__
 
 #define FC_PARAMETER_VERSION_MAJOR       (1U)
-#define FC_PARAMETER_VERSION_MINOR       (4U)
+#define FC_PARAMETER_VERSION_MINOR       (5U)
 #define FC_PARAMETER_VERSION_PATCH       (0U)
-#define FC_PARAMETER_VERSION_STRING      "1.4.0"
+#define FC_PARAMETER_VERSION_STRING      "1.5.0"
 #define FC_DATABASE_PRODUCT_CODE         (1113U)
 #define FC_DATABASE_SERIAL_NUMBER        (0UL)
 #define FC_FIRMWARE_VERSION_VALUE        (0x00030303UL)
@@ -21,7 +21,7 @@
 #define FC_DATABASE_MODEL_CODE           "XMC4800_SERVO_TEST"
 #define FC_DATABASE_MODEL_NAME           "XMC4800 EtherCAT Servo"
 #define FC_DATABASE_MODEL_DESCRIPTION    "UNION DRIVE XMC4800 EtherCAT 伺服驱动器测试型号"
-#define FC_DATABASE_DESCRIPTION          "FuncCode 测试参数数据库；包含 A1 基础信息、A2 通信配置、M0 Live Watch、E6 CiA402 对象和独立 T0 CAN 试运行参数。"
+#define FC_DATABASE_DESCRIPTION          "FuncCode 测试参数数据库；包含 A1 基础信息、A2 通信配置、M0 Live Watch、E2 厂家对象、E6 CiA402 对象和独立 T0 CAN 试运行参数。"
 
 /** @brief 参数数据库版本和适用型号信息。 */
 typedef struct
@@ -59,6 +59,43 @@ typedef enum
 	FC_ID_M0_02, /**< M0-02：机械目标位置；ECAT OD 未映射；上位机 Live Watch。 */
 	FC_ID_M0_03, /**< M0-03：电机实际速度；ECAT OD 未映射；上位机 Live Watch。 */
 	FC_ID_M0_04, /**< M0-04：电机目标速度；ECAT OD 未映射；上位机 Live Watch。 */
+	FC_ID_E2_00, /**< E2-00：自检状态；ECAT OD 2001-00h (U16)。 */
+	FC_ID_E2_01, /**< E2-01：自检结果；ECAT OD 2002-00h (U32)。 */
+	FC_ID_E2_02, /**< E2-02：自检进度；ECAT OD 2003-00h (U8)。 */
+	FC_ID_E2_03, /**< E2-03：自检详情；ECAT OD 2004-00h (U32)。 */
+	FC_ID_E2_04, /**< E2-04：编码器原始值；ECAT OD 2008-00h (U32)。 */
+	FC_ID_E2_05, /**< E2-05：多圈圈数；ECAT OD 2009-00h (S32)。 */
+	FC_ID_E2_06, /**< E2-06：电机温度；ECAT OD 200A-00h (S16)。 */
+	FC_ID_E2_07, /**< E2-07：板卡温度；ECAT OD 200B-00h (S16)。 */
+	FC_ID_E2_08, /**< E2-08：直流母线电压；ECAT OD 200C-00h (U16)。 */
+	FC_ID_E2_09, /**< E2-09：电机功率；ECAT OD 200D-00h (S32)。 */
+	FC_ID_E2_0A, /**< E2-0A：零点偏移；ECAT OD 2010-00h (S32)。 */
+	FC_ID_E2_0B, /**< E2-0B：位置控制模式；ECAT OD 2011-00h (U8)。 */
+	FC_ID_E2_0C, /**< E2-0C：相序方向；ECAT OD 2012-00h (U8)。 */
+	FC_ID_E2_0D, /**< E2-0D：抱闸控制；ECAT OD 2013-00h (U8)。 */
+	FC_ID_E2_0E, /**< E2-0E：过压阈值；ECAT OD 2014-00h (U16)。 */
+	FC_ID_E2_0F, /**< E2-0F：欠压阈值；ECAT OD 2015-00h (U16)。 */
+	FC_ID_E2_10, /**< E2-10：故障计数；ECAT OD 2016-00h (U16)。 */
+	FC_ID_E2_11, /**< E2-11：故障重试上限；ECAT OD 2017-00h (U16)。 */
+	FC_ID_E2_12, /**< E2-12：电角度校准；ECAT OD 2018-00h (U8)。 */
+	FC_ID_E2_13, /**< E2-13：电角度；ECAT OD 2020-00h (S32)。 */
+	FC_ID_E2_14, /**< E2-14：Iq参考值；ECAT OD 2021-00h (S32)。 */
+	FC_ID_E2_15, /**< E2-15：Id参考值；ECAT OD 2022-00h (S32)。 */
+	FC_ID_E2_16, /**< E2-16：速度Hz；ECAT OD 2023-00h (S32)。 */
+	FC_ID_E2_17, /**< E2-17：位置环输出转速；ECAT OD 2024-00h (S32)。 */
+	FC_ID_E2_18, /**< E2-18：速度环输出；ECAT OD 2025-00h (S32)。 */
+	FC_ID_E2_19, /**< E2-19：速度环Kp；ECAT OD 2030-00h (S32)。 */
+	FC_ID_E2_1A, /**< E2-1A：速度环Ki；ECAT OD 2031-00h (S32)。 */
+	FC_ID_E2_1B, /**< E2-1B：启动速度环Kp；ECAT OD 2032-00h (S32)。 */
+	FC_ID_E2_1C, /**< E2-1C：启动速度环Ki；ECAT OD 2033-00h (S32)。 */
+	FC_ID_E2_1D, /**< E2-1D：位置环Kp；ECAT OD 2034-00h (S32)。 */
+	FC_ID_E2_1E, /**< E2-1E：位置环Ki；ECAT OD 2035-00h (S32)。 */
+	FC_ID_E2_1F, /**< E2-1F：位置环Kp2；ECAT OD 2036-00h (S32)。 */
+	FC_ID_E2_20, /**< E2-20：位置环Ki2；ECAT OD 2037-00h (S32)。 */
+	FC_ID_E2_21, /**< E2-21：Q轴电流环Kp；ECAT OD 2038-00h (S32)。 */
+	FC_ID_E2_22, /**< E2-22：Q轴电流环Ki；ECAT OD 2039-00h (S32)。 */
+	FC_ID_E2_23, /**< E2-23：Iq环Vq输出；ECAT OD 2040-00h (S32)。 */
+	FC_ID_E2_24, /**< E2-24：I²t过载累积值；ECAT OD 2050-00h (S32)。 */
 	FC_ID_T0_00, /**< T0-00：试运行模式；ECAT OD 未映射。 */
 	FC_ID_T0_01, /**< T0-01：控制命令；ECAT OD 未映射。 */
 	FC_ID_T0_02, /**< T0-02：点动方向；ECAT OD 未映射。 */
@@ -136,11 +173,13 @@ typedef enum
 #define FC_GRADE_A2_COUNT (7U)
 #define FC_GROUP_M0 (16U)
 #define FC_GRADE_M0_COUNT (5U)
+#define FC_GROUP_E2 (20U)
+#define FC_GRADE_E2_COUNT (37U)
 #define FC_GROUP_T0 (32U)
 #define FC_GRADE_T0_COUNT (25U)
 #define FC_GROUP_E6 (60U)
 #define FC_GRADE_E6_COUNT (43U)
-#define FC_GROUP_COUNT (5U)
+#define FC_GROUP_COUNT (6U)
 #define FC_GROUP_INDEX_SIZE (61U)
 #define FC_SCAN_FEEDBACK_COUNT (5U)
 
@@ -159,6 +198,11 @@ extern uint32_t fc_firmwareBuildTime; /**< A1-04：固件编译时间；ECAT OD 
 extern uint32_t fc_parameterVersion; /**< A1-05：参数库版本；ECAT OD 未映射。 */
 extern volatile uint16_t fc_controlAuthority; /**< A2-00：设备控制权；ECAT OD 未映射。 */
 extern volatile uint16_t fc_canControlTimeoutMs; /**< A2-02：CAN 通信控制超时时间；ECAT OD 未映射。 */
+extern volatile uint16_t fc_ecat2003SelfCheckProgress; /**< E2-02：自检进度；ECAT OD 2003-00h (U8)。 */
+extern volatile uint16_t fc_ecat2011PositionControlMode; /**< E2-0B：位置控制模式；ECAT OD 2011-00h (U8)。 */
+extern volatile uint16_t fc_ecat2012PhaseSequenceDirection; /**< E2-0C：相序方向；ECAT OD 2012-00h (U8)。 */
+extern volatile uint16_t fc_ecat2013BrakeControl; /**< E2-0D：抱闸控制；ECAT OD 2013-00h (U8)。 */
+extern volatile uint16_t fc_ecat2018ElectricalAngleCalibration; /**< E2-12：电角度校准；ECAT OD 2018-00h (U8)。 */
 extern volatile uint16_t fc_ecat607EInvertDirection; /**< E6-1A：方向极性；ECAT OD 607E-00h (U8)。 */
 extern volatile int16_t fc_ecat6098HomingMethod; /**< E6-21：回零方式；ECAT OD 6098-00h (S8)。 */
 extern volatile uint16_t fc_ecat60C2InterpolationPeriod; /**< E6-26：插补周期值；ECAT OD 60C2-01h (U8)。 */

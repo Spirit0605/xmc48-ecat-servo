@@ -12,6 +12,7 @@
 #include "../../SSC/Src/objdef.h"
 #include "h02_app/Motor_ctrlInit.h"
 #include "h02_app/position_set.h"
+#include "../../SSC/Src/union402appl.h"
 #include "h03_user/rc_can_ctrl.h"
 #include "../../SSC/Src/cia402appl.h"
 
@@ -45,13 +46,28 @@ uint32_t fc_firmwareBuildDate = 20260716UL;
 uint32_t fc_firmwareBuildTime = 0UL;
 
 /** A1-05：参数库版本；ECAT OD 未映射。 */
-uint32_t fc_parameterVersion = 66560UL;
+uint32_t fc_parameterVersion = 66816UL;
 
 /** A2-00：设备控制权；ECAT OD 未映射。 */
 volatile uint16_t fc_controlAuthority = 2U;
 
 /** A2-02：CAN 通信控制超时时间；ECAT OD 未映射。 */
 volatile uint16_t fc_canControlTimeoutMs = 500U;
+
+/** E2-02：自检进度；ECAT OD 2003-00h (U8)。 */
+volatile uint16_t fc_ecat2003SelfCheckProgress = 0U;
+
+/** E2-0B：位置控制模式；ECAT OD 2011-00h (U8)。 */
+volatile uint16_t fc_ecat2011PositionControlMode = 0U;
+
+/** E2-0C：相序方向；ECAT OD 2012-00h (U8)。 */
+volatile uint16_t fc_ecat2012PhaseSequenceDirection = 0U;
+
+/** E2-0D：抱闸控制；ECAT OD 2013-00h (U8)。 */
+volatile uint16_t fc_ecat2013BrakeControl = 0U;
+
+/** E2-12：电角度校准；ECAT OD 2018-00h (U8)。 */
+volatile uint16_t fc_ecat2018ElectricalAngleCalibration = 0U;
 
 /** E6-1A：方向极性；ECAT OD 607E-00h (U8)。 */
 volatile uint16_t fc_ecat607EInvertDirection = 0U;
@@ -181,7 +197,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.pVar = &fc_parameterVersion,
 		.lower = FC_U32(0UL),
 		.upper = FC_U32(16777215UL),
-		.init = FC_U32(66560UL),
+		.init = FC_U32(66816UL),
 		.attribute = { .bits = {
 			.point = 0U,
 			.unit = 0U,
@@ -431,6 +447,783 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.grade = 4U,
 		.type = FC_TYPE_S32,
 		.pVar = &Motor0_stcRunPar.i32Q8_TargetSpeedWmHz,
+		.lower = FC_S32((-2147483647L - 1L)),
+		.upper = FC_S32(2147483647L),
+		.init = FC_S32(0L),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-00：自检状态；ECAT OD 2001-00h (U16)。 */
+	[FC_ID_E2_00] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 0U,
+		.type = FC_TYPE_U16,
+		.pVar = &sSelfCheckStatus,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(65535U),
+		.init = FC_U16(0U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-01：自检结果；ECAT OD 2002-00h (U32)。 */
+	[FC_ID_E2_01] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 1U,
+		.type = FC_TYPE_U32,
+		.pVar = &sSelfCheckResult,
+		.lower = FC_U32(0UL),
+		.upper = FC_U32(4294967295UL),
+		.init = FC_U32(0UL),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-02：自检进度；ECAT OD 2003-00h (U8)。 */
+	[FC_ID_E2_02] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 2U,
+		.type = FC_TYPE_U16,
+		.pVar = &fc_ecat2003SelfCheckProgress,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(255U),
+		.init = FC_U16(0U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-03：自检详情；ECAT OD 2004-00h (U32)。 */
+	[FC_ID_E2_03] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 3U,
+		.type = FC_TYPE_U32,
+		.pVar = &sSelfCheckDetail,
+		.lower = FC_U32(0UL),
+		.upper = FC_U32(4294967295UL),
+		.init = FC_U32(0UL),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-04：编码器原始值；ECAT OD 2008-00h (U32)。 */
+	[FC_ID_E2_04] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 4U,
+		.type = FC_TYPE_U32,
+		.pVar = &sEncoderRaw,
+		.lower = FC_U32(0UL),
+		.upper = FC_U32(4294967295UL),
+		.init = FC_U32(0UL),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-05：多圈圈数；ECAT OD 2009-00h (S32)。 */
+	[FC_ID_E2_05] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 5U,
+		.type = FC_TYPE_S32,
+		.pVar = &sMultiTurnRounds,
+		.lower = FC_S32((-2147483647L - 1L)),
+		.upper = FC_S32(2147483647L),
+		.init = FC_S32(0L),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-06：电机温度；ECAT OD 200A-00h (S16)。 */
+	[FC_ID_E2_06] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 6U,
+		.type = FC_TYPE_S16,
+		.pVar = &sMotorTemp,
+		.lower = FC_S16(-32768),
+		.upper = FC_S16(32767),
+		.init = FC_S16(0),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-07：板卡温度；ECAT OD 200B-00h (S16)。 */
+	[FC_ID_E2_07] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 7U,
+		.type = FC_TYPE_S16,
+		.pVar = &sBoardTemp,
+		.lower = FC_S16(-32768),
+		.upper = FC_S16(32767),
+		.init = FC_S16(0),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-08：直流母线电压；ECAT OD 200C-00h (U16)。 */
+	[FC_ID_E2_08] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 8U,
+		.type = FC_TYPE_U16,
+		.pVar = &sDCBusVoltage,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(65535U),
+		.init = FC_U16(0U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-09：电机功率；ECAT OD 200D-00h (S32)。 */
+	[FC_ID_E2_09] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 9U,
+		.type = FC_TYPE_S32,
+		.pVar = &sMotorPower,
+		.lower = FC_S32((-2147483647L - 1L)),
+		.upper = FC_S32(2147483647L),
+		.init = FC_S32(0L),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-0A：零点偏移；ECAT OD 2010-00h (S32)。 */
+	[FC_ID_E2_0A] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 10U,
+		.type = FC_TYPE_S32,
+		.pVar = &sZeroPointOffset,
+		.lower = FC_S32((-2147483647L - 1L)),
+		.upper = FC_S32(2147483647L),
+		.init = FC_S32(0L),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_WRITE,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-0B：位置控制模式；ECAT OD 2011-00h (U8)。 */
+	[FC_ID_E2_0B] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 11U,
+		.type = FC_TYPE_U16,
+		.pVar = &fc_ecat2011PositionControlMode,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(255U),
+		.init = FC_U16(0U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_WRITE,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-0C：相序方向；ECAT OD 2012-00h (U8)。 */
+	[FC_ID_E2_0C] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 12U,
+		.type = FC_TYPE_U16,
+		.pVar = &fc_ecat2012PhaseSequenceDirection,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(255U),
+		.init = FC_U16(0U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_WRITE,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-0D：抱闸控制；ECAT OD 2013-00h (U8)。 */
+	[FC_ID_E2_0D] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 13U,
+		.type = FC_TYPE_U16,
+		.pVar = &fc_ecat2013BrakeControl,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(1U),
+		.init = FC_U16(0U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_WRITE,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-0E：过压阈值；ECAT OD 2014-00h (U16)。 */
+	[FC_ID_E2_0E] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 14U,
+		.type = FC_TYPE_U16,
+		.pVar = &sOverVoltageThr,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(65535U),
+		.init = FC_U16(80U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_WRITE,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-0F：欠压阈值；ECAT OD 2015-00h (U16)。 */
+	[FC_ID_E2_0F] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 15U,
+		.type = FC_TYPE_U16,
+		.pVar = &sUnderVoltageThr,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(65535U),
+		.init = FC_U16(30U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_WRITE,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-10：故障计数；ECAT OD 2016-00h (U16)。 */
+	[FC_ID_E2_10] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 16U,
+		.type = FC_TYPE_U16,
+		.pVar = &sFaultCount,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(65535U),
+		.init = FC_U16(0U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-11：故障重试上限；ECAT OD 2017-00h (U16)。 */
+	[FC_ID_E2_11] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 17U,
+		.type = FC_TYPE_U16,
+		.pVar = &sFaultRetryLimit,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(65535U),
+		.init = FC_U16(10U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_WRITE,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-12：电角度校准；ECAT OD 2018-00h (U8)。 */
+	[FC_ID_E2_12] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 18U,
+		.type = FC_TYPE_U16,
+		.pVar = &fc_ecat2018ElectricalAngleCalibration,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(2U),
+		.init = FC_U16(0U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_WRITE,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-13：电角度；ECAT OD 2020-00h (S32)。 */
+	[FC_ID_E2_13] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 19U,
+		.type = FC_TYPE_S32,
+		.pVar = &sElecAngle,
+		.lower = FC_S32((-2147483647L - 1L)),
+		.upper = FC_S32(2147483647L),
+		.init = FC_S32(0L),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-14：Iq参考值；ECAT OD 2021-00h (S32)。 */
+	[FC_ID_E2_14] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 20U,
+		.type = FC_TYPE_S32,
+		.pVar = &sIqRef,
+		.lower = FC_S32((-2147483647L - 1L)),
+		.upper = FC_S32(2147483647L),
+		.init = FC_S32(0L),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-15：Id参考值；ECAT OD 2022-00h (S32)。 */
+	[FC_ID_E2_15] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 21U,
+		.type = FC_TYPE_S32,
+		.pVar = &sIdRef,
+		.lower = FC_S32((-2147483647L - 1L)),
+		.upper = FC_S32(2147483647L),
+		.init = FC_S32(0L),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-16：速度Hz；ECAT OD 2023-00h (S32)。 */
+	[FC_ID_E2_16] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 22U,
+		.type = FC_TYPE_S32,
+		.pVar = &sSpeedHz,
+		.lower = FC_S32((-2147483647L - 1L)),
+		.upper = FC_S32(2147483647L),
+		.init = FC_S32(0L),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-17：位置环输出转速；ECAT OD 2024-00h (S32)。 */
+	[FC_ID_E2_17] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 23U,
+		.type = FC_TYPE_S32,
+		.pVar = &sPosOutRpm,
+		.lower = FC_S32((-2147483647L - 1L)),
+		.upper = FC_S32(2147483647L),
+		.init = FC_S32(0L),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-18：速度环输出；ECAT OD 2025-00h (S32)。 */
+	[FC_ID_E2_18] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 24U,
+		.type = FC_TYPE_S32,
+		.pVar = &sSpdLoopOut,
+		.lower = FC_S32((-2147483647L - 1L)),
+		.upper = FC_S32(2147483647L),
+		.init = FC_S32(0L),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-19：速度环Kp；ECAT OD 2030-00h (S32)。 */
+	[FC_ID_E2_19] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 25U,
+		.type = FC_TYPE_S32,
+		.pVar = &sSpdKpMon,
+		.lower = FC_S32((-2147483647L - 1L)),
+		.upper = FC_S32(2147483647L),
+		.init = FC_S32(0L),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-1A：速度环Ki；ECAT OD 2031-00h (S32)。 */
+	[FC_ID_E2_1A] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 26U,
+		.type = FC_TYPE_S32,
+		.pVar = &sSpdKiMon,
+		.lower = FC_S32((-2147483647L - 1L)),
+		.upper = FC_S32(2147483647L),
+		.init = FC_S32(0L),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-1B：启动速度环Kp；ECAT OD 2032-00h (S32)。 */
+	[FC_ID_E2_1B] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 27U,
+		.type = FC_TYPE_S32,
+		.pVar = &sSpdKpStartMon,
+		.lower = FC_S32((-2147483647L - 1L)),
+		.upper = FC_S32(2147483647L),
+		.init = FC_S32(0L),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-1C：启动速度环Ki；ECAT OD 2033-00h (S32)。 */
+	[FC_ID_E2_1C] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 28U,
+		.type = FC_TYPE_S32,
+		.pVar = &sSpdKiStartMon,
+		.lower = FC_S32((-2147483647L - 1L)),
+		.upper = FC_S32(2147483647L),
+		.init = FC_S32(0L),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-1D：位置环Kp；ECAT OD 2034-00h (S32)。 */
+	[FC_ID_E2_1D] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 29U,
+		.type = FC_TYPE_S32,
+		.pVar = &sPosKpMon,
+		.lower = FC_S32((-2147483647L - 1L)),
+		.upper = FC_S32(2147483647L),
+		.init = FC_S32(0L),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-1E：位置环Ki；ECAT OD 2035-00h (S32)。 */
+	[FC_ID_E2_1E] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 30U,
+		.type = FC_TYPE_S32,
+		.pVar = &sPosKiMon,
+		.lower = FC_S32((-2147483647L - 1L)),
+		.upper = FC_S32(2147483647L),
+		.init = FC_S32(0L),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-1F：位置环Kp2；ECAT OD 2036-00h (S32)。 */
+	[FC_ID_E2_1F] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 31U,
+		.type = FC_TYPE_S32,
+		.pVar = &sPosKp2Mon,
+		.lower = FC_S32((-2147483647L - 1L)),
+		.upper = FC_S32(2147483647L),
+		.init = FC_S32(0L),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-20：位置环Ki2；ECAT OD 2037-00h (S32)。 */
+	[FC_ID_E2_20] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 32U,
+		.type = FC_TYPE_S32,
+		.pVar = &sPosKi2Mon,
+		.lower = FC_S32((-2147483647L - 1L)),
+		.upper = FC_S32(2147483647L),
+		.init = FC_S32(0L),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-21：Q轴电流环Kp；ECAT OD 2038-00h (S32)。 */
+	[FC_ID_E2_21] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 33U,
+		.type = FC_TYPE_S32,
+		.pVar = &sIqKpMon,
+		.lower = FC_S32((-2147483647L - 1L)),
+		.upper = FC_S32(2147483647L),
+		.init = FC_S32(0L),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-22：Q轴电流环Ki；ECAT OD 2039-00h (S32)。 */
+	[FC_ID_E2_22] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 34U,
+		.type = FC_TYPE_S32,
+		.pVar = &sIqKiMon,
+		.lower = FC_S32((-2147483647L - 1L)),
+		.upper = FC_S32(2147483647L),
+		.init = FC_S32(0L),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-23：Iq环Vq输出；ECAT OD 2040-00h (S32)。 */
+	[FC_ID_E2_23] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 35U,
+		.type = FC_TYPE_S32,
+		.pVar = &sVqOut,
+		.lower = FC_S32((-2147483647L - 1L)),
+		.upper = FC_S32(2147483647L),
+		.init = FC_S32(0L),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E2-24：I²t过载累积值；ECAT OD 2050-00h (S32)。 */
+	[FC_ID_E2_24] =
+	{
+		.group = FC_GROUP_E2,
+		.grade = 36U,
+		.type = FC_TYPE_S32,
+		.pVar = &sI2tAccum,
 		.lower = FC_S32((-2147483647L - 1L)),
 		.upper = FC_S32(2147483647L),
 		.init = FC_S32(0L),
@@ -1890,6 +2683,7 @@ const FC_ID g_fcGroupBase[FC_GROUP_INDEX_SIZE] =
 	[FC_GROUP_A1] = FC_ID_A1_00,
 	[FC_GROUP_A2] = FC_ID_A2_00,
 	[FC_GROUP_M0] = FC_ID_M0_00,
+	[FC_GROUP_E2] = FC_ID_E2_00,
 	[FC_GROUP_T0] = FC_ID_T0_00,
 	[FC_GROUP_E6] = FC_ID_E6_00
 };
@@ -1899,6 +2693,7 @@ const uint16_t g_fcGroupParamCount[FC_GROUP_INDEX_SIZE] =
 	[FC_GROUP_A1] = FC_GRADE_A1_COUNT,
 	[FC_GROUP_A2] = FC_GRADE_A2_COUNT,
 	[FC_GROUP_M0] = FC_GRADE_M0_COUNT,
+	[FC_GROUP_E2] = FC_GRADE_E2_COUNT,
 	[FC_GROUP_T0] = FC_GRADE_T0_COUNT,
 	[FC_GROUP_E6] = FC_GRADE_E6_COUNT
 };
