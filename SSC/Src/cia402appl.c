@@ -985,7 +985,8 @@ void CiA402_Application(TCiA402Axis *pCiA402Axis)
     CiA402_RealMotionFeedBack(pCiA402Axis);
 
     //防止切换模式后模式没有正确归零 YQYQ.030035_260414
-    if((pCiA402Axis->i16State != STATE_OPERATION_ENABLED) &&
+    if((ethercat_control_allowed != 0U) &&
+       (pCiA402Axis->i16State != STATE_OPERATION_ENABLED) &&
        CIA402_Debug_Close &&
        (Motor_BrakeNeedsTorqueHold() == 0U))
     {

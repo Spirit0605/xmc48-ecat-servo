@@ -30,6 +30,42 @@ typedef enum
     RC_CAN_JOG_DIRECTION_FORWARD = 1   /* 正转点动。 */
 } RC_CAN_JOG_DIRECTION_E;
 
+/* T0-20 CAN 试运行状态，直接写入 rcCanT0Status。 */
+typedef enum
+{
+    RC_CAN_STATUS_INIT         = 0U, /* 初始化/未取得 CAN 控制权。 */
+    RC_CAN_STATUS_WAIT_PARAM   = 1U, /* 参数检查。 */
+    RC_CAN_STATUS_WAIT_ENABLE  = 2U, /* 参数有效，等待 ENABLE。 */
+    RC_CAN_STATUS_ENABLING     = 3U, /* 已请求底层进入 PV，等待真实使能。 */
+    RC_CAN_STATUS_WAIT_MOTION  = 4U, /* 已使能，等待点动方向。 */
+    RC_CAN_STATUS_JOG_RUNNING  = 5U, /* PV 点动运行。 */
+    RC_CAN_STATUS_PTP_RUNNING  = 6U, /* PTP 预留，本次未实现。 */
+    RC_CAN_STATUS_STOPPING     = 7U, /* 正在减速停止或关闭伺服。 */
+    RC_CAN_STATUS_FAULT        = 8U  /* 电机故障或使能失败。 */
+} RC_CAN_STATUS_E;
+
+/* T0-24 CAN 试运行错误。心跳错误值 5 保留但当前不启用。 */
+typedef enum
+{
+    RC_CAN_ERROR_NONE            = 0U,
+    RC_CAN_ERROR_NO_AUTHORITY    = 1U,
+    RC_CAN_ERROR_MODE_INVALID    = 2U,
+    RC_CAN_ERROR_COMMAND_INVALID = 3U,
+    RC_CAN_ERROR_DIRECTION       = 4U,
+    RC_CAN_ERROR_HEARTBEAT       = 5U,
+    RC_CAN_ERROR_MOTOR_FAULT     = 6U,
+    RC_CAN_ERROR_ENABLE_TIMEOUT  = 7U,
+    RC_CAN_ERROR_PARAMETER       = 8U
+} RC_CAN_ERROR_E;
+
+/* T0-26 命令执行结果。 */
+typedef enum
+{
+    RC_CAN_COMMAND_RESULT_OK       = 0U,
+    RC_CAN_COMMAND_RESULT_REJECTED = 1U,
+    RC_CAN_COMMAND_RESULT_PENDING  = 2U
+} RC_CAN_COMMAND_RESULT_E;
+
 /* T0 CAN 试运行参数：独立 RAM 空间，不映射 EtherCAT 6040h/607Ah/60FFh。 */
 /* T0-00：试运行模式，取值见 RC_CAN_T0_MODE_E。 */
 extern volatile uint16_t rcCanT0Mode;
@@ -64,13 +100,10 @@ extern volatile uint16_t rcCanT0CommandResult;
 extern volatile uint32_t rcCanT0AppliedConfigVersion;
 extern volatile uint16_t rcCanT0LastCommand;
 
-/*
- * CAN 控制命令分派模板。
- * 当前只完成命令识别；实际电机控制接口在函数内以注释标出。
- */
+/* CAN 控制命令分派；命令处理后自动恢复为 NOP，避免重复执行。 */
 void RC_CAN_ControlCommandTemplate(void);
 
-/* 1 ms 周期调用：执行 CAN 控制权、模式、故障及心跳安全检查。 */
+/* 1 ms 周期调用：执行 CAN PV 点动控制；当前不启用心跳超时故障。 */
 void RC_CAN_ControlTask1ms(void);
 
 #endif /* RC_CAN_CTRL_H */
