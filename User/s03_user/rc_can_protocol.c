@@ -1,4 +1,5 @@
 #include "h03_user\rc_can_protocol.h"
+#include "h03_user\rc_can_ctrl.h"
 #include "h02_app\f_funcCode.h"
 
 #include <string.h>
@@ -56,6 +57,12 @@ static void RC_CAN_BuildParameterResponse(RC_CAN_MSG_T *message,
     RC_CAN_WriteU32LE(&data[4], (value != 0) ? value->rawData : 0u);
 }
 
+/**
+ * @brief 处理一帧参数读写请求并生成应答。
+ *
+ * 对成功的 T0-03 写入额外发送心跳事件通知，使相同数值的重复写入也能
+ * 刷新试运行通信租期；通用功能码读写模块不承担此协议事件语义。
+ */
 static RC_CAN_RESULT_E RC_CAN_ProcessParameter(const RC_CAN_MSG_T *request,
                                                 RC_CAN_MSG_T *response)
 {
@@ -87,6 +94,18 @@ static RC_CAN_RESULT_E RC_CAN_ProcessParameter(const RC_CAN_MSG_T *request,
     parameter_result = Fc_Access(data[0], data[1],
         control.bit.datatype, control.bit.RW,
         RC_CAN_ReadU32LE(&data[4]), &value);
+
+    /*
+     * T0-03 是写入事件心跳。通知放在 CAN 协议层，不侵入通用功能码模块；
+     * 即使上位机重复写入相同数值，也会刷新试运行通信租期。
+     */
+    if ((parameter_result == FC_OK) &&
+        (control.bit.RW == RC_CAN_PARA_WRITE) &&
+        (data[0] == (uint8_t)FC_GROUP_T0) &&
+        (data[1] == 3U))
+    {
+        RC_CAN_NotifyHeartbeatWrite();
+    }
 
     status = (uint8_t)parameter_result;
     if (parameter_result != FC_OK)

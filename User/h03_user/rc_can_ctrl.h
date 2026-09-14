@@ -44,7 +44,7 @@ typedef enum
     RC_CAN_STATUS_FAULT        = 8U  /* 电机故障或使能失败。 */
 } RC_CAN_STATUS_E;
 
-/* T0-24 CAN 试运行错误。心跳错误值 5 保留但当前不启用。 */
+/* T0-24 CAN 试运行错误；错误 5 表示使能后的通信租期超时。 */
 typedef enum
 {
     RC_CAN_ERROR_NONE            = 0U,
@@ -103,7 +103,10 @@ extern volatile uint16_t rcCanT0LastCommand;
 /* CAN 控制命令分派；命令处理后自动恢复为 NOP，避免重复执行。 */
 void RC_CAN_ControlCommandTemplate(void);
 
-/* 1 ms 周期调用：执行 CAN PV 点动控制；当前不启用心跳超时故障。 */
+/* CAN 协议层在 T0-03 写入成功后调用；相同值重复写入也算新事件。 */
+void RC_CAN_NotifyHeartbeatWrite(void);
+
+/* 1 ms 周期调用：执行 CAN PV 点动控制及使能后的通信租期检查。 */
 void RC_CAN_ControlTask1ms(void);
 
 #endif /* RC_CAN_CTRL_H */

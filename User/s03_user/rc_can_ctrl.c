@@ -35,6 +35,8 @@ volatile uint16_t rcCanT0LastCommand = 0U;
 
 /* A2-00：1 表示 CAN 拥有控制权；由功能码参数模块定义。 */
 extern volatile uint16_t fc_controlAuthority;
+/* A2-02：试运行使能后的通信租期，单位 ms。 */
+extern volatile uint16_t fc_canControlTimeoutMs;
 
 #define RC_CAN_ENABLE_TIMEOUT_MS (3000U)
 
@@ -42,6 +44,30 @@ static RC_CAN_STATUS_E s_rcCanCtrlState = RC_CAN_STATUS_INIT;
 static uint16_t s_rcCanEnableElapsedMs = 0U;
 static uint8_t s_rcCanDisablePending = 0U;
 static int16_t s_rcCanRunningDirection = (int16_t)RC_CAN_JOG_DIRECTION_STOP;
+static volatile uint16_t s_rcCanHeartbeatWriteCount = 0U;
+static uint16_t s_rcCanLastHeartbeatWriteCount = 0U;
+static uint16_t s_rcCanHeartbeatElapsedMs = 0U;
+
+/* CAN 试运行心跳监控的内部状态。 */
+typedef enum
+{
+    RC_CAN_HEARTBEAT_STOPPED = 0U, /* 未监控：试运行尚未使能或监控已复位。 */
+    RC_CAN_HEARTBEAT_MONITORING,   /* 监控中：按 1 ms 周期累计通信租期。 */
+    RC_CAN_HEARTBEAT_TIMED_OUT     /* 已超时：锁存错误并持续保持 PV 零速。 */
+} RC_CAN_HEARTBEAT_STATE_E;
+
+/* 传递给心跳状态机的触发事件。 */
+typedef enum
+{
+    RC_CAN_HEARTBEAT_EVENT_TICK = 0U, /* 1 ms 周期事件：刷新或累计租期。 */
+    RC_CAN_HEARTBEAT_EVENT_RESET,     /* 复位事件：停止监控并清零计时。 */
+    RC_CAN_HEARTBEAT_EVENT_ENABLE_CONFIRMED /* 真实使能确认：开始心跳监控。 */
+} RC_CAN_HEARTBEAT_EVENT_E;
+
+static RC_CAN_HEARTBEAT_STATE_E s_rcCanHeartbeatState =
+    RC_CAN_HEARTBEAT_STOPPED;
+static uint8_t RC_CAN_HeartbeatStateMachine1ms(
+    RC_CAN_HEARTBEAT_EVENT_E event);
 
 static uint8_t RC_CAN_HasControlAuthority(void)
 {
@@ -124,6 +150,7 @@ static void RC_CAN_StartDisable(void)
 {
     /* DISABLE/控制权丢失：持续调用到底层确认 MOTOR_STOP。 */
     s_rcCanDisablePending = 1U;
+    (void)RC_CAN_HeartbeatStateMachine1ms(RC_CAN_HEARTBEAT_EVENT_RESET);
     s_rcCanRunningDirection = (int16_t)RC_CAN_JOG_DIRECTION_STOP;
     rcCanT0JogDirection = (int16_t)RC_CAN_JOG_DIRECTION_STOP;
     s_rcCanCtrlState = RC_CAN_STATUS_STOPPING;
@@ -169,6 +196,8 @@ void RC_CAN_ControlCommandTemplate(void)
             rcCanT0Error = (uint16_t)RC_CAN_ERROR_NONE;
             s_rcCanDisablePending = 0U;
             s_rcCanEnableElapsedMs = 0U;
+            (void)RC_CAN_HeartbeatStateMachine1ms(
+                RC_CAN_HEARTBEAT_EVENT_RESET);
             RC_CAN_SetPvTarget(0);
             s_rcCanCtrlState = RC_CAN_STATUS_ENABLING;
             rcCanT0CommandResult = (uint16_t)RC_CAN_COMMAND_RESULT_PENDING;
@@ -207,6 +236,90 @@ void RC_CAN_ControlCommandTemplate(void)
     /* 命令是事件；否则保持 ENABLE=2 会每毫秒把点动目标覆盖为 0。 */
     rcCanT0ProcessedCommandSequence = rcCanT0CommandSequence;
     rcCanT0ControlCommand = (uint16_t)RC_CAN_CTRL_COMMAND_NOP_0;
+}
+
+/**
+ * @brief 通知控制状态机已经成功收到一次 T0-03 写入事件。
+ *
+ * 由 CAN 协议层在 T0-03 写请求成功后调用。使用事件计数而不是比较参数值，
+ * 因此上位机重复写入相同数值也能够刷新通信租期。
+ * 本函数只记录事件，不执行超时判断或电机控制。
+ */
+void RC_CAN_NotifyHeartbeatWrite(void)
+{
+    ++s_rcCanHeartbeatWriteCount;
+}
+
+/**
+ * @brief CAN 试运行心跳状态机，每 1 ms 或发生控制事件时调用。
+ *
+ * RESET 停止监控并清零计时；ENABLE_CONFIRMED 在真实使能成功后开始监控；
+ * TICK 检查 T0-03 写入事件并累计租期。超时后状态锁存，立即把 PV 目标
+ * 速度设为 0 并持续保持零速，重新收到 ENABLE 才解除锁存。
+ *
+ * @return 0U 表示未超时，1U 表示已进入并保持超时状态。
+ */
+static uint8_t RC_CAN_HeartbeatStateMachine1ms(
+    RC_CAN_HEARTBEAT_EVENT_E event)
+{
+    switch (event)
+    {
+    case RC_CAN_HEARTBEAT_EVENT_RESET:
+        s_rcCanHeartbeatState = RC_CAN_HEARTBEAT_STOPPED;
+        s_rcCanLastHeartbeatWriteCount = s_rcCanHeartbeatWriteCount;
+        s_rcCanHeartbeatElapsedMs = 0U;
+        return 0U;
+
+    case RC_CAN_HEARTBEAT_EVENT_ENABLE_CONFIRMED:
+        s_rcCanHeartbeatState = RC_CAN_HEARTBEAT_MONITORING;
+        s_rcCanLastHeartbeatWriteCount = s_rcCanHeartbeatWriteCount;
+        s_rcCanHeartbeatElapsedMs = 0U;
+        return 0U;
+
+    case RC_CAN_HEARTBEAT_EVENT_TICK:
+    default:
+        break;
+    }
+
+    if (s_rcCanHeartbeatState == RC_CAN_HEARTBEAT_MONITORING)
+    {
+        if (s_rcCanHeartbeatWriteCount != s_rcCanLastHeartbeatWriteCount)
+        {
+            s_rcCanLastHeartbeatWriteCount = s_rcCanHeartbeatWriteCount;
+            s_rcCanHeartbeatElapsedMs = 0U;
+        }
+        else
+        {
+            if (s_rcCanHeartbeatElapsedMs < fc_canControlTimeoutMs)
+            {
+                ++s_rcCanHeartbeatElapsedMs;
+            }
+            if (s_rcCanHeartbeatElapsedMs >= fc_canControlTimeoutMs)
+            {
+                s_rcCanHeartbeatState = RC_CAN_HEARTBEAT_TIMED_OUT;
+                s_rcCanRunningDirection =
+                    (int16_t)RC_CAN_JOG_DIRECTION_STOP;
+                rcCanT0JogDirection =
+                    (int16_t)RC_CAN_JOG_DIRECTION_STOP;
+                rcCanT0Error = (uint16_t)RC_CAN_ERROR_HEARTBEAT;
+                rcCanT0CommandResult =
+                    (uint16_t)RC_CAN_COMMAND_RESULT_REJECTED;
+            }
+        }
+    }
+
+    if (s_rcCanHeartbeatState == RC_CAN_HEARTBEAT_TIMED_OUT)
+    {
+        /* 超时第一时间将 PV 目标速度设为 0，之后每周期继续保持零速。 */
+        RC_CAN_SetPvTarget(0);
+        s_rcCanCtrlState = RC_CAN_STATUS_STOPPING;
+
+        /* TODO：在此接入 CAN 试运行专用的抱闸关闭请求。 */
+        /* TODO：确认零速/抱闸闭合后，在此接入真实伺服失能请求。 */
+        return 1U;
+    }
+
+    return 0U;
 }
 
 static void RC_CAN_RunJog(void)
@@ -280,7 +393,6 @@ void RC_CAN_ControlTask1ms(void)
         return;
     }
 
-    /* 心跳超时按当前要求禁用，不会再产生错误 5。 */
     if ((RC_CAN_HasControlAuthority() == 0U) ||
         (RC_CAN_IsSupportedMode() == 0U))
     {
@@ -338,6 +450,9 @@ void RC_CAN_ControlTask1ms(void)
         if (RC_CAN_IsMotorEnabled() != 0U)
         {
             s_rcCanEnableElapsedMs = 0U;
+            /* 真实使能成立后，通知心跳状态机开始监视 T0-03 写事件。 */
+            (void)RC_CAN_HeartbeatStateMachine1ms(
+                RC_CAN_HEARTBEAT_EVENT_ENABLE_CONFIRMED);
             s_rcCanCtrlState = RC_CAN_STATUS_WAIT_MOTION;
             rcCanT0CommandResult = (uint16_t)RC_CAN_COMMAND_RESULT_OK;
         }
@@ -347,6 +462,13 @@ void RC_CAN_ControlTask1ms(void)
             rcCanT0CommandResult = (uint16_t)RC_CAN_COMMAND_RESULT_REJECTED;
             RC_CAN_StartDisable();
         }
+        RC_CAN_UpdateFeedback();
+        return;
+    }
+
+    if (RC_CAN_HeartbeatStateMachine1ms(
+            RC_CAN_HEARTBEAT_EVENT_TICK) != 0U)
+    {
         RC_CAN_UpdateFeedback();
         return;
     }
