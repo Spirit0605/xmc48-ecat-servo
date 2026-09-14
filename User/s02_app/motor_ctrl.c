@@ -529,10 +529,8 @@ __RAM_FUNC void Motor0_SpdReg(void)
 				}
 			}
 
-			/* PP/CSP keep their original inner-speed-loop behavior.  Position
-			   tuning depends on the old PI saturation and feed-forward sequence;
-			   the PV anti-windup rewrite must not change arrival dynamics. */
-			if (Motor0_stcPosSet.i32PosCtrlEn == 1)
+			/* 75 Nm位置模式复用下方抗饱和处理；30 Nm保持原位置模式算法。 */
+			if ((Motor0_stcPosSet.i32PosCtrlEn == 1) && (MOTOR_TYPE != 1))
 			{
 				Pid_IncKiQ24(TempSpeedError, &Motor0_stcPidQ15_SpdReg);
 				i32SpdFf = (int32_t)(ui_M0_f32SpdFfK *
@@ -545,8 +543,7 @@ __RAM_FUNC void Motor0_SpdReg(void)
 			}
 			else
 			{
-				/* Speed feed-forward belongs to final Iq, so non-position modes
-				   subtract it from PI limits to keep anti-windup coherent. */
+				/* 前馈计入最终Iq预算，PI限幅扣除前馈，避免下游钳位时继续积累。 */
 				i32SpdFf = (int32_t)(ui_M0_f32SpdFfK *
 					(float)Motor0_stcRunPar.i32Q8_TargetSpeedWmHz);
 				i32IqRefMax = Motor0_stcPidQ15_SpdReg.i32_OutMax;
@@ -577,6 +574,12 @@ __RAM_FUNC void Motor0_SpdReg(void)
 					Motor0_stcIdqRef.i32Q8_Xq = i32IqRefMax;
 				if (Motor0_stcIdqRef.i32Q8_Xq < i32IqRefMin)
 					Motor0_stcIdqRef.i32Q8_Xq = i32IqRefMin;
+				/* 75 Nm位置模式还原总电流边界，避免启动未完成时反复扣除前馈。 */
+				if ((MOTOR_TYPE == 1) && (Motor0_stcPosSet.i32PosCtrlEn == 1))
+				{
+					Motor0_stcPidQ15_SpdReg.i32_OutMax = i32IqRefMax;
+					Motor0_stcPidQ15_SpdReg.i32_OutMin = i32IqRefMin;
+				}
 			}
 
 

@@ -149,7 +149,7 @@ int32_t ui_M0_i32PosPISwitchPoint  = 20000;//if current angle - set angle> the v
 
 int32_t ui_M0_i32PosPISwitchPoint2 = 1000;//if current angle - set angle< the value will use ui_M1_f32PosKi2,Kp=0
 
-float ui_M0_f32PosKi         = 0.001f;
+float ui_M0_f32PosKi         = 0;
 float ui_M0_f32PosKp         = 0.4f;
 
 float ui_M0_f32PosKi2         = 0.000031;//0.00025f*8;  // position loop PI ki

@@ -21,6 +21,7 @@
 #include "h02_app\motor_Ecat2Ctrl.h"
 #include "SSC\Src\cia402appl.h"
 #include "E_EEPROM_XMC4/e_eeprom_xmc4.h"
+#include <math.h>
 
 #define PP_ARRIVE_THRESHOLD  50  // 到位阈值 Q19, 50≈0.034°
 #define BRAKE_MAGNETIZE_TIME_MS       50U
@@ -869,20 +870,8 @@ static int32_t Motor_PpAbsDiffI32(int32_t a, int32_t b)
 
 static float Motor_PpSqrtF(float value)
 {
-  float x;
-
-  if(value <= 0.0f)
-  {
-    return 0.0f;
-  }
-
-  x = (value > 1.0f) ? value : 1.0f;
-  for(uint8_t i = 0; i < 6; i++)
-  {
-    x = 0.5f * (x + value / x);
-  }
-
-  return x;
+  /* 固定6次牛顿迭代对大输入未收敛，会高估制动速度；使用标准单精度平方根。 */
+  return value > 0.0f ? sqrtf(value) : 0.0f;
 }
 
 static int32_t Motor_PpLimitProfileVelocity(uint32_t profile_velocity)
