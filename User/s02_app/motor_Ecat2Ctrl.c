@@ -397,7 +397,13 @@ static void CiA402_PpControl(TCiA402Axis *axis)
     /* 尚未收到bit4上升沿：只保持锁存位置，不规划运动，也不追随0x607A。 */
     if (s_stPpState.target_accepted == 0U)
     {
-        Motor_SetCspTarget(CiA402_UserPositionToRaw(s_stPpState.active.target_position));
+        /* 等待bit4时保持锁存位置，同样受PP速度上限约束，不能走全速CSP。 */
+        uint8_t limit_active;
+        Motor_SetPpTarget1(CiA402_UserPositionToRaw(s_stPpState.active.target_position),
+                          CiA402_PpLimitVelocity(axis, axis->Objects.objProfileVelocity,
+                                                &limit_active),
+                          axis->Objects.objProfileAcceleration,
+                          axis->Objects.objProfileDeceleration);
         return;
     }
 
@@ -647,6 +653,7 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
         /* 做模式切换初始化、清目标、复位控制器等 */
         if( Motor_CommandStop())//停机完成
         {
+            CiA402_PpReset();
             CiA402_ResetSpeedEntryState();
             axis->Objects.objModesOfOperationDisplay = axis->Objects.objModesOfOperation;
             axis->Objects.objTargetPosition = axis->Objects.objPositionActualValue;

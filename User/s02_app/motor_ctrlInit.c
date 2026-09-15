@@ -781,7 +781,18 @@ void Motor0_AngleSensorInit(void)
 	Angle_stcCfg.i32PosProtectCntRef = ui_M0_i32AngleSenPosProtectCnt;
 	Angle_stcCfg.i32Q8PosCtrlStopSpeedHz = Q8(ui_M0_i32AngleSenPosStopSpeed);
 	Angle_stcCfg.i32Q12PosAngleAddValue = Q12(i32AngleAddValue);
+	/* 启停只重置角度算法参数，保留位置坐标；避免已锁存目标与反馈错圈。
+	 * 保护保存/恢复过程，防止编码器中断在其间更新多圈位置。 */
+	uint32_t primask = __get_PRIMASK();
+	__disable_irq();
+	int32_t position = Motor0_stcAngleSensor.i32MechAngleValue;
+	int32_t rounds = Motor0_stcAngleSensor.i32PosRound;
+	int32_t single_turn = Motor0_stcAngleSensor.i32PosAngleValue;
 	AngleSensor_Init(&Motor0_stcAngleFactor,&Motor0_stcAngleSensor, Angle_stcCfg);
+	Motor0_stcAngleSensor.i32MechAngleValue = position;
+	Motor0_stcAngleSensor.i32PosRound = rounds;
+	Motor0_stcAngleSensor.i32PosAngleValue = single_turn;
+	__set_PRIMASK(primask);
 }
 
 /**
@@ -812,8 +823,7 @@ void Motor0_InitPar(void)
 	/* pid init */
 	Motor0_PidInit();
 	Motor_ResetPositionModeState();
-	Read_MultiRound_Angle_Reset();
-	Motor0_stcAngleSensor.i32PosRound = 0;
+	/* 多圈跟踪在上电时由静态零初始化，重新使能不能清除圈数或上一采样。 */
 
 	
 	/* FOC dq voltage and current limit control init */
