@@ -2,7 +2,7 @@
   "$schema": "func_code_database.schema.json",
   "database": {
     "schema_version": 1,
-    "parameter_version": { "major": 1, "minor": 6, "patch": 0 },
+    "parameter_version": { "major": 1, "minor": 8, "patch": 0 },
     "firmware_version": { "major": 0, "minor": 3, "patch": 3, "build": 3 },
     "firmware_build": { "date": 20260716, "time": 0 },
     "model": {
@@ -12,7 +12,7 @@
       "name": "XMC4800 EtherCAT Servo",
       "description": "UNION DRIVE XMC4800 EtherCAT 伺服驱动器测试型号"
     },
-    "description": "FuncCode 测试参数数据库；包含 A1 基础信息、A2 通信配置、M0 Live Watch、E2 厂家对象、E6 CiA402 对象和独立 T0 CAN 试运行参数。"
+    "description": "FuncCode 测试参数数据库；包含 A1 基础信息、A2 通信配置、M0 维护参数、E2 厂家对象、E6 CiA402 对象和独立 T0 CAN 试运行参数。"
   },
   "groups": [
     {
@@ -145,43 +145,29 @@
     {
       "symbol": "M0",
       "number": 16,
-      "name": "Live Watch 实时监控",
-      "description": "上位机 Live Watch 参数清单；上位机通过 RC_Para.Read 按该清单轮询，FB_Para 以 group/grade 标识响应参数；固件不实现专用 Live Watch 周期流。",
+      "name": "维护参数",
+      "description": "电机调试、磁极寻相和售后维护诊断参数。",
       "parameters": [
         {
-          "grade": 0, "name": "编码器单圈位置", "description": "编码器单圈原始计数；上位机按一圈 524288 count 解析。",
-          "ecat_od": null, "ecat_type": null, "live_watch": true, "type": "S32",
-          "variable": { "name": "fc_liveEncoderPosition", "storage": "external", "expression": "&Motor0_stcAngleSensor.i32PosAngleValue", "include": "h02_app/Motor_ctrlInit.h", "volatile": true },
-          "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 },
+          "grade": 0, "name": "磁极寻相状态", "description": "0=未标定，1=已请求，2=寻相中，3=标定有效，4=标定失败。",
+          "ecat_od": null, "ecat_type": null, "type": "U8",
+          "variable": { "name": "fc_maintenanceElecAlignState", "storage": "external", "expression": "&Motor0_u8ElecAlignState", "include": "h02_app/motor_SetRunMode.h", "volatile": true },
+          "limits": { "lower": 0, "upper": 4, "default": 0 },
           "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null }
         },
         {
-          "grade": 1, "name": "机械实际位置", "description": "多圈机械实际位置，Q19 圈；圈数=Raw_Data/524288，角度=Raw_Data*360/524288。",
-          "ecat_od": null, "ecat_type": null, "live_watch": true, "type": "S32",
-          "variable": { "name": "fc_liveMechanicalPosition", "storage": "external", "expression": "&Motor0_stcAngleSensor.i32MechAngleValue", "include": "h02_app/Motor_ctrlInit.h", "volatile": true },
-          "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 },
+          "grade": 1, "name": "编码器电角度偏移", "description": "顺时针电角度偏移，Q22 一圈制；0~4194304 对应 0~360°，由磁极寻相标定并保存至专用 Flash 地址 0x0800。",
+          "ecat_od": null, "ecat_type": null, "type": "S32",
+          "variable": { "name": "fc_maintenanceAngleOffsetCw", "storage": "external", "expression": "&ui_M0_i32AngleSenOffsetAngleCW", "include": "h03_user/customer_interface.h", "volatile": false },
+          "limits": { "lower": 0, "upper": 4194304, "default": 0 },
           "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null }
         },
         {
-          "grade": 2, "name": "机械目标位置", "description": "位置环目标位置，Q19 圈；圈数=Raw_Data/524288，角度=Raw_Data*360/524288。",
-          "ecat_od": null, "ecat_type": null, "live_watch": true, "type": "S32",
-          "variable": { "name": "fc_liveTargetPosition", "storage": "external", "expression": "&Motor0_stcPosSet.i32PosAngleTargetValue", "include": "h02_app/position_set.h", "volatile": true },
-          "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null }
-        },
-        {
-          "grade": 3, "name": "电机实际速度", "description": "估算机械速度，Q8 Hz；Hz=Raw_Data/256，rpm=Raw_Data*60/256。",
-          "ecat_od": null, "ecat_type": null, "live_watch": true, "type": "S32",
-          "variable": { "name": "fc_liveActualSpeed", "storage": "external", "expression": "&Motor0_stcRunPar.i32Q8_EstimWmHzf", "include": "h02_app/Motor_ctrlInit.h", "volatile": true },
-          "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null }
-        },
-        {
-          "grade": 4, "name": "电机目标速度", "description": "速度环目标机械速度，Q8 Hz；Hz=Raw_Data/256，rpm=Raw_Data*60/256。",
-          "ecat_od": null, "ecat_type": null, "live_watch": true, "type": "S32",
-          "variable": { "name": "fc_liveTargetSpeed", "storage": "external", "expression": "&Motor0_stcRunPar.i32Q8_TargetSpeedWmHz", "include": "h02_app/Motor_ctrlInit.h", "volatile": true },
-          "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null }
+          "grade": 2, "name": "电角度校准命令", "description": "与 EtherCAT 0x2018 使用同一真实变量；写 1 请求校准，读值 0=空闲/完成、1=请求中、2=校准中。",
+          "ecat_od": null, "ecat_type": null, "type": "U8",
+          "variable": { "name": "fc_maintenanceElecCalibrationCommand", "storage": "external", "expression": "&sElecCalib", "include": "../../SSC/Src/union402appl.h", "volatile": true },
+          "limits": { "lower": 0, "upper": 2, "default": 0 },
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
         }
       ]
     },

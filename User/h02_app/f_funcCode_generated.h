@@ -10,9 +10,9 @@
 #define __F_FUNCCODE_GENERATED_H__
 
 #define FC_PARAMETER_VERSION_MAJOR       (1U)
-#define FC_PARAMETER_VERSION_MINOR       (6U)
+#define FC_PARAMETER_VERSION_MINOR       (8U)
 #define FC_PARAMETER_VERSION_PATCH       (0U)
-#define FC_PARAMETER_VERSION_STRING      "1.6.0"
+#define FC_PARAMETER_VERSION_STRING      "1.8.0"
 #define FC_DATABASE_PRODUCT_CODE         (1113U)
 #define FC_DATABASE_SERIAL_NUMBER        (0UL)
 #define FC_FIRMWARE_VERSION_VALUE        (0x00030303UL)
@@ -21,7 +21,7 @@
 #define FC_DATABASE_MODEL_CODE           "XMC4800_SERVO_TEST"
 #define FC_DATABASE_MODEL_NAME           "XMC4800 EtherCAT Servo"
 #define FC_DATABASE_MODEL_DESCRIPTION    "UNION DRIVE XMC4800 EtherCAT 伺服驱动器测试型号"
-#define FC_DATABASE_DESCRIPTION          "FuncCode 测试参数数据库；包含 A1 基础信息、A2 通信配置、M0 Live Watch、E2 厂家对象、E6 CiA402 对象和独立 T0 CAN 试运行参数。"
+#define FC_DATABASE_DESCRIPTION          "FuncCode 测试参数数据库；包含 A1 基础信息、A2 通信配置、M0 维护参数、E2 厂家对象、E6 CiA402 对象和独立 T0 CAN 试运行参数。"
 
 /** @brief 参数数据库版本和适用型号信息。 */
 typedef struct
@@ -54,11 +54,9 @@ typedef enum
 	FC_ID_A2_04, /**< A2-04：EtherCAT Sync Mode；ECAT OD 1C32-01h (U16)。 */
 	FC_ID_A2_05, /**< A2-05：EtherCAT Cycle Time；ECAT OD 1C32-02h (U32)。 */
 	FC_ID_A2_06, /**< A2-06：EtherCAT Shift Time；ECAT OD 1C32-03h (U32)。 */
-	FC_ID_M0_00, /**< M0-00：编码器单圈位置；ECAT OD 未映射；上位机 Live Watch。 */
-	FC_ID_M0_01, /**< M0-01：机械实际位置；ECAT OD 未映射；上位机 Live Watch。 */
-	FC_ID_M0_02, /**< M0-02：机械目标位置；ECAT OD 未映射；上位机 Live Watch。 */
-	FC_ID_M0_03, /**< M0-03：电机实际速度；ECAT OD 未映射；上位机 Live Watch。 */
-	FC_ID_M0_04, /**< M0-04：电机目标速度；ECAT OD 未映射；上位机 Live Watch。 */
+	FC_ID_M0_00, /**< M0-00：磁极寻相状态；ECAT OD 未映射。 */
+	FC_ID_M0_01, /**< M0-01：编码器电角度偏移；ECAT OD 未映射。 */
+	FC_ID_M0_02, /**< M0-02：电角度校准命令；ECAT OD 未映射。 */
 	FC_ID_E2_00, /**< E2-00：自检状态；ECAT OD 2001-00h (U16)。 */
 	FC_ID_E2_01, /**< E2-01：自检结果；ECAT OD 2002-00h (U32)。 */
 	FC_ID_E2_02, /**< E2-02：自检进度；ECAT OD 2003-00h (U8)。 */
@@ -172,7 +170,7 @@ typedef enum
 #define FC_GROUP_A2 (2U)
 #define FC_GRADE_A2_COUNT (7U)
 #define FC_GROUP_M0 (16U)
-#define FC_GRADE_M0_COUNT (5U)
+#define FC_GRADE_M0_COUNT (3U)
 #define FC_GROUP_E2 (20U)
 #define FC_GRADE_E2_COUNT (37U)
 #define FC_GROUP_T0 (32U)
