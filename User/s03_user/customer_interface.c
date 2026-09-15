@@ -149,11 +149,11 @@ int32_t ui_M0_i32PosPISwitchPoint  = 20000;//if current angle - set angle> the v
 
 int32_t ui_M0_i32PosPISwitchPoint2 = 1000;//if current angle - set angle< the value will use ui_M1_f32PosKi2,Kp=0
 
-#if (MOTOR_TYPE == 1) /* 75 Nm：延长重载位置模式的收速距离。 */
-float ui_M0_f32PosKi         = 0.0f;
+#if (MOTOR_TYPE == 1) /* 75 Nm */
+float ui_M0_f32PosKi         = 0.001f;
 float ui_M0_f32PosKp         = 0.2f;
 #else                 /* 30 Nm */
-float ui_M0_f32PosKi         = 0.0f;
+float ui_M0_f32PosKi         = 0.001f;
 float ui_M0_f32PosKp         = 0.4f;
 #endif
 
