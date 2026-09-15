@@ -170,7 +170,7 @@ static void RC_CAN_UpdateFeedback(void)
 
 static void RC_CAN_StartDisable(void)
 {
-    /* DISABLE/控制权丢失：持续调用到底层确认 MOTOR_STOP。 */
+    /* CAN试运行收到DISABLE或发生自身安全退出：持续确认到底层MOTOR_STOP。 */
     s_rcCanDisablePending = 1U;
     (void)RC_CAN_HeartbeatStateMachine1ms(RC_CAN_HEARTBEAT_EVENT_RESET);
     s_rcCanRunningDirection = (int16_t)RC_CAN_JOG_DIRECTION_STOP;
@@ -552,24 +552,39 @@ void RC_CAN_ControlTask1ms(void)
         return;
     }
 
-    if ((RC_CAN_HasControlAuthority() == 0U) ||
-        (RC_CAN_IsSupportedMode() == 0U))
+    if (RC_CAN_HasControlAuthority() == 0U)
     {
-        if ((RC_CAN_IsMotorEnabled() != 0U) ||
-            (s_rcCanCtrlState == RC_CAN_STATUS_ENABLING) ||
-            (s_rcCanDisablePending != 0U))
-        {
-            RC_CAN_StartDisable();
-            if (Motor_CommandStop() != 0U)
-            {
-                s_rcCanDisablePending = 0U;
-                s_rcCanCtrlState = RC_CAN_STATUS_INIT;
-            }
-        }
-        else
-        {
-            s_rcCanCtrlState = RC_CAN_STATUS_INIT;
-        }
+        /*
+         * CAN通信仍可读写参数，但CAN试运行没有电机控制权。
+         * 此处不得调用Motor_CommandStop()，也不得改写其他控制源的电机状态。
+         * 控制权切换所需的停机与交接必须由上层统一管理。
+         */
+        s_rcCanDisablePending = 0U;
+        s_rcCanEnableElapsedMs = 0U;
+        (void)RC_CAN_HeartbeatStateMachine1ms(RC_CAN_HEARTBEAT_EVENT_RESET);
+        s_rcCanRunningDirection = (int16_t)RC_CAN_JOG_DIRECTION_STOP;
+        rcCanT0JogDirection = (int16_t)RC_CAN_JOG_DIRECTION_STOP;
+        RC_CAN_ResetPtpTask();
+        s_rcCanCtrlState = RC_CAN_STATUS_INIT;
+        RC_CAN_UpdateFeedback();
+        return;
+    }
+
+    if (RC_CAN_IsSupportedMode() == 0U)
+    {
+        /*
+         * CAN试运行拥有控制权，但尚未选择JOG/PTP试运行模式。
+         * rcCanT0Mode=0是正常待机值，不是停机命令，不能据此调用
+         * Motor_CommandStop()。只有明确的DISABLE、故障或CAN自身的
+         * 安全退出流程才允许发出底层停机命令。
+         */
+        s_rcCanDisablePending = 0U;
+        s_rcCanEnableElapsedMs = 0U;
+        (void)RC_CAN_HeartbeatStateMachine1ms(RC_CAN_HEARTBEAT_EVENT_RESET);
+        s_rcCanRunningDirection = (int16_t)RC_CAN_JOG_DIRECTION_STOP;
+        rcCanT0JogDirection = (int16_t)RC_CAN_JOG_DIRECTION_STOP;
+        RC_CAN_ResetPtpTask();
+        s_rcCanCtrlState = RC_CAN_STATUS_INIT;
         RC_CAN_UpdateFeedback();
         return;
     }
