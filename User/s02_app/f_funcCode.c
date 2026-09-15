@@ -25,6 +25,8 @@ static int16_t Fc_ValueToRaw(FC_DATA_TYPE type,
 	if ((value == NULL) || (rawData == NULL)) return FC_ERR_ARGUMENT;
 	switch (type)
 	{
+		case FC_TYPE_U8: *rawData = value->u8; break;
+		case FC_TYPE_S8: *rawData = (uint8_t)value->s8; break;
 		case FC_TYPE_U16: *rawData = value->u16; break;
 		case FC_TYPE_S16: *rawData = (uint16_t)value->s16; break;
 		case FC_TYPE_U32: *rawData = value->u32; break;
@@ -47,6 +49,8 @@ static int16_t Fc_RawToValue(FC_DATA_TYPE type,
 	if (value == NULL) return FC_ERR_ARGUMENT;
 	switch (type)
 	{
+		case FC_TYPE_U8: value->u8 = (uint8_t)rawData; break;
+		case FC_TYPE_S8: value->s8 = (int8_t)(uint8_t)rawData; break;
 		case FC_TYPE_U16: value->u16 = (uint16_t)rawData; break;
 		case FC_TYPE_S16: value->s16 = (int16_t)(uint16_t)rawData; break;
 		case FC_TYPE_U32: value->u32 = rawData; break;
@@ -189,6 +193,12 @@ int16_t Fc_Read(FC_ID id, FC_VALUE *value)
 
 	switch (item->type)
 	{
+		case FC_TYPE_U8:
+			value->u8 = *((volatile uint8_t *)item->pVar);
+			break;
+		case FC_TYPE_S8:
+			value->s8 = *((volatile int8_t *)item->pVar);
+			break;
 		case FC_TYPE_U16:
 			value->u16 = *((volatile uint16_t *)item->pVar);
 			break;
@@ -234,6 +244,20 @@ int16_t Fc_Write(FC_ID id, const FC_VALUE *value)
 
 	switch (item->type)
 	{
+		case FC_TYPE_U8:
+			if ((value->u8 < item->lower.u8) ||
+				(value->u8 > item->upper.u8))
+				return FC_ERR_RANGE;
+			*((volatile uint8_t *)item->pVar) = value->u8;
+			break;
+
+		case FC_TYPE_S8:
+			if ((value->s8 < item->lower.s8) ||
+				(value->s8 > item->upper.s8))
+				return FC_ERR_RANGE;
+			*((volatile int8_t *)item->pVar) = value->s8;
+			break;
+
 		case FC_TYPE_U16:
 			if ((value->u16 < item->lower.u16) ||
 				(value->u16 > item->upper.u16))

@@ -58,8 +58,8 @@ U32 编码依次占用 Bit[31:24]、Bit[23:16]、Bit[15:8] 和 Bit[7:0]。
 - `hidden`：可选的隐藏参数标记，供上位机或后续导出工具过滤，不影响固件通过 CAN 访问。
 - `scan_feedback`：可选布尔值；为 `true` 时声明该参数属于上位机扫描反馈数据集，并进入生成的 `g_fcScanFeedbackIds[]`。扫描帧打包仍由 CAN 协议层实现。
 - `ecat_od`：EtherCAT 对象字典索引和子索引，格式为 `2001-00h`；无对应对象时填 `null`。它用于生成注释，实际变量绑定由 `variable` 字段决定。
-- `ecat_type`：OD 原生类型；无 OD 时填 `null`。它与 CAN 功能码的 `type` 独立，因此 S8/U8 OD 可暂时通过 S16/U16 承载。
-- `type`：`U16`、`S16`、`U32`、`S32` 或 `F32`。
+- `ecat_type`：OD 原生类型；无 OD 时填 `null`。它与功能码的 `type` 独立；真实变量为 8 位时可直接使用 `U8/S8`。
+- `type`：`U8`、`S8`、`U16`、`S16`、`U32`、`S32` 或 `F32`。
 - `variable.name`：参数的稳定逻辑名称；`generated` 时也是生成的 C 变量名。
 - `variable.storage`：`generated` 表示由生成文件声明和定义变量；`external` 表示直接复用工程中的已有变量，不再重复定义。
 - `variable.expression`：仅 `external` 使用，填写地址表达式，例如 `&g_rv_motor.motor_id` 或 `&LocalAxes[0].Objects.objStatusWord`。
@@ -85,5 +85,7 @@ JSON 的结构约束另见 `func_code_database.schema.json`。支持 JSON Schema
 
 功能码业务 API 仍维护在 `f_funcCode.h/.c`，不会被生成器覆盖。
 
-当前实现只直接绑定与功能码 `type` 宽度一致的外部变量。少数真实存储为
-`UINT8/INT8` 的 OD 字段仍保留 16 位生成变量，避免为了四个字段修改公共读写结构。
+外部变量必须与功能码 `type` 的符号和宽度一致；`UINT8/INT8` OD 可分别使用
+`U8/S8` 直接绑定真实变量。8 位值仍通过通信帧的 32 位 `Raw_Data` 字段传输。
+为保持现有线协议兼容，`U8/S8` 的数据类型编码追加为 6/7，原有
+`U16/S16/U32/S32/F32` 编码 1～5 不变。

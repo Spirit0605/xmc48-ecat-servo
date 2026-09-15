@@ -14,6 +14,8 @@ from typing import Any
 
 
 TYPE_INFO = {
+    "U8": {"c_type": "uint8_t", "fc_type": "FC_TYPE_U8", "value_macro": "FC_U8", "min": 0, "max": 0xFF, "size": 1},
+    "S8": {"c_type": "int8_t", "fc_type": "FC_TYPE_S8", "value_macro": "FC_S8", "min": -0x80, "max": 0x7F, "size": 1},
     "U16": {"c_type": "uint16_t", "fc_type": "FC_TYPE_U16", "value_macro": "FC_U16", "min": 0, "max": 0xFFFF, "size": 2},
     "S16": {"c_type": "int16_t", "fc_type": "FC_TYPE_S16", "value_macro": "FC_S16", "min": -0x8000, "max": 0x7FFF, "size": 2},
     "U32": {"c_type": "uint32_t", "fc_type": "FC_TYPE_U32", "value_macro": "FC_U32", "min": 0, "max": 0xFFFFFFFF, "size": 4},
@@ -311,8 +313,8 @@ def validate_database(root: dict[str, Any]) -> dict[str, Any]:
 
             if eeprom["save"]:
                 start = int(eeprom_index)
-                # EEPROM 索引以 16 位字为单位：16 位参数占 1 字，32 位参数占 2 字。
-                end = start + (int(TYPE_INFO[type_name]["size"]) // 2)
+                # EEPROM 索引以 16 位字为单位，8 位参数也至少占 1 字。
+                end = start + max(1, (int(TYPE_INFO[type_name]["size"]) + 1) // 2)
                 if end > 0x10000:
                     fail(f"{base_path}.eeprom.index", "参数数据超出 16 位 EEPROM 地址空间")
                 for used_start, used_end, used_code in eeprom_ranges:
@@ -370,6 +372,10 @@ def parameter_doxygen(parameter: dict[str, Any]) -> str:
 
 
 def c_literal(type_name: str, value: int | float) -> str:
+    if type_name == "U8":
+        return f"{int(value)}U"
+    if type_name == "S8":
+        return str(int(value))
     if type_name == "U16":
         return f"{int(value)}U"
     if type_name == "S16":

@@ -10,9 +10,9 @@
 #define __F_FUNCCODE_GENERATED_H__
 
 #define FC_PARAMETER_VERSION_MAJOR       (1U)
-#define FC_PARAMETER_VERSION_MINOR       (5U)
+#define FC_PARAMETER_VERSION_MINOR       (6U)
 #define FC_PARAMETER_VERSION_PATCH       (0U)
-#define FC_PARAMETER_VERSION_STRING      "1.5.0"
+#define FC_PARAMETER_VERSION_STRING      "1.6.0"
 #define FC_DATABASE_PRODUCT_CODE         (1113U)
 #define FC_DATABASE_SERIAL_NUMBER        (0UL)
 #define FC_FIRMWARE_VERSION_VALUE        (0x00030303UL)
@@ -198,15 +198,6 @@ extern uint32_t fc_firmwareBuildTime; /**< A1-04：固件编译时间；ECAT OD 
 extern uint32_t fc_parameterVersion; /**< A1-05：参数库版本；ECAT OD 未映射。 */
 extern volatile uint16_t fc_controlAuthority; /**< A2-00：设备控制权；ECAT OD 未映射。 */
 extern volatile uint16_t fc_canControlTimeoutMs; /**< A2-02：CAN 通信控制超时时间；ECAT OD 未映射。 */
-extern volatile uint16_t fc_ecat2003SelfCheckProgress; /**< E2-02：自检进度；ECAT OD 2003-00h (U8)。 */
-extern volatile uint16_t fc_ecat2011PositionControlMode; /**< E2-0B：位置控制模式；ECAT OD 2011-00h (U8)。 */
-extern volatile uint16_t fc_ecat2012PhaseSequenceDirection; /**< E2-0C：相序方向；ECAT OD 2012-00h (U8)。 */
-extern volatile uint16_t fc_ecat2013BrakeControl; /**< E2-0D：抱闸控制；ECAT OD 2013-00h (U8)。 */
-extern volatile uint16_t fc_ecat2018ElectricalAngleCalibration; /**< E2-12：电角度校准；ECAT OD 2018-00h (U8)。 */
-extern volatile uint16_t fc_ecat607EInvertDirection; /**< E6-1A：方向极性；ECAT OD 607E-00h (U8)。 */
-extern volatile int16_t fc_ecat6098HomingMethod; /**< E6-21：回零方式；ECAT OD 6098-00h (S8)。 */
-extern volatile uint16_t fc_ecat60C2InterpolationPeriod; /**< E6-26：插补周期值；ECAT OD 60C2-01h (U8)。 */
-extern volatile int16_t fc_ecat60C2InterpolationIndex; /**< E6-27：插补周期指数；ECAT OD 60C2-02h (S8)。 */
 
 extern const FC_ITEM g_fcTable[FC_ID_MAX];
 

@@ -26,6 +26,8 @@ typedef enum
 	FC_TYPE_U32,     /**< 32 位无符号整数。 */
 	FC_TYPE_S32,     /**< 32 位有符号整数。 */
 	FC_TYPE_F32,     /**< 32 位单精度浮点数。 */
+	FC_TYPE_U8,      /**< 8 位无符号整数；追加编码以保持既有线协议兼容。 */
+	FC_TYPE_S8,      /**< 8 位有符号整数；追加编码以保持既有线协议兼容。 */
 	FC_TYPE_MAX      /**< 数据类型数量，同时作为非法类型边界。 */
 } FC_DATA_TYPE;
 
@@ -37,6 +39,8 @@ typedef enum
  */
 typedef union
 {
+	uint8_t   u8;  /**< 8 位无符号值。 */
+	int8_t    s8;  /**< 8 位有符号值。 */
 	uint16_t  u16; /**< 16 位无符号值。 */
 	int16_t   s16; /**< 16 位有符号值。 */
 	uint32_t  u32; /**< 32 位无符号值。 */
@@ -101,6 +105,10 @@ typedef struct
 #define FC_S32(value_)             { .s32 = (int32_t)(value_) }
 /** @brief 生成 float32_t 类型的 FC_VALUE 静态初始化器。 */
 #define FC_F32(value_)             { .f32 = (float32_t)(value_) }
+/** @brief 生成 uint8_t 类型的 FC_VALUE 静态初始化器。 */
+#define FC_U8(value_)              { .u8 = (uint8_t)(value_) }
+/** @brief 生成 int8_t 类型的 FC_VALUE 静态初始化器。 */
+#define FC_S8(value_)              { .s8 = (int8_t)(value_) }
 
 /**
  * @brief 属性字 Bit[9:8] 的写权限编码。

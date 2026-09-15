@@ -102,7 +102,7 @@
         "hidden": { "type": "boolean" },
         "scan_feedback": { "type": "boolean" },
         "live_watch": { "type": "boolean" },
-        "type": { "enum": ["U16", "S16", "U32", "S32", "F32"] },
+        "type": { "enum": ["U8", "S8", "U16", "S16", "U32", "S32", "F32"] },
         "variable": {
           "type": "object",
           "required": ["name", "storage", "volatile"],

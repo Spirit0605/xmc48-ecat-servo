@@ -46,40 +46,13 @@ uint32_t fc_firmwareBuildDate = 20260716UL;
 uint32_t fc_firmwareBuildTime = 0UL;
 
 /** A1-05：参数库版本；ECAT OD 未映射。 */
-uint32_t fc_parameterVersion = 66816UL;
+uint32_t fc_parameterVersion = 67072UL;
 
 /** A2-00：设备控制权；ECAT OD 未映射。 */
 volatile uint16_t fc_controlAuthority = 2U;
 
 /** A2-02：CAN 通信控制超时时间；ECAT OD 未映射。 */
 volatile uint16_t fc_canControlTimeoutMs = 500U;
-
-/** E2-02：自检进度；ECAT OD 2003-00h (U8)。 */
-volatile uint16_t fc_ecat2003SelfCheckProgress = 0U;
-
-/** E2-0B：位置控制模式；ECAT OD 2011-00h (U8)。 */
-volatile uint16_t fc_ecat2011PositionControlMode = 0U;
-
-/** E2-0C：相序方向；ECAT OD 2012-00h (U8)。 */
-volatile uint16_t fc_ecat2012PhaseSequenceDirection = 0U;
-
-/** E2-0D：抱闸控制；ECAT OD 2013-00h (U8)。 */
-volatile uint16_t fc_ecat2013BrakeControl = 0U;
-
-/** E2-12：电角度校准；ECAT OD 2018-00h (U8)。 */
-volatile uint16_t fc_ecat2018ElectricalAngleCalibration = 0U;
-
-/** E6-1A：方向极性；ECAT OD 607E-00h (U8)。 */
-volatile uint16_t fc_ecat607EInvertDirection = 0U;
-
-/** E6-21：回零方式；ECAT OD 6098-00h (S8)。 */
-volatile int16_t fc_ecat6098HomingMethod = 0;
-
-/** E6-26：插补周期值；ECAT OD 60C2-01h (U8)。 */
-volatile uint16_t fc_ecat60C2InterpolationPeriod = 1U;
-
-/** E6-27：插补周期指数；ECAT OD 60C2-02h (S8)。 */
-volatile int16_t fc_ecat60C2InterpolationIndex = -3;
 
 const FC_ITEM g_fcTable[FC_ID_MAX] =
 {
@@ -197,7 +170,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.pVar = &fc_parameterVersion,
 		.lower = FC_U32(0UL),
 		.upper = FC_U32(16777215UL),
-		.init = FC_U32(66816UL),
+		.init = FC_U32(67072UL),
 		.attribute = { .bits = {
 			.point = 0U,
 			.unit = 0U,
@@ -508,11 +481,11 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 	{
 		.group = FC_GROUP_E2,
 		.grade = 2U,
-		.type = FC_TYPE_U16,
-		.pVar = &fc_ecat2003SelfCheckProgress,
-		.lower = FC_U16(0U),
-		.upper = FC_U16(255U),
-		.init = FC_U16(0U),
+		.type = FC_TYPE_U8,
+		.pVar = &sSelfCheckProgress,
+		.lower = FC_U8(0U),
+		.upper = FC_U8(255U),
+		.init = FC_U8(0U),
 		.attribute = { .bits = {
 			.point = 0U,
 			.unit = 0U,
@@ -697,11 +670,11 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 	{
 		.group = FC_GROUP_E2,
 		.grade = 11U,
-		.type = FC_TYPE_U16,
-		.pVar = &fc_ecat2011PositionControlMode,
-		.lower = FC_U16(0U),
-		.upper = FC_U16(255U),
-		.init = FC_U16(0U),
+		.type = FC_TYPE_U8,
+		.pVar = &sPosCtrlMode,
+		.lower = FC_U8(0U),
+		.upper = FC_U8(255U),
+		.init = FC_U8(0U),
 		.attribute = { .bits = {
 			.point = 0U,
 			.unit = 0U,
@@ -718,11 +691,11 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 	{
 		.group = FC_GROUP_E2,
 		.grade = 12U,
-		.type = FC_TYPE_U16,
-		.pVar = &fc_ecat2012PhaseSequenceDirection,
-		.lower = FC_U16(0U),
-		.upper = FC_U16(255U),
-		.init = FC_U16(0U),
+		.type = FC_TYPE_U8,
+		.pVar = &sPhaseSeqDir,
+		.lower = FC_U8(0U),
+		.upper = FC_U8(255U),
+		.init = FC_U8(0U),
 		.attribute = { .bits = {
 			.point = 0U,
 			.unit = 0U,
@@ -739,11 +712,11 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 	{
 		.group = FC_GROUP_E2,
 		.grade = 13U,
-		.type = FC_TYPE_U16,
-		.pVar = &fc_ecat2013BrakeControl,
-		.lower = FC_U16(0U),
-		.upper = FC_U16(1U),
-		.init = FC_U16(0U),
+		.type = FC_TYPE_U8,
+		.pVar = &sBrakeCtrl,
+		.lower = FC_U8(0U),
+		.upper = FC_U8(1U),
+		.init = FC_U8(0U),
 		.attribute = { .bits = {
 			.point = 0U,
 			.unit = 0U,
@@ -844,11 +817,11 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 	{
 		.group = FC_GROUP_E2,
 		.grade = 18U,
-		.type = FC_TYPE_U16,
-		.pVar = &fc_ecat2018ElectricalAngleCalibration,
-		.lower = FC_U16(0U),
-		.upper = FC_U16(2U),
-		.init = FC_U16(0U),
+		.type = FC_TYPE_U8,
+		.pVar = &sElecCalib,
+		.lower = FC_U8(0U),
+		.upper = FC_U8(2U),
+		.init = FC_U8(0U),
 		.attribute = { .bits = {
 			.point = 0U,
 			.unit = 0U,
@@ -1267,7 +1240,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.type = FC_TYPE_U16,
 		.pVar = &rcCanT0ControlCommand,
 		.lower = FC_U16(0U),
-		.upper = FC_U16(8U),
+		.upper = FC_U16(5U),
 		.init = FC_U16(0U),
 		.attribute = { .bits = {
 			.point = 0U,
@@ -2314,11 +2287,11 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 	{
 		.group = FC_GROUP_E6,
 		.grade = 26U,
-		.type = FC_TYPE_U16,
-		.pVar = &fc_ecat607EInvertDirection,
-		.lower = FC_U16(0U),
-		.upper = FC_U16(255U),
-		.init = FC_U16(0U),
+		.type = FC_TYPE_U8,
+		.pVar = &LocalAxes[0].Objects.objInvertDir,
+		.lower = FC_U8(0U),
+		.upper = FC_U8(255U),
+		.init = FC_U8(0U),
 		.attribute = { .bits = {
 			.point = 0U,
 			.unit = 0U,
@@ -2461,11 +2434,11 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 	{
 		.group = FC_GROUP_E6,
 		.grade = 33U,
-		.type = FC_TYPE_S16,
-		.pVar = &fc_ecat6098HomingMethod,
-		.lower = FC_S16(-128),
-		.upper = FC_S16(127),
-		.init = FC_S16(0),
+		.type = FC_TYPE_S8,
+		.pVar = &LocalAxes[0].Objects.objHomingMethod,
+		.lower = FC_S8(-128),
+		.upper = FC_S8(127),
+		.init = FC_S8(0),
 		.attribute = { .bits = {
 			.point = 0U,
 			.unit = 0U,
@@ -2566,11 +2539,11 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 	{
 		.group = FC_GROUP_E6,
 		.grade = 38U,
-		.type = FC_TYPE_U16,
-		.pVar = &fc_ecat60C2InterpolationPeriod,
-		.lower = FC_U16(0U),
-		.upper = FC_U16(255U),
-		.init = FC_U16(1U),
+		.type = FC_TYPE_U8,
+		.pVar = &LocalAxes[0].Objects.objInterpolationTimePeriod.u8InterpolationPeriod,
+		.lower = FC_U8(0U),
+		.upper = FC_U8(255U),
+		.init = FC_U8(1U),
 		.attribute = { .bits = {
 			.point = 0U,
 			.unit = 0U,
@@ -2587,11 +2560,11 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 	{
 		.group = FC_GROUP_E6,
 		.grade = 39U,
-		.type = FC_TYPE_S16,
-		.pVar = &fc_ecat60C2InterpolationIndex,
-		.lower = FC_S16(-128),
-		.upper = FC_S16(127),
-		.init = FC_S16(-3),
+		.type = FC_TYPE_S8,
+		.pVar = &LocalAxes[0].Objects.objInterpolationTimePeriod.i8InterpolationIndex,
+		.lower = FC_S8(-128),
+		.upper = FC_S8(127),
+		.init = FC_S8(-3),
 		.attribute = { .bits = {
 			.point = 0U,
 			.unit = 0U,
