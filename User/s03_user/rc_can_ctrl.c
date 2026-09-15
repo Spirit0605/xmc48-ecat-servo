@@ -1,6 +1,7 @@
 #include "h02_app/motor_SetRunMode.h"
 #include "h02_app/Motor_ctrlInit.h"
 #include "h03_user/rc_can_ctrl.h"
+#include "SSC/Src/cia402appl.h"
 
 volatile uint16_t rcCanT0Mode = (uint16_t)RC_CAN_T0_MODE_NONE;
 /* T0-01：0/1=NOP，2=ENABLE，3=DISABLE，4=START，5=STOP。 */
@@ -48,6 +49,16 @@ static volatile uint16_t s_rcCanHeartbeatWriteCount = 0U;
 static uint16_t s_rcCanLastHeartbeatWriteCount = 0U;
 static uint16_t s_rcCanHeartbeatElapsedMs = 0U;
 
+/* CAN 点到点任务的内部运行上下文。 */
+typedef struct
+{
+    uint8_t active;          /* 1：START 已接受，任务尚未完成。 */
+    uint8_t returnToP1;      /* 1：当前 P1 是从 P2 返回的循环终点。 */
+    uint16_t waitElapsedMs;  /* Motor_PpTargetReached1() 后的等待计时。 */
+} RC_CAN_PTP_CONTEXT_T;
+
+static RC_CAN_PTP_CONTEXT_T s_rcCanPtp = {0U, 0U, 0U};
+
 /* CAN 试运行心跳监控的内部状态。 */
 typedef enum
 {
@@ -68,6 +79,8 @@ static RC_CAN_HEARTBEAT_STATE_E s_rcCanHeartbeatState =
     RC_CAN_HEARTBEAT_STOPPED;
 static uint8_t RC_CAN_HeartbeatStateMachine1ms(
     RC_CAN_HEARTBEAT_EVENT_E event);
+static void RC_CAN_ResetPtpTask(void);
+static void RC_CAN_StartPtpTask(void);
 
 static uint8_t RC_CAN_HasControlAuthority(void)
 {
@@ -82,10 +95,19 @@ static uint8_t RC_CAN_IsSupportedMode(void)
 
 static uint8_t RC_CAN_ParametersReady(void)
 {
-    /* 这些值同时是换算除数或速度限幅，必须在请求使能前有效。 */
-    return ((rcCanT0JogMaxSpeed > 0U) &&
-            (rcCanT0JogAccelerationTime > 0U) &&
-            (rcCanT0JogDecelerationTime > 0U)) ? 1U : 0U;
+    if (rcCanT0Mode == (uint16_t)RC_CAN_T0_MODE_JOG)
+    {
+        /* 这些值同时是换算除数或速度限幅，必须在请求使能前有效。 */
+        return ((rcCanT0JogMaxSpeed > 0U) &&
+                (rcCanT0JogAccelerationTime > 0U) &&
+                (rcCanT0JogDecelerationTime > 0U)) ? 1U : 0U;
+    }
+
+    /* PP 底层接口要求速度、加速度和减速度均非零。 */
+    return ((rcCanT0PtpSpeed > 0U) &&
+            (rcCanT0PtpAccelerationTime > 0U) &&
+            (rcCanT0PtpDecelerationTime > 0U) &&
+            (rcCanT0PtpTaskType <= 1U)) ? 1U : 0U;
 }
 
 static uint8_t RC_CAN_IsMotorEnabled(void)
@@ -153,6 +175,7 @@ static void RC_CAN_StartDisable(void)
     (void)RC_CAN_HeartbeatStateMachine1ms(RC_CAN_HEARTBEAT_EVENT_RESET);
     s_rcCanRunningDirection = (int16_t)RC_CAN_JOG_DIRECTION_STOP;
     rcCanT0JogDirection = (int16_t)RC_CAN_JOG_DIRECTION_STOP;
+    RC_CAN_ResetPtpTask();
     s_rcCanCtrlState = RC_CAN_STATUS_STOPPING;
 }
 
@@ -161,6 +184,7 @@ static void RC_CAN_StopKeepEnabled(void)
     /* 目标置零只减速停车，不调用 Motor_CommandStop，PWM 保持使能。 */
     s_rcCanDisablePending = 0U;
     rcCanT0JogDirection = (int16_t)RC_CAN_JOG_DIRECTION_STOP;
+    RC_CAN_ResetPtpTask();
     RC_CAN_SetPvTarget(0);
     s_rcCanCtrlState = RC_CAN_STATUS_STOPPING;
 }
@@ -198,6 +222,7 @@ void RC_CAN_ControlCommandTemplate(void)
             s_rcCanEnableElapsedMs = 0U;
             (void)RC_CAN_HeartbeatStateMachine1ms(
                 RC_CAN_HEARTBEAT_EVENT_RESET);
+            RC_CAN_ResetPtpTask();
             RC_CAN_SetPvTarget(0);
             s_rcCanCtrlState = RC_CAN_STATUS_ENABLING;
             rcCanT0CommandResult = (uint16_t)RC_CAN_COMMAND_RESULT_PENDING;
@@ -210,9 +235,19 @@ void RC_CAN_ControlCommandTemplate(void)
         break;
 
     case RC_CAN_CTRL_COMMAND_START:
-        /* START 属于 PTP；本次只实现 PV 点动，明确拒绝而不误动作。 */
-        rcCanT0Error = (uint16_t)RC_CAN_ERROR_COMMAND_INVALID;
-        rcCanT0CommandResult = (uint16_t)RC_CAN_COMMAND_RESULT_REJECTED;
+        if ((rcCanT0Mode != (uint16_t)RC_CAN_T0_MODE_PTP) ||
+            (RC_CAN_IsMotorEnabled() == 0U) ||
+            (RC_CAN_ParametersReady() == 0U))
+        {
+            rcCanT0Error = (uint16_t)RC_CAN_ERROR_COMMAND_INVALID;
+            rcCanT0CommandResult = (uint16_t)RC_CAN_COMMAND_RESULT_REJECTED;
+        }
+        else
+        {
+            rcCanT0Error = (uint16_t)RC_CAN_ERROR_NONE;
+            RC_CAN_StartPtpTask();
+            rcCanT0CommandResult = (uint16_t)RC_CAN_COMMAND_RESULT_PENDING;
+        }
         break;
 
     case RC_CAN_CTRL_COMMAND_STOP:
@@ -236,6 +271,46 @@ void RC_CAN_ControlCommandTemplate(void)
     /* 命令是事件；否则保持 ENABLE=2 会每毫秒把点动目标覆盖为 0。 */
     rcCanT0ProcessedCommandSequence = rcCanT0CommandSequence;
     rcCanT0ControlCommand = (uint16_t)RC_CAN_CTRL_COMMAND_NOP_0;
+}
+
+static void RC_CAN_ResetPtpTask(void)
+{
+    s_rcCanPtp.active = 0U;
+    s_rcCanPtp.returnToP1 = 0U;
+    s_rcCanPtp.waitElapsedMs = 0U;
+    rcCanT0CurrentTarget = 0U;
+    rcCanT0RemainingCycles = 0U;
+}
+
+/* 协议为从 0 到 PTP 速度的斜坡时间(ms)，PP 接口为 rpm/s。 */
+static uint32_t RC_CAN_PtpRampTimeToRpmPerSecond(uint16_t timeMs)
+{
+    uint32_t ramp;
+
+    if (timeMs == 0U)
+    {
+        timeMs = 1U;
+    }
+    ramp = ((uint32_t)rcCanT0PtpSpeed * 1000U) / (uint32_t)timeMs;
+    return (ramp == 0U) ? 1U : ramp;
+}
+
+static int32_t RC_CAN_GetPtpTargetPosition(void)
+{
+    return (rcCanT0CurrentTarget == 2U) ? rcCanT0PositionTarget2 :
+                                         rcCanT0PositionTarget1;
+}
+
+static void RC_CAN_StartPtpTask(void)
+{
+    /* T0-11 与 EtherCAT PP 共用 CiA402 位置窗口对象 0x6067。 */
+    LocalAxes[0].Objects.objPositionWindow = rcCanT0PositionWindow;
+    s_rcCanPtp.active = 1U;
+    s_rcCanPtp.returnToP1 = 0U;
+    s_rcCanPtp.waitElapsedMs = 0U;
+    rcCanT0CurrentTarget = 1U;
+    rcCanT0RemainingCycles = rcCanT0CycleCount;
+    s_rcCanCtrlState = RC_CAN_STATUS_PTP_RUNNING;
 }
 
 /**
@@ -311,6 +386,7 @@ static uint8_t RC_CAN_HeartbeatStateMachine1ms(
     if (s_rcCanHeartbeatState == RC_CAN_HEARTBEAT_TIMED_OUT)
     {
         /* 超时第一时间将 PV 目标速度设为 0，之后每周期继续保持零速。 */
+        RC_CAN_ResetPtpTask();
         RC_CAN_SetPvTarget(0);
         s_rcCanCtrlState = RC_CAN_STATUS_STOPPING;
 
@@ -377,6 +453,89 @@ static void RC_CAN_RunJog(void)
     RC_CAN_SetPvTarget(targetSpeed);
     s_rcCanRunningDirection = rcCanT0JogDirection;
     s_rcCanCtrlState = RC_CAN_STATUS_JOG_RUNNING;
+}
+
+static void RC_CAN_RunPtp(void)
+{
+    uint32_t acceleration;
+    uint32_t deceleration;
+
+    if (s_rcCanPtp.active == 0U)
+    {
+        s_rcCanCtrlState = RC_CAN_STATUS_WAIT_MOTION;
+        return;
+    }
+
+    acceleration = RC_CAN_PtpRampTimeToRpmPerSecond(
+        rcCanT0PtpAccelerationTime);
+    deceleration = RC_CAN_PtpRampTimeToRpmPerSecond(
+        rcCanT0PtpDecelerationTime);
+
+    /* T0-11 是实时参数，运行期间的改写也同步到 CiA402 0x6067。 */
+    LocalAxes[0].Objects.objPositionWindow = rcCanT0PositionWindow;
+
+    /* 与 EtherCAT PP 使用同一实际轨迹规划器；必须每 1 ms 持续推进。 */
+    Motor_SetPpTarget1(RC_CAN_GetPtpTargetPosition(),
+                       (uint32_t)rcCanT0PtpSpeed,
+                       acceleration,
+                       deceleration);
+    s_rcCanCtrlState = RC_CAN_STATUS_PTP_RUNNING;
+
+    if (Motor_PpTargetReached1() == 0U)
+    {
+        s_rcCanPtp.waitElapsedMs = 0U;
+        return;
+    }
+
+    if ((rcCanT0InPositionWaitTime != 0U) &&
+        (++s_rcCanPtp.waitElapsedMs < rcCanT0InPositionWaitTime))
+    {
+        return;
+    }
+    s_rcCanPtp.waitElapsedMs = 0U;
+
+    if (rcCanT0PtpTaskType == 0U)
+    {
+        /* 单点任务到达 P1 后结束，伺服保持位置使能。 */
+        RC_CAN_ResetPtpTask();
+        s_rcCanCtrlState = RC_CAN_STATUS_WAIT_MOTION;
+        rcCanT0CommandResult = (uint16_t)RC_CAN_COMMAND_RESULT_OK;
+        return;
+    }
+
+    if (rcCanT0CurrentTarget == 2U)
+    {
+        /* P2 到位后返回 P1；返回 P1 才算完成一整个往返循环。 */
+        rcCanT0CurrentTarget = 1U;
+        s_rcCanPtp.returnToP1 = 1U;
+        return;
+    }
+
+    if (s_rcCanPtp.returnToP1 == 0U)
+    {
+        /* START 后先确认 P1，再开始第一次 P1 -> P2 -> P1。 */
+        rcCanT0CurrentTarget = 2U;
+        return;
+    }
+
+    s_rcCanPtp.returnToP1 = 0U;
+    if (rcCanT0CycleCount != 0U)
+    {
+        if (rcCanT0RemainingCycles > 0U)
+        {
+            --rcCanT0RemainingCycles;
+        }
+        if (rcCanT0RemainingCycles == 0U)
+        {
+            RC_CAN_ResetPtpTask();
+            s_rcCanCtrlState = RC_CAN_STATUS_WAIT_MOTION;
+            rcCanT0CommandResult = (uint16_t)RC_CAN_COMMAND_RESULT_OK;
+            return;
+        }
+    }
+
+    /* 有限循环尚未完成，或 CycleCount=0 的无限循环：再次前往 P2。 */
+    rcCanT0CurrentTarget = 2U;
 }
 
 void RC_CAN_ControlTask1ms(void)
@@ -475,6 +634,7 @@ void RC_CAN_ControlTask1ms(void)
 
     if ((s_rcCanCtrlState == RC_CAN_STATUS_WAIT_MOTION) ||
         (s_rcCanCtrlState == RC_CAN_STATUS_JOG_RUNNING) ||
+        (s_rcCanCtrlState == RC_CAN_STATUS_PTP_RUNNING) ||
         (s_rcCanCtrlState == RC_CAN_STATUS_STOPPING))
     {
         if (RC_CAN_IsMotorEnabled() != 0U)
@@ -482,6 +642,10 @@ void RC_CAN_ControlTask1ms(void)
             if (rcCanT0Mode == (uint16_t)RC_CAN_T0_MODE_JOG)
             {
                 RC_CAN_RunJog();
+            }
+            else if (rcCanT0Mode == (uint16_t)RC_CAN_T0_MODE_PTP)
+            {
+                RC_CAN_RunPtp();
             }
         }
         else

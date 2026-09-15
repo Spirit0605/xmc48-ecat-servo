@@ -39,7 +39,7 @@ typedef enum
     RC_CAN_STATUS_ENABLING     = 3U, /* 已请求底层进入 PV，等待真实使能。 */
     RC_CAN_STATUS_WAIT_MOTION  = 4U, /* 已使能，等待点动方向。 */
     RC_CAN_STATUS_JOG_RUNNING  = 5U, /* PV 点动运行。 */
-    RC_CAN_STATUS_PTP_RUNNING  = 6U, /* PTP 预留，本次未实现。 */
+    RC_CAN_STATUS_PTP_RUNNING  = 6U, /* PTP 目标运行或到位等待。 */
     RC_CAN_STATUS_STOPPING     = 7U, /* 正在减速停止或关闭伺服。 */
     RC_CAN_STATUS_FAULT        = 8U  /* 电机故障或使能失败。 */
 } RC_CAN_STATUS_E;
@@ -106,7 +106,7 @@ void RC_CAN_ControlCommandTemplate(void);
 /* CAN 协议层在 T0-03 写入成功后调用；相同值重复写入也算新事件。 */
 void RC_CAN_NotifyHeartbeatWrite(void);
 
-/* 1 ms 周期调用：执行 CAN PV 点动控制及使能后的通信租期检查。 */
+/* 1 ms 周期调用：执行 CAN PV 点动、PP 点到点及通信租期检查。 */
 void RC_CAN_ControlTask1ms(void);
 
 #endif /* RC_CAN_CTRL_H */
