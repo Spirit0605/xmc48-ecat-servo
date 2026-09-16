@@ -5250,6 +5250,12 @@
                 <name>$PROJ_DIR$\User\h02_app\angle_sensor.h</name>
             </file>
             <file>
+                <name>$PROJ_DIR$\User\h02_app\f_funcCode.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\User\h02_app\f_funcCode_generated.h</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\User\h02_app\limitation.h</name>
             </file>
             <file>
@@ -5298,13 +5304,10 @@
                 <name>$PROJ_DIR$\User\h03_user\isr.h</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\User\h03_user\rv_can_slave.h</name>
+                <name>$PROJ_DIR$\User\h03_user\rc_can_protocol.h</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\User\h03_user\rv_can_xmc.h</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\User\h03_user\rv_motor_bridge.h</name>
+                <name>$PROJ_DIR$\User\h03_user\rc_can_xmc.h</name>
             </file>
         </group>
         <group>
@@ -5329,6 +5332,12 @@
             <name>s02_app</name>
             <file>
                 <name>$PROJ_DIR$\User\s02_app\adc_sample.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\User\s02_app\f_funcCode.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\User\s02_app\f_funcCode_generated.c</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\User\s02_app\limitation.c</name>
@@ -5376,13 +5385,13 @@
                 <name>$PROJ_DIR$\User\s03_user\main.c</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\User\s03_user\rv_can_slave.c</name>
+                <name>$PROJ_DIR$\User\s03_user\rc_can_protocol.c</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\User\s03_user\rv_can_xmc.c</name>
+                <name>$PROJ_DIR$\User\s03_user\rc_can_xmc.c</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\User\s03_user\rv_motor_bridge.c</name>
+                <name>$PROJ_DIR$\User\s03_user\rc_can_ctrl.c</name>
             </file>
         </group>
         <file>

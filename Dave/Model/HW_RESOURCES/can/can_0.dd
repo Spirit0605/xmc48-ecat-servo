@@ -743,7 +743,7 @@
   </provided>
   <provided xsi:type="ResourceModel:BitField" name="RXSEL" URI="http://resources/48.0.0/peripheral/can/0/node1_npcr/rxsel" value="0x00000000" toolTipHelpDescription="Receive Select" defaultValue="0x00000000" startPos="0" stopPos="2" accessPermission="rw" maxValue="7" minValue="0"/>
   <provided xsi:type="ResourceModel:ResourceGroup" name="32" URI="http://resources/48.0.0/peripheral/can/0/mo/32">
-    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/CAN_NODE/v4_1_24/CAN_NODE_0.app#//@hwResources.5"/>
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/CAN_NODE/v4_1_24/CAN_NODE_0.app#//@hwResources.3"/>
     <resourcesList name="moamr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo32_moamr"/>
     <resourcesList name="moar" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo32_moar"/>
     <resourcesList name="moctr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo32_moctr"/>
@@ -833,7 +833,7 @@
     <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1111" description="Interrupt output line INT_O15 is selected."/>
   </provided>
   <provided xsi:type="ResourceModel:ResourceGroup" name="33" URI="http://resources/48.0.0/peripheral/can/0/mo/33">
-    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/CAN_NODE/v4_1_24/CAN_NODE_0.app#//@hwResources.3"/>
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/CAN_NODE/v4_1_24/CAN_NODE_0.app#//@hwResources.12"/>
     <resourcesList name="moamr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo33_moamr"/>
     <resourcesList name="moar" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo33_moar"/>
     <resourcesList name="moctr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo33_moctr"/>
@@ -872,6 +872,276 @@
     <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1111" description="Interrupt output line INT_O15 is selected."/>
   </provided>
   <provided xsi:type="ResourceModel:BitField" name="RXINP" URI="http://resources/48.0.0/peripheral/can/0/mo33_moipr/rxinp" value="0x00000000" toolTipHelpDescription="Receive Interrupt Node Pointer" defaultValue="0x00000000" startPos="0" stopPos="3" accessPermission="rw" maxValue="15" minValue="0">
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0000" description="Interrupt output line INT_O0 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0001" description="Interrupt output line INT_O1 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1110" description="Interrupt output line INT_O14 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1111" description="Interrupt output line INT_O15 is selected."/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="31" URI="http://resources/48.0.0/peripheral/can/0/mo/31">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/CAN_NODE/v4_1_24/CAN_NODE_0.app#//@hwResources.5"/>
+    <resourcesList name="moamr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo31_moamr"/>
+    <resourcesList name="moar" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo31_moar"/>
+    <resourcesList name="moctr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo31_moctr"/>
+    <resourcesList name="modatah" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo31_modatah"/>
+    <resourcesList name="modatal" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo31_modatal"/>
+    <resourcesList name="mofcr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo31_mofcr"/>
+    <resourcesList name="mofgpr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo31_mofgpr"/>
+    <resourcesList name="moipr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo31_moipr"/>
+    <resourcesList name="moipr_rxinp" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo31_moipr/rxinp"/>
+    <resourcesList name="moipr_txinp" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo31_moipr/txinp"/>
+    <resourcesList name="mostat" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo31_mostat"/>
+    <resourcesList name="global_signal" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo31_global_signal"/>
+    <resourcesList name="txinp" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo31_txinp"/>
+    <resourcesList name="rxinp" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo31_rxinp"/>
+  </provided>
+  <provided xsi:type="ResourceModel:RegisterParameter" name="MO31_MOIPR" URI="http://resources/48.0.0/peripheral/can/0/mo31_moipr" value="0x00000000" toolTipHelpDescription="Message Object Interrupt Pointer Register" defaultValue="0x00000000" addressOffset="0x13e8" resetValue="0x00000000" resetMask="0xFFFFFFFF">
+    <bitFields name="RXINP" URI="http://resources/48.0.0/peripheral/can/0/mo31_moipr/rxinp" value="0x00000000" toolTipHelpDescription="Receive Interrupt Node Pointer" defaultValue="0x00000000" startPos="0" stopPos="3" accessPermission="rw" maxValue="15" minValue="0">
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0000" description="Interrupt output line INT_O0 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0001" description="Interrupt output line INT_O1 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1110" description="Interrupt output line INT_O14 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1111" description="Interrupt output line INT_O15 is selected."/>
+    </bitFields>
+    <bitFields name="TXINP" URI="http://resources/48.0.0/peripheral/can/0/mo31_moipr/txinp" value="0x00000000" toolTipHelpDescription="Transmit Interrupt Node Pointer" defaultValue="0x00000000" startPos="4" stopPos="7" accessPermission="rw" maxValue="15" minValue="0">
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0000" description="Interrupt output line INT_O0 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0001" description="Interrupt output line INT_O1 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1110" description="Interrupt output line INT_O14 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1111" description="Interrupt output line INT_O15 is selected."/>
+    </bitFields>
+    <bitFields name="MPN" URI="http://resources/48.0.0/peripheral/can/0/mo31_moipr/mpn" value="0x00000000" toolTipHelpDescription="Message Pending Number" defaultValue="0x00000000" startPos="8" stopPos="15" accessPermission="rw" maxValue="255" minValue="0"/>
+    <bitFields name="CFCVAL" URI="http://resources/48.0.0/peripheral/can/0/mo31_moipr/cfcval" value="0x00000000" toolTipHelpDescription="CAN Frame Counter Value" defaultValue="0x00000000" startPos="16" stopPos="31" accessPermission="rw" maxValue="65535" minValue="0"/>
+  </provided>
+  <provided xsi:type="ResourceModel:BitField" name="RXINP" URI="http://resources/48.0.0/peripheral/can/0/mo31_moipr/rxinp" value="0x00000000" toolTipHelpDescription="Receive Interrupt Node Pointer" defaultValue="0x00000000" startPos="0" stopPos="3" accessPermission="rw" maxValue="15" minValue="0">
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0000" description="Interrupt output line INT_O0 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0001" description="Interrupt output line INT_O1 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1110" description="Interrupt output line INT_O14 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1111" description="Interrupt output line INT_O15 is selected."/>
+  </provided>
+  <provided xsi:type="ResourceModel:BitField" name="TXINP" URI="http://resources/48.0.0/peripheral/can/0/mo31_moipr/txinp" value="0x00000000" toolTipHelpDescription="Transmit Interrupt Node Pointer" defaultValue="0x00000000" startPos="4" stopPos="7" accessPermission="rw" maxValue="15" minValue="0">
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0000" description="Interrupt output line INT_O0 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0001" description="Interrupt output line INT_O1 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1110" description="Interrupt output line INT_O14 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1111" description="Interrupt output line INT_O15 is selected."/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="30" URI="http://resources/48.0.0/peripheral/can/0/mo/30">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/CAN_NODE/v4_1_24/CAN_NODE_0.app#//@hwResources.7"/>
+    <resourcesList name="moamr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo30_moamr"/>
+    <resourcesList name="moar" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo30_moar"/>
+    <resourcesList name="moctr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo30_moctr"/>
+    <resourcesList name="modatah" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo30_modatah"/>
+    <resourcesList name="modatal" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo30_modatal"/>
+    <resourcesList name="mofcr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo30_mofcr"/>
+    <resourcesList name="mofgpr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo30_mofgpr"/>
+    <resourcesList name="moipr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo30_moipr"/>
+    <resourcesList name="moipr_rxinp" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo30_moipr/rxinp"/>
+    <resourcesList name="moipr_txinp" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo30_moipr/txinp"/>
+    <resourcesList name="mostat" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo30_mostat"/>
+    <resourcesList name="global_signal" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo30_global_signal"/>
+    <resourcesList name="txinp" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo30_txinp"/>
+    <resourcesList name="rxinp" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo30_rxinp"/>
+  </provided>
+  <provided xsi:type="ResourceModel:RegisterParameter" name="MO30_MOIPR" URI="http://resources/48.0.0/peripheral/can/0/mo30_moipr" value="0x00000000" toolTipHelpDescription="Message Object Interrupt Pointer Register" defaultValue="0x00000000" addressOffset="0x13c8" resetValue="0x00000000" resetMask="0xFFFFFFFF">
+    <bitFields name="RXINP" URI="http://resources/48.0.0/peripheral/can/0/mo30_moipr/rxinp" value="0x00000000" toolTipHelpDescription="Receive Interrupt Node Pointer" defaultValue="0x00000000" startPos="0" stopPos="3" accessPermission="rw" maxValue="15" minValue="0">
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0000" description="Interrupt output line INT_O0 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0001" description="Interrupt output line INT_O1 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1110" description="Interrupt output line INT_O14 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1111" description="Interrupt output line INT_O15 is selected."/>
+    </bitFields>
+    <bitFields name="TXINP" URI="http://resources/48.0.0/peripheral/can/0/mo30_moipr/txinp" value="0x00000000" toolTipHelpDescription="Transmit Interrupt Node Pointer" defaultValue="0x00000000" startPos="4" stopPos="7" accessPermission="rw" maxValue="15" minValue="0">
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0000" description="Interrupt output line INT_O0 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0001" description="Interrupt output line INT_O1 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1110" description="Interrupt output line INT_O14 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1111" description="Interrupt output line INT_O15 is selected."/>
+    </bitFields>
+    <bitFields name="MPN" URI="http://resources/48.0.0/peripheral/can/0/mo30_moipr/mpn" value="0x00000000" toolTipHelpDescription="Message Pending Number" defaultValue="0x00000000" startPos="8" stopPos="15" accessPermission="rw" maxValue="255" minValue="0"/>
+    <bitFields name="CFCVAL" URI="http://resources/48.0.0/peripheral/can/0/mo30_moipr/cfcval" value="0x00000000" toolTipHelpDescription="CAN Frame Counter Value" defaultValue="0x00000000" startPos="16" stopPos="31" accessPermission="rw" maxValue="65535" minValue="0"/>
+  </provided>
+  <provided xsi:type="ResourceModel:BitField" name="RXINP" URI="http://resources/48.0.0/peripheral/can/0/mo30_moipr/rxinp" value="0x00000000" toolTipHelpDescription="Receive Interrupt Node Pointer" defaultValue="0x00000000" startPos="0" stopPos="3" accessPermission="rw" maxValue="15" minValue="0">
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0000" description="Interrupt output line INT_O0 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0001" description="Interrupt output line INT_O1 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1110" description="Interrupt output line INT_O14 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1111" description="Interrupt output line INT_O15 is selected."/>
+  </provided>
+  <provided xsi:type="ResourceModel:BitField" name="TXINP" URI="http://resources/48.0.0/peripheral/can/0/mo30_moipr/txinp" value="0x00000000" toolTipHelpDescription="Transmit Interrupt Node Pointer" defaultValue="0x00000000" startPos="4" stopPos="7" accessPermission="rw" maxValue="15" minValue="0">
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0000" description="Interrupt output line INT_O0 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0001" description="Interrupt output line INT_O1 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1110" description="Interrupt output line INT_O14 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1111" description="Interrupt output line INT_O15 is selected."/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="39" URI="http://resources/48.0.0/peripheral/can/0/mo/39">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/CAN_NODE/v4_1_24/CAN_NODE_0.app#//@hwResources.8"/>
+    <resourcesList name="moamr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo39_moamr"/>
+    <resourcesList name="moar" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo39_moar"/>
+    <resourcesList name="moctr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo39_moctr"/>
+    <resourcesList name="modatah" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo39_modatah"/>
+    <resourcesList name="modatal" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo39_modatal"/>
+    <resourcesList name="mofcr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo39_mofcr"/>
+    <resourcesList name="mofgpr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo39_mofgpr"/>
+    <resourcesList name="moipr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo39_moipr"/>
+    <resourcesList name="moipr_rxinp" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo39_moipr/rxinp"/>
+    <resourcesList name="moipr_txinp" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo39_moipr/txinp"/>
+    <resourcesList name="mostat" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo39_mostat"/>
+    <resourcesList name="global_signal" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo39_global_signal"/>
+    <resourcesList name="txinp" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo39_txinp"/>
+    <resourcesList name="rxinp" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo39_rxinp"/>
+  </provided>
+  <provided xsi:type="ResourceModel:RegisterParameter" name="MO39_MOIPR" URI="http://resources/48.0.0/peripheral/can/0/mo39_moipr" value="0x00000000" toolTipHelpDescription="Message Object Interrupt Pointer Register" defaultValue="0x00000000" addressOffset="0x14e8" resetValue="0x00000000" resetMask="0xFFFFFFFF">
+    <bitFields name="RXINP" URI="http://resources/48.0.0/peripheral/can/0/mo39_moipr/rxinp" value="0x00000000" toolTipHelpDescription="Receive Interrupt Node Pointer" defaultValue="0x00000000" startPos="0" stopPos="3" accessPermission="rw" maxValue="15" minValue="0">
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0000" description="Interrupt output line INT_O0 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0001" description="Interrupt output line INT_O1 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1110" description="Interrupt output line INT_O14 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1111" description="Interrupt output line INT_O15 is selected."/>
+    </bitFields>
+    <bitFields name="TXINP" URI="http://resources/48.0.0/peripheral/can/0/mo39_moipr/txinp" value="0x00000000" toolTipHelpDescription="Transmit Interrupt Node Pointer" defaultValue="0x00000000" startPos="4" stopPos="7" accessPermission="rw" maxValue="15" minValue="0">
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0000" description="Interrupt output line INT_O0 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0001" description="Interrupt output line INT_O1 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1110" description="Interrupt output line INT_O14 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1111" description="Interrupt output line INT_O15 is selected."/>
+    </bitFields>
+    <bitFields name="MPN" URI="http://resources/48.0.0/peripheral/can/0/mo39_moipr/mpn" value="0x00000000" toolTipHelpDescription="Message Pending Number" defaultValue="0x00000000" startPos="8" stopPos="15" accessPermission="rw" maxValue="255" minValue="0"/>
+    <bitFields name="CFCVAL" URI="http://resources/48.0.0/peripheral/can/0/mo39_moipr/cfcval" value="0x00000000" toolTipHelpDescription="CAN Frame Counter Value" defaultValue="0x00000000" startPos="16" stopPos="31" accessPermission="rw" maxValue="65535" minValue="0"/>
+  </provided>
+  <provided xsi:type="ResourceModel:BitField" name="RXINP" URI="http://resources/48.0.0/peripheral/can/0/mo39_moipr/rxinp" value="0x00000000" toolTipHelpDescription="Receive Interrupt Node Pointer" defaultValue="0x00000000" startPos="0" stopPos="3" accessPermission="rw" maxValue="15" minValue="0">
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0000" description="Interrupt output line INT_O0 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0001" description="Interrupt output line INT_O1 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1110" description="Interrupt output line INT_O14 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1111" description="Interrupt output line INT_O15 is selected."/>
+  </provided>
+  <provided xsi:type="ResourceModel:BitField" name="TXINP" URI="http://resources/48.0.0/peripheral/can/0/mo39_moipr/txinp" value="0x00000000" toolTipHelpDescription="Transmit Interrupt Node Pointer" defaultValue="0x00000000" startPos="4" stopPos="7" accessPermission="rw" maxValue="15" minValue="0">
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0000" description="Interrupt output line INT_O0 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0001" description="Interrupt output line INT_O1 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1110" description="Interrupt output line INT_O14 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1111" description="Interrupt output line INT_O15 is selected."/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="38" URI="http://resources/48.0.0/peripheral/can/0/mo/38">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/CAN_NODE/v4_1_24/CAN_NODE_0.app#//@hwResources.9"/>
+    <resourcesList name="moamr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo38_moamr"/>
+    <resourcesList name="moar" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo38_moar"/>
+    <resourcesList name="moctr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo38_moctr"/>
+    <resourcesList name="modatah" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo38_modatah"/>
+    <resourcesList name="modatal" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo38_modatal"/>
+    <resourcesList name="mofcr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo38_mofcr"/>
+    <resourcesList name="mofgpr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo38_mofgpr"/>
+    <resourcesList name="moipr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo38_moipr"/>
+    <resourcesList name="moipr_rxinp" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo38_moipr/rxinp"/>
+    <resourcesList name="moipr_txinp" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo38_moipr/txinp"/>
+    <resourcesList name="mostat" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo38_mostat"/>
+    <resourcesList name="global_signal" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo38_global_signal"/>
+    <resourcesList name="txinp" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo38_txinp"/>
+    <resourcesList name="rxinp" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo38_rxinp"/>
+  </provided>
+  <provided xsi:type="ResourceModel:RegisterParameter" name="MO38_MOIPR" URI="http://resources/48.0.0/peripheral/can/0/mo38_moipr" value="0x00000000" toolTipHelpDescription="Message Object Interrupt Pointer Register" defaultValue="0x00000000" addressOffset="0x14c8" resetValue="0x00000000" resetMask="0xFFFFFFFF">
+    <bitFields name="RXINP" URI="http://resources/48.0.0/peripheral/can/0/mo38_moipr/rxinp" value="0x00000000" toolTipHelpDescription="Receive Interrupt Node Pointer" defaultValue="0x00000000" startPos="0" stopPos="3" accessPermission="rw" maxValue="15" minValue="0">
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0000" description="Interrupt output line INT_O0 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0001" description="Interrupt output line INT_O1 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1110" description="Interrupt output line INT_O14 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1111" description="Interrupt output line INT_O15 is selected."/>
+    </bitFields>
+    <bitFields name="TXINP" URI="http://resources/48.0.0/peripheral/can/0/mo38_moipr/txinp" value="0x00000000" toolTipHelpDescription="Transmit Interrupt Node Pointer" defaultValue="0x00000000" startPos="4" stopPos="7" accessPermission="rw" maxValue="15" minValue="0">
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0000" description="Interrupt output line INT_O0 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0001" description="Interrupt output line INT_O1 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1110" description="Interrupt output line INT_O14 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1111" description="Interrupt output line INT_O15 is selected."/>
+    </bitFields>
+    <bitFields name="MPN" URI="http://resources/48.0.0/peripheral/can/0/mo38_moipr/mpn" value="0x00000000" toolTipHelpDescription="Message Pending Number" defaultValue="0x00000000" startPos="8" stopPos="15" accessPermission="rw" maxValue="255" minValue="0"/>
+    <bitFields name="CFCVAL" URI="http://resources/48.0.0/peripheral/can/0/mo38_moipr/cfcval" value="0x00000000" toolTipHelpDescription="CAN Frame Counter Value" defaultValue="0x00000000" startPos="16" stopPos="31" accessPermission="rw" maxValue="65535" minValue="0"/>
+  </provided>
+  <provided xsi:type="ResourceModel:BitField" name="RXINP" URI="http://resources/48.0.0/peripheral/can/0/mo38_moipr/rxinp" value="0x00000000" toolTipHelpDescription="Receive Interrupt Node Pointer" defaultValue="0x00000000" startPos="0" stopPos="3" accessPermission="rw" maxValue="15" minValue="0">
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0000" description="Interrupt output line INT_O0 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0001" description="Interrupt output line INT_O1 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1110" description="Interrupt output line INT_O14 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1111" description="Interrupt output line INT_O15 is selected."/>
+  </provided>
+  <provided xsi:type="ResourceModel:BitField" name="TXINP" URI="http://resources/48.0.0/peripheral/can/0/mo38_moipr/txinp" value="0x00000000" toolTipHelpDescription="Transmit Interrupt Node Pointer" defaultValue="0x00000000" startPos="4" stopPos="7" accessPermission="rw" maxValue="15" minValue="0">
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0000" description="Interrupt output line INT_O0 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0001" description="Interrupt output line INT_O1 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1110" description="Interrupt output line INT_O14 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1111" description="Interrupt output line INT_O15 is selected."/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="36" URI="http://resources/48.0.0/peripheral/can/0/mo/36">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/CAN_NODE/v4_1_24/CAN_NODE_0.app#//@hwResources.11"/>
+    <resourcesList name="moamr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo36_moamr"/>
+    <resourcesList name="moar" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo36_moar"/>
+    <resourcesList name="moctr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo36_moctr"/>
+    <resourcesList name="modatah" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo36_modatah"/>
+    <resourcesList name="modatal" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo36_modatal"/>
+    <resourcesList name="mofcr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo36_mofcr"/>
+    <resourcesList name="mofgpr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo36_mofgpr"/>
+    <resourcesList name="moipr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo36_moipr"/>
+    <resourcesList name="moipr_rxinp" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo36_moipr/rxinp"/>
+    <resourcesList name="moipr_txinp" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo36_moipr/txinp"/>
+    <resourcesList name="mostat" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo36_mostat"/>
+    <resourcesList name="global_signal" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo36_global_signal"/>
+    <resourcesList name="txinp" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo36_txinp"/>
+    <resourcesList name="rxinp" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo36_rxinp"/>
+  </provided>
+  <provided xsi:type="ResourceModel:RegisterParameter" name="MO36_MOIPR" URI="http://resources/48.0.0/peripheral/can/0/mo36_moipr" value="0x00000000" toolTipHelpDescription="Message Object Interrupt Pointer Register" defaultValue="0x00000000" addressOffset="0x1488" resetValue="0x00000000" resetMask="0xFFFFFFFF">
+    <bitFields name="RXINP" URI="http://resources/48.0.0/peripheral/can/0/mo36_moipr/rxinp" value="0x00000000" toolTipHelpDescription="Receive Interrupt Node Pointer" defaultValue="0x00000000" startPos="0" stopPos="3" accessPermission="rw" maxValue="15" minValue="0">
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0000" description="Interrupt output line INT_O0 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0001" description="Interrupt output line INT_O1 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1110" description="Interrupt output line INT_O14 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1111" description="Interrupt output line INT_O15 is selected."/>
+    </bitFields>
+    <bitFields name="TXINP" URI="http://resources/48.0.0/peripheral/can/0/mo36_moipr/txinp" value="0x00000000" toolTipHelpDescription="Transmit Interrupt Node Pointer" defaultValue="0x00000000" startPos="4" stopPos="7" accessPermission="rw" maxValue="15" minValue="0">
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0000" description="Interrupt output line INT_O0 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0001" description="Interrupt output line INT_O1 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1110" description="Interrupt output line INT_O14 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1111" description="Interrupt output line INT_O15 is selected."/>
+    </bitFields>
+    <bitFields name="MPN" URI="http://resources/48.0.0/peripheral/can/0/mo36_moipr/mpn" value="0x00000000" toolTipHelpDescription="Message Pending Number" defaultValue="0x00000000" startPos="8" stopPos="15" accessPermission="rw" maxValue="255" minValue="0"/>
+    <bitFields name="CFCVAL" URI="http://resources/48.0.0/peripheral/can/0/mo36_moipr/cfcval" value="0x00000000" toolTipHelpDescription="CAN Frame Counter Value" defaultValue="0x00000000" startPos="16" stopPos="31" accessPermission="rw" maxValue="65535" minValue="0"/>
+  </provided>
+  <provided xsi:type="ResourceModel:BitField" name="RXINP" URI="http://resources/48.0.0/peripheral/can/0/mo36_moipr/rxinp" value="0x00000000" toolTipHelpDescription="Receive Interrupt Node Pointer" defaultValue="0x00000000" startPos="0" stopPos="3" accessPermission="rw" maxValue="15" minValue="0">
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0000" description="Interrupt output line INT_O0 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0001" description="Interrupt output line INT_O1 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1110" description="Interrupt output line INT_O14 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1111" description="Interrupt output line INT_O15 is selected."/>
+  </provided>
+  <provided xsi:type="ResourceModel:BitField" name="TXINP" URI="http://resources/48.0.0/peripheral/can/0/mo36_moipr/txinp" value="0x00000000" toolTipHelpDescription="Transmit Interrupt Node Pointer" defaultValue="0x00000000" startPos="4" stopPos="7" accessPermission="rw" maxValue="15" minValue="0">
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0000" description="Interrupt output line INT_O0 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0001" description="Interrupt output line INT_O1 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1110" description="Interrupt output line INT_O14 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1111" description="Interrupt output line INT_O15 is selected."/>
+  </provided>
+  <provided xsi:type="ResourceModel:ResourceGroup" name="37" URI="http://resources/48.0.0/peripheral/can/0/mo/37">
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/CAN_NODE/v4_1_24/CAN_NODE_0.app#//@hwResources.10"/>
+    <resourcesList name="moamr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo37_moamr"/>
+    <resourcesList name="moar" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo37_moar"/>
+    <resourcesList name="moctr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo37_moctr"/>
+    <resourcesList name="modatah" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo37_modatah"/>
+    <resourcesList name="modatal" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo37_modatal"/>
+    <resourcesList name="mofcr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo37_mofcr"/>
+    <resourcesList name="mofgpr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo37_mofgpr"/>
+    <resourcesList name="moipr" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo37_moipr"/>
+    <resourcesList name="moipr_rxinp" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo37_moipr/rxinp"/>
+    <resourcesList name="moipr_txinp" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo37_moipr/txinp"/>
+    <resourcesList name="mostat" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo37_mostat"/>
+    <resourcesList name="global_signal" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo37_global_signal"/>
+    <resourcesList name="txinp" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo37_txinp"/>
+    <resourcesList name="rxinp" requiredResourceUri="http://resources/48.0.0/peripheral/can/0/mo37_rxinp"/>
+  </provided>
+  <provided xsi:type="ResourceModel:RegisterParameter" name="MO37_MOIPR" URI="http://resources/48.0.0/peripheral/can/0/mo37_moipr" value="0x00000000" toolTipHelpDescription="Message Object Interrupt Pointer Register" defaultValue="0x00000000" addressOffset="0x14a8" resetValue="0x00000000" resetMask="0xFFFFFFFF">
+    <bitFields name="RXINP" URI="http://resources/48.0.0/peripheral/can/0/mo37_moipr/rxinp" value="0x00000000" toolTipHelpDescription="Receive Interrupt Node Pointer" defaultValue="0x00000000" startPos="0" stopPos="3" accessPermission="rw" maxValue="15" minValue="0">
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0000" description="Interrupt output line INT_O0 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0001" description="Interrupt output line INT_O1 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1110" description="Interrupt output line INT_O14 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1111" description="Interrupt output line INT_O15 is selected."/>
+    </bitFields>
+    <bitFields name="TXINP" URI="http://resources/48.0.0/peripheral/can/0/mo37_moipr/txinp" value="0x00000000" toolTipHelpDescription="Transmit Interrupt Node Pointer" defaultValue="0x00000000" startPos="4" stopPos="7" accessPermission="rw" maxValue="15" minValue="0">
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0000" description="Interrupt output line INT_O0 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0001" description="Interrupt output line INT_O1 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1110" description="Interrupt output line INT_O14 is selected."/>
+      <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1111" description="Interrupt output line INT_O15 is selected."/>
+    </bitFields>
+    <bitFields name="MPN" URI="http://resources/48.0.0/peripheral/can/0/mo37_moipr/mpn" value="0x00000000" toolTipHelpDescription="Message Pending Number" defaultValue="0x00000000" startPos="8" stopPos="15" accessPermission="rw" maxValue="255" minValue="0"/>
+    <bitFields name="CFCVAL" URI="http://resources/48.0.0/peripheral/can/0/mo37_moipr/cfcval" value="0x00000000" toolTipHelpDescription="CAN Frame Counter Value" defaultValue="0x00000000" startPos="16" stopPos="31" accessPermission="rw" maxValue="65535" minValue="0"/>
+  </provided>
+  <provided xsi:type="ResourceModel:BitField" name="RXINP" URI="http://resources/48.0.0/peripheral/can/0/mo37_moipr/rxinp" value="0x00000000" toolTipHelpDescription="Receive Interrupt Node Pointer" defaultValue="0x00000000" startPos="0" stopPos="3" accessPermission="rw" maxValue="15" minValue="0">
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0000" description="Interrupt output line INT_O0 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0001" description="Interrupt output line INT_O1 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1110" description="Interrupt output line INT_O14 is selected."/>
+    <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1111" description="Interrupt output line INT_O15 is selected."/>
+  </provided>
+  <provided xsi:type="ResourceModel:BitField" name="TXINP" URI="http://resources/48.0.0/peripheral/can/0/mo37_moipr/txinp" value="0x00000000" toolTipHelpDescription="Transmit Interrupt Node Pointer" defaultValue="0x00000000" startPos="4" stopPos="7" accessPermission="rw" maxValue="15" minValue="0">
     <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0000" description="Interrupt output line INT_O0 is selected."/>
     <enumValues xsi:type="ResourceModel:RegEnumValue" value="#0001" description="Interrupt output line INT_O1 is selected."/>
     <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1110" description="Interrupt output line INT_O14 is selected."/>
