@@ -477,7 +477,8 @@ CycleTime : 200 ms
 | Bit | 字段 | 长度 | 枚举/缩放 | 物理值 |
 |---:|---|---:|---|---|
 | 0~3 | `ECATstatus` | 4 | `EcatState` | `nAlStatus & STATE_MASK` 原始值 |
-| 4~7 | `DriveState` | 4 | `DriveState` | 原始值 |
+| 4~5 | `DriveState` | 2 | `DriveState` | 原始值 |
+| 6~7 | `sBrakeCtrl` | 2 | `sBrakeCtrl` | `0`=锁紧/未完全释放，`1`=已释放 |
 | 8~11 | `ModesOfOperationDisplay` | 4 | `ModesOfOperationDisplay` | `objModesOfOperationDisplay` |
 | 12~13 | `Set_RunMode` | 2 | `Set_RunMode` | 原始值 |
 | 14~15 | `controlAuthority` | 2 | `controlAuthority` | `fc_controlAuthority` |
@@ -501,6 +502,14 @@ CycleTime : 200 ms
 | 32~63 | `Velocity` | 32，signed | CiA402 实际速度用户单位/秒 |
 
 两帧分别使用 DAVE 生成的 `LMO_05` 和 `LMO_06`，互不覆盖。
+
+`sBrakeCtrl` 是协议中沿用的信号名，固件实际填入 `Motor_BrakeIsReleased()`，因此
+它表示抱闸状态机是否已经完成释放，而不是 `sBrakeCtrl` 控制请求的简单回显。
+
+两帧共用通信参数 `A2-07`（索引 `0x0207`）作为反馈开关和周期：`0` 停止
+反馈，`1~60000` 表示发送周期 ms。设备上电值为 `0`，不主动反馈；收到有效的
+广播扫描帧后自动置为 `200` 并开始反馈。上位机可随时写 `0` 停止，或写入新的
+周期立即调整两帧的共同发送周期。该参数不保存到 EEPROM。
 
 ## 8. Live Watch 参数清单与上位机轮询
 

@@ -29,6 +29,7 @@ enum ModesOfOperationDisplay(0="No mode", 1="Profile Position",
   2="VELOCITY_MODE", 3="PROFILE_VELOCITY_MODE", 4="PROFILE_TORQUE_MODE", 5="", 
   6="", 7="", 8="CYCLIC_SYNC_POSITION_MODE", 9="CYCLIC_SYNC_VELOCITY_MODE", 
   10="CYCLIC_SYNC_TORQUE_MODE")
+enum sBrakeCtrl(0="抱闸锁紧", 1="抱闸释放")
 
 {SENDRECEIVE}
 
@@ -45,7 +46,7 @@ DLC=8
 CycleTime=200
 Color=000000h
 Var=ECATstatus unsigned 0,4 /e:EcatState	// nAlStatus
-Var=DriveState unsigned 4,4 /e:DriveState
+Var=DriveState unsigned 4,2 /e:DriveState
 Var=TEMP1 unsigned 24,8 /u:℃ /o:-50
 Var=BUSV unsigned 16,8 /u:V
 Var=MotorCurrent signed 32,16 /u:A /f:0.1
@@ -53,6 +54,7 @@ Var=ModesOfOperationDisplay unsigned 8,4 /e:ModesOfOperationDisplay	// objModesO
 Var=Torque signed 48,16 /u:N /f:0.1 /max:3276.7
 Var=Set_RunMode unsigned 12,2 /e:Set_RunMode
 Var=controlAuthority unsigned 14,2 /e:controlAuthority	// fc_controlAuthority
+Var=sBrakeCtrl unsigned 6,2
 
 [FB_Para]
 ID=18210005h	// SA=05h 设备向上位机返回参数响应

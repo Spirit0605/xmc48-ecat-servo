@@ -80,7 +80,9 @@ static void RC_CAN_XMC_SendFbStatus(void)
     torque_deci_nm = RC_CAN_XMC_ClampS32(torque_deci_nm, -32768, 32767);
 
     payload |= (uint64_t)(nAlStatus & STATE_MASK);
-    payload |= (uint64_t)RC_CAN_XMC_GetDriveState() << 4;
+    payload |= (uint64_t)(RC_CAN_XMC_GetDriveState() & 0x03u) << 4;
+    /* 协议信号名沿用 sBrakeCtrl，发送值取实际完成状态而非控制请求。 */
+    payload |= (uint64_t)(Motor_BrakeIsReleased() & 0x03u) << 6;
     payload |= (uint64_t)((uint16_t)LocalAxes[0].Objects.objModesOfOperationDisplay &
                           0x0Fu) << 8;
     payload |= (uint64_t)((uint8_t)Set_RunMode & 0x03u) << 12;
