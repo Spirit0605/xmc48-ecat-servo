@@ -116,21 +116,22 @@ float ui_M0_f32dKp           = 0.9/8;//0.9/2;//0.3f;    // d PI Kp
 float ui_M0_f32qKi           = 0.05/4;//0.1/2;//0.05f;     // q PI Ki
 float ui_M0_f32qKp           = 0.9/8;//0.9/2;//0.3f;    // q PI Kp
 
+/* 保留Q24精度，初值按旧Q15实际生效值设置。 */
 #if (MOTOR_TYPE == 1) /* 75 Nm */
-float ui_M0_f32spdKi         = 0.0004f;
+float ui_M0_f32spdKi         = 13.0f / 32768.0f;
 float ui_M0_f32spdKp         = 0.8f;
-float ui_M0_f32spdKi_start   = 0.0001f;
+float ui_M0_f32spdKi_start   = 3.0f / 32768.0f;
 float ui_M0_f32spdKp_start   = 0.05f;
 float ui_M0_f32spdKp_pos     = 0.8f;
-float ui_M0_f32spdKi_pos     = 0.0004f;
+float ui_M0_f32spdKi_pos     = 13.0f / 32768.0f;
 float ui_M0_f32RatedTorqueNm = 75.0f;
 #elif (MOTOR_TYPE == 2) /* 30 Nm */
-float ui_M0_f32spdKi         = 0.0002f;
+float ui_M0_f32spdKi         = 6.0f / 32768.0f;
 float ui_M0_f32spdKp         = 0.4f;
-float ui_M0_f32spdKi_start   = 0.00005f;
+float ui_M0_f32spdKi_start   = 1.0f / 32768.0f;
 float ui_M0_f32spdKp_start   = 0.05f;
 float ui_M0_f32spdKp_pos     = 0.8f;
-float ui_M0_f32spdKi_pos     = 0.0004f;
+float ui_M0_f32spdKi_pos     = 13.0f / 32768.0f;
 float ui_M0_f32RatedTorqueNm = 30.0f;
 #endif
 
@@ -148,12 +149,17 @@ int32_t ui_M0_i32PosPISwitchPoint  = 20000;//if current angle - set angle> the v
 
 int32_t ui_M0_i32PosPISwitchPoint2 = 1000;//if current angle - set angle< the value will use ui_M1_f32PosKi2,Kp=0
 
+#if (MOTOR_TYPE == 1) /* 75 Nm */
+float ui_M0_f32PosKi         = 0.001f;
+float ui_M0_f32PosKp         = 0.2f;
+#else                 /* 30 Nm */
 float ui_M0_f32PosKi         = 0.001f;
 float ui_M0_f32PosKp         = 0.4f;
+#endif
 
 float ui_M0_f32PosKi2         = 0.000031;//0.00025f*8;  // position loop PI ki
 float ui_M0_f32PosKp2         = 0.05;//0.002;;//0.001 0.06f*4;    // position loop PI Kp
-uint8_t ui_M0_u8PosPiCycleMs = 20;        // 1→20: 回退, 避免低速振荡
+uint8_t ui_M0_u8PosPiCycleMs = 20;        // 实为FOC中断分频次数：20 kHz / 20 = 1 kHz位置环
 /*******************************************************************************
  * motor startup parameters
  ******************************************************************************/

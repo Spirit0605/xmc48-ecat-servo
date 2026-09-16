@@ -67,7 +67,7 @@ stc_DtComp_t       Motor0_stcDeadTimeComp;
 //PID
 stc_pid_t          Motor0_stcPidQ12_IdReg;  //Q12 format q axis current PI
 stc_pid_t          Motor0_stcPidQ12_IqReg;  //Q12 format d axis current PI
-stc_pid_t          Motor0_stcPidQ15_SpdReg; //Q15 format speed axis PI
+stc_pid_t          Motor0_stcPidQ15_SpdReg; //速度PI：Kp Q15，Ki及积分余数Q24，输出Q8电流
 stc_pid_t		   Motor0_stcPidQ15_PosReg; //Q12 format position Loop PI
 
 //motor control
@@ -446,7 +446,7 @@ void Motor0_PidInit(void)
     Motor0_stcPidQ12_IqReg.i32_E0Min = Q8(-20);//-2A
 
     Motor0_stcPidQ15_SpdReg.i32QN_Kp = Q15(ui_M0_f32spdKp_start);
-    Motor0_stcPidQ15_SpdReg.i32QN_Ki = Q15(ui_M0_f32spdKi_start);
+    Motor0_stcPidQ15_SpdReg.i32QN_Ki = Q24(ui_M0_f32spdKi_start);
     Motor0_stcPidQ15_SpdReg.i32_Pout = 0;
     Motor0_stcPidQ15_SpdReg.i32_Iout = 0;
     Motor0_stcPidQ15_SpdReg.i32_Out = 0;
@@ -781,7 +781,18 @@ void Motor0_AngleSensorInit(void)
 	Angle_stcCfg.i32PosProtectCntRef = ui_M0_i32AngleSenPosProtectCnt;
 	Angle_stcCfg.i32Q8PosCtrlStopSpeedHz = Q8(ui_M0_i32AngleSenPosStopSpeed);
 	Angle_stcCfg.i32Q12PosAngleAddValue = Q12(i32AngleAddValue);
+	/* 启停只重置角度算法参数，保留位置坐标；避免已锁存目标与反馈错圈。
+	 * 保护保存/恢复过程，防止编码器中断在其间更新多圈位置。 */
+	uint32_t primask = __get_PRIMASK();
+	__disable_irq();
+	int32_t position = Motor0_stcAngleSensor.i32MechAngleValue;
+	int32_t rounds = Motor0_stcAngleSensor.i32PosRound;
+	int32_t single_turn = Motor0_stcAngleSensor.i32PosAngleValue;
 	AngleSensor_Init(&Motor0_stcAngleFactor,&Motor0_stcAngleSensor, Angle_stcCfg);
+	Motor0_stcAngleSensor.i32MechAngleValue = position;
+	Motor0_stcAngleSensor.i32PosRound = rounds;
+	Motor0_stcAngleSensor.i32PosAngleValue = single_turn;
+	__set_PRIMASK(primask);
 }
 
 /**
@@ -812,8 +823,7 @@ void Motor0_InitPar(void)
 	/* pid init */
 	Motor0_PidInit();
 	Motor_ResetPositionModeState();
-	Read_MultiRound_Angle_Reset();
-	Motor0_stcAngleSensor.i32PosRound = 0;
+	/* 多圈跟踪在上电时由静态零初始化，重新使能不能清除圈数或上一采样。 */
 
 	
 	/* FOC dq voltage and current limit control init */

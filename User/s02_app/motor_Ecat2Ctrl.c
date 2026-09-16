@@ -397,7 +397,13 @@ static void CiA402_PpControl(TCiA402Axis *axis)
     /* 尚未收到bit4上升沿：只保持锁存位置，不规划运动，也不追随0x607A。 */
     if (s_stPpState.target_accepted == 0U)
     {
-        Motor_SetCspTarget(CiA402_UserPositionToRaw(s_stPpState.active.target_position));
+        /* 等待bit4时保持锁存位置，同样受PP速度上限约束，不能走全速CSP。 */
+        uint8_t limit_active;
+        Motor_SetPpTarget1(CiA402_UserPositionToRaw(s_stPpState.active.target_position),
+                          CiA402_PpLimitVelocity(axis, axis->Objects.objProfileVelocity,
+                                                &limit_active),
+                          axis->Objects.objProfileAcceleration,
+                          axis->Objects.objProfileDeceleration);
         return;
     }
 
@@ -491,7 +497,8 @@ void Motor_ApplyTorqueControl(int32_t iq_target, int32_t iq_max,
                              (int32_t)max_speed_rpm :
                              (int32_t)CST_SPEED_REG_TARGET_RPM;
         Motor0_SetCstSpeedIqLimit(1U, iq_target);
-        Motor_SetCsvTarget((iq_target >= 0) ? hold_speed : -hold_speed);
+        /* CST限速接管沿用默认斜坡，不依赖CSV入口的隐式行为。 */
+        Motor_SetPvTarget((iq_target >= 0) ? hold_speed : -hold_speed, 0U, 0U);
     }
     else
     {
@@ -647,6 +654,7 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
         /* 做模式切换初始化、清目标、复位控制器等 */
         if( Motor_CommandStop())//停机完成
         {
+            CiA402_PpReset();
             CiA402_ResetSpeedEntryState();
             axis->Objects.objModesOfOperationDisplay = axis->Objects.objModesOfOperation;
             axis->Objects.objTargetPosition = axis->Objects.objPositionActualValue;
@@ -1087,7 +1095,7 @@ void ManufacturerObj_Update(void)
 
     /* ---- PID 监控 (0x2030~0x2039) Q15/Q12 原始值 ---- */
     sSpdKpMon      = Motor0_stcPidQ15_SpdReg.i32QN_Kp;
-    sSpdKiMon      = Motor0_stcPidQ15_SpdReg.i32QN_Ki;
+    sSpdKiMon      = Motor0_stcPidQ15_SpdReg.i32QN_Ki >> 9; /* 内部Q24，监控保持原Q15协议。 */
     sSpdKpStartMon = Q15(ui_M0_f32spdKp_start);
     sSpdKiStartMon = Q15(ui_M0_f32spdKi_start);
     sPosKpMon      = Motor0_stcPidQ15_PosReg.i32QN_Kp;
