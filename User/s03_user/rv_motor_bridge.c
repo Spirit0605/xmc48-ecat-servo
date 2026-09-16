@@ -30,6 +30,9 @@ static uint8_t s_control_authority;
 static uint8_t s_can_servo_enable_state;
 static uint8_t s_ethercat_servo_enable_state;
 static int32_t s_position_zero_q19;
+#if (BK_HARDWRAD_ENABLE == 1U)
+static int32_t s_enable_hold_position;
+#endif
 static uint8_t s_ptp_target_select;
 static uint8_t s_ptp_dwelling;
 static uint16_t s_ptp_dwell_remaining_ms;
@@ -491,7 +494,15 @@ static void RV_Bridge_ServoStateMachine(uint8_t enable_request,
                     (Set_RunMode == RUN_MODE) &&
                     (Motor0_stcRunPar.u8Status == MOTOR_STOP))
                 {
+#if (BK_HARDWRAD_ENABLE == 1U)
+                    /* 先锁存位置并建立保持，功率级接管后再请求松闸。 */
+                    Motor_ResetTorqueControl(); /* 清上次CST限速状态，避免限制本次保持电流。 */
+                    s_enable_hold_position = Motor0_stcAngleSensor.i32MechAngleValue;
+                    Motor_SetCspTarget(s_enable_hold_position);
+                    sBrakeCtrl = 0u;
+#else
                     sBrakeCtrl = 1u;
+#endif
                     state = (uint8_t)RV_SERVO_STATE_ENABLING;
                 }
                 break;
@@ -505,9 +516,16 @@ static void RV_Bridge_ServoStateMachine(uint8_t enable_request,
                     sBrakeCtrl = 0u;
                     state = (uint8_t)RV_SERVO_STATE_DISABLING;
                 }
-                else if (Motor_BrakeIsReleased() != 0u)
+                else
                 {
-                    state = (uint8_t)RV_SERVO_STATE_ENABLED;
+#if (BK_HARDWRAD_ENABLE == 1U)
+                    /* 初始化会清目标有效标志，等待期间重发同一保持点。 */
+                    Motor_SetCspTarget(s_enable_hold_position);
+                    sBrakeCtrl = ((Motor0_stcRunPar.u8ControlDoingFlag != 0u) &&
+                                  (Motor0_stcPosSet.i32PosCtrlEn != 0)) ? 1u : 0u;
+#endif
+                    if (Motor_BrakeIsReleased() != 0u)
+                        state = (uint8_t)RV_SERVO_STATE_ENABLED;
                 }
                 break;
 

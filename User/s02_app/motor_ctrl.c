@@ -270,6 +270,23 @@ __RAM_FUNC void Motor0_ThetaGen(void)
 ** \param [in] none
 ** \retval	none
 *******************************************************************************/
+/* Q22速度斜坡：按转速绝对值选择加减速，换向先减到零再反向加速。 */
+static int32_t Motor_SpeedRampStep(int32_t current, int32_t target,
+                                  int32_t acceleration, int32_t deceleration)
+{
+    int64_t delta;
+    int32_t step;
+    if ((current > 0 && target < 0) || (current < 0 && target > 0))
+        target = 0;
+    step = (((int64_t)target * target) > ((int64_t)current * current)) ?
+           acceleration : deceleration;
+    delta = (int64_t)target - current;
+    if (step <= 0) return target; /* 保留零斜坡直接跟随的约定。 */
+    if (delta > step) return (int32_t)((int64_t)current + step);
+    if (delta < -(int64_t)step) return (int32_t)((int64_t)current - step);
+    return target;
+}
+
 void Motor0_SpdReg1ms(void)
 {
 	// 1ms 速度控制主函数：
@@ -277,8 +294,9 @@ void Motor0_SpdReg1ms(void)
 	// 2) 功率/转速限制逻辑对限速候选值做整合
 	// 3) 启动完成后，设置速度滤波、5段SVPWM、功率滤波、死区补偿开关
 
-	/*Targe Speed Regulate*/
-	if(Motor0_stcRunPar.u8ChangeSpeedEn == 1) 
+	/* CSV关闭斜坡时仍须更新功率限流/过载保护；位置模式保持原行为。 */
+	if((Motor0_stcRunPar.u8ChangeSpeedEn == 1) ||
+	   ((Motor0_stcRunPar.u8SpeedPiEn == 1) && (Motor0_stcPosSet.i32PosCtrlEn == 0)))
 	{
 		/* 1）调用功率/速度限制模块，输出组织目标限速结构 */
 		Motor_PowerSpdLimt(Motor0_stcPowerPar.i32PowerLpf,
@@ -286,7 +304,11 @@ void Motor0_SpdReg1ms(void)
 				 Motor0_stcRunPar.i32CmdSpdRpm >> 8, // Q8→Q0 for power limit
 				 CV0_stcLimit.i32Q8_IqMax,
 				 &Motor0_stcPowerSpdLimit);
+	}
 
+	/*Targe Speed Regulate*/
+	if(Motor0_stcRunPar.u8ChangeSpeedEn == 1)
+	{
 		/* 2）判断限速模块是否生效：
 		   - 0: 不限速或仅电流下降模式（可按命令斜坡跟随）
 		   - 其他: 功率速度限制模式（目标速度来自限速器） */
@@ -298,37 +320,12 @@ void Motor0_SpdReg1ms(void)
 			   i32Q8_TargetSpeedWmHz: 当前目标速度HZ（Q8Hz，闭环参考）
 			   i32Q22_TargetWmIncTs / DecTs: 斜坡1ms步进值（Q22(1)对应加速度为1000hz/s对应1000*60=6000rpm/s）
 			*/
-			if((Motor0_stcRunPar.i32Q8_CmdSpdHz - Motor0_stcRunPar.i32Q8_TargetSpeedWmHz) > (Motor0_stcRunPar.i32Q22_TargetWmIncTs >> 14)) 
-			{
-				/*加速：目标速度小于命令速度，按增量步进增加*/
-				Motor0_stcRunPar.i32Q22_TargetSpeedWmHz += Motor0_stcRunPar.i32Q22_TargetWmIncTs;
-				Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Motor0_stcRunPar.i32Q22_TargetSpeedWmHz >> 14;
-				//加速为0的情况
-				if(Motor0_stcRunPar.i32Q22_TargetWmIncTs == 0)
-				{
-					Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Motor0_stcRunPar.i32Q8_CmdSpdHz;
-					Motor0_stcRunPar.i32Q22_TargetSpeedWmHz = Motor0_stcRunPar.i32Q8_CmdSpdHz << 14;
-				}
-			} 
-			else if((Motor0_stcRunPar.i32Q8_CmdSpdHz - Motor0_stcRunPar.i32Q8_TargetSpeedWmHz)
-					 < -(Motor0_stcRunPar.i32Q22_TargetWmDecTs >> 14)) 
-			{
-				/*减速：目标速度高于命令速度，按减量步进减小*/
-				Motor0_stcRunPar.i32Q22_TargetSpeedWmHz -= Motor0_stcRunPar.i32Q22_TargetWmDecTs;
-				Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Motor0_stcRunPar.i32Q22_TargetSpeedWmHz >> 14;
-				//减速为0的情况
-				if(Motor0_stcRunPar.i32Q22_TargetWmDecTs == 0)
-				{
-					Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Motor0_stcRunPar.i32Q8_CmdSpdHz;
-					Motor0_stcRunPar.i32Q22_TargetSpeedWmHz = Motor0_stcRunPar.i32Q8_CmdSpdHz << 14;
-				}
-			}
-			else
-			{
-				/*到达斜坡范围内：直接设置为命令速度*/
-				Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Motor0_stcRunPar.i32Q8_CmdSpdHz;
-				Motor0_stcRunPar.i32Q22_TargetSpeedWmHz = Motor0_stcRunPar.i32Q8_CmdSpdHz << 14;
-			}
+			Motor0_stcRunPar.i32Q22_TargetSpeedWmHz = Motor_SpeedRampStep(
+				Motor0_stcRunPar.i32Q22_TargetSpeedWmHz,
+				Motor0_stcRunPar.i32Q8_CmdSpdHz * 16384,
+				Motor0_stcRunPar.i32Q22_TargetWmIncTs,
+				Motor0_stcRunPar.i32Q22_TargetWmDecTs);
+			Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Motor0_stcRunPar.i32Q22_TargetSpeedWmHz >> 14;
 
 			/* 统一保持转速RPM参数 */
 			Motor0_stcRunPar.i32TargetSpdRpm = Motor0_stcRunPar.i32Q8_TargetSpeedWmHz * 60 >> 8;
@@ -345,25 +342,12 @@ void Motor0_SpdReg1ms(void)
 				|| cmd_spd_rpm < target_spd_rpm)
 			{
 				Motor0_stcPowerSpdLimit.u8Mode1TargetSpdLimitFlg = 0;
-				if ((Q8_TargetSpeed_Hz_temp - Motor0_stcRunPar.i32Q8_TargetSpeedWmHz) > (Motor0_stcRunPar.i32Q22_TargetWmIncTs >> 14))
-				{
-					/*加速至限速值*/
-					Motor0_stcRunPar.i32Q22_TargetSpeedWmHz += Motor0_stcRunPar.i32Q22_TargetWmIncTs;
-					Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Motor0_stcRunPar.i32Q22_TargetSpeedWmHz >> 14;
-				}
-				else if ((Q8_TargetSpeed_Hz_temp - Motor0_stcRunPar.i32Q8_TargetSpeedWmHz) 
-							< -(Motor0_stcRunPar.i32Q22_TargetWmDecTs >> 14))
-				{
-					/*减速至限速值*/
-					Motor0_stcRunPar.i32Q22_TargetSpeedWmHz -= Motor0_stcRunPar.i32Q22_TargetWmDecTs;
-					Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Motor0_stcRunPar.i32Q22_TargetSpeedWmHz >> 14;
-				}
-				else
-				{
-					/*接近限速值：直接追踪*/
-					Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Q8_TargetSpeed_Hz_temp;
-					Motor0_stcRunPar.i32Q22_TargetSpeedWmHz = Q8_TargetSpeed_Hz_temp << 14;
-				}
+				Motor0_stcRunPar.i32Q22_TargetSpeedWmHz = Motor_SpeedRampStep(
+					Motor0_stcRunPar.i32Q22_TargetSpeedWmHz,
+					Q8_TargetSpeed_Hz_temp * 16384,
+					Motor0_stcRunPar.i32Q22_TargetWmIncTs,
+					Motor0_stcRunPar.i32Q22_TargetWmDecTs);
+				Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Motor0_stcRunPar.i32Q22_TargetSpeedWmHz >> 14;
 
 				Motor0_stcRunPar.i32TargetSpdRpm = Motor0_stcRunPar.i32Q8_TargetSpeedWmHz * 60 >> 8;
 			}
@@ -390,8 +374,15 @@ void Motor0_SpdReg1ms(void)
 	}
 	else // 未使能速度变化，直接跟随命令速度
 	{
-		Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Motor0_stcRunPar.i32Q8_CmdSpdHz;
-		Motor0_stcRunPar.i32Q22_TargetSpeedWmHz = Motor0_stcRunPar.i32Q8_CmdSpdHz << 14;
+		int32_t target_hz_q8 = Motor0_stcRunPar.i32Q8_CmdSpdHz;
+		/* CSV直接跟随仍服从功率限速，不能越过原有保护。 */
+		if((Motor0_stcRunPar.u8SpeedPiEn == 1) && (Motor0_stcPosSet.i32PosCtrlEn == 0) &&
+		   (Motor0_stcPowerSpdLimit.u8PowerSpdLimitEn != 0) &&
+		   (Motor0_stcPowerSpdLimit.u8PowerSpdLimitMode == POWER_LIMIT_BY_SPEED_DOWN) &&
+		   (ABS(Motor0_stcPowerSpdLimit.i32Q8_TargetSpdHz) < ABS(target_hz_q8)))
+			target_hz_q8 = Motor0_stcPowerSpdLimit.i32Q8_TargetSpdHz;
+		Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = target_hz_q8;
+		Motor0_stcRunPar.i32Q22_TargetSpeedWmHz = target_hz_q8 * 16384;
 		Motor0_stcRunPar.i32TargetSpdRpm = Motor0_stcRunPar.i32Q8_TargetSpeedWmHz * 60 >> 8;
 	}
 

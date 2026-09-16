@@ -118,7 +118,8 @@ static void CiA402_StopAxesOnOutputLoss(void)
         pAxis->Objects.objStatusWord |= STATUSWORD_STATE_SWITCHEDONDISABLED;
     }
 
-    if ((RV_MotorBridge_CanControlActive() == 0u) &&
+    /* CAN使能保持期尚无运动命令，停机资格必须按控制权判断。 */
+    if ((RV_MotorBridge_EthercatControlAllowed(0u) != 0u) &&
         (Motor_BrakeNeedsTorqueHold() == 0U))
     {
         Motor_CommandStop();
@@ -1015,7 +1016,7 @@ void CiA402_Application(TCiA402Axis *pCiA402Axis)
     //防止切换模式后模式没有正确归零 YQYQ.030035_260414
     if((pCiA402Axis->i16State != STATE_OPERATION_ENABLED) &&
        CIA402_Debug_Close &&
-       (RV_MotorBridge_CanControlActive() == 0u) &&
+       (ethercat_control_allowed != 0u) &&
        (Motor_BrakeNeedsTorqueHold() == 0U))
     {
         /*clear target values if the drive is not in operation enabled state*/

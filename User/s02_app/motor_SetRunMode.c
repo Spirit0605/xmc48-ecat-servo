@@ -64,6 +64,7 @@ float Set_F = 0,Set_Pos = 0;//freq of ele (HZ)
 int32_t Set_Id = 0,Set_Iq = 0;//Q8格式1A为256
 
 int32_t Set_Spd = 0;//RPM
+static uint8_t Motor0_u8SpeedRampRequest = 1U; /* PV/Debug用斜坡，CSV直接跟随。 */
 
 /* Hz/s转1ms步进Q22：转换前检查范围，避免大加速度溢出成负数。 */
 static int32_t Motor_AccelerationToQ22(float acceleration_hz_s)
@@ -107,7 +108,7 @@ static void Motor_BrakeStartStopping(void)
     Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = speed_hz_q8;
     Motor0_stcRunPar.i32Q22_TargetSpeedWmHz = speed_hz_q8 * 16384;
     Motor0_stcRunPar.i32TargetSpdRpm = (speed_hz_q8 * 60) >> 8;
-    Motor_SetCsvTarget(0);
+    Motor_SetPvTarget(0, 0U, 0U); /* 抱闸减速明确使用默认斜坡。 */
   }
   else
   {
@@ -264,7 +265,7 @@ void Motor_BrakeManager1ms(void)
 
       /* 正常停机保留电流环并主动减速；故障时不强行建立保持力矩。 */
       if (Motor0_stcRunPar.u32ErrorType == ERROR_NONE)
-        Motor_SetCsvTarget(0);
+        Motor_SetPvTarget(0, 0U, 0U);
       else
         Motor_CommandStop();
 
@@ -415,7 +416,10 @@ void Motor0_SetCtrlMode()
   {
     Motor0_stcPosSet.i32PosCtrlEn = 0;
     Motor0_u8PosModeEnabledLast = 0;
+    Motor0_u8PosModeTargetValid = 0; /* Debug再次进入位置模式时不得追赶旧目标。 */
   }
+  if(Set_CtrlMode != FOC_SPEED)
+    Motor0_u8SpeedRampRequest = 1U;
 
   if(Set_CtrlMode != NONE_MODE )
   {	
@@ -481,7 +485,9 @@ void Motor0_SetCtrlMode()
       Motor0_stcStartup.u8IpdDoingFlag = 0; //开电流环
       Motor0_stcRunPar.u8CloseLoopFlag = 1; //电角度取自传感器
       Motor0_stcRunPar.u8SpeedPiEn = 1;     //开速度环
-      Motor0_stcRunPar.u8ChangeSpeedEn = 1; //速度斜坡
+      Motor0_stcRunPar.u8ChangeSpeedEn = Motor0_u8SpeedRampRequest;
+      /* PP会缩小公共速度上限；纯速度模式必须恢复电机配置上限。 */
+      Motor0_stcRunPar.i32CmdSpdRpmMax = ui_M0_i32SpdRpmMax;
       Motor0_stcAngleSensor.i32PosCtrlEn = 0;//位置环禁止
 
       /* 先按现有速度上限钳位，再转Q8；负速度用乘法，避免负数左移。 */
@@ -504,6 +510,9 @@ void Motor0_SetCtrlMode()
         if(Motor0_u8PosModeTargetValid == 0)
         {
           Motor0_stcPosSet.i32PosAngleTargetValue = Motor0_stcAngleSensor.i32MechAngleValue;
+          /* 首次进入先保持当前点，随后仍允许Debug修改Set_MechPos。 */
+          Set_MechPos = (float)Motor0_stcPosSet.i32PosAngleTargetValue / 524288.0f;
+          Motor0_u8PosModeTargetValid = 1U;
         }
       }
 
@@ -1305,6 +1314,7 @@ void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
 void Motor_SetPvTarget(int32_t TargetVelocity,uint32_t acc,uint32_t dec)
 {
   Set_CtrlMode = FOC_SPEED;
+  Motor0_u8SpeedRampRequest = 1U;
    Motor0_stcRunPar.u8ChangeSpeedEn = 1;
 
        // rpm/s -> Hz/s(rps/s)
@@ -1338,6 +1348,7 @@ void Motor_SetCspTarget(int32_t TargetPosition)
 void Motor_SetCsvTarget(int32_t TargetVelocity)
 {
    Set_CtrlMode = FOC_SPEED;
+  Motor0_u8SpeedRampRequest = 0U;
   Motor0_stcRunPar.u8ChangeSpeedEn = 0;
   Set_Spd = TargetVelocity;
 

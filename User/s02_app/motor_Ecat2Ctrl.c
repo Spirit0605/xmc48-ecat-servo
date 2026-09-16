@@ -497,7 +497,8 @@ void Motor_ApplyTorqueControl(int32_t iq_target, int32_t iq_max,
                              (int32_t)max_speed_rpm :
                              (int32_t)CST_SPEED_REG_TARGET_RPM;
         Motor0_SetCstSpeedIqLimit(1U, iq_target);
-        Motor_SetCsvTarget((iq_target >= 0) ? hold_speed : -hold_speed);
+        /* CST限速接管沿用默认斜坡，不依赖CSV入口的隐式行为。 */
+        Motor_SetPvTarget((iq_target >= 0) ? hold_speed : -hold_speed, 0U, 0U);
     }
     else
     {
