@@ -22,7 +22,7 @@
 
 #define RC_CAN_BROADCAST_ADDRESS      0xFFu
 #define RC_CAN_DLC                    8u
-#define RC_CAN_FEEDBACK_PERIOD_MS     200u
+#define RC_CAN_FEEDBACK_LEASE_MS      500u
 #define RC_CAN_NODE_ADDRESS_MIN       0x01u
 #define RC_CAN_NODE_ADDRESS_MAX       0xFDu
 

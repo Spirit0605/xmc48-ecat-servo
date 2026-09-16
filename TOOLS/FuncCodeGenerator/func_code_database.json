@@ -2,7 +2,7 @@
   "$schema": "func_code_database.schema.json",
   "database": {
     "schema_version": 1,
-    "parameter_version": { "major": 1, "minor": 8, "patch": 0 },
+    "parameter_version": { "major": 1, "minor": 9, "patch": 0 },
     "firmware_version": { "major": 0, "minor": 3, "patch": 3, "build": 3 },
     "firmware_build": { "date": 20260716, "time": 0 },
     "model": {
@@ -120,21 +120,35 @@
           "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null }
         },
         {
-          "grade": 4, "name": "EtherCAT Sync Mode", "description": "SM2 输出同步类型：0=FreeRun，1=SM 同步，2=DC Sync0，3=DC Sync1；ECAT 仅允许 PREOP 写入。",
+          "grade": 4, "name": "CAN 状态反馈请求", "description": "事件型续租参数：上位机每次成功写入（包括重复写入相同值）均将两帧状态反馈租期刷新为 500 ms；收到有效广播扫描帧等效为首次续租。超时后停止反馈。",
+          "ecat_od": null, "ecat_type": null, "type": "U16",
+          "variable": { "name": "fc_canStatusFeedbackRequest", "storage": "generated", "volatile": true },
+          "limits": { "lower": 0, "upper": 65535, "default": 0 },
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
+        },
+        {
+          "grade": 5, "name": "CAN 状态反馈周期", "description": "FB_Status 与 FB_Position_Velocity 两帧的共同发送周期，单位 ms；仅在 A2-04 租期有效时发送，默认 200 ms。",
+          "ecat_od": null, "ecat_type": null, "type": "U16",
+          "variable": { "name": "fc_canStatusFeedbackPeriodMs", "storage": "generated", "volatile": true },
+          "limits": { "lower": 1, "upper": 60000, "default": 200 },
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
+        },
+        {
+          "grade": 6, "name": "EtherCAT Sync Mode", "description": "SM2 输出同步类型：0=FreeRun，1=SM 同步，2=DC Sync0，3=DC Sync1；ECAT 仅允许 PREOP 写入。",
           "ecat_od": "1C32-01h", "ecat_type": "U16", "type": "U16",
           "variable": { "name": "fc_ecatSyncMode", "storage": "external", "expression": "&sSyncManOutPar.u16SyncType", "include": "../../SSC/Src/objdef.h", "volatile": true },
           "limits": { "lower": 0, "upper": 3, "default": 0 },
           "attribute": { "point": 0, "unit": 0, "effect_timing": "after_stop", "writable": "stop_only" }, "eeprom": { "save": false, "index": null }
         },
         {
-          "grade": 5, "name": "EtherCAT Cycle Time", "description": "SM2 应用周期，单位 ns；1C32-02h 由 SSC 测量或 DC 配置更新，当前为只读。",
+          "grade": 7, "name": "EtherCAT Cycle Time", "description": "SM2 应用周期，单位 ns；1C32-02h 由 SSC 测量或 DC 配置更新，当前为只读。",
           "ecat_od": "1C32-02h", "ecat_type": "U32", "type": "U32",
           "variable": { "name": "fc_ecatCycleTimeNs", "storage": "external", "expression": "&sSyncManOutPar.u32CycleTime", "include": "../../SSC/Src/objdef.h", "volatile": true },
           "limits": { "lower": 0, "upper": 4294967295, "default": 0 },
           "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null }
         },
         {
-          "grade": 6, "name": "EtherCAT Shift Time", "description": "单位 ns；当前 SSC 将 1C32-03h 标为不支持，仅保留占位，因此固定为 0 且只读。",
+          "grade": 8, "name": "EtherCAT Shift Time", "description": "单位 ns；当前 SSC 将 1C32-03h 标为不支持，仅保留占位，因此固定为 0 且只读。",
           "ecat_od": "1C32-03h", "ecat_type": "U32", "type": "U32",
           "variable": { "name": "fc_ecatShiftTimeNs", "storage": "external", "expression": "&sSyncManOutPar.u32Subindex003", "include": "../../SSC/Src/objdef.h", "volatile": true },
           "limits": { "lower": 0, "upper": 0, "default": 0 },

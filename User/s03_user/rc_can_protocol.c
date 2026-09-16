@@ -1,5 +1,6 @@
 #include "h03_user\rc_can_protocol.h"
 #include "h03_user\rc_can_ctrl.h"
+#include "h03_user\rc_can_xmc.h"
 #include "h02_app\f_funcCode.h"
 
 #include <string.h>
@@ -107,6 +108,15 @@ static RC_CAN_RESULT_E RC_CAN_ProcessParameter(const RC_CAN_MSG_T *request,
         RC_CAN_NotifyHeartbeatWrite();
     }
 
+    /* A2-04 是事件型续租参数；重复写入相同数值同样刷新反馈租期。 */
+    if ((parameter_result == FC_OK) &&
+        (control.bit.RW == RC_CAN_PARA_WRITE) &&
+        (data[0] == (uint8_t)FC_GROUP_A2) &&
+        (data[1] == 4U))
+    {
+        RC_CAN_XMC_RenewFeedbackLease();
+    }
+
     status = (uint8_t)parameter_result;
     if (parameter_result != FC_OK)
     {
@@ -128,6 +138,7 @@ static RC_CAN_RESULT_E RC_CAN_ProcessScan(RC_CAN_MSG_T *response)
     {
         return RC_CAN_IGNORED;
     }
+    RC_CAN_XMC_RenewFeedbackLease();
     RC_CAN_BuildParameterResponse(response, 2u, 1u,
                                   RC_CAN_PARA_STATUS_OK, &value);
     return RC_CAN_REPLY_READY;

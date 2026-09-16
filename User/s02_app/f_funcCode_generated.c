@@ -46,13 +46,19 @@ uint32_t fc_firmwareBuildDate = 20260716UL;
 uint32_t fc_firmwareBuildTime = 0UL;
 
 /** A1-05：参数库版本；ECAT OD 未映射。 */
-uint32_t fc_parameterVersion = 67584UL;
+uint32_t fc_parameterVersion = 67840UL;
 
 /** A2-00：设备控制权；ECAT OD 未映射。 */
 volatile uint16_t fc_controlAuthority = 2U;
 
 /** A2-02：CAN 通信控制超时时间；ECAT OD 未映射。 */
 volatile uint16_t fc_canControlTimeoutMs = 500U;
+
+/** A2-04：CAN 状态反馈请求；ECAT OD 未映射。 */
+volatile uint16_t fc_canStatusFeedbackRequest = 0U;
+
+/** A2-05：CAN 状态反馈周期；ECAT OD 未映射。 */
+volatile uint16_t fc_canStatusFeedbackPeriodMs = 200U;
 
 const FC_ITEM g_fcTable[FC_ID_MAX] =
 {
@@ -170,7 +176,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.pVar = &fc_parameterVersion,
 		.lower = FC_U32(0UL),
 		.upper = FC_U32(16777215UL),
-		.init = FC_U32(67584UL),
+		.init = FC_U32(67840UL),
 		.attribute = { .bits = {
 			.point = 0U,
 			.unit = 0U,
@@ -266,11 +272,53 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.saveEnable = 0U
 	},
 
-	/** A2-04：EtherCAT Sync Mode；ECAT OD 1C32-01h (U16)。 */
+	/** A2-04：CAN 状态反馈请求；ECAT OD 未映射。 */
 	[FC_ID_A2_04] =
 	{
 		.group = FC_GROUP_A2,
 		.grade = 4U,
+		.type = FC_TYPE_U16,
+		.pVar = &fc_canStatusFeedbackRequest,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(65535U),
+		.init = FC_U16(0U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_WRITE,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** A2-05：CAN 状态反馈周期；ECAT OD 未映射。 */
+	[FC_ID_A2_05] =
+	{
+		.group = FC_GROUP_A2,
+		.grade = 5U,
+		.type = FC_TYPE_U16,
+		.pVar = &fc_canStatusFeedbackPeriodMs,
+		.lower = FC_U16(1U),
+		.upper = FC_U16(60000U),
+		.init = FC_U16(200U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_WRITE,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** A2-06：EtherCAT Sync Mode；ECAT OD 1C32-01h (U16)。 */
+	[FC_ID_A2_06] =
+	{
+		.group = FC_GROUP_A2,
+		.grade = 6U,
 		.type = FC_TYPE_U16,
 		.pVar = &sSyncManOutPar.u16SyncType,
 		.lower = FC_U16(0U),
@@ -287,11 +335,11 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.saveEnable = 0U
 	},
 
-	/** A2-05：EtherCAT Cycle Time；ECAT OD 1C32-02h (U32)。 */
-	[FC_ID_A2_05] =
+	/** A2-07：EtherCAT Cycle Time；ECAT OD 1C32-02h (U32)。 */
+	[FC_ID_A2_07] =
 	{
 		.group = FC_GROUP_A2,
-		.grade = 5U,
+		.grade = 7U,
 		.type = FC_TYPE_U32,
 		.pVar = &sSyncManOutPar.u32CycleTime,
 		.lower = FC_U32(0UL),
@@ -308,11 +356,11 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.saveEnable = 0U
 	},
 
-	/** A2-06：EtherCAT Shift Time；ECAT OD 1C32-03h (U32)。 */
-	[FC_ID_A2_06] =
+	/** A2-08：EtherCAT Shift Time；ECAT OD 1C32-03h (U32)。 */
+	[FC_ID_A2_08] =
 	{
 		.group = FC_GROUP_A2,
-		.grade = 6U,
+		.grade = 8U,
 		.type = FC_TYPE_U32,
 		.pVar = &sSyncManOutPar.u32Subindex003,
 		.lower = FC_U32(0UL),

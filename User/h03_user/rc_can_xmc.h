@@ -7,6 +7,7 @@
 void RC_CAN_XMC_Init(uint16_t node_address);
 void RC_CAN_XMC_IRQHandler(void);
 void RC_CAN_XMC_1msTask(void);
+void RC_CAN_XMC_RenewFeedbackLease(void);
 
 typedef struct
 {

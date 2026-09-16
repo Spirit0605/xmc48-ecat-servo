@@ -20,6 +20,7 @@ static RC_CAN_MSG_T s_pending_tx;
 static uint8_t s_pending_tx_valid;
 static uint8_t s_local_node_address;
 static uint16_t s_feedback_elapsed_ms;
+static volatile uint16_t s_feedback_lease_remaining_ms;
 
 /* DAVE 中新增的两个 TX MO 分别承载状态反馈和运动反馈。 */
 #define RC_CAN_FB_STATUS_LMO             CAN_NODE_0_LMO_05_Config
@@ -238,6 +239,7 @@ void RC_CAN_XMC_Init(uint16_t node_address)
     s_pending_tx_valid = 0u;
     s_local_node_address = (uint8_t)g_rc_can_node_address;
     s_feedback_elapsed_ms = 0u;
+    s_feedback_lease_remaining_ms = 0u;
 
     g_rc_can_status.rx_count = 0u;
     g_rc_can_status.tx_count = 0u;
@@ -268,6 +270,11 @@ void RC_CAN_XMC_Init(uint16_t node_address)
 
     CAN_NODE_MO_ClearStatus(&CAN_NODE_0_LMO_02_Config,
                             XMC_CAN_MO_RESET_STATUS_TX_PENDING);
+}
+
+void RC_CAN_XMC_RenewFeedbackLease(void)
+{
+    s_feedback_lease_remaining_ms = RC_CAN_FEEDBACK_LEASE_MS;
 }
 
 /** @brief 处理一个接收 MO，并把协议响应送入发送队列。 */
@@ -343,15 +350,25 @@ void RC_CAN_XMC_IRQHandler(void)
 void RC_CAN_XMC_1msTask(void)
 {
     uint8_t current_address = (uint8_t)g_rc_can_node_address;
+    uint16_t feedback_period_ms = fc_canStatusFeedbackPeriodMs;
 
     RC_CAN_XMC_SendPending();
 
-    s_feedback_elapsed_ms++;
-    if (s_feedback_elapsed_ms >= RC_CAN_FEEDBACK_PERIOD_MS)
+    if ((s_feedback_lease_remaining_ms == 0u) ||
+        (feedback_period_ms == 0u))
     {
         s_feedback_elapsed_ms = 0u;
-        RC_CAN_XMC_SendFbStatus();
-        RC_CAN_XMC_SendPositionVelocity();
+    }
+    else
+    {
+        s_feedback_lease_remaining_ms--;
+        s_feedback_elapsed_ms++;
+        if (s_feedback_elapsed_ms >= feedback_period_ms)
+        {
+            s_feedback_elapsed_ms = 0u;
+            RC_CAN_XMC_SendFbStatus();
+            RC_CAN_XMC_SendPositionVelocity();
+        }
     }
 
     if ((current_address != s_local_node_address) &&
