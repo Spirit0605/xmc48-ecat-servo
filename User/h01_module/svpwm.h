@@ -18,6 +18,8 @@
 /* Include files                                                             */
 /*****************************************************************************/
 #include <stdint.h>
+/* 六步基波预算2/pi的Q12值，与过调制端点共用。 */
+#define SVM_MAX_VOLTAGE_Q12 2607
 #include "define.h"
 //#include "h01_module\xmc_math_app.h"
 
@@ -106,6 +108,8 @@ typedef struct stc_svm_gen
 /*****************************************************************************/
 extern  int8_t Svm_InitCalc(stc_svm_cfg_t *cfg, stc_svm_calc_t *obj);
 extern __RAM_FUNC void Svm_Calc(stc_svm_calc_t *obj);
+/* 过调制预处理；不改变扇区、采样和PWM接口。 */
+extern __RAM_FUNC void Svm_Overmodulate(stc_svm_calc_t *obj);
 
 extern int8_t Svm_InitCalc_hwDiv(stc_svm_cfg_t *cfg, stc_svm_calc_t *obj);
 extern __RAM_FUNC void Svm_Calc_hwDiv(stc_svm_calc_t *obj);

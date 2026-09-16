@@ -52,7 +52,8 @@
  ******************************************************************************/
 __RAM_FUNC void Pid_Pos(int32_t Error, stc_pid_t *pstcPid, uint8_t Qn)
 {
- int32_t i32_Temp;
+    int64_t proportional, integral, increment, output;
+    const int64_t scale = (int64_t)1 << Qn;
 
     // 1. 保存当前误差
     pstcPid->i32_E0 = Error;
@@ -68,35 +69,47 @@ __RAM_FUNC void Pid_Pos(int32_t Error, stc_pid_t *pstcPid, uint8_t Qn)
     }
 
     // 3. 比例项计算 P = Kp * Error / 32768 (Q15)
-    pstcPid->i32_Pout = (pstcPid->i32_E0 * pstcPid->i32QN_Kp) / 32768;
+    proportional = (int64_t)pstcPid->i32_E0 * pstcPid->i32QN_Kp / scale;
+    pstcPid->i32_Pout = proportional > INT32_MAX ? INT32_MAX :
+        (proportional < INT32_MIN ? INT32_MIN : (int32_t)proportional);
 
     // 4. 积分项计算（高精度累加 + 整数提取）
-    pstcPid->i32QN_Iout += (pstcPid->i32QN_Ki * pstcPid->i32_E0);
-    i32_Temp = pstcPid->i32QN_Iout / 32768;
-    pstcPid->i32QN_Iout -= (i32_Temp * 32768);
-    pstcPid->i32_Iout += i32_Temp;
+    /* 先扩位再乘加，保留原除法向零取整和积分余数。 */
+    integral = (int64_t)pstcPid->i32QN_Iout +
+        (int64_t)pstcPid->i32QN_Ki * pstcPid->i32_E0;
+    increment = integral / scale;
+    pstcPid->i32QN_Iout = (int32_t)(integral - increment * scale);
+    integral = (int64_t)pstcPid->i32_Iout + increment;
 
     // 5. 积分限幅（抗积分饱和）
-    if (pstcPid->i32_Iout > pstcPid->i32_IOutMax)
+    if (integral > pstcPid->i32_IOutMax)
     {
         pstcPid->i32_Iout = pstcPid->i32_IOutMax;
     }
-    else if (pstcPid->i32_Iout < pstcPid->i32_IOutMin)
+    else if (integral < pstcPid->i32_IOutMin)
     {
         pstcPid->i32_Iout = pstcPid->i32_IOutMin;
     }
+    else
+    {
+        pstcPid->i32_Iout = (int32_t)integral;
+    }
 
     // 6. 输出累加 = P + I
-    pstcPid->i32_Out = pstcPid->i32_Pout + pstcPid->i32_Iout;
+    output = proportional + pstcPid->i32_Iout;
 
     // 7. 总输出限幅（保护电机/驱动器）
-    if (pstcPid->i32_Out > pstcPid->i32_OutMax)
+    if (output > pstcPid->i32_OutMax)
     {
         pstcPid->i32_Out = pstcPid->i32_OutMax;
     }
-    else if (pstcPid->i32_Out < pstcPid->i32_OutMin)
+    else if (output < pstcPid->i32_OutMin)
     {
         pstcPid->i32_Out = pstcPid->i32_OutMin;
+    }
+    else
+    {
+        pstcPid->i32_Out = (int32_t)output;
     }
 
     // 8. 保存上一时刻误差（为D项预留）
@@ -112,10 +125,12 @@ __RAM_FUNC void Pid_Pos(int32_t Error, stc_pid_t *pstcPid, uint8_t Qn)
  ** \param [Qn] Qn: Kp, Ki Q format 
  ** \retval   *pstcPid.i32_Out
  ******************************************************************************/
-__RAM_FUNC void Pid_Inc(int32_t Error, stc_pid_t *pstcPid, uint8_t Qn)
+/* 由下方两个入口指定格式：KiQn等于Qn，或速度环Kp Q15/Ki Q24。 */
+static __RAM_FUNC void Pid_IncCalc(int32_t Error, stc_pid_t *pstcPid, uint8_t Qn, uint8_t KiQn)
 {
 
-	int32_t i32_Temp;
+	int64_t proportional, integral;
+	int64_t accumulator, increment;
 
 	pstcPid->i32_E0 = Error;
 	if(pstcPid->i32_E0 > pstcPid->i32_E0Max)
@@ -126,25 +141,47 @@ __RAM_FUNC void Pid_Inc(int32_t Error, stc_pid_t *pstcPid, uint8_t Qn)
 	{
 		pstcPid->i32_E0 = pstcPid->i32_E0Min;
 	}
-	pstcPid->i32_Pout = (pstcPid->i32_E0 - pstcPid->i32_E1) * pstcPid->i32QN_Kp;
-	pstcPid->i32_Iout = pstcPid->i32_E0 * pstcPid->i32QN_Ki;
+	/* 先扩位再相减、相乘；控制计算不能经过32位诊断字段。 */
+	proportional = ((int64_t)pstcPid->i32_E0 - pstcPid->i32_E1) * pstcPid->i32QN_Kp;
+	integral = (int64_t)pstcPid->i32_E0 * pstcPid->i32QN_Ki;
+	/* 仅诊断显示限于32位，未溢出时与原值一致。 */
+	pstcPid->i32_Pout = proportional > INT32_MAX ? INT32_MAX :
+	    (proportional < INT32_MIN ? INT32_MIN : (int32_t)proportional);
+	/* 诊断仍用原Qn；控制累加统一到KiQn，保留高精度积分余数。 */
+	accumulator = integral >> (KiQn - Qn);
+	pstcPid->i32_Iout = accumulator > INT32_MAX ? INT32_MAX :
+	    (accumulator < INT32_MIN ? INT32_MIN : (int32_t)accumulator);
 
-	/* 简单的输出限幅抗饱和: 仅限制最终输出, 允许I项自由累积 */
-	pstcPid->i32QN_Iout += (pstcPid->i32_Pout + pstcPid->i32_Iout);
-
-	i32_Temp = pstcPid->i32QN_Iout >> Qn;
-	pstcPid->i32QN_Iout -= (i32_Temp << Qn);
-	pstcPid->i32_Out = pstcPid->i32_OutPre + i32_Temp;
-	if(pstcPid->i32_Out > pstcPid->i32_OutMax)
+	proportional *= (int64_t)1 << (KiQn - Qn);
+	accumulator = (int64_t)pstcPid->i32QN_Iout + proportional + integral;
+	increment = accumulator >> KiQn; /* 保留原算术右移及积分余数。 */
+	pstcPid->i32QN_Iout = (int32_t)(accumulator - increment * ((int64_t)1 << KiQn));
+	accumulator = (int64_t)pstcPid->i32_OutPre + increment;
+	if(accumulator > pstcPid->i32_OutMax)
 	{
 		pstcPid->i32_Out = pstcPid->i32_OutMax;
 		pstcPid->i32QN_Iout = 0;
 	}
-	else if(pstcPid->i32_Out < pstcPid->i32_OutMin)
+	else if(accumulator < pstcPid->i32_OutMin)
 	{
 		pstcPid->i32_Out = pstcPid->i32_OutMin;
 		pstcPid->i32QN_Iout = 0;
 	}
+	else
+	{
+		pstcPid->i32_Out = (int32_t)accumulator;
+	}
 	pstcPid->i32_OutPre = pstcPid->i32_Out;
 	pstcPid->i32_E1 = pstcPid->i32_E0;
+}
+
+__RAM_FUNC void Pid_Inc(int32_t Error, stc_pid_t *pstcPid, uint8_t Qn)
+{
+    Pid_IncCalc(Error, pstcPid, Qn, Qn);
+}
+
+/* 速度环专用：Kp为Q15，Ki及积分余数为Q24，输出单位保持不变。 */
+__RAM_FUNC void Pid_IncKiQ24(int32_t Error, stc_pid_t *pstcPid)
+{
+    Pid_IncCalc(Error, pstcPid, 15, 24);
 }

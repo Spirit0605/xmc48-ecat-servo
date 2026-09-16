@@ -71,6 +71,7 @@ typedef enum {
 extern CONTROL_MOTOR_TYPE_ENUM Set_CtrlMode;
 extern RUN_MOTOR_TYPE_ENUM Set_RunMode;
 extern volatile uint8_t Motor0_u8ElecAlignState;
+extern volatile uint8_t Motor0_u8EthercatBrakeControl; /* 0：受控停机合闸，1：自动管理 */
 /*****************************************************************************/
 /* Global function prototypes ('extern', definition in C source)             */
 /*****************************************************************************/
@@ -94,7 +95,7 @@ void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
 uint8_t Motor_PpTargetReached0(void);
 uint8_t Motor_PpTargetReached1(void);
 void Motor_SetVlTarget(int32_t TargetVelocity) ;
-void Motor_SetPvTarget(int32_t TargetVelocity,int32_t acc,int32_t dec) ;
+void Motor_SetPvTarget(int32_t TargetVelocity,uint32_t acc,uint32_t dec) ;
 void Motor_SetPtTarget(int32_t TargetTorque)   ;
 void Motor_SetCstTarget(int32_t TargetTorque)  ;
 void Motor_SetCsvTarget(int32_t TargetVelocity);

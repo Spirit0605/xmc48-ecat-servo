@@ -1636,6 +1636,13 @@
                     <state>e:\prjs\UNION_DRIVE\SOFTWARE\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3</state>
                     <state>e:\prjs\UNION_DRIVE\SOFTWARE\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Dave\Generated</state>
                     <state>e:\prjs\UNION_DRIVE\SOFTWARE\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Libraries</state>
+                    <state>D:\ZHUOMIAN\sensorTest\xmc48-ecat-servo\Libraries\XMCLib\inc</state>
+                    <state>D:\ZHUOMIAN\sensorTest\xmc48-ecat-servo\User</state>
+                    <state>D:\ZHUOMIAN\sensorTest\xmc48-ecat-servo\Libraries\CMSIS\Include</state>
+                    <state>D:\ZHUOMIAN\sensorTest\xmc48-ecat-servo\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
+                    <state>D:\ZHUOMIAN\sensorTest\xmc48-ecat-servo</state>
+                    <state>D:\ZHUOMIAN\sensorTest\xmc48-ecat-servo\Dave\Generated</state>
+                    <state>D:\ZHUOMIAN\sensorTest\xmc48-ecat-servo\Libraries</state>
                 </option>
                 <option>
                     <name>CCStdIncCheck</name>
@@ -5255,7 +5262,7 @@
                 <name>$PROJ_DIR$\User\h02_app\motor_ctrl.h</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\User\h02_app\motor_ctrlInit.h</name>
+                <name>$PROJ_DIR$\User\h02_app\Motor_ctrlInit.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\User\h02_app\motor_Ecat2Ctrl.h</name>

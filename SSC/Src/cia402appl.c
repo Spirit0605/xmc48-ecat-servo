@@ -57,6 +57,7 @@ V4.30 : create file (state machine; handling state transition options; input fee
 
 #include "coeappl.h"
 #include "../Bootloader/firmwareupdate_SSC.h"
+#include "h02_app\motor_SetRunMode.h"
 
 #define _CiA402_
 #include "cia402appl.h"
@@ -79,6 +80,8 @@ extern uint8_t g_u8FaultRecoveryCnt; // protect.c, FaultReset清零
 ------
 -----------------------------------------------------------------------------------------*/
 TCiA402Axis       LocalAxes[MAX_AXES];
+static UINT8 s_u8FaultResetPending[MAX_AXES];
+static UINT8 s_u8FaultResetLevelAccepted[MAX_AXES];
 
 static void CiA402_StopAxesOnOutputLoss(void)
 {
@@ -87,6 +90,9 @@ static void CiA402_StopAxesOnOutputLoss(void)
     for(i = 0; i < MAX_AXES; i++)
     {
         TCiA402Axis *pAxis = &LocalAxes[i];
+
+        s_u8FaultResetPending[i] = 0;
+        s_u8FaultResetLevelAccepted[i] = 0;
 
         if(!pAxis->bAxisIsActive)
         {
@@ -432,6 +438,7 @@ void CiA402_StateMachine(void)
     UINT16 StatusWord = 0;
     UINT16 ControlWord6040 = 0;
     UINT16 counter = 0;
+    UINT8 FaultResetActive = 0;
 
     for(counter = 0; counter < MAX_AXES;counter++)
     {
@@ -443,6 +450,13 @@ void CiA402_StateMachine(void)
         pCiA402Axis = &LocalAxes[counter];
         StatusWord = pCiA402Axis->Objects.objStatusWord;
         ControlWord6040 = pCiA402Axis->Objects.objControlWord;
+        FaultResetActive =
+            ((ControlWord6040 & CONTROLWORD_COMMAND_FAULTRESET_MASK) ==
+             CONTROLWORD_COMMAND_FAULTRESET) ? 1U : 0U;
+        if (FaultResetActive == 0U)
+        {
+            s_u8FaultResetLevelAccepted[counter] = 0U;
+        }
 
         /*clear statusword state and controlword processed complete bits*/
         StatusWord &= ~(STATUSWORD_STATE_MASK | STATUSWORD_REMOTE);
@@ -610,27 +624,33 @@ void CiA402_StateMachine(void)
             StatusWord &= ~(STATUSWORD_STATE_MASK | STATUSWORD_TARGET_REACHED | STATUSWORD_DRIVE_FOLLOWS_COMMAND);
             StatusWord |= (STATUSWORD_STATE_FAULT);
 
-            if ((ControlWord6040 & CONTROLWORD_COMMAND_FAULTRESET_MASK) == CONTROLWORD_COMMAND_FAULTRESET)
+            /* 锁存一次128上升沿，主站随后清零也不会丢失复位请求。 */
+            if ((FaultResetActive != 0U) &&
+                (s_u8FaultResetLevelAccepted[counter] == 0U))
             {
-                // #if defined(CONFIG_CIA402_USING_ACTUAL_MOTOR) && CONFIG_CIA402_USING_ACTUAL_MOTOR
-                // motor_disable();
-                // #endif
-                /* QXZ.030079: Fault Reset 时同步清除底层电机故障标志和DC保护状态，
-                   否则 CiA402_RealMotionFeedBack 会在下一周期重新触发 FAULT */
-                Motor0_stcRunPar.u32ErrorType = ERROR_NONE;
-                Motor0_stcRunPar.u8StopFlag = 0;
-                Motor0_stcProtectDc.cDCError = FALSE;
-                Motor0_stcProtectDc.cDCOver = FALSE;
-                Motor0_stcProtectDc.cDCUnder = FALSE;
-                Motor0_stcProtectDc.u8DcLatched = 0;
-                g_u8FaultRecoveryCnt = 0;
-                pCiA402Axis->i16State = STATE_SWITCH_ON_DISABLED;// Transition 15
+                s_u8FaultResetPending[counter] = 1U;
+                s_u8FaultResetLevelAccepted[counter] = 1U;
             }
-            /* QXZ.030079: 底层故障已自恢复(如DC过/欠压)时，自动退出 FAULT 并回到 Operation Enabled */
-            else if (!Motor_HasFault())
+
+            if (s_u8FaultResetPending[counter] != 0U)
             {
-                Motor0_stcRunPar.u8StopFlag = 0;  // 清除停机标志，否则速度命令被持续清零
-                pCiA402Axis->i16State = STATE_OPERATION_ENABLED;// 直接恢复到运行状态
+                /* 底层停机完成后才能复位，禁止出现CiA402已使能而电机仍在停机的状态。 */
+                if (Motor0_stcRunPar.u8Status == MOTOR_STOP)
+                {
+                    Motor0_stcRunPar.u32ErrorType = ERROR_NONE;
+                    Motor0_stcRunPar.u8StopFlag = 0;
+                    Motor0_stcProtectDc.cDCError = FALSE;
+                    Motor0_stcProtectDc.cDCOver = FALSE;
+                    Motor0_stcProtectDc.cDCUnder = FALSE;
+                    Motor0_stcProtectDc.u8DcLatched = 0;
+                    g_u8FaultRecoveryCnt = 0;
+                    s_u8FaultResetPending[counter] = 0U;
+                    pCiA402Axis->i16State = STATE_SWITCH_ON_DISABLED;// Transition 15
+                }
+                else
+                {
+                    Motor_CommandStop();
+                }
             }
             break;
 
@@ -1013,6 +1033,42 @@ void CiA402_Application(TCiA402Axis *pCiA402Axis)
 
  \brief    This function writes "Configured Modules" Object 0xF030
 *////////////////////////////////////////////////////////////////////////////////////////
+
+/* 0x2013：0锁存受控停机合闸，1恢复自动管理；不改Controlword，不直接操作BK。 */
+UINT8 Write0x2013(UINT16 index, UINT8 subindex, UINT32 dataSize, UINT16 MBXMEM *pData, UINT8 bCompleteAccess)
+{
+    UINT8 request;
+    (void)index;
+    if (bCompleteAccess)
+        return ABORTIDX_COMPLETE_ACCESS_NOT_SUPPORTED;
+    if (subindex != 0U)
+        return ABORTIDX_SUBINDEX_NOT_EXISTING;
+    if (dataSize != 1U)
+        return ABORTIDX_PARAM_LENGTH_ERROR;
+    request = (UINT8)(SWAPWORD(pData[0]) & 0xFFU);
+    if (request > 1U)
+        return ABORTIDX_VALUE_EXCEEDED;
+
+#if (BK_HARDWRAD_ENABLE == 0U)
+    return ABORTIDX_IN_THIS_STATE_DATA_CANNOT_BE_READ_OR_STORED;
+#else
+    if ((RV_MotorBridge_EthercatControlAllowed(
+            (LocalAxes[0].i16State == STATE_OPERATION_ENABLED) ? 1U : 0U) == 0U) ||
+        (Set_RunMode == ZERO_ALIGN_MODE) || (sElecCalib != 0) ||
+        (CIA402_Debug_Close == 0U))
+        return ABORTIDX_IN_THIS_STATE_DATA_CANNOT_BE_READ_OR_STORED;
+
+    /* 必须先完成合闸和封波，不能写1中途取消减速而恢复旧运动。 */
+    if ((request != 0U) && (Motor0_u8EthercatBrakeControl == 0U) &&
+        ((Motor_BrakeIsEngaged() == 0U) ||
+         (Motor0_stcRunPar.u8Status != MOTOR_STOP) || (Set_RunMode != RUN_MODE) ||
+         (Motor0_stcRunPar.u32ErrorType != ERROR_NONE)))
+        return ABORTIDX_IN_THIS_STATE_DATA_CANNOT_BE_READ_OR_STORED;
+
+    Motor0_u8EthercatBrakeControl = request;
+    return 0U;
+#endif
+}
 
 UINT8 Write0xF030( UINT16 index, UINT8 subindex, UINT32 dataSize, UINT16 MBXMEM * pData, UINT8 bCompleteAccess )
 {

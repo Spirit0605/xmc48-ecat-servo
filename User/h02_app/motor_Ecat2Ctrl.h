@@ -36,7 +36,7 @@
 #endif
 // per-mille基准来自 customer_interface.c: ui_M0_f32RatedTorqueNm (MOTOR_TYPE切换)
 // //减速比为49,iq可视为为峰值电流，pp转rms需除以sqrt(2)，故整个系数为0.14*49/sqrt(2)约等于5，当前为了简化直接乘以5
-#define Motor_GetTorque() (CV0_stcLimit.i32Q8_Iqf * Iq2Torque_Factor) //单位末端N·m
+#define Motor_GetTorque() (CV0_stcLimit.i32Q8_Iqf * Iq2Torque_Factor) // 末端转矩，带256倍率；除256后为N·m
 #define Motor_GetCurrent() (CV0_stcLimit.i32Q8_IsUse) //电流有效值Q8格式
 #define Motor_HasFault() (Motor0_stcRunPar.u32ErrorType != 0)   
 
@@ -57,6 +57,11 @@ extern int32_t Motor0_i32Q8TorqueSensorCorrectionIq;
 /*****************************************************************************/
 
 void CiA402_RealMotionControl(TCiA402Axis *axis);
+
+/* EtherCAT CST、CAN转矩和MIT共用的转矩控制入口。 */
+void Motor_ApplyTorqueControl(int32_t iq_target, int32_t iq_max,
+                              uint32_t max_speed_rpm);
+void Motor_ResetTorqueControl(void);
 
 uint8_t CiA402_IsMotionMode(int16_t mode);
 

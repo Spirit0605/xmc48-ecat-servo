@@ -67,7 +67,7 @@ stc_DtComp_t       Motor0_stcDeadTimeComp;
 //PID
 stc_pid_t          Motor0_stcPidQ12_IdReg;  //Q12 format q axis current PI
 stc_pid_t          Motor0_stcPidQ12_IqReg;  //Q12 format d axis current PI
-stc_pid_t          Motor0_stcPidQ15_SpdReg; //Q15 format speed axis PI
+stc_pid_t          Motor0_stcPidQ15_SpdReg; //速度PI：Kp Q15，Ki及积分余数Q24，输出Q8电流
 stc_pid_t		   Motor0_stcPidQ15_PosReg; //Q12 format position Loop PI
 
 //motor control
@@ -310,7 +310,7 @@ void Motor0_ProtectInit(int32_t sample_freq)
 		Motor0_stcProtectOverload.u8ErrorFlg = 0;
 		Motor0_stcProtectOverload.i32Accum = 0;
 		Motor0_stcProtectOverload.i32RatedIqQ8 = Q8(ui_M0_f32OverloadRatedIqA);
-		/* trip = Q8(TripS×1000): 1.0×额定满载 TripS 秒跳闸, Q8单位 */
+		/* 累积阈值=Q8(基准秒数×1000)，具体触发时间由电机曲线权重决定。 */
 		Motor0_stcProtectOverload.i32TripThreshold = (int32_t)(ui_M0_f32OverloadTripS * 1000.0f * 256.0f);
 		/* 冷却: 从满累积回到0约 CoolDownS 秒, Q8单位 */
 		Motor0_stcProtectOverload.i32CoolDownRate = Motor0_stcProtectOverload.i32TripThreshold
@@ -446,7 +446,7 @@ void Motor0_PidInit(void)
     Motor0_stcPidQ12_IqReg.i32_E0Min = Q8(-20);//-2A
 
     Motor0_stcPidQ15_SpdReg.i32QN_Kp = Q15(ui_M0_f32spdKp_start);
-    Motor0_stcPidQ15_SpdReg.i32QN_Ki = Q15(ui_M0_f32spdKi_start);
+    Motor0_stcPidQ15_SpdReg.i32QN_Ki = Q24(ui_M0_f32spdKi_start);
     Motor0_stcPidQ15_SpdReg.i32_Pout = 0;
     Motor0_stcPidQ15_SpdReg.i32_Iout = 0;
     Motor0_stcPidQ15_SpdReg.i32_Out = 0;
@@ -502,6 +502,7 @@ void Motor0_PowerSpdLimitInit(void)
 	Motor0_stcPowerSpdLimit.u32PowerOverCnt = 0;
 	Motor0_stcPowerSpdLimit.u32PowerOverCntMaxMs = 1000*ui_M0_u16PowerOverTimeS;
 	Motor0_stcPowerSpdLimit.u8PiRegulateCycleMs = 10;  //10ms
+	Motor0_stcPowerSpdLimit.u8PiRegulateCnt = 0;
 	Motor0_stcPowerSpdLimit.u32PowerOverCnt = 0;
 	Motor0_stcPowerSpdLimit.u32PowerFaultClearTime5Ms = 1000/5*ui_M0_u16PowerFultClearTimeS;
 	Motor0_stcPowerSpdLimit.i32Q8_SpdPiCurrentMax = Q8(ui_M0_f32CloseLoopIsMaxA);  // 初始化为最大电流，避免前10ms速度PI输出被钳位为0导致PP模式无法运行
@@ -512,7 +513,7 @@ void Motor0_PowerSpdLimitInit(void)
 	{
 		Motor0_stcPowerSpdLimit.stcPiPower.i32QN_Kp = 0;
 		Motor0_stcPowerSpdLimit.stcPiPower.i32QN_Iout = 0;
-		Motor0_stcPowerSpdLimit.stcPiPower.i32QN_Iout = 0;
+		Motor0_stcPowerSpdLimit.stcPiPower.i32_Out = Q8(ui_M0_f32CloseLoopIsMaxA);
 		Motor0_stcPowerSpdLimit.stcPiPower.i32_OutPre = Q8(ui_M0_f32CloseLoopIsMaxA);
 		Motor0_stcPowerSpdLimit.stcPiPower.i32_OutMax = Q8(ui_M0_f32CloseLoopIsMaxA);
 		Motor0_stcPowerSpdLimit.stcPiPower.i32_OutMin = 0;
@@ -522,8 +523,10 @@ void Motor0_PowerSpdLimitInit(void)
 		int16_t ErrorMax1 = 20; // 20 watt
 		Motor0_stcPowerSpdLimit.stcPiPower.i32_E0Max = ErrorMax1;
 		Motor0_stcPowerSpdLimit.stcPiPower.i32_E0Min = -ErrorMax1;
-		/* configure Ki based on system inertia: in this fan example, configure 200*10ms reach to max current */
-		Motor0_stcPowerSpdLimit.stcPiPower.i32QN_Ki = Q15(ui_M0_f32CloseLoopIsMaxA/200/ErrorMax1);  // 2 seconds reach to max current: 
+		/* 功率误差为Q0 W，输出为Q8 A，Ki必须按Q8电流量程计算。
+		 * 误差达到20 W时，200次×10 ms约2秒走完全量程；不清速度环保持电流。 */
+		Motor0_stcPowerSpdLimit.stcPiPower.i32QN_Ki =
+			Q15((float)Motor0_stcPowerSpdLimit.stcPiPower.i32_OutMax / 200.0f / (float)ErrorMax1);
 		if(Motor0_stcPowerSpdLimit.stcPiPower.i32QN_Ki < 1) Motor0_stcPowerSpdLimit.stcPiPower.i32QN_Ki = 1;
 	}
 	else if(Motor0_stcPowerSpdLimit.u8PowerSpdLimitMode == POWER_LIMIT_BY_SPEED_DOWN)
@@ -778,7 +781,18 @@ void Motor0_AngleSensorInit(void)
 	Angle_stcCfg.i32PosProtectCntRef = ui_M0_i32AngleSenPosProtectCnt;
 	Angle_stcCfg.i32Q8PosCtrlStopSpeedHz = Q8(ui_M0_i32AngleSenPosStopSpeed);
 	Angle_stcCfg.i32Q12PosAngleAddValue = Q12(i32AngleAddValue);
+	/* 启停只重置角度算法参数，保留位置坐标；避免已锁存目标与反馈错圈。
+	 * 保护保存/恢复过程，防止编码器中断在其间更新多圈位置。 */
+	uint32_t primask = __get_PRIMASK();
+	__disable_irq();
+	int32_t position = Motor0_stcAngleSensor.i32MechAngleValue;
+	int32_t rounds = Motor0_stcAngleSensor.i32PosRound;
+	int32_t single_turn = Motor0_stcAngleSensor.i32PosAngleValue;
 	AngleSensor_Init(&Motor0_stcAngleFactor,&Motor0_stcAngleSensor, Angle_stcCfg);
+	Motor0_stcAngleSensor.i32MechAngleValue = position;
+	Motor0_stcAngleSensor.i32PosRound = rounds;
+	Motor0_stcAngleSensor.i32PosAngleValue = single_turn;
+	__set_PRIMASK(primask);
 }
 
 /**
@@ -809,8 +823,7 @@ void Motor0_InitPar(void)
 	/* pid init */
 	Motor0_PidInit();
 	Motor_ResetPositionModeState();
-	Read_MultiRound_Angle_Reset();
-	Motor0_stcAngleSensor.i32PosRound = 0;
+	/* 多圈跟踪在上电时由静态零初始化，重新使能不能清除圈数或上一采样。 */
 
 	
 	/* FOC dq voltage and current limit control init */

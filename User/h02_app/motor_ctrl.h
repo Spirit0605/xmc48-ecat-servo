@@ -34,6 +34,7 @@
 /*****************************************************************************/
 extern int32_t MT6816Value;
 
+
 /*****************************************************************************/
 /* Global function prototypes ('extern', definition in C source)             */
 /*****************************************************************************/
@@ -46,5 +47,4 @@ extern void Motor0_SetCstSpeedIqLimit(uint8_t active, int32_t iq_limit_q8);
 extern void Motor0_ResetSpeedPidState(void);
 
 #endif
-
 

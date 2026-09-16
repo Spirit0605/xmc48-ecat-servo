@@ -27,6 +27,7 @@
 #include "h02_app\Timer_Event.h"
 #include "h03_user\isr.h"
 #include "h02_app\angle_sensor.h"
+#include "h01_module\math.h"
 #include "E_EEPROM_XMC4/e_eeprom_xmc4.h"
 
 #include "h02_app\position_set.h"
@@ -44,6 +45,7 @@
 /*****************************************************************************/
 static uint8_t s_u8CstSpeedIqLimitActive = 0;
 static int32_t s_i32CstSpeedIqLimitQ8 = 0;
+static int8_t s_i8VqLimitedDirection = 0;
 
 /* Declared below with the other speed-loop state. */
 extern uint8_t Motor0_u8SpdPiPrevEn;
@@ -268,6 +270,23 @@ __RAM_FUNC void Motor0_ThetaGen(void)
 ** \param [in] none
 ** \retval	none
 *******************************************************************************/
+/* Q22速度斜坡：按转速绝对值选择加减速，换向先减到零再反向加速。 */
+static int32_t Motor_SpeedRampStep(int32_t current, int32_t target,
+                                  int32_t acceleration, int32_t deceleration)
+{
+    int64_t delta;
+    int32_t step;
+    if ((current > 0 && target < 0) || (current < 0 && target > 0))
+        target = 0;
+    step = (((int64_t)target * target) > ((int64_t)current * current)) ?
+           acceleration : deceleration;
+    delta = (int64_t)target - current;
+    if (step <= 0) return target; /* 保留零斜坡直接跟随的约定。 */
+    if (delta > step) return (int32_t)((int64_t)current + step);
+    if (delta < -(int64_t)step) return (int32_t)((int64_t)current - step);
+    return target;
+}
+
 void Motor0_SpdReg1ms(void)
 {
 	// 1ms 速度控制主函数：
@@ -275,8 +294,9 @@ void Motor0_SpdReg1ms(void)
 	// 2) 功率/转速限制逻辑对限速候选值做整合
 	// 3) 启动完成后，设置速度滤波、5段SVPWM、功率滤波、死区补偿开关
 
-	/*Targe Speed Regulate*/
-	if(Motor0_stcRunPar.u8ChangeSpeedEn == 1) 
+	/* CSV关闭斜坡时仍须更新功率限流/过载保护；位置模式保持原行为。 */
+	if((Motor0_stcRunPar.u8ChangeSpeedEn == 1) ||
+	   ((Motor0_stcRunPar.u8SpeedPiEn == 1) && (Motor0_stcPosSet.i32PosCtrlEn == 0)))
 	{
 		/* 1）调用功率/速度限制模块，输出组织目标限速结构 */
 		Motor_PowerSpdLimt(Motor0_stcPowerPar.i32PowerLpf,
@@ -284,7 +304,11 @@ void Motor0_SpdReg1ms(void)
 				 Motor0_stcRunPar.i32CmdSpdRpm >> 8, // Q8→Q0 for power limit
 				 CV0_stcLimit.i32Q8_IqMax,
 				 &Motor0_stcPowerSpdLimit);
+	}
 
+	/*Targe Speed Regulate*/
+	if(Motor0_stcRunPar.u8ChangeSpeedEn == 1)
+	{
 		/* 2）判断限速模块是否生效：
 		   - 0: 不限速或仅电流下降模式（可按命令斜坡跟随）
 		   - 其他: 功率速度限制模式（目标速度来自限速器） */
@@ -296,37 +320,12 @@ void Motor0_SpdReg1ms(void)
 			   i32Q8_TargetSpeedWmHz: 当前目标速度HZ（Q8Hz，闭环参考）
 			   i32Q22_TargetWmIncTs / DecTs: 斜坡1ms步进值（Q22(1)对应加速度为1000hz/s对应1000*60=6000rpm/s）
 			*/
-			if((Motor0_stcRunPar.i32Q8_CmdSpdHz - Motor0_stcRunPar.i32Q8_TargetSpeedWmHz) > (Motor0_stcRunPar.i32Q22_TargetWmIncTs >> 14)) 
-			{
-				/*加速：目标速度小于命令速度，按增量步进增加*/
-				Motor0_stcRunPar.i32Q22_TargetSpeedWmHz += Motor0_stcRunPar.i32Q22_TargetWmIncTs;
-				Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Motor0_stcRunPar.i32Q22_TargetSpeedWmHz >> 14;
-				//加速为0的情况
-				if(Motor0_stcRunPar.i32Q22_TargetWmIncTs == 0)
-				{
-					Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Motor0_stcRunPar.i32Q8_CmdSpdHz;
-					Motor0_stcRunPar.i32Q22_TargetSpeedWmHz = Motor0_stcRunPar.i32Q8_CmdSpdHz << 14;
-				}
-			} 
-			else if((Motor0_stcRunPar.i32Q8_CmdSpdHz - Motor0_stcRunPar.i32Q8_TargetSpeedWmHz)
-					 < -(Motor0_stcRunPar.i32Q22_TargetWmDecTs >> 14)) 
-			{
-				/*减速：目标速度高于命令速度，按减量步进减小*/
-				Motor0_stcRunPar.i32Q22_TargetSpeedWmHz -= Motor0_stcRunPar.i32Q22_TargetWmDecTs;
-				Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Motor0_stcRunPar.i32Q22_TargetSpeedWmHz >> 14;
-				//减速为0的情况
-				if(Motor0_stcRunPar.i32Q22_TargetWmDecTs == 0)
-				{
-					Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Motor0_stcRunPar.i32Q8_CmdSpdHz;
-					Motor0_stcRunPar.i32Q22_TargetSpeedWmHz = Motor0_stcRunPar.i32Q8_CmdSpdHz << 14;
-				}
-			}
-			else
-			{
-				/*到达斜坡范围内：直接设置为命令速度*/
-				Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Motor0_stcRunPar.i32Q8_CmdSpdHz;
-				Motor0_stcRunPar.i32Q22_TargetSpeedWmHz = Motor0_stcRunPar.i32Q8_CmdSpdHz << 14;
-			}
+			Motor0_stcRunPar.i32Q22_TargetSpeedWmHz = Motor_SpeedRampStep(
+				Motor0_stcRunPar.i32Q22_TargetSpeedWmHz,
+				Motor0_stcRunPar.i32Q8_CmdSpdHz * 16384,
+				Motor0_stcRunPar.i32Q22_TargetWmIncTs,
+				Motor0_stcRunPar.i32Q22_TargetWmDecTs);
+			Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Motor0_stcRunPar.i32Q22_TargetSpeedWmHz >> 14;
 
 			/* 统一保持转速RPM参数 */
 			Motor0_stcRunPar.i32TargetSpdRpm = Motor0_stcRunPar.i32Q8_TargetSpeedWmHz * 60 >> 8;
@@ -343,25 +342,12 @@ void Motor0_SpdReg1ms(void)
 				|| cmd_spd_rpm < target_spd_rpm)
 			{
 				Motor0_stcPowerSpdLimit.u8Mode1TargetSpdLimitFlg = 0;
-				if ((Q8_TargetSpeed_Hz_temp - Motor0_stcRunPar.i32Q8_TargetSpeedWmHz) > (Motor0_stcRunPar.i32Q22_TargetWmIncTs >> 14))
-				{
-					/*加速至限速值*/
-					Motor0_stcRunPar.i32Q22_TargetSpeedWmHz += Motor0_stcRunPar.i32Q22_TargetWmIncTs;
-					Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Motor0_stcRunPar.i32Q22_TargetSpeedWmHz >> 14;
-				}
-				else if ((Q8_TargetSpeed_Hz_temp - Motor0_stcRunPar.i32Q8_TargetSpeedWmHz) 
-							< -(Motor0_stcRunPar.i32Q22_TargetWmDecTs >> 14))
-				{
-					/*减速至限速值*/
-					Motor0_stcRunPar.i32Q22_TargetSpeedWmHz -= Motor0_stcRunPar.i32Q22_TargetWmDecTs;
-					Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Motor0_stcRunPar.i32Q22_TargetSpeedWmHz >> 14;
-				}
-				else
-				{
-					/*接近限速值：直接追踪*/
-					Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Q8_TargetSpeed_Hz_temp;
-					Motor0_stcRunPar.i32Q22_TargetSpeedWmHz = Q8_TargetSpeed_Hz_temp << 14;
-				}
+				Motor0_stcRunPar.i32Q22_TargetSpeedWmHz = Motor_SpeedRampStep(
+					Motor0_stcRunPar.i32Q22_TargetSpeedWmHz,
+					Q8_TargetSpeed_Hz_temp * 16384,
+					Motor0_stcRunPar.i32Q22_TargetWmIncTs,
+					Motor0_stcRunPar.i32Q22_TargetWmDecTs);
+				Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Motor0_stcRunPar.i32Q22_TargetSpeedWmHz >> 14;
 
 				Motor0_stcRunPar.i32TargetSpdRpm = Motor0_stcRunPar.i32Q8_TargetSpeedWmHz * 60 >> 8;
 			}
@@ -388,8 +374,15 @@ void Motor0_SpdReg1ms(void)
 	}
 	else // 未使能速度变化，直接跟随命令速度
 	{
-		Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Motor0_stcRunPar.i32Q8_CmdSpdHz;
-		Motor0_stcRunPar.i32Q22_TargetSpeedWmHz = Motor0_stcRunPar.i32Q8_CmdSpdHz << 14;
+		int32_t target_hz_q8 = Motor0_stcRunPar.i32Q8_CmdSpdHz;
+		/* CSV直接跟随仍服从功率限速，不能越过原有保护。 */
+		if((Motor0_stcRunPar.u8SpeedPiEn == 1) && (Motor0_stcPosSet.i32PosCtrlEn == 0) &&
+		   (Motor0_stcPowerSpdLimit.u8PowerSpdLimitEn != 0) &&
+		   (Motor0_stcPowerSpdLimit.u8PowerSpdLimitMode == POWER_LIMIT_BY_SPEED_DOWN) &&
+		   (ABS(Motor0_stcPowerSpdLimit.i32Q8_TargetSpdHz) < ABS(target_hz_q8)))
+			target_hz_q8 = Motor0_stcPowerSpdLimit.i32Q8_TargetSpdHz;
+		Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = target_hz_q8;
+		Motor0_stcRunPar.i32Q22_TargetSpeedWmHz = target_hz_q8 * 16384;
 		Motor0_stcRunPar.i32TargetSpdRpm = Motor0_stcRunPar.i32Q8_TargetSpeedWmHz * 60 >> 8;
 	}
 
@@ -412,7 +405,7 @@ void Motor0_SpdReg1ms(void)
 	Deadtime_CurrentFilterSet(Motor0_stcRunPar.i32Q8_TargetSpeedWmHz, &Motor0_stcDeadTimeComp);	
 }
 
-int32_t Spd_PID_para_Linear(float run_para, float start_para)
+static float Spd_PID_para_Linear(float run_para, float start_para)
 {
 	int32_t cmd_hz_q8 = ABS(Motor0_stcRunPar.i32Q8_CmdSpdHz);
 	int32_t target_hz_q8 = ABS(Motor0_stcRunPar.i32Q8_TargetSpeedWmHz);
@@ -428,11 +421,11 @@ int32_t Spd_PID_para_Linear(float run_para, float start_para)
 		((Motor0_stcRunPar.i32Q8_TargetSpeedWmHz < 0) !=
 		 (Motor0_stcRunPar.i32Q8_CmdSpdHz < 0)))
 	{
-		return Q15(run_para);
+		return run_para;
 	}
 
-	return Q15(start_para + (run_para - start_para) *
-		   (float)target_hz_q8 / (float)cmd_hz_q8);
+	return start_para + (run_para - start_para) *
+		   (float)target_hz_q8 / (float)cmd_hz_q8;
 }
 
 //转速环
@@ -488,12 +481,12 @@ __RAM_FUNC void Motor0_SpdReg(void)
 				if (Motor0_stcPosSet.i32PosCtrlEn == 1)
 				{
 					Motor0_stcPidQ15_SpdReg.i32QN_Kp = Q15(ui_M0_f32spdKp_pos);
-					Motor0_stcPidQ15_SpdReg.i32QN_Ki = Q15(ui_M0_f32spdKi_pos);
+					Motor0_stcPidQ15_SpdReg.i32QN_Ki = Q24(ui_M0_f32spdKi_pos);
 				}
 				else
 				{
-					Motor0_stcPidQ15_SpdReg.i32QN_Kp = Spd_PID_para_Linear(ui_M0_f32spdKp,ui_M0_f32spdKp_start);
-					Motor0_stcPidQ15_SpdReg.i32QN_Ki = Spd_PID_para_Linear(ui_M0_f32spdKi,ui_M0_f32spdKi_start);
+					Motor0_stcPidQ15_SpdReg.i32QN_Kp = Q15(Spd_PID_para_Linear(ui_M0_f32spdKp,ui_M0_f32spdKp_start));
+					Motor0_stcPidQ15_SpdReg.i32QN_Ki = Q24(Spd_PID_para_Linear(ui_M0_f32spdKi,ui_M0_f32spdKi_start));
 				}
 			}
 
@@ -513,27 +506,24 @@ __RAM_FUNC void Motor0_SpdReg(void)
 			}
 			u8StartupDonePrev = Motor0_stcRunPar.u8StartupCompleteFlag;
 
-			/* 误差突变时预置E1消除P项尖峰: 仅在加减速ramp期间生效, 稳态不触发 */
+			/* 斜坡期间仅预置E1抑制P项尖峰；保留PI的小数余量，保证重载时积分正常建立。 */
 			if (Motor0_stcRunPar.u8StartupCompleteFlag == 1)
 			{
-				/* CmdSpdHz≠TargetSpeedWmHz → 正在ramp加减速 → 需要P尖峰抑制+I清零 */
+				/* CmdSpdHz≠TargetSpeedWmHz表示正在加减速，仅抑制误差突变产生的P项尖峰。 */
 				if (Motor0_stcRunPar.i32Q8_CmdSpdHz != Motor0_stcRunPar.i32Q8_TargetSpeedWmHz)
 				{
 					int32_t delta = TempSpeedError - Motor0_stcPidQ15_SpdReg.i32_E1;
 					if (delta > Q8(0.5f) || delta < -Q8(0.5f))
 					{
 						Motor0_stcPidQ15_SpdReg.i32_E1 = TempSpeedError;
-						Motor0_stcPidQ15_SpdReg.i32QN_Iout = 0;  // 清I累加, 避免高速稳态I拖慢减速
 					}
 				}
 			}
 
-			/* PP/CSP keep their original inner-speed-loop behavior.  Position
-			   tuning depends on the old PI saturation and feed-forward sequence;
-			   the PV anti-windup rewrite must not change arrival dynamics. */
-			if (Motor0_stcPosSet.i32PosCtrlEn == 1)
+			/* 75 Nm位置模式复用下方抗饱和处理；30 Nm保持原位置模式算法。 */
+			if ((Motor0_stcPosSet.i32PosCtrlEn == 1) && (MOTOR_TYPE != 1))
 			{
-				Pid_Inc(TempSpeedError, &Motor0_stcPidQ15_SpdReg, 15);
+				Pid_IncKiQ24(TempSpeedError, &Motor0_stcPidQ15_SpdReg);
 				i32SpdFf = (int32_t)(ui_M0_f32SpdFfK *
 					(float)Motor0_stcRunPar.i32Q8_TargetSpeedWmHz);
 				Motor0_stcIdqRef.i32Q8_Xq = Motor0_stcPidQ15_SpdReg.i32_Out + i32SpdFf;
@@ -544,42 +534,43 @@ __RAM_FUNC void Motor0_SpdReg(void)
 			}
 			else
 			{
-				/* Speed feed-forward belongs to final Iq, so non-position modes
-				   subtract it from PI limits to keep anti-windup coherent. */
+				/* 前馈计入最终Iq预算，PI限幅扣除前馈，避免下游钳位时继续积累。 */
 				i32SpdFf = (int32_t)(ui_M0_f32SpdFfK *
 					(float)Motor0_stcRunPar.i32Q8_TargetSpeedWmHz);
 				i32IqRefMax = Motor0_stcPidQ15_SpdReg.i32_OutMax;
 				i32IqRefMin = Motor0_stcPidQ15_SpdReg.i32_OutMin;
 
-				if (CV0_stcLimit.i32Q8_VqMax > 0 &&
-					Motor0_stcRunPar.u8StartupCompleteFlag == 1)
-				{
-					int32_t i32VqTh75 = (CV0_stcLimit.i32Q8_VqMax * Q8(0.75)) >> 8;
-					if (CV0_stcLimit.i32Q8_Vqf > i32VqTh75)
-					{
-						int32_t i32Excess = CV0_stcLimit.i32Q8_Vqf - i32VqTh75;
-						int32_t i32Range = CV0_stcLimit.i32Q8_VqMax - i32VqTh75;
-						int32_t i32RatioQ8 = Q8(1) - (i32Excess * Q8(0.75)) / i32Range;
-						int32_t i32VqIqLimit;
-
-						if (i32RatioQ8 < Q8(0.25)) i32RatioQ8 = Q8(0.25);
-						i32VqIqLimit = (CV0_stcLimit.i32Q8_IqMax * i32RatioQ8) >> 8;
-						if (i32IqRefMax > i32VqIqLimit)
-							i32IqRefMax = i32VqIqLimit;
-					}
-				}
-
+				/* 仅控制Vq附加降流；总电流、功率限流和电压限幅仍保留。 */
 				Motor0_stcPidQ15_SpdReg.i32_OutMax = i32IqRefMax - i32SpdFf;
 				Motor0_stcPidQ15_SpdReg.i32_OutMin = i32IqRefMin - i32SpdFf;
 				if (Motor0_stcPidQ15_SpdReg.i32_OutMax < Motor0_stcPidQ15_SpdReg.i32_OutMin)
 					Motor0_stcPidQ15_SpdReg.i32_OutMax = Motor0_stcPidQ15_SpdReg.i32_OutMin;
 
-				Pid_Inc(TempSpeedError, &Motor0_stcPidQ15_SpdReg, 15);
+				/* 下游电压到限且Iq未跟上时，禁止速度积分继续向饱和方向增长。
+				 * 使用上一电流周期的给定/反馈；误差反向时立即允许积分退出。
+				 * 只暂停Ki，不清OutPre或保持电流，也不禁止P项制动。 */
+				int32_t speed_ki = Motor0_stcPidQ15_SpdReg.i32QN_Ki;
+				int64_t iq_error = (int64_t)Motor0_stcIdqRef.i32Q8_Xq -
+				                   (int64_t)Motor0_stcIdq.i32Q8_Xq;
+				if (Motor0_stcRunPar.u8StartupCompleteFlag == 1U &&
+				    ((TempSpeedError > 0 && iq_error > 0 && s_i8VqLimitedDirection > 0) ||
+				     (TempSpeedError < 0 && iq_error < 0 && s_i8VqLimitedDirection < 0)))
+				{
+					Motor0_stcPidQ15_SpdReg.i32QN_Ki = 0;
+				}
+				Pid_IncKiQ24(TempSpeedError, &Motor0_stcPidQ15_SpdReg);
+				Motor0_stcPidQ15_SpdReg.i32QN_Ki = speed_ki;
 				Motor0_stcIdqRef.i32Q8_Xq = Motor0_stcPidQ15_SpdReg.i32_Out + i32SpdFf;
 				if (Motor0_stcIdqRef.i32Q8_Xq > i32IqRefMax)
 					Motor0_stcIdqRef.i32Q8_Xq = i32IqRefMax;
 				if (Motor0_stcIdqRef.i32Q8_Xq < i32IqRefMin)
 					Motor0_stcIdqRef.i32Q8_Xq = i32IqRefMin;
+				/* 75 Nm位置模式还原总电流边界，避免启动未完成时反复扣除前馈。 */
+				if ((MOTOR_TYPE == 1) && (Motor0_stcPosSet.i32PosCtrlEn == 1))
+				{
+					Motor0_stcPidQ15_SpdReg.i32_OutMax = i32IqRefMax;
+					Motor0_stcPidQ15_SpdReg.i32_OutMin = i32IqRefMin;
+				}
 			}
 
 
@@ -588,31 +579,36 @@ __RAM_FUNC void Motor0_SpdReg(void)
 }
 
 //位置环
-__RAM_FUNC void Motor0_PosReg(void) 
+
+__RAM_FUNC void Motor0_PosReg(void)
 {
 	/* 位置 PI 控制器函数
-	   - 由 1ms 任务以 PosLoopCyl 周期调用（PosLoopCyl 设定位置采样周期倍数）
+	   - 在FOC中断中分频执行；20 kHz下LoopCyl=20对应1 ms。
 	   - 仅当 u8PosPiEn 开启时执行 PI 计算，提高系统灵活性
 	*/
 	if(Motor0_stcPosSet.i32PosCtrlEn == 1)
 	{ 
 		Motor0_stcRunPar.u8SpeedPiEn = 1;  // 确保速度环在跑
 		Motor0_stcPidQ15_SpdReg.i32QN_Kp = Q15(ui_M0_f32spdKp_pos); // 强制用pos增益
-		Motor0_stcPidQ15_SpdReg.i32QN_Ki = Q15(ui_M0_f32spdKi_pos);
+		Motor0_stcPidQ15_SpdReg.i32QN_Ki = Q24(ui_M0_f32spdKi_pos);
 		Motor0_PosLoopCtrl.LoopCnt++;
 		if(Motor0_PosLoopCtrl.LoopCnt >= Motor0_PosLoopCtrl.LoopCyl) 
 		{
 			Motor0_PosLoopCtrl.LoopCnt = 0;
 
 			int32_t TempPosError = 
-			(Motor0_stcPosSet.i32PosAngleTargetValue - Motor0_stcAngleSensor.i32MechAngleValue)/Q2(1);///Qn_Qm(1,0 ,11);//Q19→Q8 = /Q(1,0,11) = >>3
+			(int32_t)(((int64_t)Motor0_stcPosSet.i32PosAngleTargetValue -
+			Motor0_stcAngleSensor.i32MechAngleValue) / 4); // Q19位置差缩小4倍后送位置PI
+
+			/* 只在请求时记录同一周期数据，避免Watch跨周期读数误导诊断。 */
 
 			Pid_Pos(TempPosError, &Motor0_stcPidQ15_PosReg, 15);
 
 			// Motor0_stcRunPar.i32Q8_CmdSpdHz = -Motor0_stcPidQ15_PosReg.i32_Out;
-			Motor0_stcRunPar.i32CmdSpdRpm = Motor0_stcPidQ15_PosReg.i32_Out << 8;// PID Q0→i32CmdSpdRpm Q8
+			Motor0_stcRunPar.i32CmdSpdRpm = Motor0_stcPidQ15_PosReg.i32_Out * 256; // Q0 rpm转Q8；支持负转速
 			Motor0_stcRunPar.i32Q8_CmdSpdHz = Motor0_stcRunPar.i32CmdSpdRpm / 60;
 			Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Motor0_stcRunPar.i32Q8_CmdSpdHz;
+
 
 		}
 	}
@@ -661,6 +657,7 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 
 		Motor0_PosReg();
 		Motor0_SpdReg();//move the function from 1ms ISR to main loop
+
 		
 		#if(MOTOR0_TYPE == MOTOR_COMPRESSOR) // suggest drive compressor on XMC14
 			AverSpd_Calc(&Motor0_stcAverSpd, Motor0_stcPll.i32Q22_Theta);
@@ -728,14 +725,62 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 			//Motor0_stcPll.i32Q12_Sin = Motor0_stcIdq.i32Q12_Sin;
 			//Motor0_stcPll.i32Q12_Cos = Motor0_stcIdq.i32Q12_Cos;
 		#endif
+		s_i8VqLimitedDirection = 0;
 		if(Motor0_stcStartup.u8IpdDoingFlag == 0)
 		{
 			Pid_Inc(Motor0_stcIdqRef.i32Q8_Xd - Motor0_stcIdq.i32Q8_Xd, &Motor0_stcPidQ12_IdReg, 12);
-			Motor0_stcVdqRef.i32Q8_Xd = Motor0_stcPidQ12_IdReg.i32_Out;
 			Pid_Inc(Motor0_stcIdqRef.i32Q8_Xq - Motor0_stcIdq.i32Q8_Xq, &Motor0_stcPidQ12_IqReg, 12);
-			Motor0_stcVdqRef.i32Q8_Xq = Motor0_stcPidQ12_IqReg.i32_Out;
-			if(Motor0_stcVdqRef.i32Q8_Xq > CV0_stcLimit.i32Q8_VqMax) {
-				Motor0_stcVdqRef.i32Q8_Xq = CV0_stcLimit.i32Q8_VqMax;
+			/* 统一dq电压矢量限幅 + 电流环抗积分饱和：
+			 * - 电流PI输出 Vd、Vq 共用同一母线矢量预算 Vs(由1ms的CV0_LimitCtrl
+			 *   按配置的调制预算算出并存入 CV0_stcLimit.i32Q8_VsUse)。
+			 * - 优先保留Vd纠正Id，Vq只使用剩余电压，避免q轴饱和反复削弱d轴。
+			 * - 把限幅后送入SVPWM的电压指令回写 IdReg/IqReg 的 Out/OutPre，
+			 *   增量式PI从限幅指令继续积分，避免软件限幅之外的积分累积。
+			 * - 仅IpdDoingFlag=1时跳过；其余启动闭环阶段同样受本限幅约束。
+			 * - 每周期计算模长平方，仅饱和时开方，执行时间需台架验证。 */
+			{
+				int32_t i32VsQ8 = CV0_stcLimit.i32Q8_VsUse;
+				int32_t i32VdQ8 = Motor0_stcPidQ12_IdReg.i32_Out;
+				int32_t i32VqQ8 = Motor0_stcPidQ12_IqReg.i32_Out;
+				int64_t i64Vs2 = (int64_t)i32VsQ8 * i32VsQ8;
+				if (i32VsQ8 <= 0 || i64Vs2 > 0x7FFFFFFFLL)
+				{
+					/* 无预算或超出整型开方范围时不输出未受限电压。 */
+					i32VdQ8 = 0;
+					i32VqQ8 = 0;
+				}
+				else
+				{
+					int64_t remaining;
+					if (i32VdQ8 > i32VsQ8) i32VdQ8 = i32VsQ8;
+					if (i32VdQ8 < -i32VsQ8) i32VdQ8 = -i32VsQ8;
+					remaining = i64Vs2 - (int64_t)i32VdQ8 * i32VdQ8;
+					if ((int64_t)i32VqQ8 * i32VqQ8 > remaining)
+					{
+						/* 向下取整，正反转均不超出电压圆。 */
+						int32_t q_limit = Math_Sqrt((int32_t)remaining);
+						i32VqQ8 = (i32VqQ8 < 0) ? -q_limit : q_limit;
+					}
+				}
+				Motor0_stcVdqRef.i32Q8_Xd = i32VdQ8;
+				Motor0_stcVdqRef.i32Q8_Xq = i32VqQ8;
+				s_i8VqLimitedDirection = (Motor0_stcPidQ12_IqReg.i32_Out > i32VqQ8) ? 1 :
+				                          ((Motor0_stcPidQ12_IqReg.i32_Out < i32VqQ8) ? -1 : 0);
+				/* q轴独自用满预算时也已饱和，不一定触发矢量缩放。 */
+				if (i32VsQ8 > 0 && i32VqQ8 >= i32VsQ8) s_i8VqLimitedDirection = 1;
+				if (i32VsQ8 > 0 && i32VqQ8 <= -i32VsQ8) s_i8VqLimitedDirection = -1;
+				if (Motor0_stcPidQ12_IdReg.i32_Out != i32VdQ8)
+				{
+					Motor0_stcPidQ12_IdReg.i32QN_Iout = 0;
+				}
+				if (Motor0_stcPidQ12_IqReg.i32_Out != i32VqQ8)
+				{
+					Motor0_stcPidQ12_IqReg.i32QN_Iout = 0;
+				}
+				Motor0_stcPidQ12_IdReg.i32_Out = i32VdQ8;
+				Motor0_stcPidQ12_IdReg.i32_OutPre = i32VdQ8;
+				Motor0_stcPidQ12_IqReg.i32_Out = i32VqQ8;
+				Motor0_stcPidQ12_IqReg.i32_OutPre = i32VqQ8;
 			}
 		}
 		#if (HARDWARE_BOARD_TEST == FALSE)
@@ -756,6 +801,10 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 			Motor0_stcSvmCalc.i32QN_VaIn = Motor0_stcVabRef.i32Q8_Xa;
 			Motor0_stcSvmCalc.i32QN_VbIn = Motor0_stcVabRef.i32Q8_Xb;
 			Motor0_stcSvmCalc.i32QN_VdcIn = Motor0_stcRunPar.i32Q8_Vbus;
+			/* 新削顶算法仅在启动完成后使用，寻相仍走原调制。 */
+			if (ui_M0_u8SvmOverModulateEn == 2U &&
+			    Motor0_stcRunPar.u8StartupCompleteFlag == 1U)
+				Svm_Overmodulate(&Motor0_stcSvmCalc);
 			#if(MOTOR0_MATH_EN == TRUE)
 			  Svm_Calc_hwDiv(&Motor0_stcSvmCalc);
 			#else
@@ -787,14 +836,19 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 
 	}
 
-	/* I²t 过载保护: 停机时继续跑冷却 */
-	if (Motor0_stcRunPar.u8StartupCompleteFlag == 1)
+	/* 75 Nm停机也更新热模型；30 Nm保留启动完成后的原调用条件。 */
+	if ((MOTOR_TYPE == 1) || Motor0_stcRunPar.u8StartupCompleteFlag == 1)
 	{
 		static uint8_t s8OverloadCnt = 0;
 		if (++s8OverloadCnt >= 20)
 		{
 			s8OverloadCnt = 0;
-			Protect_Overload0(CV0_stcLimit.i32Q8_Iqf, &Motor0_stcProtectOverload);
+			int32_t iq = CV0_stcLimit.i32Q8_Iqf;
+			/* 75 Nm封波后按零电流冷却，不能用停机前的旧滤波值继续加热。 */
+			if ((MOTOR_TYPE == 1) && (Motor0_stcRunPar.u8ControlDoingFlag == 0U ||
+			                        Motor0_stcStartup.u8DisablePwmFlag != 0U))
+				iq = 0;
+			Protect_Overload0(iq, &Motor0_stcProtectOverload);
 		}
 	}
 }
@@ -805,8 +859,9 @@ stc_TorqueSensor_t TorqueSensor;
 #define TORQUE_FILTER_ALPHA    (0.05f)
 #define TORQUE_ADC_REF_VOLTAGE (3.3f)
 #define TORQUE_ADC_FULL_SCALE  (4095.0f)
-#define TORQUE_SENSOR_RATED_NM (25.0f)
+#define TORQUE_SENSOR_RATED_NM (60.0f)
 #define TORQUE_SENSOR_ZERO_V   (1.65f)
+#define TORQUE_SENSOR_DIRECTION (-1.0f)
 #define TORQUE_SENSOR_ZERO_ADC (TORQUE_SENSOR_ZERO_V * TORQUE_ADC_FULL_SCALE / TORQUE_ADC_REF_VOLTAGE)
 #define TORQUE_SENSOR_NM_PER_ADC (TORQUE_SENSOR_RATED_NM / (TORQUE_ADC_FULL_SCALE - TORQUE_SENSOR_ZERO_ADC))
 #define TORQUE_SENSOR_EEPROM_ADDR (0x0810U)
@@ -956,7 +1011,8 @@ void TorqueSensor_Read(void)
 	}
 	else
 	{
-		torque_raw = adc_error * TorqueSensor.fScaleFactor;
+		/* 本机力传ADC方向与电机正转矩方向相反，统一到电机转矩坐标系。 */
+		torque_raw = adc_error * TorqueSensor.fScaleFactor * TORQUE_SENSOR_DIRECTION;
 		TorqueSensor.fTorqueNm = TorqueSensor.fTorqueNm * (1.0f - TorqueSensor.fLowpassCoeff)
 							 + torque_raw * TorqueSensor.fLowpassCoeff;
 	}
