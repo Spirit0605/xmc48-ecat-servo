@@ -435,7 +435,6 @@
     </solverVarMap>
   </hwResources>
   <hwResources name="Channel -1 Result Register6" URI="http://resources/4.0.12/app/VADC_GROUP_CONFIG/3/rarray_hwres_vadc_group_config_result_registers#6" resourceGroupUri="" solverVariable="true" mResGrpUri="peripheral/vadc/sv0/group/sv1/sv8/6">
-    <downwardMapList xsi:type="ResourceModel:ResourceGroup" href="../../../HW_RESOURCES/vadc/vadc_0.dd#//@provided.241"/>
     <solverVarMap index="2">
       <value variableName="sv0" solverValue="0"/>
     </solverVarMap>

@@ -128,7 +128,7 @@ static XMC_CAN_MO_t  CAN_NODE_0_LMO_01 = {
       
   .can_id_mask      = 0x7ffU,
   .can_ide_mask     = 1U,
-  .can_mo_ptr       = (CAN_MO_TypeDef*)CAN_MO33,
+  .can_mo_ptr       = (CAN_MO_TypeDef*)CAN_MO32,
   .can_data_length  = 8U,
       
   .can_data[1]      = 0x0U,
@@ -140,7 +140,7 @@ const CAN_NODE_LMO_t CAN_NODE_0_LMO_01_Config = {
         
   .mo_ptr     = (XMC_CAN_MO_t*)&CAN_NODE_0_LMO_01,    
          
-  .number  = 33U,
+  .number  = 32U,
        
   .tx_sr   = 0U,
   .rx_sr   = 0U,
@@ -188,7 +188,7 @@ static XMC_CAN_MO_t  CAN_NODE_0_LMO_03 = {
       
   .can_id_mask      = 0x7fdU,
   .can_ide_mask     = 1U,
-  .can_mo_ptr       = (CAN_MO_TypeDef*)CAN_MO32,
+  .can_mo_ptr       = (CAN_MO_TypeDef*)CAN_MO31,
   .can_data_length  = 8U,
       
   .can_data[1]      = 0x0U,
@@ -200,7 +200,7 @@ const CAN_NODE_LMO_t CAN_NODE_0_LMO_03_Config = {
         
   .mo_ptr     = (XMC_CAN_MO_t*)&CAN_NODE_0_LMO_03,    
          
-  .number  = 32U,
+  .number  = 31U,
        
   .tx_sr   = 0U,
   .rx_sr   = 0U,
@@ -238,6 +238,186 @@ const CAN_NODE_LMO_t CAN_NODE_0_LMO_04_Config = {
   .rx_event_enable = true
 };
       
+static XMC_CAN_MO_t  CAN_NODE_0_LMO_05 = {
+          
+  .can_mo_type      = XMC_CAN_MO_TYPE_TRANSMSGOBJ,
+  .can_id_mode      = XMC_CAN_FRAME_TYPE_STANDARD_11BITS,
+  .can_priority     = XMC_CAN_ARBITRATION_MODE_IDE_DIR_BASED_PRIO_2
+      ,
+  .can_identifier   = 0x7ffU, 
+      
+  .can_id_mask      = 0x7ffU,
+  .can_ide_mask     = 1U,
+  .can_mo_ptr       = (CAN_MO_TypeDef*)CAN_MO30,
+  .can_data_length  = 8U,
+      
+  .can_data[1]      = 0x0U,
+      
+  .can_data[0]      = 0x0U 
+};
+      
+const CAN_NODE_LMO_t CAN_NODE_0_LMO_05_Config = {
+        
+  .mo_ptr     = (XMC_CAN_MO_t*)&CAN_NODE_0_LMO_05,    
+         
+  .number  = 30U,
+       
+  .tx_sr   = 0U,
+  .rx_sr   = 0U,
+  .tx_event_enable = false,
+  .rx_event_enable = false
+};
+      
+static XMC_CAN_MO_t  CAN_NODE_0_LMO_06 = {
+          
+  .can_mo_type      = XMC_CAN_MO_TYPE_TRANSMSGOBJ,
+  .can_id_mode      = XMC_CAN_FRAME_TYPE_STANDARD_11BITS,
+  .can_priority     = XMC_CAN_ARBITRATION_MODE_IDE_DIR_BASED_PRIO_2
+      ,
+  .can_identifier   = 0x7ffU, 
+      
+  .can_id_mask      = 0x7ffU,
+  .can_ide_mask     = 1U,
+  .can_mo_ptr       = (CAN_MO_TypeDef*)CAN_MO39,
+  .can_data_length  = 8U,
+      
+  .can_data[1]      = 0x0U,
+      
+  .can_data[0]      = 0x0U 
+};
+      
+const CAN_NODE_LMO_t CAN_NODE_0_LMO_06_Config = {
+        
+  .mo_ptr     = (XMC_CAN_MO_t*)&CAN_NODE_0_LMO_06,    
+         
+  .number  = 39U,
+       
+  .tx_sr   = 0U,
+  .rx_sr   = 0U,
+  .tx_event_enable = false,
+  .rx_event_enable = false
+};
+      
+static XMC_CAN_MO_t  CAN_NODE_0_LMO_07 = {
+          
+  .can_mo_type      = XMC_CAN_MO_TYPE_TRANSMSGOBJ,
+  .can_id_mode      = XMC_CAN_FRAME_TYPE_STANDARD_11BITS,
+  .can_priority     = XMC_CAN_ARBITRATION_MODE_IDE_DIR_BASED_PRIO_2
+      ,
+  .can_identifier   = 0x7ffU, 
+      
+  .can_id_mask      = 0x7ffU,
+  .can_ide_mask     = 1U,
+  .can_mo_ptr       = (CAN_MO_TypeDef*)CAN_MO38,
+  .can_data_length  = 8U,
+      
+  .can_data[1]      = 0x0U,
+      
+  .can_data[0]      = 0x0U 
+};
+      
+const CAN_NODE_LMO_t CAN_NODE_0_LMO_07_Config = {
+        
+  .mo_ptr     = (XMC_CAN_MO_t*)&CAN_NODE_0_LMO_07,    
+         
+  .number  = 38U,
+       
+  .tx_sr   = 0U,
+  .rx_sr   = 0U,
+  .tx_event_enable = false,
+  .rx_event_enable = false
+};
+      
+static XMC_CAN_MO_t  CAN_NODE_0_LMO_08 = {
+          
+  .can_mo_type      = XMC_CAN_MO_TYPE_TRANSMSGOBJ,
+  .can_id_mode      = XMC_CAN_FRAME_TYPE_STANDARD_11BITS,
+  .can_priority     = XMC_CAN_ARBITRATION_MODE_IDE_DIR_BASED_PRIO_2
+      ,
+  .can_identifier   = 0x7ffU, 
+      
+  .can_id_mask      = 0x7ffU,
+  .can_ide_mask     = 1U,
+  .can_mo_ptr       = (CAN_MO_TypeDef*)CAN_MO37,
+  .can_data_length  = 8U,
+      
+  .can_data[1]      = 0x0U,
+      
+  .can_data[0]      = 0x0U 
+};
+      
+const CAN_NODE_LMO_t CAN_NODE_0_LMO_08_Config = {
+        
+  .mo_ptr     = (XMC_CAN_MO_t*)&CAN_NODE_0_LMO_08,    
+         
+  .number  = 37U,
+       
+  .tx_sr   = 0U,
+  .rx_sr   = 0U,
+  .tx_event_enable = false,
+  .rx_event_enable = false
+};
+      
+static XMC_CAN_MO_t  CAN_NODE_0_LMO_09 = {
+          
+  .can_mo_type      = XMC_CAN_MO_TYPE_TRANSMSGOBJ,
+  .can_id_mode      = XMC_CAN_FRAME_TYPE_STANDARD_11BITS,
+  .can_priority     = XMC_CAN_ARBITRATION_MODE_IDE_DIR_BASED_PRIO_2
+      ,
+  .can_identifier   = 0x7ffU, 
+      
+  .can_id_mask      = 0x7ffU,
+  .can_ide_mask     = 1U,
+  .can_mo_ptr       = (CAN_MO_TypeDef*)CAN_MO36,
+  .can_data_length  = 8U,
+      
+  .can_data[1]      = 0x0U,
+      
+  .can_data[0]      = 0x0U 
+};
+      
+const CAN_NODE_LMO_t CAN_NODE_0_LMO_09_Config = {
+        
+  .mo_ptr     = (XMC_CAN_MO_t*)&CAN_NODE_0_LMO_09,    
+         
+  .number  = 36U,
+       
+  .tx_sr   = 0U,
+  .rx_sr   = 0U,
+  .tx_event_enable = false,
+  .rx_event_enable = false
+};
+      
+static XMC_CAN_MO_t  CAN_NODE_0_LMO_10 = {
+          
+  .can_mo_type      = XMC_CAN_MO_TYPE_TRANSMSGOBJ,
+  .can_id_mode      = XMC_CAN_FRAME_TYPE_STANDARD_11BITS,
+  .can_priority     = XMC_CAN_ARBITRATION_MODE_IDE_DIR_BASED_PRIO_2
+      ,
+  .can_identifier   = 0x7ffU, 
+      
+  .can_id_mask      = 0x7ffU,
+  .can_ide_mask     = 1U,
+  .can_mo_ptr       = (CAN_MO_TypeDef*)CAN_MO33,
+  .can_data_length  = 8U,
+      
+  .can_data[1]      = 0x0U,
+      
+  .can_data[0]      = 0x0U 
+};
+      
+const CAN_NODE_LMO_t CAN_NODE_0_LMO_10_Config = {
+        
+  .mo_ptr     = (XMC_CAN_MO_t*)&CAN_NODE_0_LMO_10,    
+         
+  .number  = 33U,
+       
+  .tx_sr   = 0U,
+  .rx_sr   = 0U,
+  .tx_event_enable = false,
+  .rx_event_enable = false
+};
+      
 /* CAN_NODE init Structure configuration */
 
 const CAN_NODE_t  CAN_NODE_0 = 
@@ -262,19 +442,19 @@ const CAN_NODE_t  CAN_NODE_0 =
     (CAN_NODE_LMO_t*)&CAN_NODE_0_LMO_03_Config
         , 
     (CAN_NODE_LMO_t*)&CAN_NODE_0_LMO_04_Config
+        , 
+    (CAN_NODE_LMO_t*)&CAN_NODE_0_LMO_05_Config
+        , 
+    (CAN_NODE_LMO_t*)&CAN_NODE_0_LMO_06_Config
+        , 
+    (CAN_NODE_LMO_t*)&CAN_NODE_0_LMO_07_Config
+        , 
+    (CAN_NODE_LMO_t*)&CAN_NODE_0_LMO_08_Config
+        , 
+    (CAN_NODE_LMO_t*)&CAN_NODE_0_LMO_09_Config
+        , 
+    (CAN_NODE_LMO_t*)&CAN_NODE_0_LMO_10_Config
         ,  
-      NULL
-      ,  
-      NULL
-      ,  
-      NULL
-      ,  
-      NULL
-      ,  
-      NULL
-      ,  
-      NULL
-      ,  
       NULL
       ,  
       NULL
@@ -320,7 +500,7 @@ const CAN_NODE_t  CAN_NODE_0 =
       NULL
        },
   .node_num          = 1U,
-  .mo_count          = 4U,
+  .mo_count          = 10U,
   .loopback_enable         = false, 
   .alert_event_enable      = true,
   .lec_event_enable        = false, 

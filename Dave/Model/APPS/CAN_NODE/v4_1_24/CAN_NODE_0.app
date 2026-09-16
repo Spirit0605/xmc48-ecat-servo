@@ -88,23 +88,35 @@
     <downwardMapList xsi:type="ResourceModel:ResourceGroup" href="../../../HW_RESOURCES/can/can_0.dd#//@provided.37"/>
   </hwResources>
   <hwResources name="MO_1" URI="http://resources/4.1.24/app/CAN_NODE/0/hwres_can_mobj1" resourceGroupUri="peripheral/can/*/mo/*" mResGrpUri="peripheral/can/*/mo/*">
-    <downwardMapList xsi:type="ResourceModel:ResourceGroup" href="../../../HW_RESOURCES/can/can_0.dd#//@provided.53"/>
+    <downwardMapList xsi:type="ResourceModel:ResourceGroup" href="../../../HW_RESOURCES/can/can_0.dd#//@provided.45"/>
   </hwResources>
   <hwResources name="MO_2" URI="http://resources/4.1.24/app/CAN_NODE/0/hwres_can_mobj2" resourceGroupUri="peripheral/can/*/mo/*" mResGrpUri="peripheral/can/*/mo/*">
     <downwardMapList xsi:type="ResourceModel:ResourceGroup" href="../../../HW_RESOURCES/can/can_0.dd#//@provided.33"/>
   </hwResources>
   <hwResources name="MO_3" URI="http://resources/4.1.24/app/CAN_NODE/0/hwres_can_mobj3" resourceGroupUri="peripheral/can/*/mo/*" mResGrpUri="peripheral/can/*/mo/*">
-    <downwardMapList xsi:type="ResourceModel:ResourceGroup" href="../../../HW_RESOURCES/can/can_0.dd#//@provided.45"/>
+    <downwardMapList xsi:type="ResourceModel:ResourceGroup" href="../../../HW_RESOURCES/can/can_0.dd#//@provided.57"/>
   </hwResources>
   <hwResources name="MO_4" URI="http://resources/4.1.24/app/CAN_NODE/0/hwres_can_mobj4" resourceGroupUri="peripheral/can/*/mo/*" mResGrpUri="peripheral/can/*/mo/*">
     <downwardMapList xsi:type="ResourceModel:ResourceGroup" href="../../../HW_RESOURCES/can/can_0.dd#//@provided.49"/>
   </hwResources>
-  <hwResources name="MO_5" URI="http://resources/4.1.24/app/CAN_NODE/0/hwres_can_mobj5" resourceGroupUri="" required="false" mResGrpUri="peripheral/can/*/mo/*"/>
-  <hwResources name="MO_6" URI="http://resources/4.1.24/app/CAN_NODE/0/hwres_can_mobj6" resourceGroupUri="" required="false" mResGrpUri="peripheral/can/*/mo/*"/>
-  <hwResources name="MO_7" URI="http://resources/4.1.24/app/CAN_NODE/0/hwres_can_mobj7" resourceGroupUri="" required="false" mResGrpUri="peripheral/can/*/mo/*"/>
-  <hwResources name="MO_8" URI="http://resources/4.1.24/app/CAN_NODE/0/hwres_can_mobj8" resourceGroupUri="" required="false" mResGrpUri="peripheral/can/*/mo/*"/>
-  <hwResources name="MO_9" URI="http://resources/4.1.24/app/CAN_NODE/0/hwres_can_mobj9" resourceGroupUri="" required="false" mResGrpUri="peripheral/can/*/mo/*"/>
-  <hwResources name="MO_10" URI="http://resources/4.1.24/app/CAN_NODE/0/hwres_can_mobj10" resourceGroupUri="" required="false" mResGrpUri="peripheral/can/*/mo/*"/>
+  <hwResources name="MO_5" URI="http://resources/4.1.24/app/CAN_NODE/0/hwres_can_mobj5" resourceGroupUri="peripheral/can/*/mo/*" mResGrpUri="peripheral/can/*/mo/*">
+    <downwardMapList xsi:type="ResourceModel:ResourceGroup" href="../../../HW_RESOURCES/can/can_0.dd#//@provided.61"/>
+  </hwResources>
+  <hwResources name="MO_6" URI="http://resources/4.1.24/app/CAN_NODE/0/hwres_can_mobj6" resourceGroupUri="peripheral/can/*/mo/*" mResGrpUri="peripheral/can/*/mo/*">
+    <downwardMapList xsi:type="ResourceModel:ResourceGroup" href="../../../HW_RESOURCES/can/can_0.dd#//@provided.65"/>
+  </hwResources>
+  <hwResources name="MO_7" URI="http://resources/4.1.24/app/CAN_NODE/0/hwres_can_mobj7" resourceGroupUri="peripheral/can/*/mo/*" mResGrpUri="peripheral/can/*/mo/*">
+    <downwardMapList xsi:type="ResourceModel:ResourceGroup" href="../../../HW_RESOURCES/can/can_0.dd#//@provided.69"/>
+  </hwResources>
+  <hwResources name="MO_8" URI="http://resources/4.1.24/app/CAN_NODE/0/hwres_can_mobj8" resourceGroupUri="peripheral/can/*/mo/*" mResGrpUri="peripheral/can/*/mo/*">
+    <downwardMapList xsi:type="ResourceModel:ResourceGroup" href="../../../HW_RESOURCES/can/can_0.dd#//@provided.77"/>
+  </hwResources>
+  <hwResources name="MO_9" URI="http://resources/4.1.24/app/CAN_NODE/0/hwres_can_mobj9" resourceGroupUri="peripheral/can/*/mo/*" mResGrpUri="peripheral/can/*/mo/*">
+    <downwardMapList xsi:type="ResourceModel:ResourceGroup" href="../../../HW_RESOURCES/can/can_0.dd#//@provided.73"/>
+  </hwResources>
+  <hwResources name="MO_10" URI="http://resources/4.1.24/app/CAN_NODE/0/hwres_can_mobj10" resourceGroupUri="peripheral/can/*/mo/*" mResGrpUri="peripheral/can/*/mo/*">
+    <downwardMapList xsi:type="ResourceModel:ResourceGroup" href="../../../HW_RESOURCES/can/can_0.dd#//@provided.53"/>
+  </hwResources>
   <hwResources name="MO_11" URI="http://resources/4.1.24/app/CAN_NODE/0/hwres_can_mobj11" resourceGroupUri="" required="false" mResGrpUri="peripheral/can/*/mo/*"/>
   <hwResources name="MO_12" URI="http://resources/4.1.24/app/CAN_NODE/0/hwres_can_mobj12" resourceGroupUri="" required="false" mResGrpUri="peripheral/can/*/mo/*"/>
   <hwResources name="MO_13" URI="http://resources/4.1.24/app/CAN_NODE/0/hwres_can_mobj13" resourceGroupUri="" required="false" mResGrpUri="peripheral/can/*/mo/*"/>

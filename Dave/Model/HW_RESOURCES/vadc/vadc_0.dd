@@ -3456,7 +3456,6 @@
     <enumValues xsi:type="ResourceModel:RegEnumValue" value="#1111" description="Store result in group result register GxRES15"/>
   </provided>
   <provided xsi:type="ResourceModel:ResourceGroup" name="6" URI="http://resources/48.0.0/peripheral/vadc/0/group/3/result/6">
-    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/VADC_GROUP_CONFIG/v4_0_12/VADC_GROUP_CONFIG_3.app#//@hwResources.19"/>
     <resourcesList name="grcr" requiredResourceUri="http://resources/48.0.0/peripheral/vadc/0/g3_rcr6"/>
     <resourcesList name="grefclr_rev" requiredResourceUri="http://resources/48.0.0/peripheral/vadc/0/g3_refclr/rev6"/>
     <resourcesList name="greflag_rev" requiredResourceUri="http://resources/48.0.0/peripheral/vadc/0/g3_reflag/rev6"/>
