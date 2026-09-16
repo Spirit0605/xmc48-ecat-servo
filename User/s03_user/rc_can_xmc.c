@@ -1,6 +1,13 @@
 #include "DAVE.h"
 #include "h03_user\rc_can_protocol.h"
 #include "h03_user\rc_can_xmc.h"
+#include "h02_app\Motor_ctrlInit.h"
+#include "h02_app\f_funcCode_generated.h"
+#include "h02_app\limitation.h"
+#include "h02_app\motor_Ecat2Ctrl.h"
+#include "h02_app\motor_SetRunMode.h"
+#include "SSC\Src\ecatslv.h"
+#include "SSC\Src\cia402appl.h"
 
 #include <string.h>
 
@@ -12,6 +19,114 @@ volatile RC_CAN_STATUS_T g_rc_can_status = {0u, 0u, 0u, 0u, 0u, 0u};
 static RC_CAN_MSG_T s_pending_tx;
 static uint8_t s_pending_tx_valid;
 static uint8_t s_local_node_address;
+static uint16_t s_feedback_elapsed_ms;
+
+/* DAVE 中新增的两个 TX MO 分别承载状态反馈和运动反馈。 */
+#define RC_CAN_FB_STATUS_LMO             CAN_NODE_0_LMO_05_Config
+#define RC_CAN_FB_POSITION_VELOCITY_LMO  CAN_NODE_0_LMO_06_Config
+
+static uint32_t RC_CAN_XMC_ClampU32(int32_t value, uint32_t maximum)
+{
+    if (value <= 0)
+    {
+        return 0u;
+    }
+    return ((uint32_t)value > maximum) ? maximum : (uint32_t)value;
+}
+
+static int32_t RC_CAN_XMC_ClampS32(int32_t value,
+                                   int32_t minimum,
+                                   int32_t maximum)
+{
+    if (value < minimum)
+    {
+        return minimum;
+    }
+    return (value > maximum) ? maximum : value;
+}
+
+static uint8_t RC_CAN_XMC_GetDriveState(void)
+{
+    if (Motor0_stcRunPar.u32ErrorType != 0u)
+    {
+        return 2u;
+    }
+    return (Motor0_stcRunPar.u8Status == MOTOR_RUNNING) ? 0u : 1u;
+}
+
+static void RC_CAN_XMC_SendFbStatus(void)
+{
+    uint64_t payload = 0u;
+    uint32_t data_words[2];
+    int32_t current_deciamp;
+    int32_t torque_deci_nm;
+
+    if ((CAN_NODE_MO_GetStatus(&RC_CAN_FB_STATUS_LMO) &
+         XMC_CAN_MO_STATUS_TX_REQUEST) != 0u)
+    {
+        g_rc_can_status.tx_busy_count++;
+        return;
+    }
+
+    current_deciamp = RC_CAN_XMC_ClampS32(
+        (CV0_stcLimit.i32Q8_IsUse * 10 + 128) >> 8, -32768, 32767);
+#if (TorqueSensorEnable == 1U)
+    torque_deci_nm = (TorqueSensor.u8Valid != 0U) ?
+        (int32_t)(TorqueSensor.fTorqueNm * 10.0f) :
+        (int32_t)(Motor_GetTorque() * 10.0f / 256.0f);
+#else
+    torque_deci_nm = (int32_t)(Motor_GetTorque() * 10.0f / 256.0f);
+#endif
+    torque_deci_nm = RC_CAN_XMC_ClampS32(torque_deci_nm, -32768, 32767);
+
+    payload |= (uint64_t)(nAlStatus & STATE_MASK);
+    payload |= (uint64_t)RC_CAN_XMC_GetDriveState() << 4;
+    payload |= (uint64_t)((uint16_t)LocalAxes[0].Objects.objModesOfOperationDisplay &
+                          0x0Fu) << 8;
+    payload |= (uint64_t)((uint8_t)Set_RunMode & 0x03u) << 12;
+    payload |= (uint64_t)(fc_controlAuthority & 0x03u) << 14;
+    payload |= (uint64_t)RC_CAN_XMC_ClampU32(
+        Motor0_stcRunPar.i32Q0_Vbus, 0xFFu) << 16;
+    payload |= (uint64_t)RC_CAN_XMC_ClampU32(
+        (int32_t)Motor0_stcProtectIpmTemp.i16Temperature + 50, 0xFFu) << 24;
+    payload |= (uint64_t)(uint16_t)current_deciamp << 32;
+    payload |= (uint64_t)(uint16_t)torque_deci_nm << 48;
+
+    data_words[0] = (uint32_t)payload;
+    data_words[1] = (uint32_t)(payload >> 32);
+    if ((CAN_NODE_MO_UpdateData(&RC_CAN_FB_STATUS_LMO,
+                                (uint8_t *)data_words) != CAN_NODE_STATUS_SUCCESS) ||
+        (CAN_NODE_MO_Transmit(&RC_CAN_FB_STATUS_LMO) != CAN_NODE_STATUS_SUCCESS))
+    {
+        g_rc_can_status.error_count++;
+        return;
+    }
+    g_rc_can_status.tx_count++;
+}
+
+static void RC_CAN_XMC_SendPositionVelocity(void)
+{
+    uint32_t data_words[2];
+
+    if ((CAN_NODE_MO_GetStatus(&RC_CAN_FB_POSITION_VELOCITY_LMO) &
+         XMC_CAN_MO_STATUS_TX_REQUEST) != 0u)
+    {
+        g_rc_can_status.tx_busy_count++;
+        return;
+    }
+
+    data_words[0] = (uint32_t)LocalAxes[0].Objects.objPositionActualValue;
+    data_words[1] = (uint32_t)LocalAxes[0].Objects.objVelocityActualValue;
+    if ((CAN_NODE_MO_UpdateData(&RC_CAN_FB_POSITION_VELOCITY_LMO,
+                                (uint8_t *)data_words) != CAN_NODE_STATUS_SUCCESS) ||
+        (CAN_NODE_MO_Transmit(&RC_CAN_FB_POSITION_VELOCITY_LMO) !=
+         CAN_NODE_STATUS_SUCCESS))
+    {
+        g_rc_can_status.error_count++;
+        return;
+    }
+    g_rc_can_status.tx_count++;
+}
 
 static uint8_t RC_CAN_XMC_TransmitNow(const RC_CAN_MSG_T *message)
 {
@@ -120,6 +235,7 @@ void RC_CAN_XMC_Init(uint16_t node_address)
     memset(&s_pending_tx, 0, sizeof(s_pending_tx));
     s_pending_tx_valid = 0u;
     s_local_node_address = (uint8_t)g_rc_can_node_address;
+    s_feedback_elapsed_ms = 0u;
 
     g_rc_can_status.rx_count = 0u;
     g_rc_can_status.tx_count = 0u;
@@ -136,6 +252,17 @@ void RC_CAN_XMC_Init(uint16_t node_address)
     RC_CAN_XMC_ConfigRx(&CAN_NODE_0_LMO_03_Config,
         RC_CAN_ID_RC_PARA(RC_CAN_BROADCAST_ADDRESS),
         RC_CAN_EXTENDED_ID_MAX);
+
+    /* MO 的资源分配和初始化已由 DAVE 完成，这里只绑定协议属性。 */
+    XMC_CAN_MO_SetExtendedID(RC_CAN_FB_STATUS_LMO.mo_ptr);
+    XMC_CAN_MO_SetIdentifier(RC_CAN_FB_STATUS_LMO.mo_ptr,
+                             RC_CAN_ID_FB_STATUS);
+    XMC_CAN_MO_SetDataLengthCode(RC_CAN_FB_STATUS_LMO.mo_ptr, RC_CAN_DLC);
+    XMC_CAN_MO_SetExtendedID(RC_CAN_FB_POSITION_VELOCITY_LMO.mo_ptr);
+    XMC_CAN_MO_SetIdentifier(RC_CAN_FB_POSITION_VELOCITY_LMO.mo_ptr,
+                             RC_CAN_ID_FB_POSITION_VELOCITY);
+    XMC_CAN_MO_SetDataLengthCode(RC_CAN_FB_POSITION_VELOCITY_LMO.mo_ptr,
+                                 RC_CAN_DLC);
 
     CAN_NODE_MO_ClearStatus(&CAN_NODE_0_LMO_02_Config,
                             XMC_CAN_MO_RESET_STATUS_TX_PENDING);
@@ -216,6 +343,14 @@ void RC_CAN_XMC_1msTask(void)
     uint8_t current_address = (uint8_t)g_rc_can_node_address;
 
     RC_CAN_XMC_SendPending();
+
+    s_feedback_elapsed_ms++;
+    if (s_feedback_elapsed_ms >= RC_CAN_FEEDBACK_PERIOD_MS)
+    {
+        s_feedback_elapsed_ms = 0u;
+        RC_CAN_XMC_SendFbStatus();
+        RC_CAN_XMC_SendPositionVelocity();
+    }
 
     if ((current_address != s_local_node_address) &&
         (current_address >= RC_CAN_NODE_ADDRESS_MIN) &&

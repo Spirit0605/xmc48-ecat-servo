@@ -9,6 +9,10 @@
 #define RC_CAN_ID_RC_PARA_BASE        0x18200000UL
 /** @brief FB_Para 应答帧固定部分，从机地址填入 Bit[7:0]。 */
 #define RC_CAN_ID_FB_PARA_BASE        0x18210000UL
+/** @brief FB_Status 周期状态反馈扩展帧 ID。 */
+#define RC_CAN_ID_FB_STATUS           0x1C20FEFEUL
+/** @brief FB_Position_Velocity 运动反馈扩展帧 ID。 */
+#define RC_CAN_ID_FB_POSITION_VELOCITY 0x1C21FEFEUL
 /** @brief 生成指定 8 位从机地址的 RC_Para 请求扩展帧 ID。 */
 #define RC_CAN_ID_RC_PARA(address_) \
     (RC_CAN_ID_RC_PARA_BASE | ((uint32_t)((uint8_t)(address_)) << 8))
@@ -18,6 +22,7 @@
 
 #define RC_CAN_BROADCAST_ADDRESS      0xFFu
 #define RC_CAN_DLC                    8u
+#define RC_CAN_FEEDBACK_PERIOD_MS     200u
 #define RC_CAN_NODE_ADDRESS_MIN       0x01u
 #define RC_CAN_NODE_ADDRESS_MAX       0xFDu
 

@@ -24,7 +24,8 @@
 | 名称 | CAN ID | DLC | 周期 | 方向/用途 |
 |---|---:|---:|---:|---|
 | `Scan_Motors` | `0x1820FF00` | 8 | 1200 ms | 上位机广播扫描请求 |
-| `FB_Status` | `0x0C12FEFE` | 8 | 100 ms | 设备状态反馈 |
+| `FB_Status` | `0x1C20FEFE` | 8 | 200 ms | 设备状态、模式、控制权、温度、电流和转矩反馈 |
+| `FB_Position_Velocity` | `0x1C21FEFE` | 8 | 200 ms | 位置和速度反馈 |
 | `RC_Para` | `0x18200500` | 8 | 未定义 | 上位机向示例地址 `SA=0x05` 发送参数请求 |
 | `FB_Para` | `0x18210005` | 8 | 未定义 | 示例地址 `SA=0x05` 返回参数响应 |
 
@@ -36,8 +37,9 @@
 2. `RC_Para`：本机参数读、写和恢复默认值。
 3. `FB_Para`：参数处理结果反馈及扫描地址反馈。
 4. `FB_Status`：设备状态周期反馈。
+5. `FB_Position_Velocity`：位置和速度周期反馈。
 
-凡是未出现在 `can-tools-V1.sym` 中的旧 CAN 帧、命令字、响应格式和自动反馈
+凡是未出现在 `can-tools-V2.sym` 中的旧 CAN 帧、命令字、响应格式和自动反馈
 模式均废弃。设备收到旧协议 ID 时必须保持静默，不返回兼容应答；上位机也不得
 继续发送旧协议命令。
 
@@ -461,31 +463,44 @@ frame.field.Raw_Data             = rawData;
 或者在后续协议定义中另行增加并发请求匹配机制；当前文件不能支持同一设备多个
 未完成请求的可靠乱序匹配。
 
-## 7. 状态反馈 `FB_Status`
+## 7. 周期反馈
+
+### 7.1 状态反馈 `FB_Status`
 
 ```text
-CAN ID    : 0C12FEFEh
+CAN ID    : 1C20FEFEh
 Type      : J1939PG
 DLC       : 8
-CycleTime : 100 ms
+CycleTime : 200 ms
 ```
-
-### 7.1 位布局
 
 | Bit | 字段 | 长度 | 枚举/缩放 | 物理值 |
 |---:|---|---:|---|---|
-| 0~1 | `ECATstatus` | 2 | `EcatState` | 原始值 |
-| 2~3 | `DriveState` | 2 | `DriveState` | 原始值 |
-| 4~11 | `BUSV` | 8 | 单位 V | 原始值 |
-| 12~19 | `TEMP1` | 8 | offset = -50 | `raw - 50` |
-| 20~31 | `MotorCurrent` | 12 | factor = 0.1 A | `raw * 0.1 A` |
-| 32~35 | `MotionMode` | 4 | 源文件未绑定枚举 | 原始值 |
-| 36~47 | `Current` | 12 | factor = 0.1 | `raw * 0.1` |
-| 48~49 | `ControlSource` | 2 | `ControlSource` | 原始值 |
-| 50~63 | 未定义 | 14 | — | 接收端不应解释 |
+| 0~3 | `ECATstatus` | 4 | `EcatState` | `nAlStatus & STATE_MASK` 原始值 |
+| 4~7 | `DriveState` | 4 | `DriveState` | 原始值 |
+| 8~11 | `ModesOfOperationDisplay` | 4 | `ModesOfOperationDisplay` | `objModesOfOperationDisplay` |
+| 12~13 | `Set_RunMode` | 2 | `Set_RunMode` | 原始值 |
+| 14~15 | `controlAuthority` | 2 | `controlAuthority` | `fc_controlAuthority` |
+| 16~23 | `BUSV` | 8 | 单位 V | 原始值 |
+| 24~31 | `TEMP1` | 8 | offset = -50 | `raw - 50` |
+| 32~47 | `MotorCurrent` | 16，signed | factor = 0.1 A | `raw * 0.1 A` |
+| 48~63 | `Torque` | 16，signed | factor = 0.1 N·m | `raw * 0.1 N·m` |
 
-注意：源文件虽然声明了 `MotionMode` 枚举，但 `FB_Status.MotionMode` 信号没有
-使用 `/e:MotionMode` 绑定。本文档不擅自补充该绑定。
+### 7.2 运动反馈 `FB_Position_Velocity`
+
+```text
+CAN ID    : 1C21FEFEh
+Type      : J1939PG
+DLC       : 8
+CycleTime : 200 ms
+```
+
+| Bit | 字段 | 长度 | 含义 |
+|---:|---|---:|---|
+| 0~31 | `Position` | 32，signed | CiA402 实际位置用户单位 |
+| 32~63 | `Velocity` | 32，signed | CiA402 实际速度用户单位/秒 |
+
+两帧分别使用 DAVE 生成的 `LMO_05` 和 `LMO_06`，互不覆盖。
 
 ## 8. Live Watch 参数清单与上位机轮询
 
