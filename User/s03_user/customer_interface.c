@@ -111,10 +111,19 @@ float ui_M0_f32ShortTestTimeUs = 2.0;      // (us), > dead time; test motor u,v,
 /*******************************************************************************
  * PID parameters: current PI calculation: Kp = 2*PI*fc*L; Ki = 2*PI*fc*R*Ts;
  ******************************************************************************/
-float ui_M0_f32dKi           = 0.05/4;//0.1/2;//0.05f;     // d PI Ki
-float ui_M0_f32dKp           = 0.9/8;//0.9/2;//0.3f;    // d PI Kp
-float ui_M0_f32qKi           = 0.05/4;//0.1/2;//0.05f;     // q PI Ki
-float ui_M0_f32qKp           = 0.9/8;//0.9/2;//0.3f;    // q PI Kp
+#if (MOTOR_TYPE == 1) /* 75 Nm: Rphase=0.1527 ohm, Ld/Lq about 155 uH, fc=1.1 kHz */
+#define M0_CURRENT_PI_KP  1.07128f
+#define M0_CURRENT_PI_KI  0.05277f
+#elif (MOTOR_TYPE == 2) /* 30 Nm: original current-loop gains */
+#define M0_CURRENT_PI_KP  0.1125f
+#define M0_CURRENT_PI_KI  0.0125f
+#else
+#error Unsupported MOTOR_TYPE for current PI gains
+#endif
+float ui_M0_f32dKi           = M0_CURRENT_PI_KI;
+float ui_M0_f32dKp           = M0_CURRENT_PI_KP;
+float ui_M0_f32qKi           = M0_CURRENT_PI_KI;
+float ui_M0_f32qKp           = M0_CURRENT_PI_KP;
 
 /* 保留Q24精度，初值按旧Q15实际生效值设置。 */
 #if (MOTOR_TYPE == 1) /* 75 Nm */
