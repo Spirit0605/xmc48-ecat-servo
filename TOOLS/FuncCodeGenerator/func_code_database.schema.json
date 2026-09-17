@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "func_code_database.schema.json",
+  "title": "UNION DRIVE FuncCode 参数数据库",
+  "type": "object",
+  "required": ["database", "groups"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "database": {
+      "type": "object",
+      "required": ["schema_version", "parameter_version", "firmware_version", "firmware_build", "model", "description"],
+      "properties": {
+        "schema_version": { "type": "integer", "const": 1 },
+        "parameter_version": {
+          "type": "object",
+          "required": ["major", "minor", "patch"],
+          "properties": {
+            "major": { "type": "integer", "minimum": 0, "maximum": 65535 },
+            "minor": { "type": "integer", "minimum": 0, "maximum": 65535 },
+            "patch": { "type": "integer", "minimum": 0, "maximum": 65535 }
+          },
+          "additionalProperties": false
+        },
+        "firmware_version": {
+          "type": "object",
+          "required": ["major", "minor", "patch", "build"],
+          "properties": {
+            "major": { "type": "integer", "minimum": 0, "maximum": 255 },
+            "minor": { "type": "integer", "minimum": 0, "maximum": 255 },
+            "patch": { "type": "integer", "minimum": 0, "maximum": 255 },
+            "build": { "type": "integer", "minimum": 0, "maximum": 255 }
+          },
+          "additionalProperties": false
+        },
+        "firmware_build": {
+          "type": "object",
+          "required": ["date", "time"],
+          "properties": {
+            "date": { "type": "integer", "minimum": 0, "maximum": 99991231 },
+            "time": { "type": "integer", "minimum": 0, "maximum": 235959 }
+          },
+          "additionalProperties": false
+        },
+        "model": {
+          "type": "object",
+          "required": ["product_code", "serial_number", "code", "name", "description"],
+          "properties": {
+            "product_code": { "type": "integer", "minimum": 0, "maximum": 65535 },
+            "serial_number": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+            "code": { "type": "string", "minLength": 1 },
+            "name": { "type": "string", "minLength": 1 },
+            "description": { "type": "string", "minLength": 1 }
+          },
+          "additionalProperties": false
+        },
+        "description": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "groups": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["symbol", "number", "name", "description", "parameters"],
+        "properties": {
+          "symbol": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+          "number": { "type": "integer", "minimum": 0, "maximum": 255 },
+          "name": { "type": "string", "minLength": 1 },
+          "description": { "type": "string" },
+          "parameters": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "$ref": "#/$defs/parameter" }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "parameter": {
+      "type": "object",
+      "required": ["grade", "name", "description", "ecat_od", "ecat_type", "type", "variable", "limits", "attribute", "eeprom"],
+      "properties": {
+        "grade": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "ecat_od": {
+          "anyOf": [
+            { "type": "null" },
+            { "type": "string", "pattern": "^[0-9A-Fa-f]{4}-[0-9A-Fa-f]{2}[hH]$" }
+          ]
+        },
+        "ecat_type": {
+          "anyOf": [
+            { "type": "null" },
+            { "enum": ["U8", "S8", "U16", "S16", "U32", "S32", "F32", "STRING"] }
+          ]
+        },
+        "hidden": { "type": "boolean" },
+        "scan_feedback": { "type": "boolean" },
+        "live_watch": { "type": "boolean" },
+        "type": { "enum": ["U8", "S8", "U16", "S16", "U32", "S32", "F32"] },
+        "variable": {
+          "type": "object",
+          "required": ["name", "storage", "volatile"],
+          "properties": {
+            "name": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+            "storage": { "enum": ["generated", "external"] },
+            "expression": { "type": "string", "minLength": 1 },
+            "include": { "type": "string", "minLength": 1 },
+            "volatile": { "type": "boolean" }
+          },
+          "additionalProperties": false
+        },
+        "limits": {
+          "type": "object",
+          "required": ["lower", "upper", "default"],
+          "properties": {
+            "lower": { "type": "number" },
+            "upper": { "type": "number" },
+            "default": {
+              "anyOf": [
+                { "type": "number" },
+                { "enum": ["$model.product_code", "$model.serial_number", "$firmware_version", "$firmware_build.date", "$firmware_build.time", "$parameter_version"] }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "attribute": {
+          "type": "object",
+          "required": ["point", "unit", "effect_timing", "writable"],
+          "properties": {
+            "point": { "type": "integer", "minimum": 0, "maximum": 7 },
+            "unit": { "type": "integer", "minimum": 0, "maximum": 7 },
+            "effect_timing": { "enum": ["real_time", "after_stop", "next_power_on", "reserved"] },
+            "writable": { "enum": ["read_write", "stop_only", "read_only", "reserved"] }
+          },
+          "additionalProperties": false
+        },
+        "eeprom": {
+          "type": "object",
+          "required": ["save", "index"],
+          "properties": {
+            "save": { "type": "boolean" },
+            "index": {
+              "anyOf": [
+                { "type": "null" },
+                { "type": "integer", "minimum": 0, "maximum": 65535 }
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

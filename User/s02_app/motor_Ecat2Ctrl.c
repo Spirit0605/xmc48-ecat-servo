@@ -2,7 +2,7 @@
 #include "h02_app\motor_ctrl.h"
 #include "SSC\Src\cia402appl.h"
 #include "SSC\Src\union402appl.h"
-#include "h03_user\rv_motor_bridge.h"
+#include "h02_app\f_funcCode.h"
 
 uint8_t g_u8PpTargetReached = 0;  // PP到位, motor_SetRunMode置位
 extern uint8_t g_u8FaultRecoveryCnt;  // 全局故障恢复计数, 定义在protect.c
@@ -539,8 +539,8 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
     static uint8_t brake_hold_active = 0U;
     static uint8_t operation_enabled_last = 0U;
     static int32_t brake_hold_position = 0;
-    uint8_t ethercat_control_allowed = RV_MotorBridge_EthercatControlAllowed(
-            (axis->i16State == STATE_OPERATION_ENABLED) ? 1u : 0u);
+    uint8_t ethercat_control_allowed =
+        (fc_controlAuthority == 2U) ? 1U : 0U;
     uint8_t motion_mode_valid = CiA402_IsMotionMode(axis->Objects.objModesOfOperation);
 
     if((ethercat_control_allowed != 0U) &&
