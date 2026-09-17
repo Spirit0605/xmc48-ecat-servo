@@ -302,6 +302,21 @@ int16_t Fc_Write(FC_ID id, const FC_VALUE *value)
 	return FC_OK;
 }
 
+int16_t Fc_RestoreRaw(FC_ID id, uint8_t datatype, uint32_t rawData)
+{
+	const FC_ITEM *item = Fc_GetItem(id);
+	FC_VALUE value;
+	int16_t result;
+
+	if (item == NULL)
+		return FC_ERR_ARGUMENT;
+	if ((uint8_t)item->type != datatype)
+		return FC_ERR_TYPE;
+
+	result = Fc_RawToValue(item->type, rawData, &value);
+	return (result == FC_OK) ? Fc_Write(id, &value) : result;
+}
+
 /**
  * @brief 将指定参数恢复为参数描述表中的默认值。
  * @param[in] id 功能码逻辑 ID。

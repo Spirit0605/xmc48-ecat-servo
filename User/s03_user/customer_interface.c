@@ -114,9 +114,9 @@ float ui_M0_f32ShortTestTimeUs = 2.0;      // (us), > dead time; test motor u,v,
 #if (MOTOR_TYPE == 1) /* 75 Nm: Rphase=0.1527 ohm, Ld/Lq about 155 uH, fc=1.1 kHz */
 #define M0_CURRENT_PI_KP  1.07128f
 #define M0_CURRENT_PI_KI  0.05277f
-#elif (MOTOR_TYPE == 2) /* 30 Nm: original current-loop gains */
-#define M0_CURRENT_PI_KP  0.1125f
-#define M0_CURRENT_PI_KI  0.0125f
+#elif (MOTOR_TYPE == 2) /* 30 Nm: Rphase=0.3798 ohm, Ld/Lq about 261.11 uH, fc=1.1 kHz */
+#define M0_CURRENT_PI_KP  1.80466f
+#define M0_CURRENT_PI_KI  0.13125f
 #else
 #error Unsupported MOTOR_TYPE for current PI gains
 #endif

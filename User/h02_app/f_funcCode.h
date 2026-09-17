@@ -255,6 +255,9 @@ int16_t Fc_Read(FC_ID id, FC_VALUE *value);
  */
 int16_t Fc_Write(FC_ID id, const FC_VALUE *value);
 
+/** 上电恢复已选定的保存值：检查类型和范围，不应用运行时写入限制。 */
+int16_t Fc_RestoreRaw(FC_ID id, uint8_t datatype, uint32_t rawData);
+
 /**
  * @brief 将指定参数恢复为描述表中的默认值。
  * @param[in] id 功能码逻辑 ID。

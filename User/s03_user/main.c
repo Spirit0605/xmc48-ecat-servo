@@ -43,6 +43,7 @@
 #include "h03_user\hardware_config.h"
 #include "h03_user\customer_interface.h"
 #include "h03_user\rc_can_ctrl.h"
+#include "h03_user\rc_can_protocol.h"
 #include "h03_user\rc_can_xmc.h"
 
 //#include "h03_user\tse_calibration.h"
@@ -181,7 +182,8 @@ int main(void) // XMC4800-2048
   }
 
   __disable_irq();
-  RC_CAN_XMC_Init(1u);
+  RC_CAN_ConfigLoad();
+  RC_CAN_XMC_Init(g_rc_can_node_address);
 
   XMC_GPIO_SetOutputLevel(XMC_GPIO_PORT0,15U,XMC_GPIO_OUTPUT_LEVEL_LOW);
   //XMC_MATH_Enable();    //clock enable
