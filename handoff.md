@@ -9,6 +9,11 @@
 
 ## 1. 当前结论
 
+### 2026-09-18：功能码生成文件边界与 E2-11
+
+- 本次 E2-11 调整及后续固件改动，不修改 `TOOLS/FuncCodeGenerator/func_code_database.json` 和 `User/s02_app/f_funcCode_generated.c`；后者是生成文件，禁止手工编辑。若确需同步功能码数据库或重新生成，先取得明确要求，并检查对已打包上位机的影响。
+- E2-11 的固件上电默认值在 `SSC/Src/union402appl.h`，当前为 5；重复故障判定读取 `sFaultRetryLimit`。但未改动的功能码数据库及生成表中 `.init` 仍为 10，故 CAN“恢复默认”会写回 10；已保存的 Flash 值也会覆盖上电默认 5。调试时以在线读回的 E2-11 为准，不要把三种默认语义混同。
+
 ### 2026-09-17 9.17B：30 Nm 电流环及 CAN 配置掉电保存
 
 - `SSC/Src/ecat_def.h` 的 0x100A 软件版本更新为 `9.17B`，字符串长度仍为 5。当前选择 `MOTOR_TYPE=2`（30 Nm）。

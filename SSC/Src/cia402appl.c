@@ -66,7 +66,7 @@ V4.30 : create file (state machine; handling state transition options; input fee
 #include "h02_app\motor_Ecat2Ctrl.h"
 #include "h02_app\f_funcCode.h"
 
-extern uint8_t g_u8FaultRecoveryCnt; // protect.c, FaultReset清零
+extern uint16_t g_u16FaultRecoveryCnt; // protect.c, FaultReset清零
 
 /*--------------------------------------------------------------------------------------
 ------
@@ -643,7 +643,7 @@ void CiA402_StateMachine(void)
                     Motor0_stcProtectDc.cDCOver = FALSE;
                     Motor0_stcProtectDc.cDCUnder = FALSE;
                     Motor0_stcProtectDc.u8DcLatched = 0;
-                    g_u8FaultRecoveryCnt = 0;
+                    g_u16FaultRecoveryCnt = 0;
                     s_u8FaultResetPending[counter] = 0U;
                     pCiA402Axis->i16State = STATE_SWITCH_ON_DISABLED;// Transition 15
                 }

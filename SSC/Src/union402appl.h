@@ -313,7 +313,7 @@ OBJCONST UCHAR OBJMEM aName0x2017[] = "Fault Retry Limit\000\377";
 #endif
 UNION402_PROTO UINT16 sFaultRetryLimit
 #ifdef _CiA402_
-= 10
+= 5
 #endif
 ;
 

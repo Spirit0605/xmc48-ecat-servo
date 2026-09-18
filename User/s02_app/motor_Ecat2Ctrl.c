@@ -5,7 +5,7 @@
 #include "h02_app\f_funcCode.h"
 
 uint8_t g_u8PpTargetReached = 0;  // PP到位, motor_SetRunMode置位
-extern uint8_t g_u8FaultRecoveryCnt;  // 全局故障恢复计数, 定义在protect.c
+extern uint16_t g_u16FaultRecoveryCnt;  // 全局故障恢复计数, 定义在protect.c
 
 /* CiA402 internal-limit state shared by the command and feedback paths. */
 static uint8_t s_u8PositionLimitActive = 0;
@@ -970,8 +970,8 @@ UINT16 Motor_MapFaultToCia402(){
   errorType = Motor0_stcRunPar.u32ErrorType;
   errorType = errorType & (~errorType + 1);   /* 提取最右侧第一个置位的bit */
 
-  /* 反复故障锁存: 任何可恢复故障自动恢复超5次后报专门的重复故障码 */
-  if(g_u8FaultRecoveryCnt >= 5)
+  /* E2-11为0时不允许重试；计数达到上限后上报重复故障。 */
+  if(g_u16FaultRecoveryCnt >= sFaultRetryLimit)
   {
       return 0xFF03;  // Repeated Recoverable Fault
   }
@@ -1021,6 +1021,10 @@ UINT16 Motor_MapFaultToCia402(){
 
       case ERROR_POWER_OVER:
           cia402ErrorCode = ERROR_POWER_ERROR;
+          break;
+
+      case ERROR_OVERLOAD:
+          cia402ErrorCode = ERROR_LOAD_LEVEL_FAULT_I2T_THERMAL_STATE;
           break;
 
       case ERROR_MOTORTEMP_OVER:
