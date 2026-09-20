@@ -83,6 +83,72 @@ TCiA402Axis       LocalAxes[MAX_AXES];
 static UINT8 s_u8FaultResetPending[MAX_AXES];
 static UINT8 s_u8FaultResetLevelAccepted[MAX_AXES];
 
+#define QUICK_STOP_SPEED_WINDOW_RPM      5
+#define QUICK_STOP_CONFIRM_TIME_US       50000UL
+#define QUICK_STOP_DEFAULT_CYCLE_US       1000UL
+
+typedef struct
+{
+    UINT8 started;
+    UINT32 stableTimeUs;
+} TQuickStopState;
+
+static TQuickStopState s_quickStop[MAX_AXES];
+
+static UINT16 CiA402_GetAxisIndex(const TCiA402Axis *pAxis)
+{
+    return (UINT16)(pAxis - LocalAxes);
+}
+
+static void CiA402_ResetQuickStop(TCiA402Axis *pAxis)
+{
+    UINT16 axis = CiA402_GetAxisIndex(pAxis);
+
+    if (axis < MAX_AXES)
+    {
+        s_quickStop[axis].started = 0U;
+        s_quickStop[axis].stableTimeUs = 0U;
+    }
+}
+
+static BOOL CiA402_RunQuickStop(TCiA402Axis *pAxis)
+{
+    UINT16 axis = CiA402_GetAxisIndex(pAxis);
+    TQuickStopState *state;
+    INT32 speed_rpm;
+
+    if (axis >= MAX_AXES)
+        return FALSE;
+    state = &s_quickStop[axis];
+
+    if (state->started == 0U)
+    {
+        Motor_StartQuickStop(pAxis->Objects.objQuickStopDeclaration);
+        state->started = 1U;
+    }
+
+    speed_rpm = Motor_GetVelocity();
+    if ((speed_rpm <= QUICK_STOP_SPEED_WINDOW_RPM) &&
+        (speed_rpm >= -QUICK_STOP_SPEED_WINDOW_RPM))
+    {
+        UINT32 cycle_us = (pAxis->u32CycleTime != 0U) ?
+                          pAxis->u32CycleTime : QUICK_STOP_DEFAULT_CYCLE_US;
+        if (state->stableTimeUs < QUICK_STOP_CONFIRM_TIME_US)
+            state->stableTimeUs += cycle_us;
+    }
+    else
+    {
+        state->stableTimeUs = 0U;
+    }
+
+    if (state->stableTimeUs >= QUICK_STOP_CONFIRM_TIME_US)
+    {
+        CiA402_ResetQuickStop(pAxis);
+        return TRUE;
+    }
+    return FALSE;
+}
+
 static void CiA402_StopAxesOnOutputLoss(void)
 {
     UINT16 i;
@@ -93,6 +159,7 @@ static void CiA402_StopAxesOnOutputLoss(void)
 
         s_u8FaultResetPending[i] = 0;
         s_u8FaultResetLevelAccepted[i] = 0;
+        CiA402_ResetQuickStop(pAxis);
 
         if(!pAxis->bAxisIsActive)
         {
@@ -550,6 +617,8 @@ void CiA402_StateMachine(void)
                 if ((ControlWord6040 & CONTROLWORD_COMMAND_QUICKSTOP_MASK) == CONTROLWORD_COMMAND_QUICKSTOP)
                 {
                     pCiA402Axis->i16State = STATE_QUICK_STOP_ACTIVE;  // Transition 11
+                    if (pCiA402Axis->Objects.objQuickStopOptionCode != DISABLE_DRIVE)
+                        pCiA402Axis->u16PendingOptionCode = 0x605A;
                 } else
                     if ((ControlWord6040 & CONTROLWORD_COMMAND_SHUTDOWN_MASK) == CONTROLWORD_COMMAND_SHUTDOWN)
                     {
@@ -837,13 +906,9 @@ BOOL CiA402_TransitionAction(INT16 Characteristic,TCiA402Axis *pCiA402Axis)
       return TRUE;
       break;
    case QUICKSTOP_RAMP:
-#if _WIN32
-      #pragma message ("Warning: Implement quick stop ramp ramp")
-#else
-      #warning "Implement quick stop ramp ramp"
-#endif
-      return TRUE;
-      break;
+      if (pCiA402Axis->i16State == STATE_QUICK_STOP_ACTIVE)
+         return CiA402_RunQuickStop(pCiA402Axis);
+      return TRUE; /* 保持原故障反应流程，不在故障状态强制闭环减速。 */
    case STOP_ON_CURRENT_LIMIT:
 #if _WIN32
       #pragma message ("Warning: Implement slowdown on current limit ramp")
@@ -876,6 +941,9 @@ uint16_t CIA402_Debug_Close = 1;//临时使用的YQY.030035_260414
 void CiA402_Application(TCiA402Axis *pCiA402Axis)
 {
     uint8_t ethercat_control_allowed;
+    uint8_t quick_stop_cycle =
+        ((pCiA402Axis->i16State == STATE_QUICK_STOP_ACTIVE) ||
+         (pCiA402Axis->u16PendingOptionCode == 0x605A)) ? 1U : 0U;
 
     /*clear "Drive follows the command value" flag if the target values from the master overwritten by the local application*/
     /* 7.30C: FAULT状态下不设置bit12(DriveFollowsCommand) */
@@ -902,6 +970,13 @@ void CiA402_Application(TCiA402Axis *pCiA402Axis)
         /*state transition 11 is pending analyse shutdown option code (0x605A)*/
         {
             UINT16 ramp = pCiA402Axis->Objects.objQuickStopOptionCode;
+
+            if (pCiA402Axis->i16State != STATE_QUICK_STOP_ACTIVE)
+            {
+                CiA402_ResetQuickStop(pCiA402Axis);
+                pCiA402Axis->u16PendingOptionCode = 0U;
+                break;
+            }
 
 
             /*masked and execute specified quick stop ramp characteristic */
@@ -996,7 +1071,10 @@ void CiA402_Application(TCiA402Axis *pCiA402Axis)
     {
         // CiA402_DummyMotionControl(pCiA402Axis);
         if(CIA402_Debug_Close)//替换掉例程中对应的 YQY.030035_260407
-        CiA402_RealMotionControl(pCiA402Axis);
+        {
+            if (quick_stop_cycle == 0U)
+                CiA402_RealMotionControl(pCiA402Axis);
+        }
     }
     
     CiA402_RealMotionFeedBack(pCiA402Axis);
@@ -1004,6 +1082,7 @@ void CiA402_Application(TCiA402Axis *pCiA402Axis)
     //防止切换模式后模式没有正确归零 YQYQ.030035_260414
     if((ethercat_control_allowed != 0U) &&
        (pCiA402Axis->i16State != STATE_OPERATION_ENABLED) &&
+       (quick_stop_cycle == 0U) &&
        CIA402_Debug_Close &&
        (Motor_BrakeNeedsTorqueHold() == 0U))
     {

@@ -100,6 +100,7 @@ void Motor_SetPtTarget(int32_t TargetTorque)   ;
 void Motor_SetCstTarget(int32_t TargetTorque)  ;
 void Motor_SetCsvTarget(int32_t TargetVelocity);
 void Motor_SetCspTarget(int32_t TargetPosition);
+void Motor_StartQuickStop(uint32_t deceleration_rpm_s);
 
 uint8_t Motor_CommandStop();
 

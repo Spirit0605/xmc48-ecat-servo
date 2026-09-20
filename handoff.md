@@ -1,13 +1,22 @@
 # XMC4800 EtherCAT 关节电机工程交接
 
-> 最后核对：2026-09-18（9A18A；记录人：QXZ.030079；旧章节仍需按源码逐项核对）
+> 最后核对：2026-09-20（9B20A；记录人：QXZ.030079；旧章节仍需按源码逐项核对）
 > 工程：`ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3`
-> 当前软件版本：`9A18A`（当前 `MOTOR_TYPE=1`，75 Nm）
+> 当前软件版本：`9B20A`（当前 `MOTOR_TYPE=2`，30 Nm）
 > 本文件描述当前代码事实；历史细节通过 Git、`note.txt` 和专项文档查询。
 
 ---
 
 ## 1. 当前结论
+
+### 2026-09-20 9B20A：CiA402 Quick Stop 实现
+
+- 根因：原工程能识别 Controlword `15→11` 并进入 Quick Stop Active，但 `CiA402_TransitionAction(QUICKSTOP_RAMP)` 直接返回完成，`0x6085` 没有参与控制；同时普通 PP/PV/CSV 指令仍可能覆盖停机目标，无抱闸配置还会被通用停机路径立即封波，因此此前不是真正的受控快速停机。
+- 当前逻辑：进入 Quick Stop 的当周期锁存动作，从实际转速和当前 Iq 无扰切到速度闭环，以 `0x6085`（rpm/s）将目标速度斜坡降到零；Quick Stop 期间停止执行原运动模式指令，避免目标被覆盖。
+- 完成判据：实际速度连续 50 ms 保持在 ±5 rpm 内才完成动作。默认 `0x605A=2` 时随后进入 Switch On Disabled；`0x605A=6` 时保持 Quick Stop Active 和零速闭环。故障反应仍保持原流程，不强制在故障状态建立速度闭环。
+- 实现边界：CiA402 层只维护“首次启动/低速确认”状态，电机层由独立 `Motor_StartQuickStop()` 完成无扰接管和斜坡配置；不得在 Quick Stop 期间继续调用普通运动模式控制，也不得在尚未停稳时调用 `Motor_CommandStop()` 封波。
+- 版本：`SSC/Src/ecat_def.h` 的 0x100A 更新为 `9B20A`，长度保持 5；当前 `MOTOR_TYPE=2`，因此使用 30 Nm 的 `9B` 版本前缀。
+- 验证：IAR Debug 全量构建通过，0 errors、23 个既有 warnings，`git diff --check` 通过。尚需实机验证 `15→11`、正反转、不同 `0x6085`、重载制动和 `0x605A=2/6` 两条结束路径。
 
 ### 2026-09-18：功能码生成文件边界与 E2-11
 

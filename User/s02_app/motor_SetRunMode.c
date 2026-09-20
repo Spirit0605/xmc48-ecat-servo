@@ -1356,6 +1356,28 @@ void Motor_SetCsvTarget(int32_t TargetVelocity)
   Motor0_stcRunPar.i32Q22_TargetWmIncTs = Motor_AccelerationToQ22(ui_M0_f32SpdAccHz);
   Motor0_stcRunPar.i32Q22_TargetWmDecTs = Motor_AccelerationToQ22(ui_M0_f32SpdDecHz);
 }
+/* 从实际转速和当前转矩无扰接管，再按0x6085斜坡减速到零。 */
+void Motor_StartQuickStop(uint32_t deceleration_rpm_s)
+{
+  int32_t speed_hz_q8 = Motor0_stcRunPar.i32Q8_EstimWmHzf;
+
+  if (Motor0_stcRunPar.u8SpeedPiEn == 0U)
+  {
+    int32_t iq_q8 = Motor0_stcIdqRef.i32Q8_Xq;
+    Motor0_ResetSpeedPidState();
+    Motor0_stcPidQ15_SpdReg.i32_Out = iq_q8;
+    Motor0_stcPidQ15_SpdReg.i32_OutPre = iq_q8;
+  }
+
+  Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = speed_hz_q8;
+  Motor0_stcRunPar.i32Q22_TargetSpeedWmHz = speed_hz_q8 * 16384;
+  Motor0_stcRunPar.i32TargetSpdRpm = (speed_hz_q8 * 60) >> 8;
+  Motor0_stcRunPar.i32CmdSpdRpm = 0;
+  Motor0_stcRunPar.u32CmdSpdRpm = 0U;
+  Motor0_stcRunPar.i32Q8_CmdSpdHz = 0;
+  Motor_SetPvTarget(0, deceleration_rpm_s, deceleration_rpm_s);
+}
+
 void Motor_SetCstTarget(int32_t TargetTorque)
 {  
   Set_CtrlMode = FOC_TORQUE;
