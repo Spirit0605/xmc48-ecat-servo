@@ -2,7 +2,7 @@
   "$schema": "func_code_database.schema.json",
   "database": {
     "schema_version": 1,
-    "parameter_version": { "major": 1, "minor": 9, "patch": 0 },
+    "parameter_version": { "major": 1, "minor": 10, "patch": 0 },
     "firmware_version": { "major": 0, "minor": 3, "patch": 3, "build": 3 },
     "firmware_build": { "date": 20260716, "time": 0 },
     "model": {
@@ -158,7 +158,7 @@
     },
     {
       "symbol": "M0",
-      "number": 16,
+      "number": 3,
       "name": "维护参数",
       "description": "电机调试、磁极寻相和售后维护诊断参数。",
       "parameters": [
@@ -182,6 +182,42 @@
           "variable": { "name": "fc_maintenanceElecCalibrationCommand", "storage": "external", "expression": "&sElecCalib", "include": "../../SSC/Src/union402appl.h", "volatile": true },
           "limits": { "lower": 0, "upper": 2, "default": 0 },
           "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
+        }
+      ]
+    },
+    {
+      "symbol": "E1",
+      "number": 10,
+      "name": "设备信息",
+      "description": "EtherCAT 标准 Identity Object 0x1018 的只读设备身份信息；直接绑定 SSC 的 sIdentity 真实字段。SubIndex 0 仅表示记录包含 4 个子项，不作为功能码参数。",
+      "parameters": [
+        {
+          "grade": 0, "name": "厂商 ID", "description": "EtherCAT Vendor ID，对应 Identity Object 0x1018:01。",
+          "ecat_od": "1018-01h", "ecat_type": "U32", "type": "U32",
+          "variable": { "name": "fc_ecat1018VendorId", "storage": "external", "expression": "&sIdentity.u32VendorID", "include": "../../SSC/Src/coeappl.h", "volatile": false },
+          "limits": { "lower": 0, "upper": 4294967295, "default": 5461 },
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null }
+        },
+        {
+          "grade": 1, "name": "产品代码", "description": "EtherCAT Product Code，对应 Identity Object 0x1018:02。",
+          "ecat_od": "1018-02h", "ecat_type": "U32", "type": "U32",
+          "variable": { "name": "fc_ecat1018ProductCode", "storage": "external", "expression": "&sIdentity.u32Productcode", "include": "../../SSC/Src/coeappl.h", "volatile": false },
+          "limits": { "lower": 0, "upper": 4294967295, "default": 18432 },
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null }
+        },
+        {
+          "grade": 2, "name": "修订版本", "description": "EtherCAT Revision Number，对应 Identity Object 0x1018:03。",
+          "ecat_od": "1018-03h", "ecat_type": "U32", "type": "U32",
+          "variable": { "name": "fc_ecat1018RevisionNumber", "storage": "external", "expression": "&sIdentity.u32Revision", "include": "../../SSC/Src/coeappl.h", "volatile": false },
+          "limits": { "lower": 0, "upper": 4294967295, "default": 1 },
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null }
+        },
+        {
+          "grade": 3, "name": "序列号", "description": "EtherCAT Serial Number，对应 Identity Object 0x1018:04。",
+          "ecat_od": "1018-04h", "ecat_type": "U32", "type": "U32",
+          "variable": { "name": "fc_ecat1018SerialNumber", "storage": "external", "expression": "&sIdentity.u32Serialnumber", "include": "../../SSC/Src/coeappl.h", "volatile": false },
+          "limits": { "lower": 0, "upper": 4294967295, "default": 0 },
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null }
         }
       ]
     },

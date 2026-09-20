@@ -13,6 +13,7 @@
 #include "h02_app/motor_SetRunMode.h"
 #include "h03_user/customer_interface.h"
 #include "../../SSC/Src/union402appl.h"
+#include "../../SSC/Src/coeappl.h"
 #include "h03_user/rc_can_ctrl.h"
 #include "../../SSC/Src/cia402appl.h"
 
@@ -46,7 +47,7 @@ uint32_t fc_firmwareBuildDate = 20260716UL;
 uint32_t fc_firmwareBuildTime = 0UL;
 
 /** A1-05：参数库版本；ECAT OD 未映射。 */
-uint32_t fc_parameterVersion = 67840UL;
+uint32_t fc_parameterVersion = 68096UL;
 
 /** A2-00：设备控制权；ECAT OD 未映射。 */
 volatile uint16_t fc_controlAuthority = 2U;
@@ -176,7 +177,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.pVar = &fc_parameterVersion,
 		.lower = FC_U32(0UL),
 		.upper = FC_U32(16777215UL),
-		.init = FC_U32(67840UL),
+		.init = FC_U32(68096UL),
 		.attribute = { .bits = {
 			.point = 0U,
 			.unit = 0U,
@@ -434,6 +435,90 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.unit = 0U,
 			.effectTiming = FC_EFFECT_REAL_TIME,
 			.writable = FC_WRITABLE_READ_WRITE,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E1-00：厂商 ID；ECAT OD 1018-01h (U32)。 */
+	[FC_ID_E1_00] =
+	{
+		.group = FC_GROUP_E1,
+		.grade = 0U,
+		.type = FC_TYPE_U32,
+		.pVar = &sIdentity.u32VendorID,
+		.lower = FC_U32(0UL),
+		.upper = FC_U32(4294967295UL),
+		.init = FC_U32(5461UL),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E1-01：产品代码；ECAT OD 1018-02h (U32)。 */
+	[FC_ID_E1_01] =
+	{
+		.group = FC_GROUP_E1,
+		.grade = 1U,
+		.type = FC_TYPE_U32,
+		.pVar = &sIdentity.u32Productcode,
+		.lower = FC_U32(0UL),
+		.upper = FC_U32(4294967295UL),
+		.init = FC_U32(18432UL),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E1-02：修订版本；ECAT OD 1018-03h (U32)。 */
+	[FC_ID_E1_02] =
+	{
+		.group = FC_GROUP_E1,
+		.grade = 2U,
+		.type = FC_TYPE_U32,
+		.pVar = &sIdentity.u32Revision,
+		.lower = FC_U32(0UL),
+		.upper = FC_U32(4294967295UL),
+		.init = FC_U32(1UL),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E1-03：序列号；ECAT OD 1018-04h (U32)。 */
+	[FC_ID_E1_03] =
+	{
+		.group = FC_GROUP_E1,
+		.grade = 3U,
+		.type = FC_TYPE_U32,
+		.pVar = &sIdentity.u32Serialnumber,
+		.lower = FC_U32(0UL),
+		.upper = FC_U32(4294967295UL),
+		.init = FC_U32(0UL),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
@@ -2662,6 +2747,7 @@ const FC_ID g_fcGroupBase[FC_GROUP_INDEX_SIZE] =
 	[FC_GROUP_A1] = FC_ID_A1_00,
 	[FC_GROUP_A2] = FC_ID_A2_00,
 	[FC_GROUP_M0] = FC_ID_M0_00,
+	[FC_GROUP_E1] = FC_ID_E1_00,
 	[FC_GROUP_E2] = FC_ID_E2_00,
 	[FC_GROUP_T0] = FC_ID_T0_00,
 	[FC_GROUP_E6] = FC_ID_E6_00
@@ -2672,6 +2758,7 @@ const uint16_t g_fcGroupParamCount[FC_GROUP_INDEX_SIZE] =
 	[FC_GROUP_A1] = FC_GRADE_A1_COUNT,
 	[FC_GROUP_A2] = FC_GRADE_A2_COUNT,
 	[FC_GROUP_M0] = FC_GRADE_M0_COUNT,
+	[FC_GROUP_E1] = FC_GRADE_E1_COUNT,
 	[FC_GROUP_E2] = FC_GRADE_E2_COUNT,
 	[FC_GROUP_T0] = FC_GRADE_T0_COUNT,
 	[FC_GROUP_E6] = FC_GRADE_E6_COUNT

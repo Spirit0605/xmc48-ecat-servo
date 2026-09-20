@@ -10,9 +10,9 @@
 #define __F_FUNCCODE_GENERATED_H__
 
 #define FC_PARAMETER_VERSION_MAJOR       (1U)
-#define FC_PARAMETER_VERSION_MINOR       (9U)
+#define FC_PARAMETER_VERSION_MINOR       (10U)
 #define FC_PARAMETER_VERSION_PATCH       (0U)
-#define FC_PARAMETER_VERSION_STRING      "1.9.0"
+#define FC_PARAMETER_VERSION_STRING      "1.10.0"
 #define FC_DATABASE_PRODUCT_CODE         (1113U)
 #define FC_DATABASE_SERIAL_NUMBER        (0UL)
 #define FC_FIRMWARE_VERSION_VALUE        (0x00030303UL)
@@ -59,6 +59,10 @@ typedef enum
 	FC_ID_M0_00, /**< M0-00：磁极寻相状态；ECAT OD 未映射。 */
 	FC_ID_M0_01, /**< M0-01：编码器电角度偏移；ECAT OD 未映射。 */
 	FC_ID_M0_02, /**< M0-02：电角度校准命令；ECAT OD 未映射。 */
+	FC_ID_E1_00, /**< E1-00：厂商 ID；ECAT OD 1018-01h (U32)。 */
+	FC_ID_E1_01, /**< E1-01：产品代码；ECAT OD 1018-02h (U32)。 */
+	FC_ID_E1_02, /**< E1-02：修订版本；ECAT OD 1018-03h (U32)。 */
+	FC_ID_E1_03, /**< E1-03：序列号；ECAT OD 1018-04h (U32)。 */
 	FC_ID_E2_00, /**< E2-00：自检状态；ECAT OD 2001-00h (U16)。 */
 	FC_ID_E2_01, /**< E2-01：自检结果；ECAT OD 2002-00h (U32)。 */
 	FC_ID_E2_02, /**< E2-02：自检进度；ECAT OD 2003-00h (U8)。 */
@@ -171,15 +175,17 @@ typedef enum
 #define FC_GRADE_A1_COUNT (6U)
 #define FC_GROUP_A2 (2U)
 #define FC_GRADE_A2_COUNT (9U)
-#define FC_GROUP_M0 (16U)
+#define FC_GROUP_M0 (3U)
 #define FC_GRADE_M0_COUNT (3U)
+#define FC_GROUP_E1 (10U)
+#define FC_GRADE_E1_COUNT (4U)
 #define FC_GROUP_E2 (20U)
 #define FC_GRADE_E2_COUNT (37U)
 #define FC_GROUP_T0 (32U)
 #define FC_GRADE_T0_COUNT (25U)
 #define FC_GROUP_E6 (60U)
 #define FC_GRADE_E6_COUNT (43U)
-#define FC_GROUP_COUNT (6U)
+#define FC_GROUP_COUNT (7U)
 #define FC_GROUP_INDEX_SIZE (61U)
 #define FC_SCAN_FEEDBACK_COUNT (5U)
 
