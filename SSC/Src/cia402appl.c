@@ -223,8 +223,6 @@ UINT16 CiA402_Init(void)
         /*adapt Object index and assign Var pointer*/
         while(pDiCEntry->Index != 0xFFFF)
         {
-            BOOL bObjectFound = TRUE;
-
             switch(pDiCEntry->Index)
             {
             case 0x1600:
@@ -366,7 +364,6 @@ UINT16 CiA402_Init(void)
                 pDiCEntry->pVarPtr = &LocalAxes[AxisCnt].Objects.objSupportedDriveModes;
                 break;
             default :
-                bObjectFound = FALSE;
             break;
             }//switch(pDiCEntry->Index)
 

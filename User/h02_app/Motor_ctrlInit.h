@@ -105,15 +105,6 @@ typedef struct
 }stc_SpdFedBack_t;
 
 typedef struct
-{
-	uint8_t u8Step;
-	uint8_t u8PwmCycle;
-	uint8_t u8FaultFlag;
-	uint8_t u8CheckCompleteFlag;
-	uint16_t Ton;
-} IpmShort_stcTest_t;
-
-typedef struct
 {	
 	stc_oneOrderLpf_t  stcSpdHzLpfPar;
 	stc_oneOrderLpf_t  stcSpdRpmLpfPar;

@@ -273,7 +273,6 @@ int32_t ui_M0_i32AngleSenOffsetAngleCCW  = 0;//angle sensor offset to elec angle
 int32_t ui_M0_i32AngleSenPosCtrlMaxSpeed = 200; //position control Max speed//after set i32PosAngleValue, speed from max to min
 int32_t ui_M0_i32AngleSenPosCtrlMinSpeed = 50;  //position control Min speed
 int32_t ui_M0_i32AngleSenPosAccuracy = 50;//20; //Q18 format, 262143 = 360 degree//i32AngleSensorValue - i32PosAngleValue< ui_M0_i32AngleSenPosAccuracy will finish Postion function
-int32_t ui_M0_i32AngleSenPosProtectCnt = 20000*5; //1000*1/ui_M0_i32CurrentCarryFreq//not used in the code
 float   ui_M0_i32AngleSenPosStopSpeed = 0.1;//0.005;//uint:Hz, speed under the value judge to ANGLE_POS_CORRECT
 //use for S curve
 int32_t ui_M0_i32AngleCurveSinMinValue = 2;//Q10(0.002) input value of Math_Sin, min value
