@@ -1413,7 +1413,12 @@ UINT16 APPL_StopOutputHandler(void)
 *////////////////////////////////////////////////////////////////////////////////////////
 static TOBJ_PDOMAP* GetPDOMapPtr(UINT8 axisIndex, UINT16 pdoAssignEntry)
 {
-    UINT16 basePdoIndex = pdoAssignEntry - (axisIndex * 0x10);
+    UINT16 basePdoIndex;
+
+    if (axisIndex >= MAX_AXES)
+        return NULL;
+
+    basePdoIndex = pdoAssignEntry - (axisIndex * 0x10);
     switch(basePdoIndex)
     {
         case 0x1600: return &LocalAxes[axisIndex].Objects.sRxPDOMap0;
@@ -1476,6 +1481,45 @@ static UINT8* GetObjectVarPtr(TCiA402Axis *pAxis, UINT16 objIndex)
     }
 }
 
+/* Validate once while entering SAFEOP. PDO mappings cannot change afterwards. */
+static BOOL IsPdoMapEntryValid(UINT8 axisIndex, UINT32 mapEntry, BOOL isRxPdo)
+{
+    UINT16 objIndex = (UINT16)(mapEntry >> 16);
+    UINT8 subIndex = (UINT8)(mapEntry >> 8);
+    UINT8 bitSize = (UINT8)mapEntry;
+    UINT16 baseIndex;
+    UINT16 requiredAccess;
+    OBJCONST TOBJECT OBJMEM *pObject;
+    OBJCONST TSDOINFOENTRYDESC OBJMEM *pEntry;
+    UINT8 *pVar;
+
+    /* This implementation copies whole bytes; 0x0000 entries are padding. */
+    if ((bitSize == 0U) || ((bitSize & 0x07U) != 0U))
+        return FALSE;
+    if (objIndex == 0U)
+        return (subIndex == 0U) ? TRUE : FALSE;
+    if ((axisIndex >= MAX_AXES) || (subIndex != 0U))
+        return FALSE;
+
+    pObject = OBJ_GetObjectHandle(objIndex);
+    if (pObject == NULL)
+        return FALSE;
+
+    pEntry = OBJ_GetEntryDesc(pObject, subIndex);
+    requiredAccess = isRxPdo ? OBJACCESS_RXPDOMAPPING : OBJACCESS_TXPDOMAPPING;
+    if ((pEntry->BitLength != bitSize) ||
+        ((pEntry->ObjAccess & requiredAccess) == 0U))
+        return FALSE;
+
+    baseIndex = objIndex - (axisIndex * 0x800U);
+    pVar = GetObjectVarPtr(&LocalAxes[axisIndex], baseIndex);
+    if ((pVar == NULL) && !isRxPdo &&
+        (objIndex >= 0x2000U) && (objIndex < 0x5FFFU))
+        pVar = (UINT8 *)pObject->pVarPtr;
+
+    return (pVar != NULL) ? TRUE : FALSE;
+}
+
 /////////////////////////////////////////////////////////////////////////////////////////
 /**
 \return     0(ALSTATUSCODE_NOERROR), NOERROR_INWORK
@@ -1491,16 +1535,16 @@ UINT16 APPL_GenerateMapping(UINT16* pInputSize,UINT16* pOutputSize)
     UINT16 PDOAssignEntryCnt = 0;
     UINT8 AxisIndex = 0;
     UINT16 u16cnt = 0;
-    UINT16 InputSize = 0;
-    UINT16 OutputSize = 0;
+    UINT32 InputBits = 0;
+    UINT32 OutputBits = 0;
     TOBJECT OBJMEM *pDiCEntry = NULL;
     TOBJ_PDOMAP *pPdoMap = NULL;
 
 
     if (sRxPDOassign.u16SubIndex0 > MAX_AXES)
-    {
         return ALSTATUSCODE_NOVALIDOUTPUTS;
-    }
+    if (sTxPDOassign.u16SubIndex0 > MAX_AXES)
+        return ALSTATUSCODE_NOVALIDINPUTS;
 
     /*Update object dictionary according to activated axis
     which axes are activated is calculated by object 0x1C12*/
@@ -1567,38 +1611,35 @@ UINT16 APPL_GenerateMapping(UINT16* pInputSize,UINT16* pOutputSize)
 
         AxisIndex = (sRxPDOassign.aEntries[PDOAssignEntryCnt] & 0xF0) >> 4;
         pPdoMap = GetPDOMapPtr(AxisIndex, sRxPDOassign.aEntries[PDOAssignEntryCnt]);
-        if(pPdoMap != NULL)
+        if ((pPdoMap == NULL) || (pPdoMap->u16SubIndex0 > MAX_PDO_ENTRIES))
+            return ALSTATUSCODE_INVALIDOUTPUTMAPPING;
+
+        for(u16cnt = 0; u16cnt < pPdoMap->u16SubIndex0; u16cnt++)
         {
-            for(u16cnt = 0; u16cnt < pPdoMap->u16SubIndex0; u16cnt++)
-            {
-                OutputSize += (UINT16)(pPdoMap->aEntries[u16cnt] & 0xFF);
-            }
+            if (!IsPdoMapEntryValid(AxisIndex, pPdoMap->aEntries[u16cnt], TRUE))
+                return ALSTATUSCODE_INVALIDOUTPUTMAPPING;
+            OutputBits += (UINT8)pPdoMap->aEntries[u16cnt];
         }
     }
 
-    OutputSize = OutputSize >> 3;
-
-    if(result == 0)
+    /*Scan Object 0x1C13 TXPDO assign - dynamic size calculation*/
+    for(PDOAssignEntryCnt = 0; PDOAssignEntryCnt < sTxPDOassign.u16SubIndex0; PDOAssignEntryCnt++)
     {
-        /*Scan Object 0x1C13 TXPDO assign - dynamic size calculation*/
-        for(PDOAssignEntryCnt = 0; PDOAssignEntryCnt < sTxPDOassign.u16SubIndex0; PDOAssignEntryCnt++)
+        AxisIndex = (sTxPDOassign.aEntries[PDOAssignEntryCnt] & 0xF0) >> 4;
+        pPdoMap = GetPDOMapPtr(AxisIndex, sTxPDOassign.aEntries[PDOAssignEntryCnt]);
+        if ((pPdoMap == NULL) || (pPdoMap->u16SubIndex0 > MAX_PDO_ENTRIES))
+            return ALSTATUSCODE_INVALIDINPUTMAPPING;
+
+        for(u16cnt = 0; u16cnt < pPdoMap->u16SubIndex0; u16cnt++)
         {
-            AxisIndex = (sTxPDOassign.aEntries[PDOAssignEntryCnt] & 0xF0) >> 4;
-            pPdoMap = GetPDOMapPtr(AxisIndex, sTxPDOassign.aEntries[PDOAssignEntryCnt]);
-            if(pPdoMap != NULL)
-            {
-                for(u16cnt = 0; u16cnt < pPdoMap->u16SubIndex0; u16cnt++)
-                {
-                    InputSize += (UINT16)(pPdoMap->aEntries[u16cnt] & 0xFF);
-                }
-            }
+            if (!IsPdoMapEntryValid(AxisIndex, pPdoMap->aEntries[u16cnt], FALSE))
+                return ALSTATUSCODE_INVALIDINPUTMAPPING;
+            InputBits += (UINT8)pPdoMap->aEntries[u16cnt];
         }
-        
-        InputSize = InputSize >> 3;
     }
 
-    *pInputSize = InputSize;
-    *pOutputSize = OutputSize;
+    *pInputSize = (UINT16)(InputBits >> 3);
+    *pOutputSize = (UINT16)(OutputBits >> 3);
     return result;
 }
 

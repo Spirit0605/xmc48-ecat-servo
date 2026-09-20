@@ -11,7 +11,7 @@ extern uint16_t g_u16FaultRecoveryCnt;  // 全局故障恢复计数, 定义在pr
 static uint8_t s_u8PositionLimitActive = 0;
 static uint8_t s_u8CstSpeedLimitActive = 0;
 static int32_t s_i32EffectivePositionTarget = 0;
-static uint64_t s_u64FollowingErrorElapsedNs = 0;
+static uint64_t s_u64FollowingErrorElapsedUs = 0;
 static uint8_t s_u8FollowingErrorActive = 0;
 
 #define CIA402_PP_NEW_SET_POINT_MASK          0x0010U
@@ -809,8 +809,8 @@ void CiA402_RealMotionFeedBack(TCiA402Axis *axis)
     else
         axis->Objects.objPositionDemandValue = axis->Objects.objPositionActualValue;
 
-    /* CiA402 0x6065/0x6066 following-error supervision. Both zero values keep
-       supervision disabled for backward compatibility. Sync0 cycle is in ns. */
+    /* 0x6065/0x6066: position error must exceed the window continuously.
+       u32CycleTime is in us; 0x6066 is in ms. Zero disables supervision. */
     if (axis->i16State == STATE_OPERATION_ENABLED &&
         (axis->Objects.objModesOfOperationDisplay == PROFILE_POSITION_MODE ||
          axis->Objects.objModesOfOperationDisplay == CYCLIC_SYNC_POSITION_MODE) &&
@@ -821,19 +821,19 @@ void CiA402_RealMotionFeedBack(TCiA402Axis *axis)
     {
         int64_t following_error = (int64_t)axis->Objects.objPositionDemandValue -
                                   (int64_t)axis->Objects.objPositionActualValue;
-        uint64_t timeout_ns = (uint64_t)axis->Objects.objFollowingErrorTimeOut * 1000000ULL;
+        uint64_t timeout_us = (uint64_t)axis->Objects.objFollowingErrorTimeOut * 1000ULL;
         if (following_error < 0)
             following_error = -following_error;
 
         if ((uint64_t)following_error > (uint64_t)axis->Objects.objFollowingErrorWindow)
         {
             s_u8FollowingErrorActive = 1;
-            if (s_u64FollowingErrorElapsedNs < timeout_ns)
-                s_u64FollowingErrorElapsedNs += (uint64_t)axis->u32CycleTime;
+            if (s_u64FollowingErrorElapsedUs < timeout_us)
+                s_u64FollowingErrorElapsedUs += (uint64_t)axis->u32CycleTime;
 
-            if (s_u64FollowingErrorElapsedNs >= timeout_ns)
+            if (s_u64FollowingErrorElapsedUs >= timeout_us)
             {
-                s_u64FollowingErrorElapsedNs = timeout_ns;
+                s_u64FollowingErrorElapsedUs = timeout_us;
                 Motor0_stcRunPar.u32ErrorType |= ERROR_FOLLOWING;
                 Motor0_stcRunPar.u32ErrorTypeBack = ERROR_FOLLOWING;
             }
@@ -841,14 +841,14 @@ void CiA402_RealMotionFeedBack(TCiA402Axis *axis)
         else
         {
             s_u8FollowingErrorActive = 0;
-            s_u64FollowingErrorElapsedNs = 0;
+            s_u64FollowingErrorElapsedUs = 0;
         }
     }
     else
     {
         s_u8FollowingErrorActive = 0;
         if ((Motor0_stcRunPar.u32ErrorType & ERROR_FOLLOWING) == 0U)
-            s_u64FollowingErrorElapsedNs = 0;
+            s_u64FollowingErrorElapsedUs = 0;
     }
   
     /* 同步更新厂商自定义诊断对象 */

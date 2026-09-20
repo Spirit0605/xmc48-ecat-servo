@@ -1235,8 +1235,8 @@ QUICKSTOP_RAMP,/*(INT16) FaultReactionCode 0x605E*/
 0x0,/*(INT32) Position Demand Value 0x6062*/
 0x0,/*(INT32) Position Actual Internal Value 0x6063*/
 0x0,/*(INT32) Position Actual Value 0x6064*/
-0x0,/*(UINT32) Following Error Window 0x6065*/
-0x0,/*(UINT16) Following Error Time Out 0x6066*/
+5272,/*(UINT32) Following Error Window 0x6065: output shaft ~3.62 deg*/
+80,/*(UINT16) Following Error Time Out 0x6066: 80 ms*/
 0x0,/*(UINT32) Position Window 0x6067*/
 0xA00,/*(UINT16) Position Window Time 0x6068*/
 0x0,/*(INT32) Velocity Actual Value 0x606C*/
