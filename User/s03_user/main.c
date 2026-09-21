@@ -37,6 +37,7 @@
 #include "h02_app\Timer_Event.h"
 #include "h02_app\motor_ctrl.h"
 #include "h02_app\Motor_ctrlInit.h"
+#include "h02_app\f_funcCode.h"
 #include "h02_app\speed_set.h"
 #include "h03_user\isr.h"
 #include "h03_user\chip_init.h"
@@ -195,6 +196,8 @@ int main(void) // XMC4800-2048
 #endif
   TorqueSensor_Init();
   XMC_VADC_GROUP_BackgroundEnableArbitrationSlot(VADC2_GROUP_PTR);  // DAVE生成漏掉: BackgroundDisable后未重新Enable
+  /* 在全部默认初始化完成后、开放控制中断前恢复持久参数。 */
+  (void)Fc_LoadValuesFromEeprom();
   INTERRUPT_Enable(&INTERRUPT_M0_Ctrl); //enable PWM interrupt
   #if(MOTOR0_TRAP_EN == TRUE)   
   	INTERRUPT_Enable(&INTERRUPT_M0_Trap); //enable Trap interrupt

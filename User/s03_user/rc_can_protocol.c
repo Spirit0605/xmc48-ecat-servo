@@ -70,6 +70,7 @@ static RC_CAN_RESULT_E RC_CAN_ProcessParameter(const RC_CAN_MSG_T *request,
     const uint8_t *data = request->data.can_data_byte;
     RC_CAN_REQUEST_CONTROL_U control;
     FC_ACCESS_RESULT value;
+    FC_ID parameter_id;
     int16_t parameter_result;
     uint8_t status;
 
@@ -85,16 +86,42 @@ static RC_CAN_RESULT_E RC_CAN_ProcessParameter(const RC_CAN_MSG_T *request,
         return RC_CAN_REPLY_READY;
     }
 
-    if (control.bit.saveToEeprom != 0u)
+    if ((control.bit.saveToEeprom != 0u) &&
+        (control.bit.RW != RC_CAN_PARA_WRITE))
     {
         RC_CAN_BuildParameterResponse(response, data[0], data[1],
             RC_CAN_PARA_STATUS_INVALID_OPERATION, 0);
         return RC_CAN_REPLY_READY;
     }
 
+    /* 单参数持久化必须在修改 RAM 前确认目标参数支持保存。 */
+    if (control.bit.saveToEeprom != 0u)
+    {
+        parameter_result = Fc_FindId(data[0], data[1], &parameter_id);
+        if (parameter_result == FC_OK)
+            parameter_result = Fc_CheckStoreAccess(parameter_id);
+        if (parameter_result != FC_OK)
+        {
+            (void)Fc_Access(data[0], data[1], FC_TYPE_NONE,
+                            FC_ACCESS_READ, 0U, &value);
+            RC_CAN_BuildParameterResponse(response, data[0], data[1],
+                (uint8_t)parameter_result, &value);
+            return RC_CAN_REPLY_READY;
+        }
+    }
+
     parameter_result = Fc_Access(data[0], data[1],
         control.bit.datatype, control.bit.RW,
         RC_CAN_ReadU32LE(&data[4]), &value);
+
+    /* saveToEeprom 只保存本次写入的参数，不调用“保存全部”接口。 */
+    if ((parameter_result == FC_OK) &&
+        (control.bit.saveToEeprom != 0u))
+    {
+        parameter_result = Fc_StoreItemToEeprom(parameter_id);
+        fc_eepromStatus = (parameter_result == FC_OK) ?
+            FC_EEPROM_STATUS_SUCCESS : FC_EEPROM_STATUS_SAVE_FAILED;
+    }
 
     /*
      * T0-03 是写入事件心跳。通知放在 CAN 协议层，不侵入通用功能码模块；

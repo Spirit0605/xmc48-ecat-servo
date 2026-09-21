@@ -10,9 +10,9 @@
 #define __F_FUNCCODE_GENERATED_H__
 
 #define FC_PARAMETER_VERSION_MAJOR       (1U)
-#define FC_PARAMETER_VERSION_MINOR       (10U)
+#define FC_PARAMETER_VERSION_MINOR       (11U)
 #define FC_PARAMETER_VERSION_PATCH       (0U)
-#define FC_PARAMETER_VERSION_STRING      "1.10.0"
+#define FC_PARAMETER_VERSION_STRING      "1.11.0"
 #define FC_DATABASE_PRODUCT_CODE         (1113U)
 #define FC_DATABASE_SERIAL_NUMBER        (0UL)
 #define FC_FIRMWARE_VERSION_VALUE        (0x00030303UL)
@@ -56,6 +56,9 @@ typedef enum
 	FC_ID_A2_06, /**< A2-06：EtherCAT Sync Mode；ECAT OD 1C32-01h (U16)。 */
 	FC_ID_A2_07, /**< A2-07：EtherCAT Cycle Time；ECAT OD 1C32-02h (U32)。 */
 	FC_ID_A2_08, /**< A2-08：EtherCAT Shift Time；ECAT OD 1C32-03h (U32)。 */
+	FC_ID_A2_09, /**< A2-09：EEPROM 状态；ECAT OD 未映射。 */
+	FC_ID_A2_0A, /**< A2-0A：EEPROM 参数保存命令；ECAT OD 未映射。 */
+	FC_ID_A2_0B, /**< A2-0B：恢复默认命令；ECAT OD 未映射。 */
 	FC_ID_M0_00, /**< M0-00：磁极寻相状态；ECAT OD 未映射。 */
 	FC_ID_M0_01, /**< M0-01：编码器电角度偏移；ECAT OD 未映射。 */
 	FC_ID_M0_02, /**< M0-02：电角度校准命令；ECAT OD 未映射。 */
@@ -174,7 +177,7 @@ typedef enum
 #define FC_GROUP_A1 (1U)
 #define FC_GRADE_A1_COUNT (6U)
 #define FC_GROUP_A2 (2U)
-#define FC_GRADE_A2_COUNT (9U)
+#define FC_GRADE_A2_COUNT (12U)
 #define FC_GROUP_M0 (3U)
 #define FC_GRADE_M0_COUNT (3U)
 #define FC_GROUP_E1 (10U)
@@ -206,6 +209,9 @@ extern volatile uint16_t fc_controlAuthority; /**< A2-00：设备控制权；ECA
 extern volatile uint16_t fc_canControlTimeoutMs; /**< A2-02：CAN 通信控制超时时间；ECAT OD 未映射。 */
 extern volatile uint16_t fc_canStatusFeedbackRequest; /**< A2-04：CAN 状态反馈请求；ECAT OD 未映射。 */
 extern volatile uint16_t fc_canStatusFeedbackPeriodMs; /**< A2-05：CAN 状态反馈周期；ECAT OD 未映射。 */
+extern volatile uint16_t fc_eepromStatus; /**< A2-09：EEPROM 状态；ECAT OD 未映射。 */
+extern volatile uint32_t fc_eepromStoreCommand; /**< A2-0A：EEPROM 参数保存命令；ECAT OD 未映射。 */
+extern volatile uint32_t fc_eepromRestoreDefaultCommand; /**< A2-0B：恢复默认命令；ECAT OD 未映射。 */
 
 extern const FC_ITEM g_fcTable[FC_ID_MAX];
 

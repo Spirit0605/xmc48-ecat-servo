@@ -47,7 +47,7 @@ uint32_t fc_firmwareBuildDate = 20260716UL;
 uint32_t fc_firmwareBuildTime = 0UL;
 
 /** A1-05：参数库版本；ECAT OD 未映射。 */
-uint32_t fc_parameterVersion = 68096UL;
+uint32_t fc_parameterVersion = 68352UL;
 
 /** A2-00：设备控制权；ECAT OD 未映射。 */
 volatile uint16_t fc_controlAuthority = 2U;
@@ -60,6 +60,15 @@ volatile uint16_t fc_canStatusFeedbackRequest = 0U;
 
 /** A2-05：CAN 状态反馈周期；ECAT OD 未映射。 */
 volatile uint16_t fc_canStatusFeedbackPeriodMs = 200U;
+
+/** A2-09：EEPROM 状态；ECAT OD 未映射。 */
+volatile uint16_t fc_eepromStatus = 0U;
+
+/** A2-0A：EEPROM 参数保存命令；ECAT OD 未映射。 */
+volatile uint32_t fc_eepromStoreCommand = 0UL;
+
+/** A2-0B：恢复默认命令；ECAT OD 未映射。 */
+volatile uint32_t fc_eepromRestoreDefaultCommand = 0UL;
 
 const FC_ITEM g_fcTable[FC_ID_MAX] =
 {
@@ -80,6 +89,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -101,6 +111,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -122,6 +133,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -143,6 +155,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -164,6 +177,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -177,7 +191,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.pVar = &fc_parameterVersion,
 		.lower = FC_U32(0UL),
 		.upper = FC_U32(16777215UL),
-		.init = FC_U32(68096UL),
+		.init = FC_U32(68352UL),
 		.attribute = { .bits = {
 			.point = 0U,
 			.unit = 0U,
@@ -185,6 +199,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -206,8 +221,9 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 2U,
+		.eepromIndex = 0x0910U,
+		.saveEnable = 1U
 	},
 
 	/** A2-01：CAN Node 地址；ECAT OD 未映射。 */
@@ -227,8 +243,9 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_STOP_ONLY,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 2U,
+		.eepromIndex = 0x0912U,
+		.saveEnable = 1U
 	},
 
 	/** A2-02：CAN 通信控制超时时间；ECAT OD 未映射。 */
@@ -248,8 +265,9 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 2U,
+		.eepromIndex = 0x0914U,
+		.saveEnable = 1U
 	},
 
 	/** A2-03：CAN 单位时间接收帧数；ECAT OD 未映射。 */
@@ -269,6 +287,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -290,6 +309,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -311,8 +331,9 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 2U,
+		.eepromIndex = 0x0916U,
+		.saveEnable = 1U
 	},
 
 	/** A2-06：EtherCAT Sync Mode；ECAT OD 1C32-01h (U16)。 */
@@ -332,6 +353,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_STOP_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -353,6 +375,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -374,6 +397,73 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** A2-09：EEPROM 状态；ECAT OD 未映射。 */
+	[FC_ID_A2_09] =
+	{
+		.group = FC_GROUP_A2,
+		.grade = 9U,
+		.type = FC_TYPE_U16,
+		.pVar = &fc_eepromStatus,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(2U),
+		.init = FC_U16(0U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.dataLength = 2U,
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** A2-0A：EEPROM 参数保存命令；ECAT OD 未映射。 */
+	[FC_ID_A2_0A] =
+	{
+		.group = FC_GROUP_A2,
+		.grade = 10U,
+		.type = FC_TYPE_U32,
+		.pVar = &fc_eepromStoreCommand,
+		.lower = FC_U32(0UL),
+		.upper = FC_U32(0UL),
+		.init = FC_U32(0UL),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_AFTER_STOP,
+			.writable = FC_WRITABLE_STOP_ONLY,
+			.reserved = 0U
+		} },
+		.dataLength = 4U,
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** A2-0B：恢复默认命令；ECAT OD 未映射。 */
+	[FC_ID_A2_0B] =
+	{
+		.group = FC_GROUP_A2,
+		.grade = 11U,
+		.type = FC_TYPE_U32,
+		.pVar = &fc_eepromRestoreDefaultCommand,
+		.lower = FC_U32(0UL),
+		.upper = FC_U32(0UL),
+		.init = FC_U32(0UL),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_AFTER_STOP,
+			.writable = FC_WRITABLE_STOP_ONLY,
+			.reserved = 0U
+		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -395,6 +485,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 1U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -416,6 +507,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -437,6 +529,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 1U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -458,6 +551,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -479,6 +573,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -500,6 +595,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -521,6 +617,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -542,6 +639,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -563,6 +661,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -584,6 +683,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 1U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -605,6 +705,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -626,6 +727,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -647,6 +749,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -668,6 +771,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -689,6 +793,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -710,6 +815,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -731,6 +837,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -752,6 +859,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -773,6 +881,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 1U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -794,6 +903,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 1U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -815,6 +925,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 1U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -836,6 +947,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -857,6 +969,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -878,6 +991,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -899,6 +1013,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -920,6 +1035,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 1U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -941,6 +1057,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -962,6 +1079,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -983,6 +1101,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1004,6 +1123,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1025,6 +1145,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1046,6 +1167,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1067,6 +1189,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1088,6 +1211,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1109,6 +1233,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1130,6 +1255,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1151,6 +1277,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1172,6 +1299,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1193,6 +1321,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1214,6 +1343,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1235,6 +1365,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1256,6 +1387,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1277,6 +1409,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1298,6 +1431,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1319,6 +1453,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1340,6 +1475,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1361,6 +1497,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1382,6 +1519,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1403,6 +1541,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1424,6 +1563,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1445,6 +1585,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1466,6 +1607,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1487,6 +1629,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1508,6 +1651,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1529,6 +1673,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1550,6 +1695,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1571,6 +1717,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1592,6 +1739,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1613,6 +1761,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1634,6 +1783,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1655,6 +1805,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1676,6 +1827,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1697,6 +1849,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1718,6 +1871,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1739,6 +1893,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1760,6 +1915,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1781,6 +1937,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1802,6 +1959,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1823,6 +1981,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1844,6 +2003,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1865,6 +2025,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1886,6 +2047,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1907,6 +2069,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1928,6 +2091,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1949,6 +2113,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1970,6 +2135,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1991,6 +2157,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2012,6 +2179,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2033,6 +2201,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2054,6 +2223,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2075,6 +2245,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2096,6 +2267,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2117,6 +2289,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2138,6 +2311,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2159,6 +2333,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2180,6 +2355,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2201,6 +2377,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2222,6 +2399,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2243,6 +2421,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2264,6 +2443,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2285,6 +2465,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2306,6 +2487,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2327,6 +2509,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2348,6 +2531,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2369,6 +2553,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2390,6 +2575,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 1U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2411,6 +2597,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2432,6 +2619,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2453,6 +2641,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2474,6 +2663,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2495,6 +2685,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2516,6 +2707,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2537,6 +2729,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 1U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2558,6 +2751,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2579,6 +2773,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2600,6 +2795,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2621,6 +2817,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2642,6 +2839,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 1U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2663,6 +2861,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 1U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2684,6 +2883,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2705,6 +2905,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2726,6 +2927,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	}

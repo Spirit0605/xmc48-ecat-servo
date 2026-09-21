@@ -2,7 +2,7 @@
   "$schema": "func_code_database.schema.json",
   "database": {
     "schema_version": 1,
-    "parameter_version": { "major": 1, "minor": 10, "patch": 0 },
+    "parameter_version": { "major": 1, "minor": 11, "patch": 0 },
     "firmware_version": { "major": 0, "minor": 3, "patch": 3, "build": 3 },
     "firmware_build": { "date": 20260716, "time": 0 },
     "model": {
@@ -96,21 +96,21 @@
           "ecat_od": null, "ecat_type": null, "type": "U16",
           "variable": { "name": "fc_controlAuthority", "storage": "generated", "volatile": true },
           "limits": { "lower": 0, "upper": 2, "default": 2 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": true, "index": null }
         },
         {
           "grade": 1, "name": "CAN Node 地址", "description": "RC_CAN 的 8 位设备地址，范围 1~0xFD；仅允许停机修改。",
           "ecat_od": null, "ecat_type": null, "type": "U16",
           "variable": { "name": "fc_canNodeAddress", "storage": "external", "expression": "&g_rc_can_node_address", "include": "h03_user/rc_can_protocol.h", "volatile": true },
           "limits": { "lower": 1, "upper": 253, "default": 1 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "after_stop", "writable": "stop_only" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "after_stop", "writable": "stop_only" }, "eeprom": { "save": true, "index": null }
         },
         {
           "grade": 2, "name": "CAN 通信控制超时时间", "description": "单位 ms；当前 RV_HEARTBEAT_TIMEOUT_MS 为 500 ms，测试参数暂未绑定该宏。",
           "ecat_od": null, "ecat_type": null, "type": "U16",
           "variable": { "name": "fc_canControlTimeoutMs", "storage": "generated", "volatile": true },
           "limits": { "lower": 1, "upper": 60000, "default": 500 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": true, "index": null }
         },
         {
           "grade": 3, "name": "CAN 单位时间接收帧数", "description": "当前直接映射累计接收计数 g_rc_can_status.rx_count；上位机按采样周期差分可换算 frame/s，只读。",
@@ -131,7 +131,7 @@
           "ecat_od": null, "ecat_type": null, "type": "U16",
           "variable": { "name": "fc_canStatusFeedbackPeriodMs", "storage": "generated", "volatile": true },
           "limits": { "lower": 1, "upper": 60000, "default": 200 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": true, "index": null }
         },
         {
           "grade": 6, "name": "EtherCAT Sync Mode", "description": "SM2 输出同步类型：0=FreeRun，1=SM 同步，2=DC Sync0，3=DC Sync1；ECAT 仅允许 PREOP 写入。",
@@ -153,6 +153,27 @@
           "variable": { "name": "fc_ecatShiftTimeNs", "storage": "external", "expression": "&sSyncManOutPar.u32Subindex003", "include": "../../SSC/Src/objdef.h", "volatile": true },
           "limits": { "lower": 0, "upper": 0, "default": 0 },
           "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null }
+        },
+        {
+          "grade": 9, "name": "EEPROM 状态", "description": "最近一次参数 EEPROM 操作的结果：0=成功，1=保存失败，2=恢复默认失败；上电先默认为成功。",
+          "ecat_od": null, "ecat_type": null, "type": "U16",
+          "variable": { "name": "fc_eepromStatus", "storage": "generated", "volatile": true },
+          "limits": { "lower": 0, "upper": 2, "default": 0 },
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null }
+        },
+        {
+          "grade": 10, "name": "EEPROM 参数保存命令", "description": "只写触发命令：停机时写入 ASCII \"save\" 的 32 位小端值 0x65766173，保存全部 save=true 参数；任何时候读取均返回 0。",
+          "ecat_od": null, "ecat_type": null, "type": "U32",
+          "variable": { "name": "fc_eepromStoreCommand", "storage": "generated", "volatile": true },
+          "limits": { "lower": 0, "upper": 0, "default": 0 },
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "after_stop", "writable": "stop_only" }, "eeprom": { "save": false, "index": null }
+        },
+        {
+          "grade": 11, "name": "恢复默认命令", "description": "只写触发命令：停机时写入 ASCII \"load\" 的 32 位小端值 0x64616F6C，将全部 save=true 参数恢复为数据库默认值；任何时候读取均返回 0。",
+          "ecat_od": null, "ecat_type": null, "type": "U32",
+          "variable": { "name": "fc_eepromRestoreDefaultCommand", "storage": "generated", "volatile": true },
+          "limits": { "lower": 0, "upper": 0, "default": 0 },
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "after_stop", "writable": "stop_only" }, "eeprom": { "save": false, "index": null }
         }
       ]
     },

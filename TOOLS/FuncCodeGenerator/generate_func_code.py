@@ -42,6 +42,12 @@ GROUP_SYMBOL_RE = re.compile(r"^[A-Z][A-Z0-9_]*$")
 ECAT_OD_RE = re.compile(r"^(?P<index>[0-9A-Fa-f]{4})-(?P<subindex>[0-9A-Fa-f]{2})[hH]$")
 ECAT_TYPES = {"U8", "S8", "U16", "S16", "U32", "S32", "F32", "STRING"}
 
+# E_EEPROM_XMC4 的 offset_address 使用字节偏移。0x000~0x7FF 由 EtherCAT
+# SII 使用，0x800~0x8FF 保留给电机/传感器校准，0x900~0x90F 保留给
+# 后续参数区头部；可持久化功能码从 0x910 开始自动排布。
+FC_EEPROM_PARAMETER_START = 0x0910
+FC_EEPROM_PARAMETER_END = 0x0F00  # 尾后地址，实际可用到 0x0EFF。
+
 
 class ConfigError(ValueError):
     """参数数据库内容无效。"""
@@ -75,6 +81,11 @@ def require_int(value: Any, path: str, minimum: int, maximum: int) -> int:
     if value < minimum or value > maximum:
         fail(path, f"必须位于 {minimum}..{maximum}")
     return value
+
+
+def align_up(value: int, alignment: int) -> int:
+    """按2的幂字节边界向上对齐。"""
+    return (value + alignment - 1) & ~(alignment - 1)
 
 
 def load_database(path: Path) -> dict[str, Any]:
@@ -191,6 +202,7 @@ def validate_database(root: dict[str, Any]) -> dict[str, Any]:
     group_symbols: set[str] = set()
     ecat_od_names: set[str] = set()
     eeprom_ranges: list[tuple[int, int, str]] = []
+    next_eeprom_offset = FC_EEPROM_PARAMETER_START
 
     for group_index, raw_group in enumerate(groups):
         group = require_dict(raw_group, f"groups[{group_index}]")
@@ -302,8 +314,6 @@ def validate_database(root: dict[str, Any]) -> dict[str, Any]:
             eeprom_index = eeprom.get("index")
             if eeprom_index is not None:
                 require_int(eeprom_index, f"{base_path}.eeprom.index", 0, 0xFFFF)
-            if eeprom["save"] and eeprom_index is None:
-                fail(f"{base_path}.eeprom.index", "启用保存时必须提供 EEPROM 索引")
 
             id_name = f"FC_ID_{symbol}_{grade:02X}"
             if id_name in id_names:
@@ -312,17 +322,39 @@ def validate_database(root: dict[str, Any]) -> dict[str, Any]:
             code = f"{symbol}-{grade:02X}"
 
             if eeprom["save"]:
-                start = int(eeprom_index)
-                # EEPROM 索引以 16 位字为单位，8 位参数也至少占 1 字。
-                end = start + max(1, (int(TYPE_INFO[type_name]["size"]) + 1) // 2)
-                if end > 0x10000:
-                    fail(f"{base_path}.eeprom.index", "参数数据超出 16 位 EEPROM 地址空间")
+                size = int(TYPE_INFO[type_name]["size"])
+                alignment = min(size, 4)
+                if eeprom_index is None:
+                    start = align_up(next_eeprom_offset, alignment)
+                    while True:
+                        overlap = next((used_end for used_start, used_end, _used_code
+                                        in eeprom_ranges
+                                        if start < used_end and start + size > used_start), None)
+                        if overlap is None:
+                            break
+                        start = align_up(overlap, alignment)
+                    eeprom_index = start
+                else:
+                    start = int(eeprom_index)
+                    if start % alignment != 0:
+                        fail(f"{base_path}.eeprom.index",
+                             f"{type_name} EEPROM 字节偏移必须按 {alignment} 字节对齐")
+                end = start + size
+                if start < FC_EEPROM_PARAMETER_START or end > FC_EEPROM_PARAMETER_END:
+                    fail(f"{base_path}.eeprom.index",
+                         f"EEPROM 字节范围 0x{start:04X}..0x{end - 1:04X} "
+                         f"超出参数分区 0x{FC_EEPROM_PARAMETER_START:04X}.."
+                         f"0x{FC_EEPROM_PARAMETER_END - 1:04X}")
                 for used_start, used_end, used_code in eeprom_ranges:
                     if start < used_end and end > used_start:
                         fail(f"{base_path}.eeprom.index", f"与 {used_code} 的 EEPROM 空间重叠")
                 eeprom_ranges.append((start, end, code))
+                next_eeprom_offset = max(next_eeprom_offset, end)
 
             normalized = dict(parameter)
+            normalized_eeprom = dict(eeprom)
+            normalized_eeprom["index"] = eeprom_index
+            normalized["eeprom"] = normalized_eeprom
             normalized["_id_name"] = id_name
             normalized["_code"] = code
             normalized["_ecat_od"] = normalized_ecat_od
@@ -606,6 +638,7 @@ def render_source(config: dict[str, Any], source_name: str) -> str:
             f"\t\t\t.writable = {WRITABLE_ENUM[attr['writable']]},",
             "\t\t\t.reserved = 0U",
             "\t\t} },",
+            f"\t\t.dataLength = {parameter['_type_info']['size']}U,",
             f"\t\t.eepromIndex = {eeprom_index},",
             f"\t\t.saveEnable = {1 if eeprom['save'] else 0}U",
             f"\t}}{comma}",
