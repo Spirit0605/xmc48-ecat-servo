@@ -78,7 +78,7 @@ typedef union
     {
         uint8_t datatype       : 4;
         uint8_t RW             : 2;
-        uint8_t saveToEeprom   : 1;
+        uint8_t saveToEeprom   : 1; /**< WRITE 成功后仅保存本次参数；READ/RESET 必须为 0。 */
         uint8_t reserved       : 1;
     } bit;
 } RC_CAN_REQUEST_CONTROL_U;

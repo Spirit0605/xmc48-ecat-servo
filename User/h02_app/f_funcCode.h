@@ -63,8 +63,24 @@ typedef struct
 	uint32_t rawData;
 } FC_ACCESS_RESULT;
 
-/** @brief 表示参数当前未分配 EEPROM 索引。 */
+/** @brief 表示参数当前未分配 E_EEPROM_XMC4 字节偏移。 */
 #define FC_EEPROM_INDEX_NONE       (0xFFFFU)
+/** @brief 参数区有效标志在 E_EEPROM_XMC4 数据块中的字节偏移。 */
+#define FC_EEPROM_MAGIC_ADDRESS    (0x0900U)
+/** @brief 参数区有效标志，按小端存储后对应 ASCII "FCP1"。 */
+#define FC_EEPROM_MAGIC_VALUE      (0x31504346UL)
+/** @brief 持久参数 Payload CRC32 的 EEPROM 字节偏移。 */
+#define FC_EEPROM_CRC32_ADDRESS    (0x0904U)
+/** @brief 后续参数保存命令写入ASCII "save"时的32位小端值。 */
+#define FC_EEPROM_COMMAND_SAVE      (0x65766173UL)
+/** @brief 后续恢复默认命令写入ASCII "load"时的32位小端值。 */
+#define FC_EEPROM_COMMAND_LOAD      (0x64616F6CUL)
+/** @brief 最近一次参数 EEPROM 操作成功。 */
+#define FC_EEPROM_STATUS_SUCCESS         (0U)
+/** @brief 最近一次参数 EEPROM 保存失败。 */
+#define FC_EEPROM_STATUS_SAVE_FAILED     (1U)
+/** @brief 最近一次参数恢复默认值失败。 */
+#define FC_EEPROM_STATUS_RESTORE_FAILED  (2U)
 
 /**
  * @brief 功能码访问状态。
@@ -178,8 +194,9 @@ typedef struct
 	FC_VALUE upper;        /**< 参数允许的最大值。 */
 	FC_VALUE init;         /**< 参数默认值。 */
 	FC_ATTRIBUTE attribute; /**< 16 位属性字，可通过 all 或 bits 访问。 */
-	uint16_t eepromIndex;  /**< EEPROM 索引；当前测试阶段均为无效索引。 */
-	uint16_t saveEnable;   /**< EEPROM 保存使能；当前测试阶段固定为 0。 */
+	uint16_t dataLength;   /**< 参数序列化长度，单位 Byte，可直接作为 WriteArray 的 length。 */
+	uint16_t eepromIndex;  /**< E_EEPROM_XMC4 字节偏移，可直接作为 WriteArray 的 offset_address。 */
+	uint16_t saveEnable;   /**< EEPROM 保存使能。 */
 } FC_ITEM;
 
 /**
@@ -208,6 +225,44 @@ const FC_ITEM *Fc_GetItem(FC_ID id);
  * @return 成功时返回参数描述项指针；未找到时返回 NULL。
  */
 const FC_ITEM *Fc_Find(uint16_t group, uint16_t grade);
+
+/**
+ * @brief 将全部saveEnable参数写入E_EEPROM_XMC4并统一提交一次Flash。
+ * @return FC_OK表示内容未变化或提交成功，失败返回FC_ERR_SAVE。
+ */
+int16_t f_StoreValueToEeprom(void);
+
+/**
+ * @brief 检查指定参数是否允许执行单参数 EEPROM 保存。
+ * @param[in] id 功能码逻辑 ID。
+ * @retval FC_OK 参数已配置持久化空间且电机处于停机状态。
+ * @retval FC_ERR_ARGUMENT ID 无效。
+ * @retval FC_ERR_OPERATION 参数未配置 EEPROM 保存。
+ * @retval FC_ERR_STATE 电机未停机。
+ * @retval FC_ERR_INTERNAL 参数 EEPROM 元数据与类型不一致。
+ */
+int16_t Fc_CheckStoreAccess(FC_ID id);
+
+/**
+ * @brief 仅将指定参数的当前 RAM 值写入 EEPROM 并提交 Flash。
+ * @param[in] id 功能码逻辑 ID。
+ * @return FC_OK 表示内容未变化或提交成功，否则返回 FC_ERR_*。
+ * @note 与 f_StoreValueToEeprom() 的“保存全部”语义不同，本接口只保存一个参数。
+ */
+int16_t Fc_StoreItemToEeprom(FC_ID id);
+
+/**
+ * @brief 从 EEPROM 恢复全部 saveEnable 参数到真实 RAM 变量。
+ * @return FC_OK 表示参数区尚未初始化或全部恢复成功，否则返回 FC_ERR_*。
+ * @note Magic 无效时保留程序和数据库默认值，不将空白 EEPROM 数据写入 RAM。
+ */
+int16_t Fc_LoadValuesFromEeprom(void);
+
+/**
+ * @brief 将全部saveEnable参数恢复为数据库默认值，但不自动写入Flash。
+ * @return FC_OK表示全部恢复成功，否则返回对应功能码错误。
+ */
+int16_t f_RestoreDefaultValue(void);
 
 /**
  * @brief 根据属性字检查参数在当前运行状态下是否允许在线写入。

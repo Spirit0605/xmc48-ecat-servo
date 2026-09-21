@@ -223,6 +223,7 @@ typedef struct
     FC_VALUE upper;
     FC_VALUE init;
     FC_ATTRIBUTE attribute;
+    uint16_t dataLength;
     uint16_t eepromIndex;
     uint16_t saveEnable;
 } FC_ITEM;
@@ -238,8 +239,9 @@ typedef struct
 | `upper` | 静态最大值 |
 | `init` | 默认值 |
 | `attribute` | 16 位属性字 |
-| `eepromIndex` | EEPROM 16 位字索引；当前均为 `0xFFFF` |
-| `saveEnable` | EEPROM 保存使能；当前均为 0 |
+| `dataLength` | 参数序列化长度，单位 Byte；由类型自动生成，可直接作为 `WriteArray()` 的 `length` |
+| `eepromIndex` | E_EEPROM_XMC4 数据区字节偏移，可直接作为 `WriteArray()` 的 `offset_address`；未分配为 `0xFFFF` |
+| `saveEnable` | EEPROM 保存使能；JSON 中 `save=true` 时生成1 |
 
 ## 7. 当前参数
 
@@ -495,7 +497,8 @@ py -3 TOOLS\FuncCodeGenerator\generate_func_code.py --check
 
 ## 14. 当前限制
 
-1. EEPROM 尚未启用，所有 `saveEnable` 为 0；
+1. 已提供 `f_StoreValueToEeprom()` 和 `f_RestoreDefaultValue()`，但 `save/load`
+   数据库命令参数及上电自动加载尚未接入；
 2. “停机生效”没有待生效队列，运行中写入直接失败；
 3. “再次上电生效”没有 EEPROM 暂存，在线写入直接失败；
 4. CAN 写应答只有成功/失败，没有详细错误码；
