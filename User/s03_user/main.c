@@ -87,11 +87,15 @@ static uint8_t Systick1msFlag = 0; // systick 1ms timer cycle flag
 static uint8_t RcCan1msMainFlag = 0; /* run CAN and motor bridge outside SysTick ISR */
 static uint8_t Systick100msCnt = 0; // systick 100ms timer cycle flag
 static uint8_t WDT_TimerFlag = 0; // watch dog timer cycle flag
+static uint8_t s_u8EcatEepromDirty = 0U;
+volatile uint16_t g_u16EcatEepromStoreStatus = E_EEPROM_XMC4_STATUS_OK;
 
 /******************************************************************************/
 /* Local function prototypes ('static')                                       */
 /******************************************************************************/
 static void FirmwareUpdate_ResetToBootloader(void);
+static UINT16 EcatEeprom_WriteRam(UINT32 word_address);
+static void EcatEeprom_Store(void);
 
 /******************************************************************************/
 /* Function implementation - global ('extern') and local ('static')           */
@@ -129,6 +133,45 @@ static void FirmwareUpdate_ResetToBootloader(void)
 			   | (0x1UL << PPB_AIRCR_PRIGROUP_Pos);
 }
 
+/* EtherCAT逐Word写入只更新RAM；由SSC在最后一次访问1秒后统一提交Flash。 */
+static UINT16 EcatEeprom_WriteRam(UINT32 word_address)
+{
+  UINT32 word_count = (UINT32)ESC_EEPROM_SIZE / sizeof(UINT16);
+
+  if (word_address >= word_count)
+    return 1U;
+
+  HW_EscRead((MEM_ADDR *)&((UINT16 *)(void *)aEepromData)[word_address],
+             ESC_EEPROM_DATA_OFFSET, EEPROM_WRITE_SIZE);
+  s_u8EcatEepromDirty = 1U;
+  return 0U;
+}
+
+static void EcatEeprom_Store(void)
+{
+  uint32_t primask;
+
+  if (s_u8EcatEepromDirty == 0U)
+    return;
+
+  if (E_EEPROM_XMC4_WriteArray(0U, aEepromData,
+                               (uint16_t)ESC_EEPROM_SIZE) == false)
+  {
+    s_u8EcatEepromDirty = 0U;
+    g_u16EcatEepromStoreStatus = E_EEPROM_XMC4_STATUS_OK;
+    return;
+  }
+
+  primask = __get_PRIMASK();
+  __disable_irq();
+  g_u16EcatEepromStoreStatus =
+      (uint16_t)E_EEPROM_XMC4_UpdateFlashContents();
+  __set_PRIMASK(primask);
+
+  if (g_u16EcatEepromStoreStatus == E_EEPROM_XMC4_STATUS_OK)
+    s_u8EcatEepromDirty = 0U;
+}
+
 /**
 ********************************************************************************
 ** \brief watch dog pre-warning interrupt. 32Khz clock 
@@ -164,7 +207,11 @@ int main(void) // XMC4800-2048
   DAVE_STATUS_t status;
 
   status = DAVE_Init();           /* Initialization of DAVE APPs  */
-  
+
+  /* 覆盖DAVE同步擦Flash回调，避免TwinCAT连续烧写时因阻塞而重试超限。 */
+  pAPPL_EEPROM_Write = EcatEeprom_WriteRam;
+  pAPPL_EEPROM_Store = EcatEeprom_Store;
+
 #ifdef CIA402
   CiA402_Init();
 #endif
