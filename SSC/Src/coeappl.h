@@ -59,6 +59,9 @@ typedef struct OBJ_STRUCT_PACKED_START {
 } OBJ_STRUCT_PACKED_END
 TOBJ1018;
 
+/** \brief 0x1018 Identity Object 的运行时对象，供参数数据库只读映射。 */
+extern TOBJ1018 sIdentity;
+
 
 
 

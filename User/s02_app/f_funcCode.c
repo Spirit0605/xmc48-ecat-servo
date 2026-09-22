@@ -9,12 +9,28 @@
 #include "h02_app\f_funcCode.h"
 #include "h02_app\Motor_ctrlInit.h"
 #include "h02_app\motor_SetRunMode.h"
+#include "E_EEPROM_XMC4/e_eeprom_xmc4.h"
 
 typedef union
 {
 	float32_t f32;
 	uint32_t u32;
 } FC_RAW_FLOAT;
+
+static uint16_t Fc_TypeDataLength(FC_DATA_TYPE type)
+{
+	switch (type)
+	{
+		case FC_TYPE_U8:
+		case FC_TYPE_S8: return 1U;
+		case FC_TYPE_U16:
+		case FC_TYPE_S16: return 2U;
+		case FC_TYPE_U32:
+		case FC_TYPE_S32:
+		case FC_TYPE_F32: return 4U;
+		default: return 0U;
+	}
+}
 
 static int16_t Fc_ValueToRaw(FC_DATA_TYPE type,
 						 const FC_VALUE *value,
@@ -373,8 +389,26 @@ int16_t Fc_Access(uint16_t group,
 		if (result != FC_OK) return result;
 		if (rw == FC_ACCESS_WRITE)
 		{
-			result = Fc_RawToValue(item->type, rawData, &value);
-			if (result == FC_OK) result = Fc_Write(id, &value);
+			/* 命令对象只校验写入签名，不将签名保存到参数变量中。 */
+			if (id == FC_ID_A2_0A)
+			{
+				if (rawData != FC_EEPROM_COMMAND_SAVE) return FC_ERR_RANGE;
+				result = f_StoreValueToEeprom();
+				fc_eepromStatus = (result == FC_OK) ? FC_EEPROM_STATUS_SUCCESS :
+					FC_EEPROM_STATUS_SAVE_FAILED;
+			}
+			else if (id == FC_ID_A2_0B)
+			{
+				if (rawData != FC_EEPROM_COMMAND_LOAD) return FC_ERR_RANGE;
+				result = f_RestoreDefaultValue();
+				fc_eepromStatus = (result == FC_OK) ? FC_EEPROM_STATUS_SUCCESS :
+					FC_EEPROM_STATUS_RESTORE_FAILED;
+			}
+			else
+			{
+				result = Fc_RawToValue(item->type, rawData, &value);
+				if (result == FC_OK) result = Fc_Write(id, &value);
+			}
 		}
 		else
 		{
@@ -402,4 +436,352 @@ void Fc_ResetAll(void)
 
 	for (id = 0U; id < (uint32_t)FC_ID_MAX; ++id)
 		(void)Fc_Reset((FC_ID)id);
+}
+
+int16_t Fc_CheckStoreAccess(FC_ID id)
+{
+	const FC_ITEM *item = Fc_GetItem(id);
+
+	if (item == NULL)
+		return FC_ERR_ARGUMENT;
+	if (item->saveEnable == 0U)
+		return FC_ERR_OPERATION;
+	if ((item->eepromIndex == FC_EEPROM_INDEX_NONE) ||
+		(item->dataLength != Fc_TypeDataLength(item->type)))
+		return FC_ERR_INTERNAL;
+	if (Motor0_stcRunPar.u8Status != MOTOR_STOP)
+		return FC_ERR_STATE;
+	return FC_OK;
+}
+
+static uint8_t Fc_WriteEepromMagic(void)
+{
+	const uint8_t magic[4] = {
+		(uint8_t)FC_EEPROM_MAGIC_VALUE,
+		(uint8_t)(FC_EEPROM_MAGIC_VALUE >> 8),
+		(uint8_t)(FC_EEPROM_MAGIC_VALUE >> 16),
+		(uint8_t)(FC_EEPROM_MAGIC_VALUE >> 24)
+	};
+
+	return E_EEPROM_XMC4_WriteArray(FC_EEPROM_MAGIC_ADDRESS,
+		magic, (uint16_t)sizeof(magic)) ? 1U : 0U;
+}
+
+static uint8_t Fc_IsEepromMagicValid(void)
+{
+	uint8_t data[4];
+	uint32_t magic;
+
+	E_EEPROM_XMC4_ReadArray(FC_EEPROM_MAGIC_ADDRESS,
+		data, (uint16_t)sizeof(data));
+	magic = ((uint32_t)data[0]) |
+		((uint32_t)data[1] << 8) |
+		((uint32_t)data[2] << 16) |
+		((uint32_t)data[3] << 24);
+	return (magic == FC_EEPROM_MAGIC_VALUE) ? 1U : 0U;
+}
+
+static uint32_t Fc_UpdateCrc32(uint32_t crc, const uint8_t *data,
+	uint16_t length)
+{
+	uint16_t index;
+	uint8_t bit;
+
+	for (index = 0U; index < length; ++index)
+	{
+		crc ^= data[index];
+		for (bit = 0U; bit < 8U; ++bit)
+			crc = ((crc & 1U) != 0U) ?
+				((crc >> 1) ^ 0xEDB88320UL) : (crc >> 1);
+	}
+	return crc;
+}
+
+static uint32_t Fc_CalculateEepromPayloadCrc32(void)
+{
+	uint32_t id;
+	uint32_t crc = 0xFFFFFFFFUL;
+
+	for (id = 0U; id < (uint32_t)FC_ID_MAX; ++id)
+	{
+		const FC_ITEM *item = Fc_GetItem((FC_ID)id);
+		uint8_t data[4] = {0U, 0U, 0U, 0U};
+
+		if ((item == NULL) || (item->saveEnable == 0U))
+			continue;
+		E_EEPROM_XMC4_ReadArray(item->eepromIndex, data, item->dataLength);
+		crc = Fc_UpdateCrc32(crc, data, item->dataLength);
+	}
+	return crc ^ 0xFFFFFFFFUL;
+}
+
+static uint8_t Fc_WriteEepromPayloadCrc32(void)
+{
+	const uint32_t crc = Fc_CalculateEepromPayloadCrc32();
+	const uint8_t data[4] = {
+		(uint8_t)crc,
+		(uint8_t)(crc >> 8),
+		(uint8_t)(crc >> 16),
+		(uint8_t)(crc >> 24)
+	};
+
+	return E_EEPROM_XMC4_WriteArray(FC_EEPROM_CRC32_ADDRESS,
+		data, (uint16_t)sizeof(data)) ? 1U : 0U;
+}
+
+static uint8_t Fc_IsEepromPayloadValid(void)
+{
+	uint8_t data[4];
+	uint32_t storedCrc;
+
+	if (Fc_IsEepromMagicValid() == 0U)
+		return 0U;
+	E_EEPROM_XMC4_ReadArray(FC_EEPROM_CRC32_ADDRESS,
+		data, (uint16_t)sizeof(data));
+	storedCrc = ((uint32_t)data[0]) |
+		((uint32_t)data[1] << 8) |
+		((uint32_t)data[2] << 16) |
+		((uint32_t)data[3] << 24);
+	return (storedCrc == Fc_CalculateEepromPayloadCrc32()) ? 1U : 0U;
+}
+
+static int16_t Fc_WriteValueToEepromBuffer(const FC_ITEM *item,
+	const FC_VALUE *value, uint8_t *changed)
+{
+	uint32_t rawData;
+	uint8_t data[4];
+
+	if ((item == NULL) || (value == NULL) || (changed == NULL))
+		return FC_ERR_ARGUMENT;
+	if (Fc_ValueToRaw(item->type, value, &rawData) != FC_OK)
+		return FC_ERR_TYPE;
+	data[0] = (uint8_t)rawData;
+	data[1] = (uint8_t)(rawData >> 8);
+	data[2] = (uint8_t)(rawData >> 16);
+	data[3] = (uint8_t)(rawData >> 24);
+	if (E_EEPROM_XMC4_WriteArray(item->eepromIndex, data, item->dataLength))
+		*changed = 1U;
+	return FC_OK;
+}
+
+/** @brief 只校验参数值，不修改真实变量。 */
+static int16_t Fc_ValidateValue(const FC_ITEM *item, const FC_VALUE *value)
+{
+	if ((item == NULL) || (value == NULL))
+		return FC_ERR_ARGUMENT;
+
+	switch (item->type)
+	{
+		case FC_TYPE_U8:
+			return ((value->u8 < item->lower.u8) ||
+				(value->u8 > item->upper.u8)) ? FC_ERR_RANGE : FC_OK;
+		case FC_TYPE_S8:
+			return ((value->s8 < item->lower.s8) ||
+				(value->s8 > item->upper.s8)) ? FC_ERR_RANGE : FC_OK;
+		case FC_TYPE_U16:
+			return ((value->u16 < item->lower.u16) ||
+				(value->u16 > item->upper.u16)) ? FC_ERR_RANGE : FC_OK;
+		case FC_TYPE_S16:
+			return ((value->s16 < item->lower.s16) ||
+				(value->s16 > item->upper.s16)) ? FC_ERR_RANGE : FC_OK;
+		case FC_TYPE_U32:
+			return ((value->u32 < item->lower.u32) ||
+				(value->u32 > item->upper.u32)) ? FC_ERR_RANGE : FC_OK;
+		case FC_TYPE_S32:
+			return ((value->s32 < item->lower.s32) ||
+				(value->s32 > item->upper.s32)) ? FC_ERR_RANGE : FC_OK;
+		case FC_TYPE_F32:
+			return ((value->f32 != value->f32) ||
+				(value->f32 < item->lower.f32) ||
+				(value->f32 > item->upper.f32)) ? FC_ERR_RANGE : FC_OK;
+		default:
+			return FC_ERR_TYPE;
+	}
+}
+
+int16_t Fc_StoreItemToEeprom(FC_ID id)
+{
+	const FC_ITEM *item;
+	FC_VALUE value;
+	uint8_t anyChanged = 0U;
+	uint32_t initId;
+	int16_t result;
+
+	result = Fc_CheckStoreAccess(id);
+	if (result != FC_OK)
+		return result;
+	item = Fc_GetItem(id);
+	if ((Fc_Read(id, &value) != FC_OK) ||
+		(Fc_ValidateValue(item, &value) != FC_OK))
+		return FC_ERR_SAVE;
+
+	/* 首次单参数保存时，其余持久参数先写入数据库默认值。 */
+	if (Fc_IsEepromPayloadValid() == 0U)
+	{
+		for (initId = 0U; initId < (uint32_t)FC_ID_MAX; ++initId)
+		{
+			const FC_ITEM *initItem = Fc_GetItem((FC_ID)initId);
+
+			if ((initItem == NULL) || (initItem->saveEnable == 0U))
+				continue;
+			result = Fc_WriteValueToEepromBuffer(initItem,
+				&initItem->init, &anyChanged);
+			if (result != FC_OK)
+				return FC_ERR_SAVE;
+		}
+	}
+	result = Fc_WriteValueToEepromBuffer(item, &value, &anyChanged);
+	if (result != FC_OK)
+		return FC_ERR_SAVE;
+	if (Fc_WriteEepromMagic() != 0U)
+		anyChanged = 1U;
+	if (Fc_WriteEepromPayloadCrc32() != 0U)
+		anyChanged = 1U;
+	if (anyChanged == 0U)
+		return FC_OK;
+	return (E_EEPROM_XMC4_UpdateFlashContents() == E_EEPROM_XMC4_STATUS_OK) ?
+		FC_OK : FC_ERR_SAVE;
+}
+
+int16_t f_StoreValueToEeprom(void)
+{
+	uint32_t id;
+	uint8_t anyChanged = 0U;
+
+	if (Motor0_stcRunPar.u8Status != MOTOR_STOP)
+		return FC_ERR_STATE;
+
+	for (id = 0U; id < (uint32_t)FC_ID_MAX; ++id)
+	{
+		const FC_ITEM *item = Fc_GetItem((FC_ID)id);
+		FC_VALUE value;
+
+		if ((item == NULL) || (item->saveEnable == 0U))
+			continue;
+		if ((item->eepromIndex == FC_EEPROM_INDEX_NONE) ||
+			(item->dataLength != Fc_TypeDataLength(item->type)))
+			return FC_ERR_SAVE;
+		if (Fc_Read((FC_ID)id, &value) != FC_OK)
+			return FC_ERR_SAVE;
+		if (Fc_WriteValueToEepromBuffer(item, &value, &anyChanged) != FC_OK)
+			return FC_ERR_SAVE;
+	}
+	if (Fc_WriteEepromMagic() != 0U)
+		anyChanged = 1U;
+	if (Fc_WriteEepromPayloadCrc32() != 0U)
+		anyChanged = 1U;
+
+	if (anyChanged == 0U)
+		return FC_OK;
+	return (E_EEPROM_XMC4_UpdateFlashContents() == E_EEPROM_XMC4_STATUS_OK) ?
+		FC_OK : FC_ERR_SAVE;
+}
+
+// 读取并进行小端反序列化，最后通过 Fc_Write() 检查类型、范围并写入真实变量。
+static int16_t Fc_LoadItemFromEeprom(FC_ID id)
+{
+	const FC_ITEM *item = Fc_GetItem(id);
+	FC_VALUE value;
+	uint32_t rawData;
+	uint8_t data[4] = {0U, 0U, 0U, 0U};
+	int16_t result;
+
+	if (item == NULL)
+		return FC_ERR_ARGUMENT;
+	if (item->saveEnable == 0U)
+		return FC_ERR_OPERATION;
+	if ((item->eepromIndex == FC_EEPROM_INDEX_NONE) ||
+		(item->dataLength != Fc_TypeDataLength(item->type)))
+		return FC_ERR_INTERNAL;
+
+	E_EEPROM_XMC4_ReadArray(item->eepromIndex, data, item->dataLength);
+	rawData = ((uint32_t)data[0]) |
+		((uint32_t)data[1] << 8) |
+		((uint32_t)data[2] << 16) |
+		((uint32_t)data[3] << 24);
+	result = Fc_RawToValue(item->type, rawData, &value);
+	if (result != FC_OK)
+		return result;
+	return Fc_Write(id, &value);
+}
+
+// 实现全部参数恢复
+int16_t Fc_LoadValuesFromEeprom(void)
+{
+	uint32_t id;
+	int16_t result;
+
+	if (Fc_IsEepromMagicValid() == 0U)
+	{
+		fc_eepromStatus = FC_EEPROM_STATUS_SUCCESS;
+		return FC_OK;
+	}
+	if (Fc_IsEepromPayloadValid() == 0U)
+	{
+		fc_eepromStatus = FC_EEPROM_STATUS_RESTORE_FAILED;
+		return FC_ERR_SAVE;
+	}
+
+	/* 先验证整张持久参数表，避免元数据错误造成部分参数已恢复。 */
+	for (id = 0U; id < (uint32_t)FC_ID_MAX; ++id)
+	{
+		const FC_ITEM *item = Fc_GetItem((FC_ID)id);
+
+		if ((item != NULL) && (item->saveEnable != 0U) &&
+			((item->eepromIndex == FC_EEPROM_INDEX_NONE) ||
+			 (item->dataLength != Fc_TypeDataLength(item->type))))
+		{
+			fc_eepromStatus = FC_EEPROM_STATUS_RESTORE_FAILED;
+			return FC_ERR_INTERNAL;
+		}
+	}
+
+	for (id = 0U; id < (uint32_t)FC_ID_MAX; ++id)
+	{
+		const FC_ITEM *item = Fc_GetItem((FC_ID)id);
+
+		if ((item == NULL) || (item->saveEnable == 0U))
+			continue;
+		result = Fc_LoadItemFromEeprom((FC_ID)id);
+		if (result != FC_OK)
+		{
+			fc_eepromStatus = FC_EEPROM_STATUS_RESTORE_FAILED;
+			return result;
+		}
+	}
+
+	fc_eepromStatus = FC_EEPROM_STATUS_SUCCESS;
+	return FC_OK;
+}
+
+int16_t f_RestoreDefaultValue(void)
+{
+	uint32_t id;
+
+	if (Motor0_stcRunPar.u8Status != MOTOR_STOP)
+		return FC_ERR_STATE;
+
+	/* 先检查整张持久参数表，避免配置错误造成部分参数已恢复。 */
+	for (id = 0U; id < (uint32_t)FC_ID_MAX; ++id)
+	{
+		const FC_ITEM *item = Fc_GetItem((FC_ID)id);
+
+		if ((item != NULL) && (item->saveEnable != 0U) &&
+			((item->eepromIndex == FC_EEPROM_INDEX_NONE) ||
+			 (item->dataLength != Fc_TypeDataLength(item->type))))
+			return FC_ERR_INTERNAL;
+	}
+
+	for (id = 0U; id < (uint32_t)FC_ID_MAX; ++id)
+	{
+		const FC_ITEM *item = Fc_GetItem((FC_ID)id);
+		int16_t result;
+
+		if ((item == NULL) || (item->saveEnable == 0U))
+			continue;
+		result = Fc_Write((FC_ID)id, &item->init);
+		if (result != FC_OK)
+			return result;
+	}
+	return FC_OK;
 }

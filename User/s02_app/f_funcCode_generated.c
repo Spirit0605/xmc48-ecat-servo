@@ -13,6 +13,7 @@
 #include "h02_app/motor_SetRunMode.h"
 #include "h03_user/customer_interface.h"
 #include "../../SSC/Src/union402appl.h"
+#include "../../SSC/Src/coeappl.h"
 #include "h03_user/rc_can_ctrl.h"
 #include "../../SSC/Src/cia402appl.h"
 
@@ -46,7 +47,7 @@ uint32_t fc_firmwareBuildDate = 20260716UL;
 uint32_t fc_firmwareBuildTime = 0UL;
 
 /** A1-05：参数库版本；ECAT OD 未映射。 */
-uint32_t fc_parameterVersion = 67840UL;
+uint32_t fc_parameterVersion = 68608UL;
 
 /** A2-00：设备控制权；ECAT OD 未映射。 */
 volatile uint16_t fc_controlAuthority = 2U;
@@ -59,6 +60,15 @@ volatile uint16_t fc_canStatusFeedbackRequest = 0U;
 
 /** A2-05：CAN 状态反馈周期；ECAT OD 未映射。 */
 volatile uint16_t fc_canStatusFeedbackPeriodMs = 200U;
+
+/** A2-09：EEPROM 状态；ECAT OD 未映射。 */
+volatile uint16_t fc_eepromStatus = 0U;
+
+/** A2-0A：EEPROM 参数保存命令；ECAT OD 未映射。 */
+volatile uint32_t fc_eepromStoreCommand = 0UL;
+
+/** A2-0B：恢复默认命令；ECAT OD 未映射。 */
+volatile uint32_t fc_eepromRestoreDefaultCommand = 0UL;
 
 const FC_ITEM g_fcTable[FC_ID_MAX] =
 {
@@ -79,6 +89,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -100,6 +111,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -121,6 +133,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -142,6 +155,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -163,6 +177,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -176,7 +191,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.pVar = &fc_parameterVersion,
 		.lower = FC_U32(0UL),
 		.upper = FC_U32(16777215UL),
-		.init = FC_U32(67840UL),
+		.init = FC_U32(68608UL),
 		.attribute = { .bits = {
 			.point = 0U,
 			.unit = 0U,
@@ -184,6 +199,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -205,8 +221,9 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 2U,
+		.eepromIndex = 0x0910U,
+		.saveEnable = 1U
 	},
 
 	/** A2-01：CAN Node 地址；ECAT OD 未映射。 */
@@ -226,8 +243,9 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_STOP_ONLY,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 2U,
+		.eepromIndex = 0x0912U,
+		.saveEnable = 1U
 	},
 
 	/** A2-02：CAN 通信控制超时时间；ECAT OD 未映射。 */
@@ -247,8 +265,9 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 2U,
+		.eepromIndex = 0x0914U,
+		.saveEnable = 1U
 	},
 
 	/** A2-03：CAN 单位时间接收帧数；ECAT OD 未映射。 */
@@ -268,6 +287,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -289,6 +309,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -310,8 +331,9 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 2U,
+		.eepromIndex = 0x0916U,
+		.saveEnable = 1U
 	},
 
 	/** A2-06：EtherCAT Sync Mode；ECAT OD 1C32-01h (U16)。 */
@@ -331,6 +353,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_STOP_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -352,6 +375,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -373,6 +397,73 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** A2-09：EEPROM 状态；ECAT OD 未映射。 */
+	[FC_ID_A2_09] =
+	{
+		.group = FC_GROUP_A2,
+		.grade = 9U,
+		.type = FC_TYPE_U16,
+		.pVar = &fc_eepromStatus,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(2U),
+		.init = FC_U16(0U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.dataLength = 2U,
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** A2-0A：EEPROM 参数保存命令；ECAT OD 未映射。 */
+	[FC_ID_A2_0A] =
+	{
+		.group = FC_GROUP_A2,
+		.grade = 10U,
+		.type = FC_TYPE_U32,
+		.pVar = &fc_eepromStoreCommand,
+		.lower = FC_U32(0UL),
+		.upper = FC_U32(0UL),
+		.init = FC_U32(0UL),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_AFTER_STOP,
+			.writable = FC_WRITABLE_STOP_ONLY,
+			.reserved = 0U
+		} },
+		.dataLength = 4U,
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** A2-0B：恢复默认命令；ECAT OD 未映射。 */
+	[FC_ID_A2_0B] =
+	{
+		.group = FC_GROUP_A2,
+		.grade = 11U,
+		.type = FC_TYPE_U32,
+		.pVar = &fc_eepromRestoreDefaultCommand,
+		.lower = FC_U32(0UL),
+		.upper = FC_U32(0UL),
+		.init = FC_U32(0UL),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_AFTER_STOP,
+			.writable = FC_WRITABLE_STOP_ONLY,
+			.reserved = 0U
+		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -394,6 +485,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 1U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -415,6 +507,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -436,6 +529,95 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 1U,
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E1-00：厂商 ID；ECAT OD 1018-01h (U32)。 */
+	[FC_ID_E1_00] =
+	{
+		.group = FC_GROUP_E1,
+		.grade = 0U,
+		.type = FC_TYPE_U32,
+		.pVar = &sIdentity.u32VendorID,
+		.lower = FC_U32(0UL),
+		.upper = FC_U32(4294967295UL),
+		.init = FC_U32(5461UL),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.dataLength = 4U,
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E1-01：产品代码；ECAT OD 1018-02h (U32)。 */
+	[FC_ID_E1_01] =
+	{
+		.group = FC_GROUP_E1,
+		.grade = 1U,
+		.type = FC_TYPE_U32,
+		.pVar = &sIdentity.u32Productcode,
+		.lower = FC_U32(0UL),
+		.upper = FC_U32(4294967295UL),
+		.init = FC_U32(18432UL),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.dataLength = 4U,
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E1-02：修订版本；ECAT OD 1018-03h (U32)。 */
+	[FC_ID_E1_02] =
+	{
+		.group = FC_GROUP_E1,
+		.grade = 2U,
+		.type = FC_TYPE_U32,
+		.pVar = &sIdentity.u32Revision,
+		.lower = FC_U32(0UL),
+		.upper = FC_U32(4294967295UL),
+		.init = FC_U32(1UL),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.dataLength = 4U,
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** E1-03：序列号；ECAT OD 1018-04h (U32)。 */
+	[FC_ID_E1_03] =
+	{
+		.group = FC_GROUP_E1,
+		.grade = 3U,
+		.type = FC_TYPE_U32,
+		.pVar = &sIdentity.u32Serialnumber,
+		.lower = FC_U32(0UL),
+		.upper = FC_U32(4294967295UL),
+		.init = FC_U32(0UL),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -457,6 +639,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -478,6 +661,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -499,6 +683,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 1U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -520,6 +705,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -541,6 +727,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -562,6 +749,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -583,6 +771,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -604,6 +793,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -625,6 +815,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -646,6 +837,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -667,8 +859,9 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 4U,
+		.eepromIndex = 0x0918U,
+		.saveEnable = 1U
 	},
 
 	/** E2-0B：位置控制模式；ECAT OD 2011-00h (U8)。 */
@@ -688,6 +881,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 1U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -709,6 +903,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 1U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -730,6 +925,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 1U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -751,8 +947,9 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 2U,
+		.eepromIndex = 0x091CU,
+		.saveEnable = 1U
 	},
 
 	/** E2-0F：欠压阈值；ECAT OD 2015-00h (U16)。 */
@@ -772,8 +969,9 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 2U,
+		.eepromIndex = 0x091EU,
+		.saveEnable = 1U
 	},
 
 	/** E2-10：故障计数；ECAT OD 2016-00h (U16)。 */
@@ -793,6 +991,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -814,6 +1013,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -835,6 +1035,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 1U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -856,6 +1057,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -877,6 +1079,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -898,6 +1101,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -919,6 +1123,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -940,6 +1145,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -961,6 +1167,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -979,9 +1186,10 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.point = 0U,
 			.unit = 0U,
 			.effectTiming = FC_EFFECT_REAL_TIME,
-			.writable = FC_WRITABLE_READ_ONLY,
+			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1000,9 +1208,10 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.point = 0U,
 			.unit = 0U,
 			.effectTiming = FC_EFFECT_REAL_TIME,
-			.writable = FC_WRITABLE_READ_ONLY,
+			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1021,11 +1230,12 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.point = 0U,
 			.unit = 0U,
 			.effectTiming = FC_EFFECT_REAL_TIME,
-			.writable = FC_WRITABLE_READ_ONLY,
+			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 4U,
+		.eepromIndex = 0x0920U,
+		.saveEnable = 1U
 	},
 
 	/** E2-1C：启动速度环Ki；ECAT OD 2033-00h (S32)。 */
@@ -1042,11 +1252,12 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.point = 0U,
 			.unit = 0U,
 			.effectTiming = FC_EFFECT_REAL_TIME,
-			.writable = FC_WRITABLE_READ_ONLY,
+			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 4U,
+		.eepromIndex = 0x0924U,
+		.saveEnable = 1U
 	},
 
 	/** E2-1D：位置环Kp；ECAT OD 2034-00h (S32)。 */
@@ -1063,11 +1274,12 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.point = 0U,
 			.unit = 0U,
 			.effectTiming = FC_EFFECT_REAL_TIME,
-			.writable = FC_WRITABLE_READ_ONLY,
+			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 4U,
+		.eepromIndex = 0x0928U,
+		.saveEnable = 1U
 	},
 
 	/** E2-1E：位置环Ki；ECAT OD 2035-00h (S32)。 */
@@ -1084,11 +1296,12 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.point = 0U,
 			.unit = 0U,
 			.effectTiming = FC_EFFECT_REAL_TIME,
-			.writable = FC_WRITABLE_READ_ONLY,
+			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 4U,
+		.eepromIndex = 0x092CU,
+		.saveEnable = 1U
 	},
 
 	/** E2-1F：位置环Kp2；ECAT OD 2036-00h (S32)。 */
@@ -1105,11 +1318,12 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.point = 0U,
 			.unit = 0U,
 			.effectTiming = FC_EFFECT_REAL_TIME,
-			.writable = FC_WRITABLE_READ_ONLY,
+			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 4U,
+		.eepromIndex = 0x0930U,
+		.saveEnable = 1U
 	},
 
 	/** E2-20：位置环Ki2；ECAT OD 2037-00h (S32)。 */
@@ -1126,11 +1340,12 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.point = 0U,
 			.unit = 0U,
 			.effectTiming = FC_EFFECT_REAL_TIME,
-			.writable = FC_WRITABLE_READ_ONLY,
+			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 4U,
+		.eepromIndex = 0x0934U,
+		.saveEnable = 1U
 	},
 
 	/** E2-21：Q轴电流环Kp；ECAT OD 2038-00h (S32)。 */
@@ -1147,11 +1362,12 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.point = 0U,
 			.unit = 0U,
 			.effectTiming = FC_EFFECT_REAL_TIME,
-			.writable = FC_WRITABLE_READ_ONLY,
+			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 4U,
+		.eepromIndex = 0x0938U,
+		.saveEnable = 1U
 	},
 
 	/** E2-22：Q轴电流环Ki；ECAT OD 2039-00h (S32)。 */
@@ -1168,11 +1384,12 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.point = 0U,
 			.unit = 0U,
 			.effectTiming = FC_EFFECT_REAL_TIME,
-			.writable = FC_WRITABLE_READ_ONLY,
+			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 4U,
+		.eepromIndex = 0x093CU,
+		.saveEnable = 1U
 	},
 
 	/** E2-23：Iq环Vq输出；ECAT OD 2040-00h (S32)。 */
@@ -1192,6 +1409,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1213,6 +1431,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1234,6 +1453,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1255,6 +1475,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1276,6 +1497,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1297,6 +1519,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1318,6 +1541,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1339,6 +1563,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1360,6 +1585,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1381,6 +1607,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1402,6 +1629,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1423,6 +1651,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1444,6 +1673,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1465,6 +1695,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1486,6 +1717,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1507,6 +1739,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1528,6 +1761,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1549,6 +1783,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1570,6 +1805,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1591,6 +1827,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1612,6 +1849,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1633,6 +1871,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1654,6 +1893,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1675,6 +1915,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1696,6 +1937,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1717,6 +1959,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1738,6 +1981,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1759,6 +2003,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1780,6 +2025,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1801,6 +2047,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1822,6 +2069,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1843,6 +2091,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1864,6 +2113,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1885,6 +2135,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1906,6 +2157,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1927,6 +2179,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1948,6 +2201,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1969,6 +2223,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -1990,6 +2245,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2011,6 +2267,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2032,8 +2289,9 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 4U,
+		.eepromIndex = 0x0940U,
+		.saveEnable = 1U
 	},
 
 	/** E6-0E：跟随误差超时时间；ECAT OD 6066-00h (U16)。 */
@@ -2053,8 +2311,9 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 2U,
+		.eepromIndex = 0x0944U,
+		.saveEnable = 1U
 	},
 
 	/** E6-0F：位置窗口；ECAT OD 6067-00h (U32)。 */
@@ -2074,8 +2333,9 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 4U,
+		.eepromIndex = 0x0948U,
+		.saveEnable = 1U
 	},
 
 	/** E6-10：位置窗口时间；ECAT OD 6068-00h (U16)。 */
@@ -2095,8 +2355,9 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 2U,
+		.eepromIndex = 0x094CU,
+		.saveEnable = 1U
 	},
 
 	/** E6-11：实际速度；ECAT OD 606C-00h (S32)。 */
@@ -2116,6 +2377,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2137,6 +2399,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2158,6 +2421,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2179,6 +2443,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2200,6 +2465,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 2U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2221,8 +2487,9 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 4U,
+		.eepromIndex = 0x0950U,
+		.saveEnable = 1U
 	},
 
 	/** E6-17：软件位置上限；ECAT OD 607D-02h (S32)。 */
@@ -2242,8 +2509,9 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 4U,
+		.eepromIndex = 0x0954U,
+		.saveEnable = 1U
 	},
 
 	/** E6-18：目标位置；ECAT OD 607A-00h (S32)。 */
@@ -2263,6 +2531,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2284,8 +2553,9 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 4U,
+		.eepromIndex = 0x0958U,
+		.saveEnable = 1U
 	},
 
 	/** E6-1A：方向极性；ECAT OD 607E-00h (U8)。 */
@@ -2305,8 +2575,9 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 1U,
+		.eepromIndex = 0x095CU,
+		.saveEnable = 1U
 	},
 
 	/** E6-1B：最大轮廓速度；ECAT OD 607F-00h (U32)。 */
@@ -2326,8 +2597,9 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 4U,
+		.eepromIndex = 0x0960U,
+		.saveEnable = 1U
 	},
 
 	/** E6-1C：最大电机速度；ECAT OD 6080-00h (U32)。 */
@@ -2347,8 +2619,9 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 4U,
+		.eepromIndex = 0x0964U,
+		.saveEnable = 1U
 	},
 
 	/** E6-1D：轮廓速度；ECAT OD 6081-00h (U32)。 */
@@ -2368,8 +2641,9 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 4U,
+		.eepromIndex = 0x0968U,
+		.saveEnable = 1U
 	},
 
 	/** E6-1E：轮廓加速度；ECAT OD 6083-00h (U32)。 */
@@ -2389,8 +2663,9 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 4U,
+		.eepromIndex = 0x096CU,
+		.saveEnable = 1U
 	},
 
 	/** E6-1F：轮廓减速度；ECAT OD 6084-00h (U32)。 */
@@ -2410,8 +2685,9 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 4U,
+		.eepromIndex = 0x0970U,
+		.saveEnable = 1U
 	},
 
 	/** E6-20：快速停机减速度；ECAT OD 6085-00h (U32)。 */
@@ -2431,8 +2707,9 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 4U,
+		.eepromIndex = 0x0974U,
+		.saveEnable = 1U
 	},
 
 	/** E6-21：回零方式；ECAT OD 6098-00h (S8)。 */
@@ -2452,8 +2729,9 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 1U,
+		.eepromIndex = 0x0978U,
+		.saveEnable = 1U
 	},
 
 	/** E6-22：寻找开关速度；ECAT OD 6099-01h (U32)。 */
@@ -2473,8 +2751,9 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 4U,
+		.eepromIndex = 0x097CU,
+		.saveEnable = 1U
 	},
 
 	/** E6-23：寻找零点速度；ECAT OD 6099-02h (U32)。 */
@@ -2494,8 +2773,9 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 4U,
+		.eepromIndex = 0x0980U,
+		.saveEnable = 1U
 	},
 
 	/** E6-24：回零加速度；ECAT OD 609A-00h (U32)。 */
@@ -2515,8 +2795,9 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 4U,
+		.eepromIndex = 0x0984U,
+		.saveEnable = 1U
 	},
 
 	/** E6-25：转矩偏置；ECAT OD 60B2-00h (S16)。 */
@@ -2536,8 +2817,9 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 2U,
+		.eepromIndex = 0x0988U,
+		.saveEnable = 1U
 	},
 
 	/** E6-26：插补周期值；ECAT OD 60C2-01h (U8)。 */
@@ -2557,8 +2839,9 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 1U,
+		.eepromIndex = 0x098AU,
+		.saveEnable = 1U
 	},
 
 	/** E6-27：插补周期指数；ECAT OD 60C2-02h (S8)。 */
@@ -2578,8 +2861,9 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 1U,
+		.eepromIndex = 0x098BU,
+		.saveEnable = 1U
 	},
 
 	/** E6-28：内部位置给定；ECAT OD 60FC-00h (S32)。 */
@@ -2599,8 +2883,9 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
-		.eepromIndex = FC_EEPROM_INDEX_NONE,
-		.saveEnable = 0U
+		.dataLength = 4U,
+		.eepromIndex = 0x098CU,
+		.saveEnable = 1U
 	},
 
 	/** E6-29：目标速度；ECAT OD 60FF-00h (S32)。 */
@@ -2620,6 +2905,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_WRITE,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	},
@@ -2641,6 +2927,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
+		.dataLength = 4U,
 		.eepromIndex = FC_EEPROM_INDEX_NONE,
 		.saveEnable = 0U
 	}
@@ -2662,6 +2949,7 @@ const FC_ID g_fcGroupBase[FC_GROUP_INDEX_SIZE] =
 	[FC_GROUP_A1] = FC_ID_A1_00,
 	[FC_GROUP_A2] = FC_ID_A2_00,
 	[FC_GROUP_M0] = FC_ID_M0_00,
+	[FC_GROUP_E1] = FC_ID_E1_00,
 	[FC_GROUP_E2] = FC_ID_E2_00,
 	[FC_GROUP_T0] = FC_ID_T0_00,
 	[FC_GROUP_E6] = FC_ID_E6_00
@@ -2672,6 +2960,7 @@ const uint16_t g_fcGroupParamCount[FC_GROUP_INDEX_SIZE] =
 	[FC_GROUP_A1] = FC_GRADE_A1_COUNT,
 	[FC_GROUP_A2] = FC_GRADE_A2_COUNT,
 	[FC_GROUP_M0] = FC_GRADE_M0_COUNT,
+	[FC_GROUP_E1] = FC_GRADE_E1_COUNT,
 	[FC_GROUP_E2] = FC_GRADE_E2_COUNT,
 	[FC_GROUP_T0] = FC_GRADE_T0_COUNT,
 	[FC_GROUP_E6] = FC_GRADE_E6_COUNT

@@ -2,7 +2,7 @@
   "$schema": "func_code_database.schema.json",
   "database": {
     "schema_version": 1,
-    "parameter_version": { "major": 1, "minor": 9, "patch": 0 },
+    "parameter_version": { "major": 1, "minor": 12, "patch": 0 },
     "firmware_version": { "major": 0, "minor": 3, "patch": 3, "build": 3 },
     "firmware_build": { "date": 20260716, "time": 0 },
     "model": {
@@ -96,21 +96,21 @@
           "ecat_od": null, "ecat_type": null, "type": "U16",
           "variable": { "name": "fc_controlAuthority", "storage": "generated", "volatile": true },
           "limits": { "lower": 0, "upper": 2, "default": 2 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": true, "index": null }
         },
         {
           "grade": 1, "name": "CAN Node 地址", "description": "RC_CAN 的 8 位设备地址，范围 1~0xFD；仅允许停机修改。",
           "ecat_od": null, "ecat_type": null, "type": "U16",
           "variable": { "name": "fc_canNodeAddress", "storage": "external", "expression": "&g_rc_can_node_address", "include": "h03_user/rc_can_protocol.h", "volatile": true },
           "limits": { "lower": 1, "upper": 253, "default": 1 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "after_stop", "writable": "stop_only" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "after_stop", "writable": "stop_only" }, "eeprom": { "save": true, "index": null }
         },
         {
           "grade": 2, "name": "CAN 通信控制超时时间", "description": "单位 ms；当前 RV_HEARTBEAT_TIMEOUT_MS 为 500 ms，测试参数暂未绑定该宏。",
           "ecat_od": null, "ecat_type": null, "type": "U16",
           "variable": { "name": "fc_canControlTimeoutMs", "storage": "generated", "volatile": true },
           "limits": { "lower": 1, "upper": 60000, "default": 500 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": true, "index": null }
         },
         {
           "grade": 3, "name": "CAN 单位时间接收帧数", "description": "当前直接映射累计接收计数 g_rc_can_status.rx_count；上位机按采样周期差分可换算 frame/s，只读。",
@@ -131,7 +131,7 @@
           "ecat_od": null, "ecat_type": null, "type": "U16",
           "variable": { "name": "fc_canStatusFeedbackPeriodMs", "storage": "generated", "volatile": true },
           "limits": { "lower": 1, "upper": 60000, "default": 200 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": true, "index": null }
         },
         {
           "grade": 6, "name": "EtherCAT Sync Mode", "description": "SM2 输出同步类型：0=FreeRun，1=SM 同步，2=DC Sync0，3=DC Sync1；ECAT 仅允许 PREOP 写入。",
@@ -153,12 +153,33 @@
           "variable": { "name": "fc_ecatShiftTimeNs", "storage": "external", "expression": "&sSyncManOutPar.u32Subindex003", "include": "../../SSC/Src/objdef.h", "volatile": true },
           "limits": { "lower": 0, "upper": 0, "default": 0 },
           "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null }
+        },
+        {
+          "grade": 9, "name": "EEPROM 状态", "description": "最近一次参数 EEPROM 操作的结果：0=成功，1=保存失败，2=恢复默认失败；上电先默认为成功。",
+          "ecat_od": null, "ecat_type": null, "type": "U16",
+          "variable": { "name": "fc_eepromStatus", "storage": "generated", "volatile": true },
+          "limits": { "lower": 0, "upper": 2, "default": 0 },
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null }
+        },
+        {
+          "grade": 10, "name": "EEPROM 参数保存命令", "description": "只写触发命令：停机时写入 ASCII \"save\" 的 32 位小端值 0x65766173，保存全部 save=true 参数；任何时候读取均返回 0。",
+          "ecat_od": null, "ecat_type": null, "type": "U32",
+          "variable": { "name": "fc_eepromStoreCommand", "storage": "generated", "volatile": true },
+          "limits": { "lower": 0, "upper": 0, "default": 0 },
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "after_stop", "writable": "stop_only" }, "eeprom": { "save": false, "index": null }
+        },
+        {
+          "grade": 11, "name": "恢复默认命令", "description": "只写触发命令：停机时写入 ASCII \"load\" 的 32 位小端值 0x64616F6C，将全部 save=true 参数恢复为数据库默认值；任何时候读取均返回 0。",
+          "ecat_od": null, "ecat_type": null, "type": "U32",
+          "variable": { "name": "fc_eepromRestoreDefaultCommand", "storage": "generated", "volatile": true },
+          "limits": { "lower": 0, "upper": 0, "default": 0 },
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "after_stop", "writable": "stop_only" }, "eeprom": { "save": false, "index": null }
         }
       ]
     },
     {
       "symbol": "M0",
-      "number": 16,
+      "number": 3,
       "name": "维护参数",
       "description": "电机调试、磁极寻相和售后维护诊断参数。",
       "parameters": [
@@ -186,48 +207,158 @@
       ]
     },
     {
+      "symbol": "E1",
+      "number": 10,
+      "name": "设备信息",
+      "description": "EtherCAT 标准 Identity Object 0x1018 的只读设备身份信息；直接绑定 SSC 的 sIdentity 真实字段。SubIndex 0 仅表示记录包含 4 个子项，不作为功能码参数。",
+      "parameters": [
+        {
+          "grade": 0, "name": "厂商 ID", "description": "EtherCAT Vendor ID，对应 Identity Object 0x1018:01。",
+          "ecat_od": "1018-01h", "ecat_type": "U32", "type": "U32",
+          "variable": { "name": "fc_ecat1018VendorId", "storage": "external", "expression": "&sIdentity.u32VendorID", "include": "../../SSC/Src/coeappl.h", "volatile": false },
+          "limits": { "lower": 0, "upper": 4294967295, "default": 5461 },
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null }
+        },
+        {
+          "grade": 1, "name": "产品代码", "description": "EtherCAT Product Code，对应 Identity Object 0x1018:02。",
+          "ecat_od": "1018-02h", "ecat_type": "U32", "type": "U32",
+          "variable": { "name": "fc_ecat1018ProductCode", "storage": "external", "expression": "&sIdentity.u32Productcode", "include": "../../SSC/Src/coeappl.h", "volatile": false },
+          "limits": { "lower": 0, "upper": 4294967295, "default": 18432 },
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null }
+        },
+        {
+          "grade": 2, "name": "修订版本", "description": "EtherCAT Revision Number，对应 Identity Object 0x1018:03。",
+          "ecat_od": "1018-03h", "ecat_type": "U32", "type": "U32",
+          "variable": { "name": "fc_ecat1018RevisionNumber", "storage": "external", "expression": "&sIdentity.u32Revision", "include": "../../SSC/Src/coeappl.h", "volatile": false },
+          "limits": { "lower": 0, "upper": 4294967295, "default": 1 },
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null }
+        },
+        {
+          "grade": 3, "name": "序列号", "description": "EtherCAT Serial Number，对应 Identity Object 0x1018:04。",
+          "ecat_od": "1018-04h", "ecat_type": "U32", "type": "U32",
+          "variable": { "name": "fc_ecat1018SerialNumber", "storage": "external", "expression": "&sIdentity.u32Serialnumber", "include": "../../SSC/Src/coeappl.h", "volatile": false },
+          "limits": { "lower": 0, "upper": 4294967295, "default": 0 },
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null }
+        }
+      ]
+    },
+    {
       "symbol": "E2",
       "number": 20,
       "name": "2000h对象词典",
       "description": "根据 SSC/Src/union402appl.h 整理厂家自定义 0x2001~0x2050 标量对象；0x2000 字符串记录的已用子项保留在 A1 组，8 位 OD 通过现有 CAN 功能码协议使用 16 位容器承载。",
       "parameters": [
-        { "grade": 0, "name": "自检状态", "description": "SelfCheck Status，只读。", "ecat_od": "2001-00h", "ecat_type": "U16", "type": "U16", "variable": { "name": "fc_ecat2001SelfCheckStatus", "storage": "external", "expression": "&sSelfCheckStatus", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 65535, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 1, "name": "自检结果", "description": "SelfCheck Result，只读。", "ecat_od": "2002-00h", "ecat_type": "U32", "type": "U32", "variable": { "name": "fc_ecat2002SelfCheckResult", "storage": "external", "expression": "&sSelfCheckResult", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 4294967295, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 2, "name": "自检进度", "description": "SelfCheck Progress。", "ecat_od": "2003-00h", "ecat_type": "U8", "type": "U8", "variable": { "name": "fc_ecat2003SelfCheckProgress", "storage": "external", "expression": "&sSelfCheckProgress", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 255, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 3, "name": "自检详情", "description": "SelfCheck Detail，只读。", "ecat_od": "2004-00h", "ecat_type": "U32", "type": "U32", "variable": { "name": "fc_ecat2004SelfCheckDetail", "storage": "external", "expression": "&sSelfCheckDetail", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 4294967295, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 4, "name": "编码器原始值", "description": "Encoder Raw Value，只读。", "ecat_od": "2008-00h", "ecat_type": "U32", "type": "U32", "variable": { "name": "fc_ecat2008EncoderRaw", "storage": "external", "expression": "&sEncoderRaw", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 4294967295, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 5, "name": "多圈圈数", "description": "MultiTurn Rounds，只读。", "ecat_od": "2009-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2009MultiTurnRounds", "storage": "external", "expression": "&sMultiTurnRounds", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 6, "name": "电机温度", "description": "Motor Temperature，只读。", "ecat_od": "200A-00h", "ecat_type": "S16", "type": "S16", "variable": { "name": "fc_ecat200AMotorTemperature", "storage": "external", "expression": "&sMotorTemp", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -32768, "upper": 32767, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 7, "name": "板卡温度", "description": "Board Temperature，只读。", "ecat_od": "200B-00h", "ecat_type": "S16", "type": "S16", "variable": { "name": "fc_ecat200BBoardTemperature", "storage": "external", "expression": "&sBoardTemp", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -32768, "upper": 32767, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 8, "name": "直流母线电压", "description": "DC Bus Voltage，只读，单位 V。", "ecat_od": "200C-00h", "ecat_type": "U16", "type": "U16", "variable": { "name": "fc_ecat200CDcBusVoltage", "storage": "external", "expression": "&sDCBusVoltage", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 65535, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 9, "name": "电机功率", "description": "Motor Power，只读。", "ecat_od": "200D-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat200DMotorPower", "storage": "external", "expression": "&sMotorPower", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 10, "name": "零点偏移", "description": "Zero Point Offset。", "ecat_od": "2010-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2010ZeroPointOffset", "storage": "external", "expression": "&sZeroPointOffset", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 11, "name": "位置控制模式", "description": "Position Control Mode。", "ecat_od": "2011-00h", "ecat_type": "U8", "type": "U8", "variable": { "name": "fc_ecat2011PositionControlMode", "storage": "external", "expression": "&sPosCtrlMode", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 255, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 12, "name": "相序方向", "description": "Phase Sequence Directio。", "ecat_od": "2012-00h", "ecat_type": "U8", "type": "U8", "variable": { "name": "fc_ecat2012PhaseSequenceDirection", "storage": "external", "expression": "&sPhaseSeqDir", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 255, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 13, "name": "抱闸控制", "description": "0=抱闸锁紧，1=抱闸释放。", "ecat_od": "2013-00h", "ecat_type": "U8", "type": "U8", "variable": { "name": "fc_ecat2013BrakeControl", "storage": "external", "expression": "&sBrakeCtrl", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 1, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 14, "name": "过压阈值", "description": "Over Voltage Threshold，单位 V。", "ecat_od": "2014-00h", "ecat_type": "U16", "type": "U16", "variable": { "name": "fc_ecat2014OverVoltageThreshold", "storage": "external", "expression": "&sOverVoltageThr", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 65535, "default": 80 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 15, "name": "欠压阈值", "description": "Under Voltage Threshold，单位 V。", "ecat_od": "2015-00h", "ecat_type": "U16", "type": "U16", "variable": { "name": "fc_ecat2015UnderVoltageThreshold", "storage": "external", "expression": "&sUnderVoltageThr", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 65535, "default": 30 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 16, "name": "故障计数", "description": "Fault Count，只读。", "ecat_od": "2016-00h", "ecat_type": "U16", "type": "U16", "variable": { "name": "fc_ecat2016FaultCount", "storage": "external", "expression": "&sFaultCount", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 65535, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 17, "name": "故障重试上限", "description": "Fault Retry Limit。", "ecat_od": "2017-00h", "ecat_type": "U16", "type": "U16", "variable": { "name": "fc_ecat2017FaultRetryLimit", "storage": "external", "expression": "&sFaultRetryLimit", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 65535, "default": 10 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 18, "name": "电角度校准", "description": "0=空闲/完成，1=请求中，2=校准中。", "ecat_od": "2018-00h", "ecat_type": "U8", "type": "U8", "variable": { "name": "fc_ecat2018ElectricalAngleCalibration", "storage": "external", "expression": "&sElecCalib", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 2, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 19, "name": "电角度", "description": "Electrical Angle，只读。", "ecat_od": "2020-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2020ElectricalAngle", "storage": "external", "expression": "&sElecAngle", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 20, "name": "Iq参考值", "description": "Iq Reference，只读。", "ecat_od": "2021-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2021IqReference", "storage": "external", "expression": "&sIqRef", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 21, "name": "Id参考值", "description": "Id Reference，只读。", "ecat_od": "2022-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2022IdReference", "storage": "external", "expression": "&sIdRef", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 22, "name": "速度Hz", "description": "Speed Hz，只读。", "ecat_od": "2023-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2023SpeedHz", "storage": "external", "expression": "&sSpeedHz", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 23, "name": "位置环输出转速", "description": "Position Loop Output，单位 rpm，只读。", "ecat_od": "2024-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2024PositionLoopOutputRpm", "storage": "external", "expression": "&sPosOutRpm", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 24, "name": "速度环输出", "description": "Speed Loop Output，Q8，只读。", "ecat_od": "2025-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2025SpeedLoopOutput", "storage": "external", "expression": "&sSpdLoopOut", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 25, "name": "速度环Kp", "description": "Speed Loop Kp，只读监控值。", "ecat_od": "2030-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2030SpeedLoopKp", "storage": "external", "expression": "&sSpdKpMon", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 26, "name": "速度环Ki", "description": "Speed Loop Ki，只读监控值。", "ecat_od": "2031-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2031SpeedLoopKi", "storage": "external", "expression": "&sSpdKiMon", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 27, "name": "启动速度环Kp", "description": "Speed Loop Kp Startup，只读监控值。", "ecat_od": "2032-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2032SpeedLoopKpStartup", "storage": "external", "expression": "&sSpdKpStartMon", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 28, "name": "启动速度环Ki", "description": "Speed Loop Ki Startup，只读监控值。", "ecat_od": "2033-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2033SpeedLoopKiStartup", "storage": "external", "expression": "&sSpdKiStartMon", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 29, "name": "位置环Kp", "description": "Position Loop Kp，只读监控值。", "ecat_od": "2034-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2034PositionLoopKp", "storage": "external", "expression": "&sPosKpMon", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 30, "name": "位置环Ki", "description": "Position Loop Ki，只读监控值。", "ecat_od": "2035-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2035PositionLoopKi", "storage": "external", "expression": "&sPosKiMon", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 31, "name": "位置环Kp2", "description": "Position Loop Kp2，只读监控值。", "ecat_od": "2036-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2036PositionLoopKp2", "storage": "external", "expression": "&sPosKp2Mon", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 32, "name": "位置环Ki2", "description": "Position Loop Ki2，只读监控值。", "ecat_od": "2037-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2037PositionLoopKi2", "storage": "external", "expression": "&sPosKi2Mon", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 33, "name": "Q轴电流环Kp", "description": "Current Loop Q Kp，只读监控值。", "ecat_od": "2038-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2038CurrentLoopQKp", "storage": "external", "expression": "&sIqKpMon", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 34, "name": "Q轴电流环Ki", "description": "Current Loop Q Ki，只读监控值。", "ecat_od": "2039-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2039CurrentLoopQKi", "storage": "external", "expression": "&sIqKiMon", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 35, "name": "Iq环Vq输出", "description": "Iq Loop Vq Output，只读。", "ecat_od": "2040-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2040IqLoopVqOutput", "storage": "external", "expression": "&sVqOut", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 36, "name": "I²t过载累积值", "description": "I2t Overload Accumulation，只读。", "ecat_od": "2050-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2050I2tOverloadAccumulation", "storage": "external", "expression": "&sI2tAccum", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null } }
+        { "grade": 0, "name": "自检状态", "description": "SelfCheck Status，只读。", "ecat_od": "2001-00h", "ecat_type": "U16", "type": "U16", "variable": { "name": "fc_ecat2001SelfCheckStatus", "storage": "external", "expression": "&sSelfCheckStatus", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 65535, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_only" }, 
+        "eeprom": { "save": false, "index": null } },
+        { "grade": 1, "name": "自检结果", "description": "SelfCheck Result，只读。", "ecat_od": "2002-00h", "ecat_type": "U32", "type": "U32", "variable": { "name": "fc_ecat2002SelfCheckResult", "storage": "external", "expression": "&sSelfCheckResult", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 4294967295, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_only" }, 
+        "eeprom": { "save": false, "index": null } },
+        { "grade": 2, "name": "自检进度", "description": "SelfCheck Progress。", "ecat_od": "2003-00h", "ecat_type": "U8", "type": "U8", "variable": { "name": "fc_ecat2003SelfCheckProgress", "storage": "external", "expression": "&sSelfCheckProgress", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 255, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_only" }, 
+        "eeprom": { "save": false, "index": null } },
+        { "grade": 3, "name": "自检详情", "description": "SelfCheck Detail，只读。", "ecat_od": "2004-00h", "ecat_type": "U32", "type": "U32", "variable": { "name": "fc_ecat2004SelfCheckDetail", "storage": "external", "expression": "&sSelfCheckDetail", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 4294967295, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_only" }, 
+        "eeprom": { "save": false, "index": null } },
+        { "grade": 4, "name": "编码器原始值", "description": "Encoder Raw Value，只读。", "ecat_od": "2008-00h", "ecat_type": "U32", "type": "U32", "variable": { "name": "fc_ecat2008EncoderRaw", "storage": "external", "expression": "&sEncoderRaw", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 4294967295, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_only" }, 
+        "eeprom": { "save": false, "index": null } },
+        { "grade": 5, "name": "多圈圈数", "description": "MultiTurn Rounds，只读。", "ecat_od": "2009-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2009MultiTurnRounds", "storage": "external", "expression": "&sMultiTurnRounds", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_only" }, 
+        "eeprom": { "save": false, "index": null } },
+        { "grade": 6, "name": "电机温度", "description": "Motor Temperature，只读。", "ecat_od": "200A-00h", "ecat_type": "S16", "type": "S16", "variable": { "name": "fc_ecat200AMotorTemperature", "storage": "external", "expression": "&sMotorTemp", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -32768, "upper": 32767, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_only" }, 
+        "eeprom": { "save": false, "index": null } },
+        { "grade": 7, "name": "板卡温度", "description": "Board Temperature，只读。", "ecat_od": "200B-00h", "ecat_type": "S16", "type": "S16", "variable": { "name": "fc_ecat200BBoardTemperature", "storage": "external", "expression": "&sBoardTemp", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -32768, "upper": 32767, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_only" }, 
+        "eeprom": { "save": false, "index": null } },
+        { "grade": 8, "name": "直流母线电压", "description": "DC Bus Voltage，只读，单位 V。", "ecat_od": "200C-00h", "ecat_type": "U16", "type": "U16", "variable": { "name": "fc_ecat200CDcBusVoltage", "storage": "external", "expression": "&sDCBusVoltage", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 65535, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_only" }, 
+        "eeprom": { "save": false, "index": null } },
+        { "grade": 9, "name": "电机功率", "description": "Motor Power，只读。", "ecat_od": "200D-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat200DMotorPower", "storage": "external", "expression": "&sMotorPower", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_only" }, 
+        "eeprom": { "save": false, "index": null } },
+        { "grade": 10, "name": "零点偏移", "description": "Zero Point Offset。", "ecat_od": "2010-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2010ZeroPointOffset", "storage": "external", "expression": "&sZeroPointOffset", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_write" }, 
+        "eeprom": { "save": true, "index": null } },
+        { "grade": 11, "name": "位置控制模式", "description": "Position Control Mode。", "ecat_od": "2011-00h", "ecat_type": "U8", "type": "U8", "variable": { "name": "fc_ecat2011PositionControlMode", "storage": "external", "expression": "&sPosCtrlMode", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 255, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_write" }, 
+        "eeprom": { "save": false, "index": null } },
+        { "grade": 12, "name": "相序方向", "description": "Phase Sequence Directio。", "ecat_od": "2012-00h", "ecat_type": "U8", "type": "U8", "variable": { "name": "fc_ecat2012PhaseSequenceDirection", "storage": "external", "expression": "&sPhaseSeqDir", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 255, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_write" }, 
+        "eeprom": { "save": false, "index": null } },
+        { "grade": 13, "name": "抱闸控制", "description": "0=抱闸锁紧，1=抱闸释放。", "ecat_od": "2013-00h", "ecat_type": "U8", "type": "U8", "variable": { "name": "fc_ecat2013BrakeControl", "storage": "external", "expression": "&sBrakeCtrl", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 1, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_write" }, 
+        "eeprom": { "save": false, "index": null } },
+        { "grade": 14, "name": "过压阈值", "description": "Over Voltage Threshold，单位 V。", "ecat_od": "2014-00h", "ecat_type": "U16", "type": "U16", "variable": { "name": "fc_ecat2014OverVoltageThreshold", "storage": "external", "expression": "&sOverVoltageThr", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 65535, "default": 80 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_write" }, 
+        "eeprom": { "save": true, "index": null } },
+        { "grade": 15, "name": "欠压阈值", "description": "Under Voltage Threshold，单位 V。", "ecat_od": "2015-00h", "ecat_type": "U16", "type": "U16", "variable": { "name": "fc_ecat2015UnderVoltageThreshold", "storage": "external", "expression": "&sUnderVoltageThr", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 65535, "default": 30 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_write" }, 
+        "eeprom": { "save": true, "index": null } },
+        { "grade": 16, "name": "故障计数", "description": "Fault Count，只读。", "ecat_od": "2016-00h", "ecat_type": "U16", "type": "U16", "variable": { "name": "fc_ecat2016FaultCount", "storage": "external", "expression": "&sFaultCount", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 65535, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_only" }, 
+        "eeprom": { "save": false, "index": null } },
+        { "grade": 17, "name": "故障重试上限", "description": "Fault Retry Limit。", "ecat_od": "2017-00h", "ecat_type": "U16", "type": "U16", "variable": { "name": "fc_ecat2017FaultRetryLimit", "storage": "external", "expression": "&sFaultRetryLimit", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 65535, "default": 10 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_write" }, 
+        "eeprom": { "save": false, "index": null } },
+        { "grade": 18, "name": "电角度校准", "description": "0=空闲/完成，1=请求中，2=校准中。", "ecat_od": "2018-00h", "ecat_type": "U8", "type": "U8", "variable": { "name": "fc_ecat2018ElectricalAngleCalibration", "storage": "external", "expression": "&sElecCalib", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 2, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_write" }, 
+        "eeprom": { "save": false, "index": null } },
+        { "grade": 19, "name": "电角度", "description": "Electrical Angle，只读。", "ecat_od": "2020-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2020ElectricalAngle", "storage": "external", "expression": "&sElecAngle", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_only" }, 
+        "eeprom": { "save": false, "index": null } },
+        { "grade": 20, "name": "Iq参考值", "description": "Iq Reference，只读。", "ecat_od": "2021-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2021IqReference", "storage": "external", "expression": "&sIqRef", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_only" }, 
+        "eeprom": { "save": false, "index": null } },
+        { "grade": 21, "name": "Id参考值", "description": "Id Reference，只读。", "ecat_od": "2022-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2022IdReference", "storage": "external", "expression": "&sIdRef", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_only" }, 
+        "eeprom": { "save": false, "index": null } },
+        { "grade": 22, "name": "速度Hz", "description": "Speed Hz，只读。", "ecat_od": "2023-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2023SpeedHz", "storage": "external", "expression": "&sSpeedHz", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_only" }, 
+        "eeprom": { "save": false, "index": null } },
+        { "grade": 23, "name": "位置环输出转速", "description": "Position Loop Output，单位 rpm，只读。", "ecat_od": "2024-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2024PositionLoopOutputRpm", "storage": "external", "expression": "&sPosOutRpm", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_only" }, 
+        "eeprom": { "save": false, "index": null } },
+        { "grade": 24, "name": "速度环输出", "description": "Speed Loop Output，Q8，只读。", "ecat_od": "2025-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2025SpeedLoopOutput", "storage": "external", "expression": "&sSpdLoopOut", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_only" }, 
+        "eeprom": { "save": false, "index": null } },
+        { "grade": 25, "name": "速度环Kp", "description": "Speed Loop Kp，只读监控值。", "ecat_od": "2030-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2030SpeedLoopKp", "storage": "external", "expression": "&sSpdKpMon", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_write" }, 
+        "eeprom": { "save": false, "index": null } },
+        { "grade": 26, "name": "速度环Ki", "description": "Speed Loop Ki，只读监控值。", "ecat_od": "2031-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2031SpeedLoopKi", "storage": "external", "expression": "&sSpdKiMon", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_write" }, 
+        "eeprom": { "save": false, "index": null } },
+        { "grade": 27, "name": "启动速度环Kp", "description": "Speed Loop Kp Startup，只读监控值。", "ecat_od": "2032-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2032SpeedLoopKpStartup", "storage": "external", "expression": "&sSpdKpStartMon", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_write" }, 
+        "eeprom": { "save": true, "index": null } },
+        { "grade": 28, "name": "启动速度环Ki", "description": "Speed Loop Ki Startup，只读监控值。", "ecat_od": "2033-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2033SpeedLoopKiStartup", "storage": "external", "expression": "&sSpdKiStartMon", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_write" }, 
+        "eeprom": { "save": true, "index": null } },
+        { "grade": 29, "name": "位置环Kp", "description": "Position Loop Kp，只读监控值。", "ecat_od": "2034-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2034PositionLoopKp", "storage": "external", "expression": "&sPosKpMon", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_write" }, 
+        "eeprom": { "save": true, "index": null } },
+        { "grade": 30, "name": "位置环Ki", "description": "Position Loop Ki，只读监控值。", "ecat_od": "2035-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2035PositionLoopKi", "storage": "external", "expression": "&sPosKiMon", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_write" }, 
+        "eeprom": { "save": true, "index": null } },
+        { "grade": 31, "name": "位置环Kp2", "description": "Position Loop Kp2，只读监控值。", "ecat_od": "2036-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2036PositionLoopKp2", "storage": "external", "expression": "&sPosKp2Mon", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_write" }, 
+        "eeprom": { "save": true, "index": null } },
+        { "grade": 32, "name": "位置环Ki2", "description": "Position Loop Ki2，只读监控值。", "ecat_od": "2037-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2037PositionLoopKi2", "storage": "external", "expression": "&sPosKi2Mon", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_write" }, 
+        "eeprom": { "save": true, "index": null } },
+        { "grade": 33, "name": "Q轴电流环Kp", "description": "Current Loop Q Kp，只读监控值。", "ecat_od": "2038-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2038CurrentLoopQKp", "storage": "external", "expression": "&sIqKpMon", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_write" }, 
+        "eeprom": { "save": true, "index": null } },
+        { "grade": 34, "name": "Q轴电流环Ki", "description": "Current Loop Q Ki，只读监控值。", "ecat_od": "2039-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2039CurrentLoopQKi", "storage": "external", "expression": "&sIqKiMon", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_write" }, 
+        "eeprom": { "save": true, "index": null } },
+        { "grade": 35, "name": "Iq环Vq输出", "description": "Iq Loop Vq Output，只读。", "ecat_od": "2040-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2040IqLoopVqOutput", "storage": "external", "expression": "&sVqOut", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_only" }, 
+        "eeprom": { "save": false, "index": null } },
+        { "grade": 36, "name": "I²t过载累积值", "description": "I2t Overload Accumulation，只读。", "ecat_od": "2050-00h", "ecat_type": "S32", "type": "S32", "variable": { "name": "fc_ecat2050I2tOverloadAccumulation", "storage": "external", "expression": "&sI2tAccum", "include": "../../SSC/Src/union402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", 
+        "writable": "read_only" }, 
+        "eeprom": { "save": false, "index": null } }
       ]
     },
     {
@@ -304,152 +435,182 @@
         {
           "grade": 13, "name": "跟随误差窗口", "description": "Following Error Window。", "ecat_od": "6065-00h", "ecat_type": "U32", "type": "U32",
           "variable": { "name": "fc_ecat6065FollowingErrorWindow", "storage": "external", "expression": "&LocalAxes[0].Objects.objFollowingErrorWindow", "include": "../../SSC/Src/cia402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 4294967295, "default": 0 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, 
+          "eeprom": { "save": true, "index": null }
         },
         {
           "grade": 14, "name": "跟随误差超时时间", "description": "Following Error Time Out。", "ecat_od": "6066-00h", "ecat_type": "U16", "type": "U16",
           "variable": { "name": "fc_ecat6066FollowingErrorTimeout", "storage": "external", "expression": "&LocalAxes[0].Objects.objFollowingErrorTimeOut", "include": "../../SSC/Src/cia402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 65535, "default": 0 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, 
+          "eeprom": { "save": true, "index": null }
         },
         {
           "grade": 15, "name": "位置窗口", "description": "Position Window。", "ecat_od": "6067-00h", "ecat_type": "U32", "type": "U32",
           "variable": { "name": "fc_ecat6067PositionWindow", "storage": "external", "expression": "&LocalAxes[0].Objects.objPositionWindow", "include": "../../SSC/Src/cia402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 4294967295, "default": 0 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, 
+          "eeprom": { "save": true, "index": null }
         },
         {
           "grade": 16, "name": "位置窗口时间", "description": "Position Window Time；当前默认值 0x0A00。", "ecat_od": "6068-00h", "ecat_type": "U16", "type": "U16",
           "variable": { "name": "fc_ecat6068PositionWindowTime", "storage": "external", "expression": "&LocalAxes[0].Objects.objPositionWindowTime", "include": "../../SSC/Src/cia402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 65535, "default": 2560 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, 
+          "eeprom": { "save": true, "index": null }
         },
         {
           "grade": 17, "name": "实际速度", "description": "Velocity Actual Value，只读。", "ecat_od": "606C-00h", "ecat_type": "S32", "type": "S32",
           "variable": { "name": "fc_ecat606CVelocityActual", "storage": "external", "expression": "&LocalAxes[0].Objects.objVelocityActualValue", "include": "../../SSC/Src/cia402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, 
+          "eeprom": { "save": false, "index": null }
         },
         {
           "grade": 18, "name": "目标转矩", "description": "Target Torque Value。", "ecat_od": "6071-00h", "ecat_type": "S16", "type": "S16",
           "variable": { "name": "fc_ecat6071TargetTorque", "storage": "external", "expression": "&LocalAxes[0].Objects.objTargetTorqueValue", "include": "../../SSC/Src/cia402appl.h", "volatile": true }, "limits": { "lower": -32768, "upper": 32767, "default": 0 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, 
+          "eeprom": { "save": false, "index": null }
         },
         {
           "grade": 19, "name": "最大转矩", "description": "Max Torque；当前默认值 1000。", "ecat_od": "6072-00h", "ecat_type": "U16", "type": "U16",
           "variable": { "name": "fc_ecat6072MaxTorque", "storage": "external", "expression": "&LocalAxes[0].Objects.objMaxTorque", "include": "../../SSC/Src/cia402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 65535, "default": 1000 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, 
+          "eeprom": { "save": false, "index": null }
         },
         {
           "grade": 20, "name": "实际转矩", "description": "Torque Actual Value，只读。", "ecat_od": "6077-00h", "ecat_type": "S16", "type": "S16",
           "variable": { "name": "fc_ecat6077TorqueActual", "storage": "external", "expression": "&LocalAxes[0].Objects.objTorqueActualValue", "include": "../../SSC/Src/cia402appl.h", "volatile": true }, "limits": { "lower": -32768, "upper": 32767, "default": 0 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, 
+          "eeprom": { "save": false, "index": null }
         },
         {
           "grade": 21, "name": "实际电流", "description": "Current Actual Value，只读。", "ecat_od": "6078-00h", "ecat_type": "S16", "type": "S16",
           "variable": { "name": "fc_ecat6078CurrentActual", "storage": "external", "expression": "&LocalAxes[0].Objects.objCurrentActualValue", "include": "../../SSC/Src/cia402appl.h", "volatile": true }, "limits": { "lower": -32768, "upper": 32767, "default": 0 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, 
+          "eeprom": { "save": false, "index": null }
         },
         {
           "grade": 22, "name": "软件位置下限", "description": "Software Position Limit: Min position limit。", "ecat_od": "607D-01h", "ecat_type": "S32", "type": "S32",
           "variable": { "name": "fc_ecat607DMinPositionLimit", "storage": "external", "expression": "&LocalAxes[0].Objects.objSoftwarePositionLimit.i32MinLimit", "include": "../../SSC/Src/cia402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": -2000000000 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, 
+          "eeprom": { "save": true, "index": null }
         },
         {
           "grade": 23, "name": "软件位置上限", "description": "Software Position Limit: Max position limit。", "ecat_od": "607D-02h", "ecat_type": "S32", "type": "S32",
           "variable": { "name": "fc_ecat607DMaxPositionLimit", "storage": "external", "expression": "&LocalAxes[0].Objects.objSoftwarePositionLimit.i32MaxLimit", "include": "../../SSC/Src/cia402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 2000000000 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, 
+          "eeprom": { "save": true, "index": null }
         },
         {
           "grade": 24, "name": "目标位置", "description": "Target Position。", "ecat_od": "607A-00h", "ecat_type": "S32", "type": "S32",
           "variable": { "name": "fc_ecat607ATargetPosition", "storage": "external", "expression": "&LocalAxes[0].Objects.objTargetPosition", "include": "../../SSC/Src/cia402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, 
+          "eeprom": { "save": false, "index": null }
         },
         {
           "grade": 25, "name": "原点偏置", "description": "Home Offset。", "ecat_od": "607C-00h", "ecat_type": "S32", "type": "S32",
           "variable": { "name": "fc_ecat607CHomeOffset", "storage": "external", "expression": "&LocalAxes[0].Objects.objHomeOffset", "include": "../../SSC/Src/cia402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, 
+          "eeprom": { "save": true, "index": null }
         },
         {
           "grade": 26, "name": "方向极性", "description": "Invert Dir。", "ecat_od": "607E-00h", "ecat_type": "U8", "type": "U8",
           "variable": { "name": "fc_ecat607EInvertDirection", "storage": "external", "expression": "&LocalAxes[0].Objects.objInvertDir", "include": "../../SSC/Src/cia402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 255, "default": 0 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, 
+          "eeprom": { "save": true, "index": null }
         },
         {
           "grade": 27, "name": "最大轮廓速度", "description": "Max Profile Velocity；当前默认值 4400。", "ecat_od": "607F-00h", "ecat_type": "U32", "type": "U32",
           "variable": { "name": "fc_ecat607FMaxProfileVelocity", "storage": "external", "expression": "&LocalAxes[0].Objects.objMaxProfileVelocity", "include": "../../SSC/Src/cia402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 4294967295, "default": 4400 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, 
+          "eeprom": { "save": true, "index": null }
         },
         {
           "grade": 28, "name": "最大电机速度", "description": "Max Motor Speed；当前默认值 3300。", "ecat_od": "6080-00h", "ecat_type": "U32", "type": "U32",
           "variable": { "name": "fc_ecat6080MaxMotorSpeed", "storage": "external", "expression": "&LocalAxes[0].Objects.objMaxMotorSpeed", "include": "../../SSC/Src/cia402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 4294967295, "default": 3300 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, 
+          "eeprom": { "save": true, "index": null }
         },
         {
           "grade": 29, "name": "轮廓速度", "description": "Profile Velocity；当前默认值 300。", "ecat_od": "6081-00h", "ecat_type": "U32", "type": "U32",
           "variable": { "name": "fc_ecat6081ProfileVelocity", "storage": "external", "expression": "&LocalAxes[0].Objects.objProfileVelocity", "include": "../../SSC/Src/cia402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 4294967295, "default": 300 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, 
+          "eeprom": { "save": true, "index": null }
         },
         {
           "grade": 30, "name": "轮廓加速度", "description": "Profile Acceleration；当前默认值 60000。", "ecat_od": "6083-00h", "ecat_type": "U32", "type": "U32",
           "variable": { "name": "fc_ecat6083ProfileAcceleration", "storage": "external", "expression": "&LocalAxes[0].Objects.objProfileAcceleration", "include": "../../SSC/Src/cia402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 4294967295, "default": 60000 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, 
+          "eeprom": { "save": true, "index": null }
         },
         {
           "grade": 31, "name": "轮廓减速度", "description": "Profile Deceleration；当前默认值 60000。", "ecat_od": "6084-00h", "ecat_type": "U32", "type": "U32",
           "variable": { "name": "fc_ecat6084ProfileDeceleration", "storage": "external", "expression": "&LocalAxes[0].Objects.objProfileDeceleration", "include": "../../SSC/Src/cia402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 4294967295, "default": 60000 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, 
+          "eeprom": { "save": true, "index": null }
         },
         {
           "grade": 32, "name": "快速停机减速度", "description": "Quick stop deceleration；当前默认值 600。", "ecat_od": "6085-00h", "ecat_type": "U32", "type": "U32",
           "variable": { "name": "fc_ecat6085QuickStopDeceleration", "storage": "external", "expression": "&LocalAxes[0].Objects.objQuickStopDeclaration", "include": "../../SSC/Src/cia402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 4294967295, "default": 600 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, 
+          "eeprom": { "save": true, "index": null }
         },
         {
           "grade": 33, "name": "回零方式", "description": "Homing Method。", "ecat_od": "6098-00h", "ecat_type": "S8", "type": "S8",
           "variable": { "name": "fc_ecat6098HomingMethod", "storage": "external", "expression": "&LocalAxes[0].Objects.objHomingMethod", "include": "../../SSC/Src/cia402appl.h", "volatile": true }, "limits": { "lower": -128, "upper": 127, "default": 0 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, 
+          "eeprom": { "save": true, "index": null }
         },
         {
           "grade": 34, "name": "寻找开关速度", "description": "Homing Speeds: Speed during search for switch。", "ecat_od": "6099-01h", "ecat_type": "U32", "type": "U32",
           "variable": { "name": "fc_ecat6099SearchSwitchSpeed", "storage": "external", "expression": "&LocalAxes[0].Objects.objHomingSpeeds.u32Speedduringsearchforswitch", "include": "../../SSC/Src/cia402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 4294967295, "default": 0 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, 
+          "eeprom": { "save": true, "index": null }
         },
         {
           "grade": 35, "name": "寻找零点速度", "description": "Homing Speeds: Speed during search for zero。", "ecat_od": "6099-02h", "ecat_type": "U32", "type": "U32",
           "variable": { "name": "fc_ecat6099SearchZeroSpeed", "storage": "external", "expression": "&LocalAxes[0].Objects.objHomingSpeeds.u32Speedduringsearchforzero", "include": "../../SSC/Src/cia402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 4294967295, "default": 0 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, 
+          "eeprom": { "save": true, "index": null }
         },
         {
           "grade": 36, "name": "回零加速度", "description": "Homing Acceleration。", "ecat_od": "609A-00h", "ecat_type": "U32", "type": "U32",
           "variable": { "name": "fc_ecat609AHomingAcceleration", "storage": "external", "expression": "&LocalAxes[0].Objects.objHomingAcceleration", "include": "../../SSC/Src/cia402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 4294967295, "default": 0 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, 
+          "eeprom": { "save": true, "index": null }
         },
         {
           "grade": 37, "name": "转矩偏置", "description": "Torque Offset。", "ecat_od": "60B2-00h", "ecat_type": "S16", "type": "S16",
           "variable": { "name": "fc_ecat60B2TorqueOffset", "storage": "external", "expression": "&LocalAxes[0].Objects.objTorqueOffset", "include": "../../SSC/Src/cia402appl.h", "volatile": true }, "limits": { "lower": -32768, "upper": 32767, "default": 0 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, 
+          "eeprom": { "save": true, "index": null }
         },
         {
           "grade": 38, "name": "插补周期值", "description": "Interpolation time period value。", "ecat_od": "60C2-01h", "ecat_type": "U8", "type": "U8",
           "variable": { "name": "fc_ecat60C2InterpolationPeriod", "storage": "external", "expression": "&LocalAxes[0].Objects.objInterpolationTimePeriod.u8InterpolationPeriod", "include": "../../SSC/Src/cia402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 255, "default": 1 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, 
+          "eeprom": { "save": true, "index": null }
         },
         {
           "grade": 39, "name": "插补周期指数", "description": "Interpolation time index。", "ecat_od": "60C2-02h", "ecat_type": "S8", "type": "S8",
           "variable": { "name": "fc_ecat60C2InterpolationIndex", "storage": "external", "expression": "&LocalAxes[0].Objects.objInterpolationTimePeriod.i8InterpolationIndex", "include": "../../SSC/Src/cia402appl.h", "volatile": true }, "limits": { "lower": -128, "upper": 127, "default": -3 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, 
+          "eeprom": { "save": true, "index": null }
         },
         {
           "grade": 40, "name": "内部位置给定", "description": "Position demand internal value，只读。", "ecat_od": "60FC-00h", "ecat_type": "S32", "type": "S32",
           "variable": { "name": "fc_ecat60FCPositionDemandInternal", "storage": "external", "expression": "&LocalAxes[0].Objects.objPosDemand", "include": "../../SSC/Src/cia402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, 
+          "eeprom": { "save": true, "index": null }
         },
         {
           "grade": 41, "name": "目标速度", "description": "Target Velocity。", "ecat_od": "60FF-00h", "ecat_type": "S32", "type": "S32",
           "variable": { "name": "fc_ecat60FFTargetVelocity", "storage": "external", "expression": "&LocalAxes[0].Objects.objTargetVelocity", "include": "../../SSC/Src/cia402appl.h", "volatile": true }, "limits": { "lower": -2147483648, "upper": 2147483647, "default": 0 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, 
+          "eeprom": { "save": false, "index": null }
         },
         {
           "grade": 42, "name": "支持的驱动模式", "description": "Supported Drive Modes，只读；默认支持 PP、PV、CSP、CSV、CST，位掩码为 901。", "ecat_od": "6502-00h", "ecat_type": "U32", "type": "U32",
           "variable": { "name": "fc_ecat6502SupportedDriveModes", "storage": "external", "expression": "&LocalAxes[0].Objects.objSupportedDriveModes", "include": "../../SSC/Src/cia402appl.h", "volatile": true }, "limits": { "lower": 0, "upper": 4294967295, "default": 901 },
-          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null }
+          "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, 
+          "eeprom": { "save": false, "index": null }
         }
       ]
     },

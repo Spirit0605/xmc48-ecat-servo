@@ -60,6 +60,7 @@ U32 编码依次占用 Bit[31:24]、Bit[23:16]、Bit[15:8] 和 Bit[7:0]。
 - `ecat_od`：EtherCAT 对象字典索引和子索引，格式为 `2001-00h`；无对应对象时填 `null`。它用于生成注释，实际变量绑定由 `variable` 字段决定。
 - `ecat_type`：OD 原生类型；无 OD 时填 `null`。它与功能码的 `type` 独立；真实变量为 8 位时可直接使用 `U8/S8`。
 - `type`：`U8`、`S8`、`U16`、`S16`、`U32`、`S32` 或 `F32`。
+  生成器同时在 `FC_ITEM.dataLength` 中写入对应的字节数：8位类型为1、16位类型为2、32位及F32为4。
 - `variable.name`：参数的稳定逻辑名称；`generated` 时也是生成的 C 变量名。
 - `variable.storage`：`generated` 表示由生成文件声明和定义变量；`external` 表示直接复用工程中的已有变量，不再重复定义。
 - `variable.expression`：仅 `external` 使用，填写地址表达式，例如 `&g_rv_motor.motor_id` 或 `&LocalAxes[0].Objects.objStatusWord`。
@@ -71,7 +72,11 @@ U32 编码依次占用 Bit[31:24]、Bit[23:16]、Bit[15:8] 和 Bit[7:0]。
 - `attribute.unit`：单位编码，范围 0～7。
 - `attribute.effect_timing`：`real_time`、`after_stop` 或 `next_power_on`。
 - `attribute.writable`：`read_write`、`stop_only` 或 `read_only`。
-- `eeprom`：预留的持久化映射；当前参数均关闭保存。
+- `eeprom.save`：设为 `true` 时启用持久化映射。若 `index` 为 `null`，生成器会从
+  E_EEPROM_XMC4 参数分区 `0x0910` 开始，按参数数据宽度和自然对齐自动分配字节偏移。
+- `eeprom.index`：可选的显式 E_EEPROM_XMC4 字节偏移，可直接作为
+  `E_EEPROM_XMC4_WriteArray()` 的 `offset_address`；自动分配时保持 `null` 即可。
+  参数只能使用 `0x0910~0x0EFF`，生成器会检查对齐、越界和地址重叠。
 
 JSON 的结构约束另见 `func_code_database.schema.json`。支持 JSON Schema 的编辑器可据此提示字段并检查格式。
 
