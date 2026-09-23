@@ -285,6 +285,7 @@ int main(void) // XMC4800-2048
 
   while(1U)
   {
+    CiA402_HandleControlAuthorityChange();
     MainLoop();
 	if(FWUPDATE_GetDownloadFinished() == 1U)
 	{
@@ -360,6 +361,7 @@ int main(void) // XMC4800-2048
 		RcCan1msMainFlag = 0u;
 		/* 先处理 CAN 收发及参数写入，再执行 CAN 电机控制状态任务。 */
 		RC_CAN_XMC_1msTask();
+		CiA402_HandleControlAuthorityChange();
 		RC_CAN_ControlTask1ms();
 	}
 	

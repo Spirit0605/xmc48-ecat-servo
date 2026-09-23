@@ -1360,6 +1360,7 @@ PROTO TOBJECT    OBJMEM DefCiA402AxisObjDic[]
 ;
 
 PROTO void APPL_Application(void);
+PROTO void CiA402_HandleControlAuthorityChange(void);
 
 PROTO void   APPL_AckErrorInd(UINT16 stateTrans);
 PROTO UINT16 APPL_StartMailboxHandler(void);

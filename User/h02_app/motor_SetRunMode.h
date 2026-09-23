@@ -38,6 +38,12 @@ typedef enum {
     STOP_MODE           // 使能停机状态
 }RUN_MOTOR_TYPE_ENUM;
 
+typedef enum {
+    MOTOR_CONTROL_AUTHORITY_NONE = 0U,
+    MOTOR_CONTROL_AUTHORITY_CAN = 1U,
+    MOTOR_CONTROL_AUTHORITY_ETHERCAT = 2U
+} MOTOR_CONTROL_AUTHORITY_ENUM;
+
 /* 磁极寻相状态，同时供 EtherCAT/CAN 诊断读取。 */
 typedef enum {
     MOTOR_ELEC_ALIGN_UNCALIBRATED = 0,
@@ -79,6 +85,7 @@ extern void Motor0_SetCtrlMode(void);
 
 extern void Motor0_SetRunMode(void);
 extern void Motor_ResetPositionModeState(void);
+extern void Motor_ResetControlCommandState(void);
 extern void Motor_BrakeManager1ms(void);
 extern void Motor_BrakeSetEthercatRequest(uint8_t active, uint8_t release);
 extern uint8_t Motor_BrakeIsReleased(void);

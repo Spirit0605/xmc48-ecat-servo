@@ -11,6 +11,7 @@
 #include "h02_app\motor_SetRunMode.h"
 #include "h02_app\limitation.h"
 #include "h02_app\Motor_startup.h"
+#include "h02_app\motor_ctrl.h"
 #include "h02_app\speed_set.h"
 #include "h02_app\position_set.h"
 #include "h02_app\protect.h"
@@ -1392,6 +1393,40 @@ uint8_t Motor_CommandStop()
   }
       Set_CtrlMode = NONE_MODE;
   return Motor0_stcRunPar.u8Status == MOTOR_STOP;
+}
+
+void Motor_ResetControlCommandState(void)
+{
+  int32_t actual_position = Motor0_stcAngleSensor.i32MechAngleValue;
+
+  (void)Motor_CommandStop();
+  Set_RunMode = STOP_MODE;
+  Set_CtrlMode = NONE_MODE;
+  Motor0_stcRunPar.u8StopFlag = 1U;
+  Set_Ud = 0;
+  Set_Uq = 0;
+  Set_Id = 0;
+  Set_Iq = 0;
+  Set_Spd = 0;
+  Set_F = 0.0f;
+  Set_Pos = 0.0f;
+
+  Motor0_stcPpPlan0.active = 0U;
+  Motor0_stcPpPlan0.target_reached = 0U;
+  Motor0_stcPpPlan1.active = 0U;
+  Motor0_stcPpPlan1.target_reached = 0U;
+  Motor0_stcPpPlan1.reversing = 0U;
+  g_u8PpTargetReached = 0U;
+
+  Motor_ResetPositionModeState();
+  Set_MechPos = (float)actual_position / 524288.0f;
+  Motor0_stcPosSet.i32PosAngleTargetValue = actual_position;
+  Motor0_ResetSpeedPidState();
+  Motor0_SetCstSpeedIqLimit(0U, 0);
+  Motor0_stcIdqRef.i32Q8_Xd = 0;
+  Motor0_stcIdqRef.i32Q8_Xq = 0;
+  Motor0_stcVdqRef.i32Q8_Xd = 0;
+  Motor0_stcVdqRef.i32Q8_Xq = 0;
 }
 
 

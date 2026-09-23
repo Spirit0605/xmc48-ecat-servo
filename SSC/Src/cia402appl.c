@@ -149,7 +149,7 @@ static BOOL CiA402_RunQuickStop(TCiA402Axis *pAxis)
     return FALSE;
 }
 
-static void CiA402_StopAxesOnOutputLoss(void)
+static void CiA402_ResetAxes(void)
 {
     UINT16 i;
 
@@ -185,10 +185,37 @@ static void CiA402_StopAxesOnOutputLoss(void)
         pAxis->Objects.objStatusWord |= STATUSWORD_STATE_SWITCHEDONDISABLED;
     }
 
-    if (Motor_BrakeNeedsTorqueHold() == 0U)
+}
+
+static void CiA402_StopAxesOnOutputLoss(void)
+{
+    CiA402_ResetAxes();
+
+    /* EtherCAT output loss must not stop a motor owned by CAN. */
+    if ((fc_controlAuthority != MOTOR_CONTROL_AUTHORITY_CAN) &&
+        (Motor_BrakeNeedsTorqueHold() == 0U))
     {
         Motor_CommandStop();
     }
+}
+
+void CiA402_HandleControlAuthorityChange(void)
+{
+    static UINT16 previous_authority = 0xFFFFU;
+    UINT16 current_authority = fc_controlAuthority;
+
+    if (previous_authority == 0xFFFFU)
+    {
+        previous_authority = current_authority;
+        return;
+    }
+    if (current_authority == previous_authority)
+        return;
+
+    previous_authority = current_authority;
+    CiA402_ResetAxes();
+    Motor_BrakeSetEthercatRequest(0U, 0U);
+    Motor_ResetControlCommandState();
 }
 
 /*-----------------------------------------------------------------------------------------
@@ -1059,7 +1086,8 @@ void CiA402_Application(TCiA402Axis *pCiA402Axis)
         break;
     }
     /* 新 CAN 协议仅提供参数通道，控制权直接由 A2-00 参数决定。 */
-    ethercat_control_allowed = (fc_controlAuthority == 2U) ? 1U : 0U;
+    ethercat_control_allowed =
+        (fc_controlAuthority == MOTOR_CONTROL_AUTHORITY_ETHERCAT) ? 1U : 0U;
     /* 抱闸请求由周期状态机维护，不依赖DC运动控制继续运行。 */
     Motor_BrakeSetEthercatRequest(ethercat_control_allowed,
         ((pCiA402Axis->bBrakeApplied == FALSE) &&
@@ -1477,7 +1505,7 @@ UINT16 APPL_StopOutputHandler(void)
 {
     /* OP输出停止时立即撤销松闸请求，不能等待DC周期再次运行。 */
     Motor_BrakeSetEthercatRequest(
-        (fc_controlAuthority == 2U) ? 1U : 0U, 0U);
+        (fc_controlAuthority == MOTOR_CONTROL_AUTHORITY_ETHERCAT) ? 1U : 0U, 0U);
     CiA402_StopAxesOnOutputLoss();
 
     return ALSTATUSCODE_NOERROR;

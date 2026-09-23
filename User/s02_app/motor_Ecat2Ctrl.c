@@ -416,7 +416,7 @@ static void CiA402_PpControl(TCiA402Axis *axis)
 
 static uint8_t Motor_TorqueSpeedHoldRequired(uint32_t max_speed, int32_t iq_target)
 {
-    int32_t speed_rpm = Motor_GetVelocity();
+    int32_t speed_rpm = (int32_t)(((int64_t)Motor0_stcRunPar.i32Q8_EstimWmHzf * 60) >> 8);
     uint32_t speed_abs = (speed_rpm < 0) ? (uint32_t)(-(int64_t)speed_rpm) : (uint32_t)speed_rpm;
     uint32_t target_speed;
     uint32_t enter_speed;
@@ -540,7 +540,7 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
     static uint8_t operation_enabled_last = 0U;
     static int32_t brake_hold_position = 0;
     uint8_t ethercat_control_allowed =
-        (fc_controlAuthority == 2U) ? 1U : 0U;
+        (fc_controlAuthority == MOTOR_CONTROL_AUTHORITY_ETHERCAT) ? 1U : 0U;
     uint8_t motion_mode_valid = CiA402_IsMotionMode(axis->Objects.objModesOfOperation);
 
     if((ethercat_control_allowed != 0U) &&
