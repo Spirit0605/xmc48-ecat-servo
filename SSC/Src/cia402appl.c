@@ -1138,6 +1138,35 @@ void CiA402_Application(TCiA402Axis *pCiA402Axis)
  \brief    This function writes "Configured Modules" Object 0xF030
 *////////////////////////////////////////////////////////////////////////////////////////
 
+/* 0x2018：请求校准前检查控制权和停机条件。 */
+UINT8 Write0x2018(UINT16 index, UINT8 subindex, UINT32 dataSize, UINT16 MBXMEM *pData, UINT8 bCompleteAccess)
+{
+    UINT8 request;
+    (void)index;
+    if (bCompleteAccess)
+        return ABORTIDX_COMPLETE_ACCESS_NOT_SUPPORTED;
+    if (subindex != 0U)
+        return ABORTIDX_SUBINDEX_NOT_EXISTING;
+    if (dataSize != 1U)
+        return ABORTIDX_PARAM_LENGTH_ERROR;
+
+    request = (UINT8)(SWAPWORD(pData[0]) & 0xFFU);
+    if (request > 1U)
+        return ABORTIDX_VALUE_EXCEEDED;
+    if (fc_controlAuthority != MOTOR_CONTROL_AUTHORITY_ETHERCAT)
+        return ABORTIDX_IN_THIS_STATE_DATA_CANNOT_BE_READ_OR_STORED;
+    if (request == 0U)
+    {
+        sElecCalib = 0U;
+        return 0U;
+    }
+    if (sElecCalib != 0U)
+        return ABORTIDX_IN_THIS_STATE_DATA_CANNOT_BE_READ_OR_STORED;
+
+    return Motor_RequestElecAngleCalibration() ? 0U :
+        ABORTIDX_IN_THIS_STATE_DATA_CANNOT_BE_READ_OR_STORED;
+}
+
 /* 0x2013：0锁存受控停机合闸，1恢复自动管理；不改Controlword，不直接操作BK。 */
 UINT8 Write0x2013(UINT16 index, UINT8 subindex, UINT32 dataSize, UINT16 MBXMEM *pData, UINT8 bCompleteAccess)
 {

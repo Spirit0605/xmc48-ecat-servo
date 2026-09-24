@@ -12,6 +12,7 @@
 #include "h02_app\limitation.h"
 #include "h02_app\Motor_startup.h"
 #include "h02_app\motor_ctrl.h"
+#include "h02_app\f_funcCode.h"
 #include "h02_app\speed_set.h"
 #include "h02_app\position_set.h"
 #include "h02_app\protect.h"
@@ -25,6 +26,12 @@
 #include <math.h>
 
 #define PP_ARRIVE_THRESHOLD  50  // 到位阈值 Q19, 50≈0.034°
+#define CSP_HOLD_TARGET_WINDOW  64   /* Ignore small cyclic target dither. */
+#define CSP_HOLD_ERROR_WINDOW   500  /* Q19 output position counts. */
+#define CSP_HOLD_CONFIRM_CYCLES 100U
+#define CSP_HOLD_SPEED_RPM      6
+#define CSP_HOLD_RELEASE_COUNTS_PER_RPM 8
+#define CSP_HOLD_LIMIT_STEP_RPM 2
 #define BRAKE_MAGNETIZE_TIME_MS       50U
 #define BRAKE_RELEASE_DELAY_MS       100U
 #define BRAKE_ENGAGE_HOLD_TIME_MS    150U
@@ -538,29 +545,46 @@ static void EleAngle_ResetProgress(void);
 
 RUN_MOTOR_TYPE_ENUM Set_RunMode = 1;//设为1上电校0
 volatile uint8_t Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_UNCALIBRATED;
+static uint16_t s_u16AlignAuthority = MOTOR_CONTROL_AUTHORITY_NONE;
+static uint8_t s_u8RuntimeAlignActive = 0U;
+static uint16_t s_u16AlignDebugClose = 0U;
+static int32_t s_i32AlignOldOffset = 0;
+
+uint8_t Motor_CanRequestElecAngleCalibration(void)
+{
+#if (MOTOR_ENCODER_SPI_ENABLE == 0U)
+  return 0U;
+#else
+  int32_t speed_q8_hz = Motor0_stcAngleSensor.i32Q8_SpeedCalculateHz;
+
+  return ((fc_controlAuthority == MOTOR_CONTROL_AUTHORITY_CAN ||
+           fc_controlAuthority == MOTOR_CONTROL_AUTHORITY_ETHERCAT) &&
+          Set_RunMode == RUN_MODE &&
+          Set_CtrlMode == NONE_MODE &&
+          Motor0_stcRunPar.u8Status == MOTOR_STOP &&
+          Motor0_stcRunPar.u8ControlDoingFlag == 0U &&
+          Motor0_stcRunPar.u32ErrorType == ERROR_NONE &&
+          LocalAxes[0].i16State != STATE_OPERATION_ENABLED &&
+          LocalAxes[0].bAxisFunctionEnabled == FALSE &&
+          (LocalAxes[0].Objects.objControlWord & 0x0008U) == 0U &&
+          Motor0_u8ElecAlignState != MOTOR_ELEC_ALIGN_RUNNING &&
+          Motor0_u8EthercatBrakeControl != 0U &&
+          Motor_BrakeIsEngaged() != 0U &&
+          speed_q8_hz >= -5 && speed_q8_hz <= 5) ? 1U : 0U;
+#endif
+}
 
 uint8_t Motor_RequestElecAngleCalibration(void)
 {
-#if (MOTOR_ENCODER_SPI_ENABLE == 0U)
-  /* Electrical alignment needs absolute encoder feedback. */
-  Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_FAILED;
-  return 0;
-#else
-  if ((Set_RunMode != RUN_MODE) ||
-      (Motor0_u8EthercatBrakeControl == 0U) ||
-      (sElecCalib != 0) ||
-      (Motor0_u8ElecAlignState == MOTOR_ELEC_ALIGN_REQUESTED) ||
-      (Motor0_u8ElecAlignState == MOTOR_ELEC_ALIGN_RUNNING))
-  {
-      return 0;
-  }
+  if ((sElecCalib != 0U) ||
+      (Motor0_u8ElecAlignState == MOTOR_ELEC_ALIGN_RUNNING) ||
+      (Motor_CanRequestElecAngleCalibration() == 0U))
+    return 0U;
 
-  EleAngle_ResetProgress();
+  s_u16AlignAuthority = fc_controlAuthority;
   Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_REQUESTED;
-  CIA402_Debug_Close = 0;
-  Set_RunMode = ZERO_ALIGN_MODE;
-  return 1;
-#endif
+  sElecCalib = 1U;
+  return 1U;
 }
 
 //RUN IN 1ms TimerEvent
@@ -581,22 +605,71 @@ void Motor0_SetRunMode()
   }
 #endif
 
-  /* 主站触发电角度校准: EtherCAT 0x2018 或 CAN 请求写1 → 执行校准 */
-  if ((sElecCalib == 1) && (Motor0_u8EthercatBrakeControl == 0U))
-    sElecCalib = 0; /* 手动合闸未解除时，不允许寻相抢占停机并松闸。 */
-  if (sElecCalib == 1)
+  if ((Set_RunMode == ZERO_ALIGN_MODE) &&
+      (Motor0_stcRunPar.u32ErrorType != ERROR_NONE) &&
+      (s_u8RuntimeAlignActive == 0U))
   {
       EleAngle_ResetProgress();
-      if (Set_RunMode != 1)
-      {
-          Set_RunMode = 1;
-      }
-      Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_RUNNING;
-      sElecCalib = 2;  // 2=校准中
+      Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_FAILED;
+      Set_Ud = 0;
+      Set_Uq = 0;
+      Set_CtrlMode = NONE_MODE;
+      Set_RunMode = STOP_MODE;
+      Motor0_stcRunPar.u8StopFlag = 1U;
   }
-  else if (sElecCalib == 2 && Set_RunMode == 0)
+
+  /* 主站触发电角度校准: EtherCAT 0x2018 或 CAN 请求写1 → 执行校准 */
+  if (sElecCalib == 1U)
+  {
+      if ((Motor_CanRequestElecAngleCalibration() == 0U) ||
+          ((Motor0_u8ElecAlignState == MOTOR_ELEC_ALIGN_REQUESTED) &&
+           (fc_controlAuthority != s_u16AlignAuthority)))
+      {
+          sElecCalib = 0U;
+          Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_FAILED;
+      }
+      else
+      {
+          EleAngle_ResetProgress();
+          s_u16AlignAuthority = fc_controlAuthority;
+          s_u8RuntimeAlignActive = 1U;
+          s_u16AlignDebugClose = CIA402_Debug_Close;
+          s_i32AlignOldOffset = ui_M0_i32AngleSenOffsetAngleCW;
+          CIA402_Debug_Close = 0;
+          Set_RunMode = ZERO_ALIGN_MODE;
+          Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_RUNNING;
+          sElecCalib = 2U;
+      }
+  }
+  if ((s_u8RuntimeAlignActive != 0U) &&
+      ((sElecCalib != 2U) ||
+       (Motor0_stcRunPar.u32ErrorType != ERROR_NONE) ||
+       (fc_controlAuthority != s_u16AlignAuthority) ||
+       (LocalAxes[0].i16State == STATE_OPERATION_ENABLED) ||
+       (LocalAxes[0].bAxisFunctionEnabled != FALSE) ||
+       ((LocalAxes[0].Objects.objControlWord & 0x0008U) != 0U) ||
+       (Motor0_u8EthercatBrakeControl == 0U)))
+  {
+      s_u8RuntimeAlignActive = 0U;
+      sElecCalib = 0U;
+      Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_FAILED;
+      EleAngle_ResetProgress();
+      Motor0_u8ElecOffsetSavePending = 0U;
+      ui_M0_i32AngleSenOffsetAngleCW = s_i32AlignOldOffset;
+      Motor0_stcAngleFactor.i32Q22_OffsetElecAngleCW = s_i32AlignOldOffset;
+      Motor0_stcAngleFactor.i32Q22_OffsetElecAngle = s_i32AlignOldOffset;
+      Set_Ud = 0;
+      Set_Uq = 0;
+      Set_CtrlMode = NONE_MODE;
+      Set_RunMode = STOP_MODE;
+      Motor0_stcRunPar.u8StopFlag = 1U;
+      CIA402_Debug_Close = s_u16AlignDebugClose;
+  }
+  else if ((sElecCalib == 2U) && (Set_RunMode == RUN_MODE) &&
+           (Motor0_stcRunPar.u8Status == MOTOR_STOP))
   {
       sElecCalib = 0;  // 校准结束且停机完成 → 空闲
+      s_u8RuntimeAlignActive = 0U;
   }
 
   switch(Set_RunMode)
@@ -942,7 +1015,7 @@ static float Motor_PpCalcPeakSpeedRpm(int32_t distance_q19, int32_t profile_limi
   return (peak_speed > profile_speed) ? profile_speed : peak_speed;
 }
 
-static void Motor_PpApplySpeedLimit(int32_t speed_limit_rpm)
+static void Motor_ApplyPositionSpeedLimit(int32_t speed_limit_rpm)
 {
   Motor0_stcRunPar.i32CmdSpdRpmMax = speed_limit_rpm << 8; // Q0→Q8
   Motor0_stcPidQ15_PosReg.i32_OutMax = speed_limit_rpm;     // PID 保持 Q0
@@ -1126,7 +1199,7 @@ void Motor_SetPpTarget0(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
     g_u8PpTargetReached = 0;
   }
 
-  Motor_PpApplySpeedLimit(Motor_PpCalcSpeedLimit(Motor0_stcAngleSensor.i32MechAngleValue));
+  Motor_ApplyPositionSpeedLimit(Motor_PpCalcSpeedLimit(Motor0_stcAngleSensor.i32MechAngleValue));
   Motor0_stcRunPar.i32Q22_TargetWmIncTs = Motor_AccelerationToQ22((float)acc / 60.0f);
   Motor0_stcRunPar.i32Q22_TargetWmDecTs = Motor_AccelerationToQ22((float)dec / 60.0f);
 }
@@ -1178,7 +1251,7 @@ void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
   Motor0_stcRunPar.u8ChangeSpeedEn = 0;
   Motor0_stcRunPar.i32Q22_TargetWmIncTs = Motor_AccelerationToQ22((float)acc / 60.0f);
   Motor0_stcRunPar.i32Q22_TargetWmDecTs = Motor_AccelerationToQ22((float)dec / 60.0f);
-  Motor_PpApplySpeedLimit(profile_velocity_limit);
+  Motor_ApplyPositionSpeedLimit(profile_velocity_limit);
 
   /*
    * 轨迹速度、加速度或减速度为0时无法生成有效轨迹。该情况不能按
@@ -1192,7 +1265,7 @@ void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
     Motor0_stcPpPlan1.peak_speed_rpm = 0.0f;
     Set_MechPos = (float)actual_position / 524288.0f;
     Motor0_u8PosModeTargetValid = 1;
-    Motor_PpApplySpeedLimit(0);
+    Motor_ApplyPositionSpeedLimit(0);
     Motor0_stcRunPar.i32Q22_TargetWmIncTs = 0;
     Motor0_stcRunPar.i32Q22_TargetWmDecTs = 0;
     Motor_PpResetPositionPid();
@@ -1252,7 +1325,7 @@ void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
     Motor0_stcPpPlan1.plan_speed_rpm = 0.0f;
     Set_MechPos = (float)TargetPosition / 524288.0f;
     Motor0_u8PosModeTargetValid = 1;
-    Motor_PpApplySpeedLimit(profile_velocity_limit);
+    Motor_ApplyPositionSpeedLimit(profile_velocity_limit);
     /* 到位后继续闭环保持，不反复清位置积分。 */
     return;
   }
@@ -1336,12 +1409,54 @@ void Motor_SetPtTarget(int32_t TargetTorque)
   Set_CtrlMode = FOC_TORQUE;
   Set_Iq = TargetTorque;
 }
-void Motor_SetCspTarget(int32_t TargetPosition)
+void Motor_SetCspTarget(int32_t TargetPosition, uint32_t max_speed_rpm)
 {
+  static int32_t hold_target;
+  static uint16_t stable_cycles;
+  /* CSP 不用 PP 轮廓速度；取 0x6080 与内部上限，保留最小纠偏速度。 */
+  int32_t speed_limit_rpm = ui_M0_i32SpdRpmMax / 256;
+
+  if ((Set_CtrlMode != FOC_POS) ||
+      (Motor_PpAbsDiffI32(TargetPosition, hold_target) > CSP_HOLD_TARGET_WINDOW))
+  {
+    hold_target = TargetPosition;
+    stable_cycles = 0U;
+  }
+  else if (stable_cycles < CSP_HOLD_CONFIRM_CYCLES)
+  {
+    ++stable_cycles;
+  }
+
+  if (speed_limit_rpm < 1)
+    speed_limit_rpm = 1;
+  if (max_speed_rpm < (uint32_t)speed_limit_rpm)
+    speed_limit_rpm = (max_speed_rpm == 0U) ? 1 : (int32_t)max_speed_rpm;
+
+  /* At a stationary target, ease into a low correction speed. Larger
+     following error opens the limit continuously, without a 500-count jump. */
+  if (stable_cycles >= CSP_HOLD_CONFIRM_CYCLES)
+  {
+    int32_t error = Motor_PpAbsDiffI32(
+        TargetPosition, Motor0_stcAngleSensor.i32MechAngleValue);
+    int32_t hold_limit = CSP_HOLD_SPEED_RPM;
+    int32_t previous_output = Motor_PpAbsDiffI32(
+        Motor0_stcPidQ15_PosReg.i32_Out, 0);
+
+    if (error > CSP_HOLD_ERROR_WINDOW)
+      hold_limit += (error - CSP_HOLD_ERROR_WINDOW) /
+                    CSP_HOLD_RELEASE_COUNTS_PER_RPM;
+    if (previous_output > hold_limit + CSP_HOLD_LIMIT_STEP_RPM)
+      hold_limit = previous_output - CSP_HOLD_LIMIT_STEP_RPM;
+    if (speed_limit_rpm > hold_limit)
+      speed_limit_rpm = hold_limit;
+  }
+
   /* 直接位置保持/跟随不使用PP轨迹；下次PP指令必须重新规划。 */
   Motor0_stcPpPlan1.active = 0U;
   Motor_PreparePositionModeEntry();
   Set_CtrlMode = FOC_POS;
+  Motor0_stcRunPar.u8ChangeSpeedEn = 0U;
+  Motor_ApplyPositionSpeedLimit(speed_limit_rpm);
   Set_MechPos =  (float)(TargetPosition)/524288.0f;
   Motor0_u8PosModeTargetValid = 1;//Q19转float，即0~1为0~2pi或0~360的物理位置
   g_u8PpTargetReached = 1;        // CSP始终跟随指令, 视为到位

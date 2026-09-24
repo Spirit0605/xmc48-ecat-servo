@@ -630,7 +630,8 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
             brake_hold_position = Motor0_stcAngleSensor.i32MechAngleValue;
             brake_hold_active = 1U;
         }
-        Motor_SetCspTarget(brake_hold_position);
+        Motor_SetCspTarget(brake_hold_position,
+                           (uint32_t)Motor0_stcPidQ15_PosReg.i32_OutMax);
         CiA402_ResetCstSpeedGovernor();
         return;
     }
@@ -715,7 +716,8 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
         case CYCLIC_SYNC_POSITION_MODE:
         {
             int32_t target = CiA402_ClampPositionTarget(axis, axis->Objects.objTargetPosition);
-            Motor_SetCspTarget(CiA402_UserPositionToRaw(target));
+            Motor_SetCspTarget(CiA402_UserPositionToRaw(target),
+                               axis->Objects.objMaxMotorSpeed);
             break;
         }
 

@@ -2,6 +2,7 @@
 #include "h03_user\rc_can_ctrl.h"
 #include "h03_user\rc_can_xmc.h"
 #include "h02_app\f_funcCode.h"
+#include "h02_app\motor_SetRunMode.h"
 
 #include <string.h>
 
@@ -81,10 +82,14 @@ static RC_CAN_RESULT_E RC_CAN_ProcessParameter(const RC_CAN_MSG_T *request,
     FC_ID parameter_id;
     int16_t parameter_result;
     uint8_t status;
+    uint8_t is_calibration_parameter;
 
     control.all = data[3];
     value.datatype = FC_TYPE_NONE;
     value.rawData = 0u;
+    is_calibration_parameter =
+        (((data[0] == (uint8_t)FC_GROUP_M0) && (data[1] == 2U)) ||
+         ((data[0] == (uint8_t)FC_GROUP_E2) && (data[1] == 18U))) ? 1U : 0U;
 
     if ((data[2] != 0u) || (control.bit.reserved != 0u) ||
         (control.bit.RW > RC_CAN_PARA_RESET))
@@ -118,9 +123,37 @@ static RC_CAN_RESULT_E RC_CAN_ProcessParameter(const RC_CAN_MSG_T *request,
         }
     }
 
-    parameter_result = Fc_Access(data[0], data[1],
-        control.bit.datatype, control.bit.RW,
-        RC_CAN_ReadU32LE(&data[4]), &value);
+    if ((control.bit.RW == RC_CAN_PARA_WRITE) &&
+        (is_calibration_parameter != 0U))
+    {
+        uint32_t request_value = RC_CAN_ReadU32LE(&data[4]);
+        if (control.bit.datatype != FC_TYPE_U8)
+            parameter_result = FC_ERR_TYPE;
+        else if (request_value > 1U)
+            parameter_result = FC_ERR_RANGE;
+        else if (fc_controlAuthority != MOTOR_CONTROL_AUTHORITY_CAN)
+            parameter_result = FC_ERR_STATE;
+        else if (request_value == 1U)
+        {
+            parameter_result = Motor_RequestElecAngleCalibration() ? FC_OK : FC_ERR_STATE;
+            if (parameter_result == FC_OK)
+            {
+                value.datatype = FC_TYPE_U8;
+                value.rawData = 1U;
+            }
+        }
+        else
+            parameter_result = Fc_Access(data[0], data[1],
+                control.bit.datatype, control.bit.RW, request_value, &value);
+    }
+    else if ((control.bit.RW == RC_CAN_PARA_RESET) &&
+             (is_calibration_parameter != 0U) &&
+             (fc_controlAuthority != MOTOR_CONTROL_AUTHORITY_CAN))
+        parameter_result = FC_ERR_STATE;
+    else
+        parameter_result = Fc_Access(data[0], data[1],
+            control.bit.datatype, control.bit.RW,
+            RC_CAN_ReadU32LE(&data[4]), &value);
 
     /* saveToEeprom 只保存本次写入的参数，不调用“保存全部”接口。 */
     if ((parameter_result == FC_OK) &&

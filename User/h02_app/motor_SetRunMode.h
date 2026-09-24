@@ -94,6 +94,7 @@ extern uint8_t Motor_BrakeIsMotionAllowed(void);
 extern uint8_t Motor_BrakeNeedsTorqueHold(void);
 /* 仅排队寻相请求；实际切换由主循环/1 ms 电机状态机完成。 */
 extern uint8_t Motor_RequestElecAngleCalibration(void);
+extern uint8_t Motor_CanRequestElecAngleCalibration(void);
 
 //ethercat_mode_of_operation(0x6060):pp/vl/pv/tq/./hm/./csp/csv/cst
 void Motor_SetPpTarget(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_t acc, uint32_t dec);
@@ -106,7 +107,7 @@ void Motor_SetPvTarget(int32_t TargetVelocity,uint32_t acc,uint32_t dec) ;
 void Motor_SetPtTarget(int32_t TargetTorque)   ;
 void Motor_SetCstTarget(int32_t TargetTorque)  ;
 void Motor_SetCsvTarget(int32_t TargetVelocity);
-void Motor_SetCspTarget(int32_t TargetPosition);
+void Motor_SetCspTarget(int32_t TargetPosition, uint32_t max_speed_rpm);
 void Motor_StartQuickStop(uint32_t deceleration_rpm_s);
 
 uint8_t Motor_CommandStop();
