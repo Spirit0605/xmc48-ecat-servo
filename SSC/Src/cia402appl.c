@@ -58,6 +58,7 @@ V4.30 : create file (state machine; handling state transition options; input fee
 #include "coeappl.h"
 #include "../Bootloader/firmwareupdate_SSC.h"
 #include "h02_app\motor_SetRunMode.h"
+#include "h02_app\Motor_ctrlInit.h"
 
 #define _CiA402_
 #include "cia402appl.h"
@@ -1137,6 +1138,36 @@ void CiA402_Application(TCiA402Axis *pCiA402Axis)
 
  \brief    This function writes "Configured Modules" Object 0xF030
 *////////////////////////////////////////////////////////////////////////////////////////
+
+/* 0x2010：写1保存当前位置为机械零点；读返回已保存的Q19偏移。 */
+UINT8 Write0x2010(UINT16 index, UINT8 subindex, UINT32 dataSize, UINT16 MBXMEM *pData, UINT8 bCompleteAccess)
+{
+    UINT32 command;
+    (void)index;
+    if (bCompleteAccess)
+        return ABORTIDX_COMPLETE_ACCESS_NOT_SUPPORTED;
+    if (subindex != 0U)
+        return ABORTIDX_SUBINDEX_NOT_EXISTING;
+    if (dataSize != 4U)
+        return ABORTIDX_PARAM_LENGTH_ERROR;
+
+    command = (UINT32)SWAPWORD(pData[0]) |
+              ((UINT32)SWAPWORD(pData[1]) << 16);
+    if (command > 1U)
+        return ABORTIDX_VALUE_EXCEEDED;
+    if (command == 0U)
+        return 0U;
+
+    Motor0_u8MechZeroWriteOk = 0U;
+    if ((fc_controlAuthority != MOTOR_CONTROL_AUTHORITY_ETHERCAT) ||
+        (LocalAxes[0].i16State == STATE_OPERATION_ENABLED) ||
+        (LocalAxes[0].bAxisFunctionEnabled != FALSE) ||
+        ((LocalAxes[0].Objects.objControlWord & 0x0008U) != 0U) ||
+        (sElecCalib != 0U) || (Motor0_MechZeroCanSet() == 0U))
+        return ABORTIDX_IN_THIS_STATE_DATA_CANNOT_BE_READ_OR_STORED;
+
+    return Motor0_MechZeroSaveCurrent() ? 0U : ABORTIDX_HARDWARE_ERROR;
+}
 
 /* 0x2018：请求校准前检查控制权和停机条件。 */
 UINT8 Write0x2018(UINT16 index, UINT8 subindex, UINT32 dataSize, UINT16 MBXMEM *pData, UINT8 bCompleteAccess)

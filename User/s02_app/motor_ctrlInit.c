@@ -133,16 +133,24 @@ static uint8_t Motor0_MechZeroRecordValid(const stc_MotorMechZeroRecord_t *recor
 static uint8_t Motor0_MechZeroWrite(int32_t offset_q19, uint8_t valid)
 {
 	stc_MotorMechZeroRecord_t record;
+	stc_MotorMechZeroRecord_t previous_record;
 	stc_MotorMechZeroRecord_t verify_record;
 
 	record.u32Magic = (valid != 0U) ? MOTOR_MECH_ZERO_MAGIC : 0U;
 	record.i32OffsetQ19 = offset_q19;
 	record.u32OffsetInverse = ~((uint32_t)offset_q19);
 
+	E_EEPROM_XMC4_ReadArray(MOTOR_MECH_ZERO_EEPROM_OFFSET,
+		(uint8_t *)&previous_record, (uint16_t)sizeof(previous_record));
 	if (E_EEPROM_XMC4_WriteArray(MOTOR_MECH_ZERO_EEPROM_OFFSET,
 		(const uint8_t *)&record, (uint16_t)sizeof(record)) &&
 		(E_EEPROM_XMC4_UpdateFlashContents() != E_EEPROM_XMC4_STATUS_OK))
+	{
+		/* 提交失败还原缓存，避免重试相同值时误判已保存。 */
+		(void)E_EEPROM_XMC4_WriteArray(MOTOR_MECH_ZERO_EEPROM_OFFSET,
+			(const uint8_t *)&previous_record, (uint16_t)sizeof(previous_record));
 		return 0U;
+	}
 
 	E_EEPROM_XMC4_ReadArray(MOTOR_MECH_ZERO_EEPROM_OFFSET,
 		(uint8_t *)&verify_record, (uint16_t)sizeof(verify_record));
@@ -170,23 +178,38 @@ void Motor0_MechZeroInit(void)
 	Motor0_u8MechZeroWriteOk = 0U;
 }
 
-uint8_t Motor0_MechZeroSaveCurrent(void)
+uint8_t Motor0_MechZeroCanSet(void)
+{
+	int32_t speed_q8_hz = Motor0_stcAngleSensor.i32Q8_SpeedCalculateHz;
+
+	return ((Motor0_stcRunPar.u8Status == MOTOR_STOP) &&
+		(Motor0_stcRunPar.u8ControlDoingFlag == 0U) &&
+		(Motor0_stcRunPar.u32ErrorType == ERROR_NONE) &&
+		(Set_RunMode == RUN_MODE) && (Set_CtrlMode == NONE_MODE) &&
+		(Motor0_u8ElecAlignState != MOTOR_ELEC_ALIGN_REQUESTED) &&
+		(Motor0_u8ElecAlignState != MOTOR_ELEC_ALIGN_RUNNING) &&
+		(Motor_BrakeIsEngaged() != 0U) &&
+		(speed_q8_hz >= -5) && (speed_q8_hz <= 5)) ? 1U : 0U;
+}
+
+uint8_t Motor0_MechZeroSet(int32_t offset_q19)
 {
 	Motor0_u8MechZeroWriteOk = 0U;
-	if ((Motor0_stcRunPar.u8Status != MOTOR_STOP) ||
-		(Motor0_stcRunPar.i32SpdRpmLpf > 1) ||
-		(Motor0_stcRunPar.i32SpdRpmLpf < -1) ||
-		(Motor0_stcRunPar.u32ErrorType != ERROR_NONE))
+	if (Motor0_MechZeroCanSet() == 0U)
 		return 0U;
 
-	Motor0_u8MechZeroWriteOk = Motor0_MechZeroWrite(
-		Motor0_stcAngleSensor.i32MechAngleValue, 1U);
+	Motor0_u8MechZeroWriteOk = Motor0_MechZeroWrite(offset_q19, 1U);
 	if (Motor0_u8MechZeroWriteOk != 0U)
 	{
-		Motor0_i32MechZeroOffsetQ19 = Motor0_stcAngleSensor.i32MechAngleValue;
+		Motor0_i32MechZeroOffsetQ19 = offset_q19;
 		Motor0_u8MechZeroValid = 1U;
 	}
 	return Motor0_u8MechZeroWriteOk;
+}
+
+uint8_t Motor0_MechZeroSaveCurrent(void)
+{
+	return Motor0_MechZeroSet(Motor0_stcAngleSensor.i32MechAngleValue);
 }
 
 void Motor0_MechZeroDebugTask(void)
@@ -200,6 +223,10 @@ void Motor0_MechZeroDebugTask(void)
 
 uint8_t Motor0_MechZeroClear(void)
 {
+	Motor0_u8MechZeroWriteOk = 0U;
+	if (Motor0_MechZeroCanSet() == 0U)
+		return 0U;
+
 	Motor0_u8MechZeroWriteOk = Motor0_MechZeroWrite(0, 0U);
 	if (Motor0_u8MechZeroWriteOk != 0U)
 	{

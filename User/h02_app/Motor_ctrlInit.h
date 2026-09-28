@@ -203,6 +203,8 @@ extern void Motor0_InitPar(void);  //call in motor_startup
 extern void Motor0_StopTimerDec(void); //call in 1ms timver
 extern void Motor0_MechZeroInit(void);
 extern void Motor0_MechZeroDebugTask(void);
+extern uint8_t Motor0_MechZeroCanSet(void);
+extern uint8_t Motor0_MechZeroSet(int32_t offset_q19);
 extern uint8_t Motor0_MechZeroSaveCurrent(void);
 extern uint8_t Motor0_MechZeroClear(void);
 extern int32_t Motor0_MechZeroRawToUser(int32_t raw_position_q19);

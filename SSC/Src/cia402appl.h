@@ -1104,6 +1104,7 @@ PROTO TOBJF030 sConfiguredModuleIdentList
 ;
 
 PROTO UINT8 Write0xF030( UINT16 index, UINT8 subindex, UINT32 dataSize, UINT16 MBXMEM * pData, UINT8 bCompleteAccess );
+PROTO UINT8 Write0x2010(UINT16 index, UINT8 subindex, UINT32 dataSize, UINT16 MBXMEM *pData, UINT8 bCompleteAccess);
 PROTO UINT8 Write0x2013(UINT16 index, UINT8 subindex, UINT32 dataSize, UINT16 MBXMEM *pData, UINT8 bCompleteAccess);
 PROTO UINT8 Write0x2018(UINT16 index, UINT8 subindex, UINT32 dataSize, UINT16 MBXMEM *pData, UINT8 bCompleteAccess);
 
@@ -1211,7 +1212,7 @@ PROTO TOBJECT    OBJMEM ApplicationObjDic[]
    {NULL,NULL, 0x200C, {DEFTYPE_UNSIGNED16, 0 | (OBJCODE_VAR << 8)}, asEntryDesc0x200C, aName0x200C, &sDCBusVoltage, NULL, NULL, 0x0000 },
    {NULL,NULL, 0x200D, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x200D, aName0x200D, &sMotorPower, NULL, NULL, 0x0000 },
    /* Configuration: 0x2010~0x2012 (RW) */
-   {NULL,NULL, 0x2010, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2010, aName0x2010, &sZeroPointOffset, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x2010, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2010, aName0x2010, &Motor0_i32MechZeroOffsetQ19, NULL, Write0x2010, 0x0000 },
    {NULL,NULL, 0x2011, {DEFTYPE_UNSIGNED8,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2011, aName0x2011, &sPosCtrlMode, NULL, NULL, 0x0000 },
    {NULL,NULL, 0x2012, {DEFTYPE_UNSIGNED8,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2012, aName0x2012, &sPhaseSeqDir, NULL, NULL, 0x0000 },
    {NULL,NULL, 0x2013, {DEFTYPE_UNSIGNED8,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2013, aName0x2013, (void *)&Motor0_u8EthercatBrakeControl, NULL, Write0x2013, 0x0000 },
