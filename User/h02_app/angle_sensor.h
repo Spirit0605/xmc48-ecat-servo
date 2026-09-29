@@ -74,8 +74,6 @@ typedef struct
 	uint8_t u8PosRecordFlag;//recored the speed and direction when enter position loop
 	int32_t i32PosRecordSpeed;//record the pos PID max output;
 	int32_t i32PosBrakeDiff;// reverse distance for brake
-	int32_t i32PosProtectCnt;//not used in the code
-	int32_t i32PosProtectCntRef;//not used in the code
 	int32_t i32Q8PosCtrlStopSpeedHz;//at the stop moment ,under the value will be judge as ANGLE_POS_CORRECT
 	uint8_t u8PosStatus;//return status about AngleSensor_Position//ANGLE_POS_CORRECT/WORRY/ERROR
 	uint8_t u8PosStopFlag;//flag used to set stop status
@@ -119,15 +117,10 @@ typedef struct
 	int32_t i32PosDtheta;
 	int32_t i32PosOrientTime;
 	int32_t i32PosBrakeDiff;	
-	int32_t i32PosProtectCntRef;
 	int32_t i32Q8PosCtrlStopSpeedHz;
 	int32_t i32Q12PosAngleAddValue;//add the value pre cycle
 	
 } stc_AngleSensor_Cfig_t;
-
-extern int32_t debug_Iout;
-extern int32_t debug_Pout;
-extern int32_t debug_Set0Flag;
 
 extern void AngleSensor_SpeedCalculate(stc_AngleSensor_t* pstc);
 extern void AngleSensor_ElecAngleLinear(stc_AngleSensor_Linear_t* pstc, stc_AngleSensor_t* pstcAngle);

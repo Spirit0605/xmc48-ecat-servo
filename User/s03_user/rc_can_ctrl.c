@@ -34,8 +34,9 @@ volatile uint16_t rcCanT0CommandResult = (uint16_t)RC_CAN_COMMAND_RESULT_OK;
 volatile uint32_t rcCanT0AppliedConfigVersion = 0U;
 volatile uint16_t rcCanT0LastCommand = 0U;
 
-/* A2-00：1 表示 CAN 拥有控制权；由功能码参数模块定义。 */
 extern volatile uint16_t fc_controlAuthority;
+
+/* A2-00：1 表示 CAN 拥有控制权；由功能码参数模块定义。 */
 /* A2-02：试运行使能后的通信租期，单位 ms。 */
 extern volatile uint16_t fc_canControlTimeoutMs;
 
@@ -44,6 +45,7 @@ extern volatile uint16_t fc_canControlTimeoutMs;
 static RC_CAN_STATUS_E s_rcCanCtrlState = RC_CAN_STATUS_INIT;
 static uint16_t s_rcCanEnableElapsedMs = 0U;
 static uint8_t s_rcCanDisablePending = 0U;
+static uint8_t s_rcCanAuthorityActive = 0U;
 static int16_t s_rcCanRunningDirection = (int16_t)RC_CAN_JOG_DIRECTION_STOP;
 static volatile uint16_t s_rcCanHeartbeatWriteCount = 0U;
 static uint16_t s_rcCanLastHeartbeatWriteCount = 0U;
@@ -84,7 +86,7 @@ static void RC_CAN_StartPtpTask(void);
 
 static uint8_t RC_CAN_HasControlAuthority(void)
 {
-    return (fc_controlAuthority == 1U) ? 1U : 0U;
+    return (fc_controlAuthority == MOTOR_CONTROL_AUTHORITY_CAN) ? 1U : 0U;
 }
 
 static uint8_t RC_CAN_IsSupportedMode(void)
@@ -558,14 +560,24 @@ void RC_CAN_ControlTask1ms(void)
          * CAN通信仍可读写参数，但CAN试运行没有电机控制权。
          * 此处不得调用Motor_CommandStop()，也不得改写其他控制源的电机状态。
          * 控制权切换所需的停机与交接必须由上层统一管理。
-         */
+        */
+        s_rcCanAuthorityActive = 0U;
         s_rcCanDisablePending = 0U;
         s_rcCanEnableElapsedMs = 0U;
         (void)RC_CAN_HeartbeatStateMachine1ms(RC_CAN_HEARTBEAT_EVENT_RESET);
         s_rcCanRunningDirection = (int16_t)RC_CAN_JOG_DIRECTION_STOP;
         rcCanT0JogDirection = (int16_t)RC_CAN_JOG_DIRECTION_STOP;
+        rcCanT0ControlCommand = (uint16_t)RC_CAN_CTRL_COMMAND_NOP_0;
         RC_CAN_ResetPtpTask();
         s_rcCanCtrlState = RC_CAN_STATUS_INIT;
+        RC_CAN_UpdateFeedback();
+        return;
+    }
+
+    if (s_rcCanAuthorityActive == 0U)
+    {
+        s_rcCanAuthorityActive = 1U;
+        rcCanT0ControlCommand = (uint16_t)RC_CAN_CTRL_COMMAND_NOP_0;
         RC_CAN_UpdateFeedback();
         return;
     }

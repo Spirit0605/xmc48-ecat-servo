@@ -51,7 +51,7 @@ typedef void                (*func_ptr_arg1_t)(uint8_t);
 /* Global pre-processor symbols/macros ('#define')                            */
 /******************************************************************************/
 #define MCU_IDCHIP 0x0090C000
-#define MOTOR_TYPE 1  // 1：75 Nm，2：30 Nm
+#define MOTOR_TYPE  2   // 1：75 Nm，2：30 Nm
 #define BK_HARDWRAD_ENABLE 0U  // 0：无抱闸硬件，1：有抱闸硬件
 #define TorqueSensorEnable 0U  // 0：不使用力矩传感器，1：使用力矩传感器
 /** basic motor type *****************************************/

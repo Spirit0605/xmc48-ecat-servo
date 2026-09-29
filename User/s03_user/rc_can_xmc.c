@@ -13,11 +13,15 @@
 
 #define RC_CAN_STANDARD_ID_MAX  0x7FFu
 #define RC_CAN_EXTENDED_ID_MAX  0x1FFFFFFFUL
+#define RC_CAN_SAVE_REPLY_PRIORITY 2u
 
 volatile RC_CAN_STATUS_T g_rc_can_status = {0u, 0u, 0u, 0u, 0u, 0u};
 
 static RC_CAN_MSG_T s_pending_tx;
 static uint8_t s_pending_tx_valid;
+static uint8_t s_pending_tx_priority;
+static RC_CAN_MSG_T s_pending_save_rx;
+static volatile uint8_t s_pending_save_valid;
 static uint8_t s_local_node_address;
 static uint16_t s_feedback_elapsed_ms;
 static volatile uint16_t s_feedback_lease_remaining_ms;
@@ -195,9 +199,12 @@ static void RC_CAN_XMC_SendOrQueue(const RC_CAN_MSG_T *message,
     g_rc_can_status.tx_busy_count++;
 
     /* A command response may replace a queued periodic feedback frame. */
-    if ((s_pending_tx_valid == 0u) || (reply_priority != 0u))
+    if ((s_pending_tx_valid == 0u) ||
+        ((reply_priority != 0u) &&
+         (s_pending_tx_priority != RC_CAN_SAVE_REPLY_PRIORITY)))
     {
         s_pending_tx = *message;
+        s_pending_tx_priority = reply_priority;
         s_pending_tx_valid = 1u;
     }
 }
@@ -208,6 +215,7 @@ static void RC_CAN_XMC_SendPending(void)
         (RC_CAN_XMC_TransmitNow(&s_pending_tx) != 0u))
     {
         s_pending_tx_valid = 0u;
+        s_pending_tx_priority = 0u;
     }
 }
 
@@ -237,6 +245,8 @@ void RC_CAN_XMC_Init(uint16_t node_address)
     RC_CAN_ProtocolInit(node_address);
     memset(&s_pending_tx, 0, sizeof(s_pending_tx));
     s_pending_tx_valid = 0u;
+    s_pending_tx_priority = 0u;
+    s_pending_save_valid = 0u;
     s_local_node_address = (uint8_t)g_rc_can_node_address;
     s_feedback_elapsed_ms = 0u;
     s_feedback_lease_remaining_ms = 0u;
@@ -308,6 +318,25 @@ static void RC_CAN_XMC_ProcessRxMo(const CAN_NODE_LMO_t *lmo)
                    sizeof(rx_message.data.can_data));
 
             g_rc_can_status.rx_count++;
+            if (rx_message.can_id ==
+                RC_CAN_ID_RC_PARA(s_local_node_address))
+            {
+                if ((s_pending_save_valid != 0u) ||
+                    ((s_pending_tx_valid != 0u) &&
+                     (s_pending_tx_priority == RC_CAN_SAVE_REPLY_PRIORITY)))
+                {
+                    RC_CAN_BuildBusyResponse(&rx_message, &tx_message);
+                    RC_CAN_XMC_SendOrQueue(&tx_message, 1u);
+                    return;
+                }
+                if ((rx_message.can_data_length == RC_CAN_DLC) &&
+                    ((rx_message.data.can_data_byte[3] & 0x40u) != 0u))
+                {
+                    s_pending_save_rx = rx_message;
+                    s_pending_save_valid = 1u;
+                    return; /* Flash commit belongs to the main loop, not the CAN ISR. */
+                }
+            }
             result = RC_CAN_Process(&rx_message, &tx_message);
             if (result == RC_CAN_REPLY_READY)
             {
@@ -349,10 +378,22 @@ void RC_CAN_XMC_IRQHandler(void)
 
 void RC_CAN_XMC_1msTask(void)
 {
-    uint8_t current_address = (uint8_t)g_rc_can_node_address;
-    uint16_t feedback_period_ms = fc_canStatusFeedbackPeriodMs;
+    uint8_t current_address;
+    uint16_t feedback_period_ms;
+    RC_CAN_MSG_T response;
 
     RC_CAN_XMC_SendPending();
+    if (s_pending_save_valid != 0u)
+    {
+        if (RC_CAN_Process(&s_pending_save_rx, &response) == RC_CAN_REPLY_READY)
+        {
+            RC_CAN_XMC_SendOrQueue(&response, RC_CAN_SAVE_REPLY_PRIORITY);
+        }
+        s_pending_save_valid = 0u;
+    }
+
+    current_address = (uint8_t)g_rc_can_node_address;
+    feedback_period_ms = fc_canStatusFeedbackPeriodMs;
 
     if ((s_feedback_lease_remaining_ms == 0u) ||
         (feedback_period_ms == 0u))

@@ -51,7 +51,6 @@ extern uint8_t ui_M0_u8PowerLimitEn;
 extern uint8_t ui_M0_u8PowerLimitMode;
 extern uint16_t ui_M0_u16PowerMaxW;
 extern uint16_t ui_M0_u16PowerOverMaxWt;
-extern uint16_t ui_M0_u16PowerOverProtectW;
 extern uint16_t ui_M0_u16PowerOverTimeS;
 extern uint16_t ui_M0_u16PowerLimitMinSpd;
 extern uint16_t ui_M0_u16PowerFultClearTimeS;
@@ -79,8 +78,6 @@ extern float ui_M0_f32RatedTorqueNm;
 /*******************************************************************************
  * PID parameters
  ******************************************************************************/
-extern float ui_M0_f32dqKi_Dynamic; 
-extern float ui_M0_f32dqKp_Dynamic;
 extern float ui_M0_f32dKi;
 extern float ui_M0_f32dKp;
 extern float ui_M0_f32qKi;
@@ -150,8 +147,6 @@ extern float ui_M0_f32OpenLoopSlopSpdHz;
 
 extern float ui_M0_f32CloseLoopTargetSpdHz;
 extern float ui_M0_f32CloseStableTimeS;
-extern float ui_M0_f32StartSpdKi;
-extern float ui_M0_f32StartSpdKp;
 
 #if 0
 extern uint8_t ui_M0_u8IPDEn;
@@ -207,7 +202,6 @@ extern int32_t ui_M0_i32AngleSenOffsetAngleCCW;
 extern int32_t ui_M0_i32AngleSenPosCtrlMaxSpeed;
 extern int32_t ui_M0_i32AngleSenPosCtrlMinSpeed;
 extern int32_t ui_M0_i32AngleSenPosAccuracy;
-extern int32_t ui_M0_i32AngleSenPosProtectCnt;
 extern float   ui_M0_i32AngleSenPosStopSpeed;
 //extern uint8_t ui_M0_u8AngleSenPosDirection;
 //use for S curve

@@ -491,89 +491,6 @@ TOBJF050;
 /** @}*/
 
 
-/*---------------------------------------------
--    Generic Axis structure
------------------------------------------------*/
-/**
- * \addtogroup PDO Process Data Objects
- * @{
- */
-/** \brief Data structure to handle the process data transmitted via 0x1A00 (csp/csv TxPDO)*/
-typedef struct STRUCT_PACKED_START
-{
-   //  UINT16 ObjErrorCode;                /* 0x603F */
-    UINT16 ObjStatusWord; /**< \brief Status word (0x6041)*/
-    INT32 ObjPositionActualValue; /**< \brief Actual position (0x6064)*/
-    INT32 ObjVelocityActualValue; /**< \brief Actual velocity (0x606C)*/
-   //  INT16  ObjTorqueActualValue;        /* 0x6077 */
-   //  INT16  ObjCurrentActualValue;       /* 0x6078 */
-    INT16 ObjModesOfOperationDisplay; /**< \brief Current mode of operation (0x6061)*/
-   //  UINT8  TpdoPlaceholder8;            /* 占位 */
-   //  UINT8  Padding8;                    /* 补齐 */
-}STRUCT_PACKED_END
-TCiA402PDO1A00;
-
-
-/** \brief Data structure to handle the process data transmitted via 0x1A01 (csp TxPDO)*/
-typedef struct STRUCT_PACKED_START
-{
-    UINT16 ObjStatusWord; /**< \brief Status word (0x6041)*/
-    INT32 ObjPositionActualValue; /**< \brief Actual position (0x6064)*/
-    UINT16 Padding16Bit; /**< \brief 16bit padding*/
-}STRUCT_PACKED_END
-TCiA402PDO1A01;
-
-
-/** \brief Data structure to handle the process data transmitted via 0x1A02 (csv TxPDO)*/
-typedef struct STRUCT_PACKED_START
-{
-    UINT16 ObjStatusWord; /**< \brief Status word (0x6041)*/
-    INT32 ObjPositionActualValue; /**< \brief Actual position (0x6064)*/
-    UINT16 Padding16Bit; /**< \brief 16bit padding*/
-}STRUCT_PACKED_END
-TCiA402PDO1A02;
-
-
-/** \brief Data structure to handle the process data transmitted via 0x1600 (csp/csv RxPDO)*/
-typedef struct STRUCT_PACKED_START
-{
-    UINT16 ObjControlWord; /**< \brief Control word (0x6040)*/
-    INT32 ObjTargetPosition; /**< \brief Target position (0x607A)*/
-    INT32 ObjTargetVelocity; /**< \brief Target velocity (0x60FF)*/
-   //  UINT32 ObjProfileVelocity;      /* 0x6081 */
-   //  UINT32 ObjProfileAcceleration;      /**< \brief Profile Acceleration (0x6083)*/
-   //  UINT32 ObjProfileDeceleration;      /**< \brief Profile Deceleration (0x6084)*/
-   //  INT16  ObjTargetTorqueValue;    /* 0x6071 */
-   //  INT16  ObjTorqueOffset;         /* 0x60B2 */
-   //  UINT16 ObjMaxTorque;            /* 0x6072 */
-    INT16 ObjModesOfOperation; /**< \brief Mode of operation (0x6060)*/
-   //  INT8   ObjHomingMethod;         /* 0x6098 */
-   //  UINT8  RpdoPlaceholder8;        /* 占位 */
-}STRUCT_PACKED_END
-TCiA402PDO1600;
-
-
-/** \brief Data structure to handle the process data transmitted via 0x1601 (csp RxPDO)*/
-typedef struct STRUCT_PACKED_START
-{
-    UINT16 ObjControlWord; /**< \brief Control word (0x6040)*/
-    INT32 ObjTargetPosition; /**< \brief Target position (0x607A)*/
-    UINT16 Padding16Bit; /**< \brief 16bit padding*/
-}STRUCT_PACKED_END
-TCiA402PDO1601;
-
-
-/** \brief Data structure to handle the process data transmitted via 0x1602 (csv RxPDO)*/
-typedef struct STRUCT_PACKED_START
-{
-    UINT16 ObjControlWord; /**< \brief Control word (0x6040)*/
-    INT32 ObjTargetVelocity; /**< \brief Target velocity (0x60FF)*/
-    UINT16 Padding16Bit; /**< \brief 16bit padding*/
-}STRUCT_PACKED_END
-TCiA402PDO1602;
-/** @}*/
-
-
 #pragma pack()
 
 /**
@@ -1187,7 +1104,9 @@ PROTO TOBJF030 sConfiguredModuleIdentList
 ;
 
 PROTO UINT8 Write0xF030( UINT16 index, UINT8 subindex, UINT32 dataSize, UINT16 MBXMEM * pData, UINT8 bCompleteAccess );
+PROTO UINT8 Write0x2010(UINT16 index, UINT8 subindex, UINT32 dataSize, UINT16 MBXMEM *pData, UINT8 bCompleteAccess);
 PROTO UINT8 Write0x2013(UINT16 index, UINT8 subindex, UINT32 dataSize, UINT16 MBXMEM *pData, UINT8 bCompleteAccess);
+PROTO UINT8 Write0x2018(UINT16 index, UINT8 subindex, UINT32 dataSize, UINT16 MBXMEM *pData, UINT8 bCompleteAccess);
 
 
 /** 
@@ -1235,8 +1154,8 @@ QUICKSTOP_RAMP,/*(INT16) FaultReactionCode 0x605E*/
 0x0,/*(INT32) Position Demand Value 0x6062*/
 0x0,/*(INT32) Position Actual Internal Value 0x6063*/
 0x0,/*(INT32) Position Actual Value 0x6064*/
-0x0,/*(UINT32) Following Error Window 0x6065*/
-0x0,/*(UINT16) Following Error Time Out 0x6066*/
+5272,/*(UINT32) Following Error Window 0x6065: output shaft ~3.62 deg*/
+80,/*(UINT16) Following Error Time Out 0x6066: 80 ms*/
 0x0,/*(UINT32) Position Window 0x6067*/
 0xA00,/*(UINT16) Position Window Time 0x6068*/
 0x0,/*(INT32) Velocity Actual Value 0x606C*/
@@ -1293,7 +1212,7 @@ PROTO TOBJECT    OBJMEM ApplicationObjDic[]
    {NULL,NULL, 0x200C, {DEFTYPE_UNSIGNED16, 0 | (OBJCODE_VAR << 8)}, asEntryDesc0x200C, aName0x200C, &sDCBusVoltage, NULL, NULL, 0x0000 },
    {NULL,NULL, 0x200D, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x200D, aName0x200D, &sMotorPower, NULL, NULL, 0x0000 },
    /* Configuration: 0x2010~0x2012 (RW) */
-   {NULL,NULL, 0x2010, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2010, aName0x2010, &sZeroPointOffset, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x2010, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2010, aName0x2010, &Motor0_i32MechZeroOffsetQ19, NULL, Write0x2010, 0x0000 },
    {NULL,NULL, 0x2011, {DEFTYPE_UNSIGNED8,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2011, aName0x2011, &sPosCtrlMode, NULL, NULL, 0x0000 },
    {NULL,NULL, 0x2012, {DEFTYPE_UNSIGNED8,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2012, aName0x2012, &sPhaseSeqDir, NULL, NULL, 0x0000 },
    {NULL,NULL, 0x2013, {DEFTYPE_UNSIGNED8,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2013, aName0x2013, (void *)&Motor0_u8EthercatBrakeControl, NULL, Write0x2013, 0x0000 },
@@ -1304,7 +1223,7 @@ PROTO TOBJECT    OBJMEM ApplicationObjDic[]
    {NULL,NULL, 0x2016, {DEFTYPE_UNSIGNED16, 0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2016, aName0x2016, &sFaultCount, NULL, NULL, 0x0000 },
    {NULL,NULL, 0x2017, {DEFTYPE_UNSIGNED16, 0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2017, aName0x2017, &sFaultRetryLimit, NULL, NULL, 0x0000 },
    /* 0x2018: 电角度校准触发 (RW, UINT8). 0x2016/0x2017 已为 Fault Count/Retry */
-   {NULL,NULL, 0x2018, {DEFTYPE_UNSIGNED8,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2018, aName0x2018, &sElecCalib, NULL, NULL, 0x0000 },
+   {NULL,NULL, 0x2018, {DEFTYPE_UNSIGNED8,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2018, aName0x2018, &sElecCalib, NULL, Write0x2018, 0x0000 },
    /* FOC Debug: 0x2020~0x2023 (PDO-mappable) */
    {NULL,NULL, 0x2020, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2020, aName0x2020, &sElecAngle, NULL, NULL, 0x0000 },
    {NULL,NULL, 0x2021, {DEFTYPE_INTEGER32,  0 | (OBJCODE_VAR << 8)}, asEntryDesc0x2021, aName0x2021, &sIqRef, NULL, NULL, 0x0000 },
@@ -1443,6 +1362,7 @@ PROTO TOBJECT    OBJMEM DefCiA402AxisObjDic[]
 ;
 
 PROTO void APPL_Application(void);
+PROTO void CiA402_HandleControlAuthorityChange(void);
 
 PROTO void   APPL_AckErrorInd(UINT16 stateTrans);
 PROTO UINT16 APPL_StartMailboxHandler(void);

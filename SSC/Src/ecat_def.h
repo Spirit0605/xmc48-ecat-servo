@@ -904,7 +904,8 @@ PRODUCT_CODE: Object 0x1018 SI2 (EtherCAT product code) */
 /** 
 REVISION_NUMBER: Object 0x1018 SI3 (EtherCAT product revision number) */
 #ifndef REVISION_NUMBER
-#define REVISION_NUMBER                           0x1
+/* YYMMDDNNVV：NN=01（75 Nm）、02（30 Nm）；VV=当日版次，按十进制读取。 */
+#define REVISION_NUMBER                           2609290201UL
 #endif
 
 /** 
@@ -946,7 +947,7 @@ DEVICE_HW_VERSION_LEN: Length of 'DEVICE_HW_VERSION' without '\0' */
 /** 
 DEVICE_SW_VERSION: Software version of the slave device (Object 0x100A) */
 #ifndef DEVICE_SW_VERSION
-#define DEVICE_SW_VERSION                         "9.17A"
+#define DEVICE_SW_VERSION                         "69T1B"
 #endif
 
 /** 

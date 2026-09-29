@@ -31,8 +31,16 @@
 #include "h02_app\limitation.h"
 #include "h02_app\position_set.h"
 
-uint8_t g_u8FaultRecoveryCnt = 0;  // 全局故障恢复计数, 超5次→0xFF03锁存
+uint16_t g_u16FaultRecoveryCnt = 0;  // 故障恢复计数，达到E2-11时上报0xFF03
 uint8_t g_u8LoseConfirmCnt = 0;    // 缺相连续确认计数, 发波时清零
+
+static void Protect_CountFaultRecovery(void)
+{
+    if (g_u16FaultRecoveryCnt < UINT16_MAX)
+    {
+        ++g_u16FaultRecoveryCnt;
+    }
+}
 
 /*****************************************************************************/
 /* Local pre-processor symbols/macros ('#define')                            */
@@ -202,13 +210,13 @@ __RAM_FUNC void Protect_DcVoltage0(uint16_t u16DCVoltageV, stc_ProtectDcVoltage_
 							   || pstc->u8UnderRetryCnt >= pstc->u8RetryTimes)
 							{
 								pstc->u8DcLatched = 1;
-								g_u8FaultRecoveryCnt++;  // 锁存也计数, 配合其他故障达5→0xFF03
+								Protect_CountFaultRecovery();
 							}
 							else
 							{
 								Motor0_stcRunPar.u32ErrorType &= ~ERROR_DCOVER;
 								Motor0_stcRunPar.u32ErrorType &= ~ERROR_DCUNDER;
-								g_u8FaultRecoveryCnt++;
+								Protect_CountFaultRecovery();
 							}
 						}
 					}
@@ -346,7 +354,7 @@ void Protect_OverCurrentErrorClear0(stc_ProtectOC_t* pstc)
 						Motor0_stcRunPar.u32ErrorType &= ~ERROR_SWOC;
 						Motor0_stcRunPar.u32ErrorType &= ~ERROR_HWOC;
 						Motor0_stcRunPar.u32ErrorType &= ~ERROR_AVER_SWOC;
-						g_u8FaultRecoveryCnt++;
+						Protect_CountFaultRecovery();
 					}
 				}
 			}
@@ -929,7 +937,7 @@ void Protect_IpmTemperature0(int16_t i32IpmTempAd, stc_ProtectIpm_t* pstc)
 			{
 				pstc->cTempOver = 0;
 				Motor0_stcRunPar.u32ErrorType &= ~ERROR_IPM_TEMP_OVER;
-				g_u8FaultRecoveryCnt++;
+				Protect_CountFaultRecovery();
 			}
 		}
 	}

@@ -2085,7 +2085,7 @@
 								<Type>UINT</Type>
 								<BitSize>16</BitSize>
 								<Info>
-									<DefaultData>0A00</DefaultData>
+									<DefaultData>0500</DefaultData>
 								</Info>
 								<Flags>
 									<Access>rw</Access>

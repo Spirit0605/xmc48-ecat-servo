@@ -41,7 +41,6 @@ typedef struct  {
 /* Global variable declarations ('extern', definition in C source)           */
 /*****************************************************************************/
 extern stc_spdSet_t Motor0_stcSpdSet;
-extern uint8_t Demo_start_M2; //only for do test
 /*****************************************************************************/
 /* Global function prototypes ('extern', definition in C source)             */
 /*****************************************************************************/

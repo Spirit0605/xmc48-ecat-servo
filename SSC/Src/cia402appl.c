@@ -58,6 +58,7 @@ V4.30 : create file (state machine; handling state transition options; input fee
 #include "coeappl.h"
 #include "../Bootloader/firmwareupdate_SSC.h"
 #include "h02_app\motor_SetRunMode.h"
+#include "h02_app\Motor_ctrlInit.h"
 
 #define _CiA402_
 #include "cia402appl.h"
@@ -66,7 +67,7 @@ V4.30 : create file (state machine; handling state transition options; input fee
 #include "h02_app\motor_Ecat2Ctrl.h"
 #include "h02_app\f_funcCode.h"
 
-extern uint8_t g_u8FaultRecoveryCnt; // protect.c, FaultReset清零
+extern uint16_t g_u16FaultRecoveryCnt; // protect.c, FaultReset清零
 
 /*--------------------------------------------------------------------------------------
 ------
@@ -83,7 +84,73 @@ TCiA402Axis       LocalAxes[MAX_AXES];
 static UINT8 s_u8FaultResetPending[MAX_AXES];
 static UINT8 s_u8FaultResetLevelAccepted[MAX_AXES];
 
-static void CiA402_StopAxesOnOutputLoss(void)
+#define QUICK_STOP_SPEED_WINDOW_RPM      5
+#define QUICK_STOP_CONFIRM_TIME_US       50000UL
+#define QUICK_STOP_DEFAULT_CYCLE_US       1000UL
+
+typedef struct
+{
+    UINT8 started;
+    UINT32 stableTimeUs;
+} TQuickStopState;
+
+static TQuickStopState s_quickStop[MAX_AXES];
+
+static UINT16 CiA402_GetAxisIndex(const TCiA402Axis *pAxis)
+{
+    return (UINT16)(pAxis - LocalAxes);
+}
+
+static void CiA402_ResetQuickStop(TCiA402Axis *pAxis)
+{
+    UINT16 axis = CiA402_GetAxisIndex(pAxis);
+
+    if (axis < MAX_AXES)
+    {
+        s_quickStop[axis].started = 0U;
+        s_quickStop[axis].stableTimeUs = 0U;
+    }
+}
+
+static BOOL CiA402_RunQuickStop(TCiA402Axis *pAxis)
+{
+    UINT16 axis = CiA402_GetAxisIndex(pAxis);
+    TQuickStopState *state;
+    INT32 speed_rpm;
+
+    if (axis >= MAX_AXES)
+        return FALSE;
+    state = &s_quickStop[axis];
+
+    if (state->started == 0U)
+    {
+        Motor_StartQuickStop(pAxis->Objects.objQuickStopDeclaration);
+        state->started = 1U;
+    }
+
+    speed_rpm = Motor_GetVelocity();
+    if ((speed_rpm <= QUICK_STOP_SPEED_WINDOW_RPM) &&
+        (speed_rpm >= -QUICK_STOP_SPEED_WINDOW_RPM))
+    {
+        UINT32 cycle_us = (pAxis->u32CycleTime != 0U) ?
+                          pAxis->u32CycleTime : QUICK_STOP_DEFAULT_CYCLE_US;
+        if (state->stableTimeUs < QUICK_STOP_CONFIRM_TIME_US)
+            state->stableTimeUs += cycle_us;
+    }
+    else
+    {
+        state->stableTimeUs = 0U;
+    }
+
+    if (state->stableTimeUs >= QUICK_STOP_CONFIRM_TIME_US)
+    {
+        CiA402_ResetQuickStop(pAxis);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+static void CiA402_ResetAxes(void)
 {
     UINT16 i;
 
@@ -93,6 +160,7 @@ static void CiA402_StopAxesOnOutputLoss(void)
 
         s_u8FaultResetPending[i] = 0;
         s_u8FaultResetLevelAccepted[i] = 0;
+        CiA402_ResetQuickStop(pAxis);
 
         if(!pAxis->bAxisIsActive)
         {
@@ -118,10 +186,37 @@ static void CiA402_StopAxesOnOutputLoss(void)
         pAxis->Objects.objStatusWord |= STATUSWORD_STATE_SWITCHEDONDISABLED;
     }
 
-    if (Motor_BrakeNeedsTorqueHold() == 0U)
+}
+
+static void CiA402_StopAxesOnOutputLoss(void)
+{
+    CiA402_ResetAxes();
+
+    /* EtherCAT output loss must not stop a motor owned by CAN. */
+    if ((fc_controlAuthority != MOTOR_CONTROL_AUTHORITY_CAN) &&
+        (Motor_BrakeNeedsTorqueHold() == 0U))
     {
         Motor_CommandStop();
     }
+}
+
+void CiA402_HandleControlAuthorityChange(void)
+{
+    static UINT16 previous_authority = 0xFFFFU;
+    UINT16 current_authority = fc_controlAuthority;
+
+    if (previous_authority == 0xFFFFU)
+    {
+        previous_authority = current_authority;
+        return;
+    }
+    if (current_authority == previous_authority)
+        return;
+
+    previous_authority = current_authority;
+    CiA402_ResetAxes();
+    Motor_BrakeSetEthercatRequest(0U, 0U);
+    Motor_ResetControlCommandState();
 }
 
 /*-----------------------------------------------------------------------------------------
@@ -223,8 +318,6 @@ UINT16 CiA402_Init(void)
         /*adapt Object index and assign Var pointer*/
         while(pDiCEntry->Index != 0xFFFF)
         {
-            BOOL bObjectFound = TRUE;
-
             switch(pDiCEntry->Index)
             {
             case 0x1600:
@@ -366,7 +459,6 @@ UINT16 CiA402_Init(void)
                 pDiCEntry->pVarPtr = &LocalAxes[AxisCnt].Objects.objSupportedDriveModes;
                 break;
             default :
-                bObjectFound = FALSE;
             break;
             }//switch(pDiCEntry->Index)
 
@@ -553,6 +645,8 @@ void CiA402_StateMachine(void)
                 if ((ControlWord6040 & CONTROLWORD_COMMAND_QUICKSTOP_MASK) == CONTROLWORD_COMMAND_QUICKSTOP)
                 {
                     pCiA402Axis->i16State = STATE_QUICK_STOP_ACTIVE;  // Transition 11
+                    if (pCiA402Axis->Objects.objQuickStopOptionCode != DISABLE_DRIVE)
+                        pCiA402Axis->u16PendingOptionCode = 0x605A;
                 } else
                     if ((ControlWord6040 & CONTROLWORD_COMMAND_SHUTDOWN_MASK) == CONTROLWORD_COMMAND_SHUTDOWN)
                     {
@@ -643,7 +737,7 @@ void CiA402_StateMachine(void)
                     Motor0_stcProtectDc.cDCOver = FALSE;
                     Motor0_stcProtectDc.cDCUnder = FALSE;
                     Motor0_stcProtectDc.u8DcLatched = 0;
-                    g_u8FaultRecoveryCnt = 0;
+                    g_u16FaultRecoveryCnt = 0;
                     s_u8FaultResetPending[counter] = 0U;
                     pCiA402Axis->i16State = STATE_SWITCH_ON_DISABLED;// Transition 15
                 }
@@ -840,13 +934,9 @@ BOOL CiA402_TransitionAction(INT16 Characteristic,TCiA402Axis *pCiA402Axis)
       return TRUE;
       break;
    case QUICKSTOP_RAMP:
-#if _WIN32
-      #pragma message ("Warning: Implement quick stop ramp ramp")
-#else
-      #warning "Implement quick stop ramp ramp"
-#endif
-      return TRUE;
-      break;
+      if (pCiA402Axis->i16State == STATE_QUICK_STOP_ACTIVE)
+         return CiA402_RunQuickStop(pCiA402Axis);
+      return TRUE; /* 保持原故障反应流程，不在故障状态强制闭环减速。 */
    case STOP_ON_CURRENT_LIMIT:
 #if _WIN32
       #pragma message ("Warning: Implement slowdown on current limit ramp")
@@ -879,6 +969,9 @@ uint16_t CIA402_Debug_Close = 1;//临时使用的YQY.030035_260414
 void CiA402_Application(TCiA402Axis *pCiA402Axis)
 {
     uint8_t ethercat_control_allowed;
+    uint8_t quick_stop_cycle =
+        ((pCiA402Axis->i16State == STATE_QUICK_STOP_ACTIVE) ||
+         (pCiA402Axis->u16PendingOptionCode == 0x605A)) ? 1U : 0U;
 
     /*clear "Drive follows the command value" flag if the target values from the master overwritten by the local application*/
     /* 7.30C: FAULT状态下不设置bit12(DriveFollowsCommand) */
@@ -905,6 +998,13 @@ void CiA402_Application(TCiA402Axis *pCiA402Axis)
         /*state transition 11 is pending analyse shutdown option code (0x605A)*/
         {
             UINT16 ramp = pCiA402Axis->Objects.objQuickStopOptionCode;
+
+            if (pCiA402Axis->i16State != STATE_QUICK_STOP_ACTIVE)
+            {
+                CiA402_ResetQuickStop(pCiA402Axis);
+                pCiA402Axis->u16PendingOptionCode = 0U;
+                break;
+            }
 
 
             /*masked and execute specified quick stop ramp characteristic */
@@ -987,7 +1087,8 @@ void CiA402_Application(TCiA402Axis *pCiA402Axis)
         break;
     }
     /* 新 CAN 协议仅提供参数通道，控制权直接由 A2-00 参数决定。 */
-    ethercat_control_allowed = (fc_controlAuthority == 2U) ? 1U : 0U;
+    ethercat_control_allowed =
+        (fc_controlAuthority == MOTOR_CONTROL_AUTHORITY_ETHERCAT) ? 1U : 0U;
     /* 抱闸请求由周期状态机维护，不依赖DC运动控制继续运行。 */
     Motor_BrakeSetEthercatRequest(ethercat_control_allowed,
         ((pCiA402Axis->bBrakeApplied == FALSE) &&
@@ -999,7 +1100,10 @@ void CiA402_Application(TCiA402Axis *pCiA402Axis)
     {
         // CiA402_DummyMotionControl(pCiA402Axis);
         if(CIA402_Debug_Close)//替换掉例程中对应的 YQY.030035_260407
-        CiA402_RealMotionControl(pCiA402Axis);
+        {
+            if (quick_stop_cycle == 0U)
+                CiA402_RealMotionControl(pCiA402Axis);
+        }
     }
     
     CiA402_RealMotionFeedBack(pCiA402Axis);
@@ -1007,6 +1111,7 @@ void CiA402_Application(TCiA402Axis *pCiA402Axis)
     //防止切换模式后模式没有正确归零 YQYQ.030035_260414
     if((ethercat_control_allowed != 0U) &&
        (pCiA402Axis->i16State != STATE_OPERATION_ENABLED) &&
+       (quick_stop_cycle == 0U) &&
        CIA402_Debug_Close &&
        (Motor_BrakeNeedsTorqueHold() == 0U))
     {
@@ -1033,6 +1138,65 @@ void CiA402_Application(TCiA402Axis *pCiA402Axis)
 
  \brief    This function writes "Configured Modules" Object 0xF030
 *////////////////////////////////////////////////////////////////////////////////////////
+
+/* 0x2010：写1保存当前位置为机械零点；读返回已保存的Q19偏移。 */
+UINT8 Write0x2010(UINT16 index, UINT8 subindex, UINT32 dataSize, UINT16 MBXMEM *pData, UINT8 bCompleteAccess)
+{
+    UINT32 command;
+    (void)index;
+    if (bCompleteAccess)
+        return ABORTIDX_COMPLETE_ACCESS_NOT_SUPPORTED;
+    if (subindex != 0U)
+        return ABORTIDX_SUBINDEX_NOT_EXISTING;
+    if (dataSize != 4U)
+        return ABORTIDX_PARAM_LENGTH_ERROR;
+
+    command = (UINT32)SWAPWORD(pData[0]) |
+              ((UINT32)SWAPWORD(pData[1]) << 16);
+    if (command > 1U)
+        return ABORTIDX_VALUE_EXCEEDED;
+    if (command == 0U)
+        return 0U;
+
+    Motor0_u8MechZeroWriteOk = 0U;
+    if ((fc_controlAuthority != MOTOR_CONTROL_AUTHORITY_ETHERCAT) ||
+        (LocalAxes[0].i16State == STATE_OPERATION_ENABLED) ||
+        (LocalAxes[0].bAxisFunctionEnabled != FALSE) ||
+        ((LocalAxes[0].Objects.objControlWord & 0x0008U) != 0U) ||
+        (sElecCalib != 0U) || (Motor0_MechZeroCanSet() == 0U))
+        return ABORTIDX_IN_THIS_STATE_DATA_CANNOT_BE_READ_OR_STORED;
+
+    return Motor0_MechZeroSaveCurrent() ? 0U : ABORTIDX_HARDWARE_ERROR;
+}
+
+/* 0x2018：请求校准前检查控制权和停机条件。 */
+UINT8 Write0x2018(UINT16 index, UINT8 subindex, UINT32 dataSize, UINT16 MBXMEM *pData, UINT8 bCompleteAccess)
+{
+    UINT8 request;
+    (void)index;
+    if (bCompleteAccess)
+        return ABORTIDX_COMPLETE_ACCESS_NOT_SUPPORTED;
+    if (subindex != 0U)
+        return ABORTIDX_SUBINDEX_NOT_EXISTING;
+    if (dataSize != 1U)
+        return ABORTIDX_PARAM_LENGTH_ERROR;
+
+    request = (UINT8)(SWAPWORD(pData[0]) & 0xFFU);
+    if (request > 1U)
+        return ABORTIDX_VALUE_EXCEEDED;
+    if (fc_controlAuthority != MOTOR_CONTROL_AUTHORITY_ETHERCAT)
+        return ABORTIDX_IN_THIS_STATE_DATA_CANNOT_BE_READ_OR_STORED;
+    if (request == 0U)
+    {
+        sElecCalib = 0U;
+        return 0U;
+    }
+    if (sElecCalib != 0U)
+        return ABORTIDX_IN_THIS_STATE_DATA_CANNOT_BE_READ_OR_STORED;
+
+    return Motor_RequestElecAngleCalibration() ? 0U :
+        ABORTIDX_IN_THIS_STATE_DATA_CANNOT_BE_READ_OR_STORED;
+}
 
 /* 0x2013：0锁存受控停机合闸，1恢复自动管理；不改Controlword，不直接操作BK。 */
 UINT8 Write0x2013(UINT16 index, UINT8 subindex, UINT32 dataSize, UINT16 MBXMEM *pData, UINT8 bCompleteAccess)
@@ -1401,7 +1565,7 @@ UINT16 APPL_StopOutputHandler(void)
 {
     /* OP输出停止时立即撤销松闸请求，不能等待DC周期再次运行。 */
     Motor_BrakeSetEthercatRequest(
-        (fc_controlAuthority == 2U) ? 1U : 0U, 0U);
+        (fc_controlAuthority == MOTOR_CONTROL_AUTHORITY_ETHERCAT) ? 1U : 0U, 0U);
     CiA402_StopAxesOnOutputLoss();
 
     return ALSTATUSCODE_NOERROR;
@@ -1413,7 +1577,12 @@ UINT16 APPL_StopOutputHandler(void)
 *////////////////////////////////////////////////////////////////////////////////////////
 static TOBJ_PDOMAP* GetPDOMapPtr(UINT8 axisIndex, UINT16 pdoAssignEntry)
 {
-    UINT16 basePdoIndex = pdoAssignEntry - (axisIndex * 0x10);
+    UINT16 basePdoIndex;
+
+    if (axisIndex >= MAX_AXES)
+        return NULL;
+
+    basePdoIndex = pdoAssignEntry - (axisIndex * 0x10);
     switch(basePdoIndex)
     {
         case 0x1600: return &LocalAxes[axisIndex].Objects.sRxPDOMap0;
@@ -1476,6 +1645,45 @@ static UINT8* GetObjectVarPtr(TCiA402Axis *pAxis, UINT16 objIndex)
     }
 }
 
+/* Validate once while entering SAFEOP. PDO mappings cannot change afterwards. */
+static BOOL IsPdoMapEntryValid(UINT8 axisIndex, UINT32 mapEntry, BOOL isRxPdo)
+{
+    UINT16 objIndex = (UINT16)(mapEntry >> 16);
+    UINT8 subIndex = (UINT8)(mapEntry >> 8);
+    UINT8 bitSize = (UINT8)mapEntry;
+    UINT16 baseIndex;
+    UINT16 requiredAccess;
+    OBJCONST TOBJECT OBJMEM *pObject;
+    OBJCONST TSDOINFOENTRYDESC OBJMEM *pEntry;
+    UINT8 *pVar;
+
+    /* This implementation copies whole bytes; 0x0000 entries are padding. */
+    if ((bitSize == 0U) || ((bitSize & 0x07U) != 0U))
+        return FALSE;
+    if (objIndex == 0U)
+        return (subIndex == 0U) ? TRUE : FALSE;
+    if ((axisIndex >= MAX_AXES) || (subIndex != 0U))
+        return FALSE;
+
+    pObject = OBJ_GetObjectHandle(objIndex);
+    if (pObject == NULL)
+        return FALSE;
+
+    pEntry = OBJ_GetEntryDesc(pObject, subIndex);
+    requiredAccess = isRxPdo ? OBJACCESS_RXPDOMAPPING : OBJACCESS_TXPDOMAPPING;
+    if ((pEntry->BitLength != bitSize) ||
+        ((pEntry->ObjAccess & requiredAccess) == 0U))
+        return FALSE;
+
+    baseIndex = objIndex - (axisIndex * 0x800U);
+    pVar = GetObjectVarPtr(&LocalAxes[axisIndex], baseIndex);
+    if ((pVar == NULL) && !isRxPdo &&
+        (objIndex >= 0x2000U) && (objIndex < 0x5FFFU))
+        pVar = (UINT8 *)pObject->pVarPtr;
+
+    return (pVar != NULL) ? TRUE : FALSE;
+}
+
 /////////////////////////////////////////////////////////////////////////////////////////
 /**
 \return     0(ALSTATUSCODE_NOERROR), NOERROR_INWORK
@@ -1491,16 +1699,16 @@ UINT16 APPL_GenerateMapping(UINT16* pInputSize,UINT16* pOutputSize)
     UINT16 PDOAssignEntryCnt = 0;
     UINT8 AxisIndex = 0;
     UINT16 u16cnt = 0;
-    UINT16 InputSize = 0;
-    UINT16 OutputSize = 0;
+    UINT32 InputBits = 0;
+    UINT32 OutputBits = 0;
     TOBJECT OBJMEM *pDiCEntry = NULL;
     TOBJ_PDOMAP *pPdoMap = NULL;
 
 
     if (sRxPDOassign.u16SubIndex0 > MAX_AXES)
-    {
         return ALSTATUSCODE_NOVALIDOUTPUTS;
-    }
+    if (sTxPDOassign.u16SubIndex0 > MAX_AXES)
+        return ALSTATUSCODE_NOVALIDINPUTS;
 
     /*Update object dictionary according to activated axis
     which axes are activated is calculated by object 0x1C12*/
@@ -1567,38 +1775,35 @@ UINT16 APPL_GenerateMapping(UINT16* pInputSize,UINT16* pOutputSize)
 
         AxisIndex = (sRxPDOassign.aEntries[PDOAssignEntryCnt] & 0xF0) >> 4;
         pPdoMap = GetPDOMapPtr(AxisIndex, sRxPDOassign.aEntries[PDOAssignEntryCnt]);
-        if(pPdoMap != NULL)
+        if ((pPdoMap == NULL) || (pPdoMap->u16SubIndex0 > MAX_PDO_ENTRIES))
+            return ALSTATUSCODE_INVALIDOUTPUTMAPPING;
+
+        for(u16cnt = 0; u16cnt < pPdoMap->u16SubIndex0; u16cnt++)
         {
-            for(u16cnt = 0; u16cnt < pPdoMap->u16SubIndex0; u16cnt++)
-            {
-                OutputSize += (UINT16)(pPdoMap->aEntries[u16cnt] & 0xFF);
-            }
+            if (!IsPdoMapEntryValid(AxisIndex, pPdoMap->aEntries[u16cnt], TRUE))
+                return ALSTATUSCODE_INVALIDOUTPUTMAPPING;
+            OutputBits += (UINT8)pPdoMap->aEntries[u16cnt];
         }
     }
 
-    OutputSize = OutputSize >> 3;
-
-    if(result == 0)
+    /*Scan Object 0x1C13 TXPDO assign - dynamic size calculation*/
+    for(PDOAssignEntryCnt = 0; PDOAssignEntryCnt < sTxPDOassign.u16SubIndex0; PDOAssignEntryCnt++)
     {
-        /*Scan Object 0x1C13 TXPDO assign - dynamic size calculation*/
-        for(PDOAssignEntryCnt = 0; PDOAssignEntryCnt < sTxPDOassign.u16SubIndex0; PDOAssignEntryCnt++)
+        AxisIndex = (sTxPDOassign.aEntries[PDOAssignEntryCnt] & 0xF0) >> 4;
+        pPdoMap = GetPDOMapPtr(AxisIndex, sTxPDOassign.aEntries[PDOAssignEntryCnt]);
+        if ((pPdoMap == NULL) || (pPdoMap->u16SubIndex0 > MAX_PDO_ENTRIES))
+            return ALSTATUSCODE_INVALIDINPUTMAPPING;
+
+        for(u16cnt = 0; u16cnt < pPdoMap->u16SubIndex0; u16cnt++)
         {
-            AxisIndex = (sTxPDOassign.aEntries[PDOAssignEntryCnt] & 0xF0) >> 4;
-            pPdoMap = GetPDOMapPtr(AxisIndex, sTxPDOassign.aEntries[PDOAssignEntryCnt]);
-            if(pPdoMap != NULL)
-            {
-                for(u16cnt = 0; u16cnt < pPdoMap->u16SubIndex0; u16cnt++)
-                {
-                    InputSize += (UINT16)(pPdoMap->aEntries[u16cnt] & 0xFF);
-                }
-            }
+            if (!IsPdoMapEntryValid(AxisIndex, pPdoMap->aEntries[u16cnt], FALSE))
+                return ALSTATUSCODE_INVALIDINPUTMAPPING;
+            InputBits += (UINT8)pPdoMap->aEntries[u16cnt];
         }
-        
-        InputSize = InputSize >> 3;
     }
 
-    *pInputSize = InputSize;
-    *pOutputSize = OutputSize;
+    *pInputSize = (UINT16)(InputBits >> 3);
+    *pOutputSize = (UINT16)(OutputBits >> 3);
     return result;
 }
 

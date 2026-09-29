@@ -44,6 +44,7 @@
 #include "h03_user\hardware_config.h"
 #include "h03_user\customer_interface.h"
 #include "h03_user\rc_can_ctrl.h"
+#include "h03_user\rc_can_protocol.h"
 #include "h03_user\rc_can_xmc.h"
 
 //#include "h03_user\tse_calibration.h"
@@ -87,11 +88,15 @@ static uint8_t Systick1msFlag = 0; // systick 1ms timer cycle flag
 static uint8_t RcCan1msMainFlag = 0; /* run CAN and motor bridge outside SysTick ISR */
 static uint8_t Systick100msCnt = 0; // systick 100ms timer cycle flag
 static uint8_t WDT_TimerFlag = 0; // watch dog timer cycle flag
+static uint8_t s_u8EcatEepromDirty = 0U;
+volatile uint16_t g_u16EcatEepromStoreStatus = E_EEPROM_XMC4_STATUS_OK;
 
 /******************************************************************************/
 /* Local function prototypes ('static')                                       */
 /******************************************************************************/
 static void FirmwareUpdate_ResetToBootloader(void);
+static UINT16 EcatEeprom_WriteRam(UINT32 word_address);
+static void EcatEeprom_Store(void);
 
 /******************************************************************************/
 /* Function implementation - global ('extern') and local ('static')           */
@@ -129,6 +134,45 @@ static void FirmwareUpdate_ResetToBootloader(void)
 			   | (0x1UL << PPB_AIRCR_PRIGROUP_Pos);
 }
 
+/* EtherCAT逐Word写入只更新RAM；由SSC在最后一次访问1秒后统一提交Flash。 */
+static UINT16 EcatEeprom_WriteRam(UINT32 word_address)
+{
+  UINT32 word_count = (UINT32)ESC_EEPROM_SIZE / sizeof(UINT16);
+
+  if (word_address >= word_count)
+    return 1U;
+
+  HW_EscRead((MEM_ADDR *)&((UINT16 *)(void *)aEepromData)[word_address],
+             ESC_EEPROM_DATA_OFFSET, EEPROM_WRITE_SIZE);
+  s_u8EcatEepromDirty = 1U;
+  return 0U;
+}
+
+static void EcatEeprom_Store(void)
+{
+  uint32_t primask;
+
+  if (s_u8EcatEepromDirty == 0U)
+    return;
+
+  if (E_EEPROM_XMC4_WriteArray(0U, aEepromData,
+                               (uint16_t)ESC_EEPROM_SIZE) == false)
+  {
+    s_u8EcatEepromDirty = 0U;
+    g_u16EcatEepromStoreStatus = E_EEPROM_XMC4_STATUS_OK;
+    return;
+  }
+
+  primask = __get_PRIMASK();
+  __disable_irq();
+  g_u16EcatEepromStoreStatus =
+      (uint16_t)E_EEPROM_XMC4_UpdateFlashContents();
+  __set_PRIMASK(primask);
+
+  if (g_u16EcatEepromStoreStatus == E_EEPROM_XMC4_STATUS_OK)
+    s_u8EcatEepromDirty = 0U;
+}
+
 /**
 ********************************************************************************
 ** \brief watch dog pre-warning interrupt. 32Khz clock 
@@ -164,7 +208,11 @@ int main(void) // XMC4800-2048
   DAVE_STATUS_t status;
 
   status = DAVE_Init();           /* Initialization of DAVE APPs  */
-  
+
+  /* 覆盖DAVE同步擦Flash回调，避免TwinCAT连续烧写时因阻塞而重试超限。 */
+  pAPPL_EEPROM_Write = EcatEeprom_WriteRam;
+  pAPPL_EEPROM_Store = EcatEeprom_Store;
+
 #ifdef CIA402
   CiA402_Init();
 #endif
@@ -182,7 +230,7 @@ int main(void) // XMC4800-2048
   }
 
   __disable_irq();
-  RC_CAN_XMC_Init(1u);
+  RC_CAN_XMC_Init(g_rc_can_node_address);
 
   XMC_GPIO_SetOutputLevel(XMC_GPIO_PORT0,15U,XMC_GPIO_OUTPUT_LEVEL_LOW);
   //XMC_MATH_Enable();    //clock enable
@@ -237,6 +285,7 @@ int main(void) // XMC4800-2048
 
   while(1U)
   {
+    CiA402_HandleControlAuthorityChange();
     MainLoop();
 	if(FWUPDATE_GetDownloadFinished() == 1U)
 	{
@@ -312,6 +361,7 @@ int main(void) // XMC4800-2048
 		RcCan1msMainFlag = 0u;
 		/* 先处理 CAN 收发及参数写入，再执行 CAN 电机控制状态任务。 */
 		RC_CAN_XMC_1msTask();
+		CiA402_HandleControlAuthorityChange();
 		RC_CAN_ControlTask1ms();
 	}
 	

@@ -46,6 +46,7 @@
 static uint8_t s_u8CstSpeedIqLimitActive = 0;
 static int32_t s_i32CstSpeedIqLimitQ8 = 0;
 static int8_t s_i8VqLimitedDirection = 0;
+static volatile float s_f32PositionSpeedPiProgress = 1.0f;
 
 /* Declared below with the other speed-loop state. */
 extern uint8_t Motor0_u8SpdPiPrevEn;
@@ -59,8 +60,16 @@ void Motor0_SetCstSpeedIqLimit(uint8_t active, int32_t iq_limit_q8)
 	s_i32CstSpeedIqLimitQ8 = active ? iq_limit_q8 : 0;
 }
 
+void Motor0_SetPositionSpeedPiProgress(float progress)
+{
+	/* 由规划器写入，FOC读取；无效进度回到运行增益，不改PI状态。 */
+	s_f32PositionSpeedPiProgress =
+		(progress >= 0.0f && progress < 1.0f) ? progress : 1.0f;
+}
+
 void Motor0_ResetSpeedPidState(void)
 {
+	s_f32PositionSpeedPiProgress = 1.0f;
 	Motor0_stcPidQ15_SpdReg.i32_Pout = 0;
 	Motor0_stcPidQ15_SpdReg.i32_Iout = 0;
 	Motor0_stcPidQ15_SpdReg.i32_Out = 0;
@@ -410,6 +419,15 @@ static float Spd_PID_para_Linear(float run_para, float start_para)
 	int32_t cmd_hz_q8 = ABS(Motor0_stcRunPar.i32Q8_CmdSpdHz);
 	int32_t target_hz_q8 = ABS(Motor0_stcRunPar.i32Q8_TargetSpeedWmHz);
 
+	/* 位置模式取PP规划进度；减速、到位及其他位置指令的进度为1。 */
+	if (Motor0_stcPosSet.i32PosCtrlEn == 1)
+	{
+		float progress = s_f32PositionSpeedPiProgress;
+		if (Motor0_stcRunPar.u8StartupCompleteFlag != 1 || progress >= 1.0f)
+			return run_para;
+		return start_para + (run_para - start_para) * progress;
+	}
+
 	/*
 	 * Gain scheduling follows command-ramp progress instead of measured speed.
 	 * Therefore a low-speed command also reaches the full running gains once
@@ -432,7 +450,7 @@ static float Spd_PID_para_Linear(float run_para, float start_para)
 __RAM_FUNC void Motor0_SpdReg(void) 
 {
 	/* 速度 PI 控制器函数
-	   - 由 1ms 任务以 SpdLoopCyl 周期调用（SpdLoopCyl 设定速度采样周期倍数）
+	   - 在FOC中断中按SpdLoopCtrl.LoopCyl分频执行。
 	   - 仅当 u8SpeedPiEn 开启时执行 PI 计算，提高系统灵活性
 	*/
 	if(Motor0_stcRunPar.u8SpeedPiEn == 1)
@@ -477,13 +495,8 @@ __RAM_FUNC void Motor0_SpdReg(void)
 				}
 				Motor0_stcPidQ15_SpdReg.i32_OutMin = -Motor0_stcPidQ15_SpdReg.i32_OutMax;
 
-				/* 速度 PID 增益: 位置环模式用独立参数, 纯速度模式用原参数 */
-				if (Motor0_stcPosSet.i32PosCtrlEn == 1)
-				{
-					Motor0_stcPidQ15_SpdReg.i32QN_Kp = Q15(ui_M0_f32spdKp_pos);
-					Motor0_stcPidQ15_SpdReg.i32QN_Ki = Q24(ui_M0_f32spdKi_pos);
-				}
-				else
+				/* 位置模式增益由Motor0_PosReg设置，这里保留原纯速度逻辑。 */
+				if (Motor0_stcPosSet.i32PosCtrlEn != 1)
 				{
 					Motor0_stcPidQ15_SpdReg.i32QN_Kp = Q15(Spd_PID_para_Linear(ui_M0_f32spdKp,ui_M0_f32spdKp_start));
 					Motor0_stcPidQ15_SpdReg.i32QN_Ki = Q24(Spd_PID_para_Linear(ui_M0_f32spdKi,ui_M0_f32spdKi_start));
@@ -589,8 +602,8 @@ __RAM_FUNC void Motor0_PosReg(void)
 	if(Motor0_stcPosSet.i32PosCtrlEn == 1)
 	{ 
 		Motor0_stcRunPar.u8SpeedPiEn = 1;  // 确保速度环在跑
-		Motor0_stcPidQ15_SpdReg.i32QN_Kp = Q15(ui_M0_f32spdKp_pos); // 强制用pos增益
-		Motor0_stcPidQ15_SpdReg.i32QN_Ki = Q24(ui_M0_f32spdKi_pos);
+		Motor0_stcPidQ15_SpdReg.i32QN_Kp = Q15(Spd_PID_para_Linear(ui_M0_f32spdKp_pos, ui_M0_f32spdKp_start));
+		Motor0_stcPidQ15_SpdReg.i32QN_Ki = Q24(Spd_PID_para_Linear(ui_M0_f32spdKi_pos, ui_M0_f32spdKi_start));
 		Motor0_PosLoopCtrl.LoopCnt++;
 		if(Motor0_PosLoopCtrl.LoopCnt >= Motor0_PosLoopCtrl.LoopCyl) 
 		{

@@ -23,9 +23,6 @@
 /*****************************************************************************/
 /* Global pre-processor symbols/macros ('#define')                           */
 /*****************************************************************************/
-#define MT_MULTI_RW_BUF_LEN 4
-#define MT6816_MULTI_RW_BUF_LEN 2//3
-
 #define MU150_MULTI_RW_BUF_LEN 4//3
 /*****************************************************************************/
 /* Global type definitions ('typedef')                                       */
@@ -34,20 +31,10 @@
 /*****************************************************************************/
 /* Global variable declarations ('extern', definition in C source)           */
 /*****************************************************************************/
-extern uint8_t UartReceiveFlag;
-
 //extern int32_t AngleValue;
 //extern float FAngle;
-extern uint8_t MT_tx_buffer[MT_MULTI_RW_BUF_LEN];
-extern uint8_t MT_rx_buffer[MT_MULTI_RW_BUF_LEN];
-
 extern uint8_t MU150_tx_buffer[MU150_MULTI_RW_BUF_LEN];
 extern uint8_t MU150_rx_buffer[MU150_MULTI_RW_BUF_LEN];
-
-extern uint8_t MT6816_tx_buffer1[MT6816_MULTI_RW_BUF_LEN];
-extern uint8_t MT6816_rx_buffer1[MT6816_MULTI_RW_BUF_LEN];
-extern uint8_t MT6816_tx_buffer2[MT6816_MULTI_RW_BUF_LEN];
-extern uint8_t MT6816_rx_buffer2[MT6816_MULTI_RW_BUF_LEN];
 
 /*****************************************************************************/
 /* Global function prototypes ('extern', definition in C source)             */

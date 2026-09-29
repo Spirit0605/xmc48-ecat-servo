@@ -111,6 +111,8 @@ typedef struct
 
 
 void RC_CAN_ProtocolInit(uint16_t node_address);
+void RC_CAN_BuildBusyResponse(const RC_CAN_MSG_T *request,
+                              RC_CAN_MSG_T *response);
 
 /*
  * 输入一帧接收报文。
