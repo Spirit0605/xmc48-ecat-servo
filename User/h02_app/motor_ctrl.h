@@ -43,6 +43,8 @@ extern void Motor0_TimerEvent(void);
 extern void Motor0_SpdReg(void);
 extern void Motor0_SpdReg1ms(void);
 extern void Motor0_SetCstSpeedIqLimit(uint8_t active, int32_t iq_limit_q8);
+/* PP加速进度：0为启动增益，1为位置模式运行增益。 */
+extern void Motor0_SetPositionSpeedPiProgress(float progress);
 extern void Motor0_ResetSpeedPidState(void);
 
 #endif

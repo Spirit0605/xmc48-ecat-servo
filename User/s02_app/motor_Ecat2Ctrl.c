@@ -399,19 +399,21 @@ static void CiA402_PpControl(TCiA402Axis *axis)
     {
         /* 等待bit4时保持锁存位置，同样受PP速度上限约束，不能走全速CSP。 */
         uint8_t limit_active;
-        Motor_SetPpTarget1(CiA402_UserPositionToRaw(s_stPpState.active.target_position),
+        Motor_SetPpTarget2(CiA402_UserPositionToRaw(s_stPpState.active.target_position),
                           CiA402_PpLimitVelocity(axis, axis->Objects.objProfileVelocity,
                                                 &limit_active),
                           axis->Objects.objProfileAcceleration,
-                          axis->Objects.objProfileDeceleration);
+                          axis->Objects.objProfileDeceleration,
+                          axis->u32CycleTime);
         return;
     }
 
     planner_target = CiA402_PpGetPlannerTarget(axis);
-    Motor_SetPpTarget1(CiA402_UserPositionToRaw(planner_target),
+    Motor_SetPpTarget2(CiA402_UserPositionToRaw(planner_target),
                        s_stPpState.active.profile_velocity,
                        s_stPpState.active.profile_acceleration,
-                       s_stPpState.active.profile_deceleration);
+                       s_stPpState.active.profile_deceleration,
+                       axis->u32CycleTime);
 }
 
 static uint8_t Motor_TorqueSpeedHoldRequired(uint32_t max_speed, int32_t iq_target)

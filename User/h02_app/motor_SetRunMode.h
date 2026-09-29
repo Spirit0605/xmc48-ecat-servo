@@ -17,6 +17,7 @@
 /*****************************************************************************/
 /* Global pre-processor symbols/macros ('#define')                           */
 /*****************************************************************************/
+#define PP2_JERK_TIME_S  0.020  /* PP2加速度爬升时间，单位s；增大更柔和，必须大于0。 */
 
 /*****************************************************************************/
 /* Global type definitions ('typedef')                                       */
@@ -100,8 +101,12 @@ extern uint8_t Motor_CanRequestElecAngleCalibration(void);
 void Motor_SetPpTarget(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_t acc, uint32_t dec);
 void Motor_SetPpTarget0(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_t acc, uint32_t dec);
 void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_t acc, uint32_t dec);
+/* 七段S型PP；cycle_time_us为实际调用周期，单位us；CAN仍使用PP1。 */
+void Motor_SetPpTarget2(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_t acc,
+                      uint32_t dec, uint32_t cycle_time_us);
 uint8_t Motor_PpTargetReached0(void);
 uint8_t Motor_PpTargetReached1(void);
+uint8_t Motor_PpTargetReached2(void);
 void Motor_SetVlTarget(int32_t TargetVelocity) ;
 void Motor_SetPvTarget(int32_t TargetVelocity,uint32_t acc,uint32_t dec) ;
 void Motor_SetPtTarget(int32_t TargetTorque)   ;
