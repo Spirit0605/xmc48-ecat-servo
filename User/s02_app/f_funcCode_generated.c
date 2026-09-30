@@ -47,7 +47,7 @@ uint32_t fc_firmwareBuildDate = 20260716UL;
 uint32_t fc_firmwareBuildTime = 0UL;
 
 /** A1-05：参数库版本；ECAT OD 未映射。 */
-uint32_t fc_parameterVersion = 68608UL;
+uint32_t fc_parameterVersion = 69120UL;
 
 /** A2-00：设备控制权；ECAT OD 未映射。 */
 volatile uint16_t fc_controlAuthority = 2U;
@@ -191,7 +191,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.pVar = &fc_parameterVersion,
 		.lower = FC_U32(0UL),
 		.upper = FC_U32(16777215UL),
-		.init = FC_U32(68608UL),
+		.init = FC_U32(69120UL),
 		.attribute = { .bits = {
 			.point = 0U,
 			.unit = 0U,
@@ -1979,6 +1979,50 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.unit = 0U,
 			.effectTiming = FC_EFFECT_REAL_TIME,
 			.writable = FC_WRITABLE_READ_ONLY,
+			.reserved = 0U
+		} },
+		.dataLength = 2U,
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-19：编码器校准模式；ECAT OD 未映射。 */
+	[FC_ID_T0_19] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 25U,
+		.type = FC_TYPE_U16,
+		.pVar = &rcCanT0EncoderCalibrationMode,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(1U),
+		.init = FC_U16(0U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_WRITE,
+			.reserved = 0U
+		} },
+		.dataLength = 2U,
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-1A：编码器SPI使能；ECAT OD 未映射。 */
+	[FC_ID_T0_1A] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 26U,
+		.type = FC_TYPE_U16,
+		.pVar = &rcCanT0EncoderSpiEnable,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(1U),
+		.init = FC_U16(1U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_AFTER_STOP,
+			.writable = FC_WRITABLE_STOP_ONLY,
 			.reserved = 0U
 		} },
 		.dataLength = 2U,

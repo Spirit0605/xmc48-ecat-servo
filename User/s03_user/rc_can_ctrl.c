@@ -1,5 +1,6 @@
 #include "h02_app/motor_SetRunMode.h"
 #include "h02_app/Motor_ctrlInit.h"
+#include "h03_user/chip_init.h"
 #include "h03_user/rc_can_ctrl.h"
 #include "SSC/Src/cia402appl.h"
 
@@ -33,8 +34,11 @@ volatile uint16_t rcCanT0ProcessedCommandSequence = 0U;
 volatile uint16_t rcCanT0CommandResult = (uint16_t)RC_CAN_COMMAND_RESULT_OK;
 volatile uint32_t rcCanT0AppliedConfigVersion = 0U;
 volatile uint16_t rcCanT0LastCommand = 0U;
+volatile uint16_t rcCanT0EncoderCalibrationMode = 0U;
+volatile uint16_t rcCanT0EncoderSpiEnable = 1U;
 
 extern volatile uint16_t fc_controlAuthority;
+extern uint16_t CIA402_Debug_Close;
 
 /* A2-00：1 表示 CAN 拥有控制权；由功能码参数模块定义。 */
 /* A2-02：试运行使能后的通信租期，单位 ms。 */
@@ -50,6 +54,20 @@ static int16_t s_rcCanRunningDirection = (int16_t)RC_CAN_JOG_DIRECTION_STOP;
 static volatile uint16_t s_rcCanHeartbeatWriteCount = 0U;
 static uint16_t s_rcCanLastHeartbeatWriteCount = 0U;
 static uint16_t s_rcCanHeartbeatElapsedMs = 0U;
+static uint8_t s_rcCanEncoderCalibrationActive = 0U;
+static uint16_t s_rcCanEncoderCalibrationLastCommand = 0U;
+static uint16_t s_rcCanEncoderSpiLastCommand = 1U;
+static uint16_t s_rcCanEncoderCalibrationSavedDebugClose = 1U;
+
+typedef enum
+{
+    RC_CAN_ENCODER_TRANSITION_NONE = 0U,
+    RC_CAN_ENCODER_TRANSITION_ENTER_STOPPING,
+    RC_CAN_ENCODER_TRANSITION_EXIT_STOPPING
+} RC_CAN_ENCODER_TRANSITION_E;
+
+static RC_CAN_ENCODER_TRANSITION_E s_rcCanEncoderCalibrationTransition =
+    RC_CAN_ENCODER_TRANSITION_NONE;
 
 /* CAN 点到点任务的内部运行上下文。 */
 typedef struct
@@ -117,6 +135,157 @@ static uint8_t RC_CAN_IsMotorEnabled(void)
     return ((Motor0_stcRunPar.u8Status == MOTOR_RUNNING) &&
             (Motor0_stcRunPar.u8ControlDoingFlag != 0U) &&
             (Motor0_stcRunPar.u32ErrorType == 0U)) ? 1U : 0U;
+}
+
+static uint8_t RC_CAN_EncoderCalibrationCanTakeControl(void)
+{
+    return ((RC_CAN_HasControlAuthority() != 0U) &&
+            (Motor0_stcRunPar.u32ErrorType == 0U) &&
+            (Set_RunMode != ZERO_ALIGN_MODE) &&
+            (Motor0_u8ElecAlignState != MOTOR_ELEC_ALIGN_REQUESTED) &&
+            (Motor0_u8ElecAlignState != MOTOR_ELEC_ALIGN_RUNNING) &&
+            (LocalAxes[0].i16State != STATE_OPERATION_ENABLED) &&
+            (LocalAxes[0].bAxisFunctionEnabled == FALSE) &&
+            ((LocalAxes[0].Objects.objControlWord & 0x0008U) == 0U)) ? 1U : 0U;
+}
+
+static uint8_t RC_CAN_EncoderCalibrationIsStopped(void)
+{
+    return ((Motor0_stcRunPar.u8Status == MOTOR_STOP) &&
+            (Motor0_stcRunPar.u8ControlDoingFlag == 0U)) ? 1U : 0U;
+}
+
+static void RC_CAN_EncoderCalibrationRequestStop(void)
+{
+    CIA402_Debug_Close = 1U;
+    (void)Motor_CommandStop();
+}
+
+/*
+ * T0-19/T0-1A 都是电平命令，但动作只在电平变化时执行。
+ * 返回 1 表示当前仍在编码器校准模式，调用方不得继续执行普通 JOG/PTP 状态机。
+ */
+static uint8_t RC_CAN_EncoderCalibrationTask1ms(void)
+{
+    uint16_t mode_command = (rcCanT0EncoderCalibrationMode != 0U) ? 1U : 0U;
+    uint16_t spi_command = (rcCanT0EncoderSpiEnable != 0U) ? 1U : 0U;
+
+    if ((s_rcCanEncoderCalibrationTransition ==
+         RC_CAN_ENCODER_TRANSITION_NONE) &&
+        (mode_command != s_rcCanEncoderCalibrationLastCommand))
+    {
+        if (mode_command != 0U)
+        {
+            if ((s_rcCanEncoderCalibrationActive == 0U) &&
+                (RC_CAN_EncoderCalibrationCanTakeControl() != 0U))
+            {
+                s_rcCanEncoderCalibrationSavedDebugClose = CIA402_Debug_Close;
+                rcCanT0Mode = (uint16_t)RC_CAN_T0_MODE_NONE;
+                rcCanT0ControlCommand = (uint16_t)RC_CAN_CTRL_COMMAND_NOP_0;
+                RC_CAN_EncoderCalibrationRequestStop();
+                s_rcCanEncoderCalibrationTransition =
+                    RC_CAN_ENCODER_TRANSITION_ENTER_STOPPING;
+                /* 读值保持实际状态 0，停稳并完成接管后才切换为 1。 */
+                rcCanT0EncoderCalibrationMode = 0U;
+            }
+            else
+            {
+                rcCanT0EncoderCalibrationMode = 0U;
+            }
+        }
+        else if ((s_rcCanEncoderCalibrationActive != 0U) &&
+                 (Motor0_u8EncoderSpiActive != 0U) &&
+                 (Motor0_u8EncoderSpiSyncPending == 0U))
+        {
+            RC_CAN_EncoderCalibrationRequestStop();
+            s_rcCanEncoderCalibrationTransition =
+                RC_CAN_ENCODER_TRANSITION_EXIT_STOPPING;
+            /* 退出尚未完成，读值继续保持实际状态 1。 */
+            rcCanT0EncoderCalibrationMode = 1U;
+        }
+        else
+        {
+            /* 必须先恢复、同步编码器 SPI；VF 停机由退出过渡状态自动完成。 */
+            rcCanT0EncoderCalibrationMode = 1U;
+        }
+        s_rcCanEncoderCalibrationLastCommand =
+            (rcCanT0EncoderCalibrationMode != 0U) ? 1U : 0U;
+    }
+
+    if (s_rcCanEncoderCalibrationTransition ==
+        RC_CAN_ENCODER_TRANSITION_ENTER_STOPPING)
+    {
+        if (RC_CAN_EncoderCalibrationCanTakeControl() == 0U)
+        {
+            s_rcCanEncoderCalibrationTransition =
+                RC_CAN_ENCODER_TRANSITION_NONE;
+            rcCanT0EncoderCalibrationMode = 0U;
+            s_rcCanEncoderCalibrationLastCommand = 0U;
+            CIA402_Debug_Close = s_rcCanEncoderCalibrationSavedDebugClose;
+        }
+        else
+        {
+            RC_CAN_EncoderCalibrationRequestStop();
+            if (RC_CAN_EncoderCalibrationIsStopped() != 0U)
+            {
+                Set_RunMode = RUN_MODE;
+                Set_CtrlMode = NONE_MODE;
+                s_rcCanEncoderCalibrationActive = 1U;
+                s_rcCanEncoderCalibrationTransition =
+                    RC_CAN_ENCODER_TRANSITION_NONE;
+                CIA402_Debug_Close = 0U;
+                rcCanT0EncoderCalibrationMode = 1U;
+                s_rcCanEncoderCalibrationLastCommand = 1U;
+            }
+        }
+    }
+    else if (s_rcCanEncoderCalibrationTransition ==
+             RC_CAN_ENCODER_TRANSITION_EXIT_STOPPING)
+    {
+        RC_CAN_EncoderCalibrationRequestStop();
+        if (RC_CAN_EncoderCalibrationIsStopped() != 0U)
+        {
+            Set_RunMode = RUN_MODE;
+            Set_CtrlMode = NONE_MODE;
+            s_rcCanEncoderCalibrationActive = 0U;
+            s_rcCanEncoderCalibrationTransition =
+                RC_CAN_ENCODER_TRANSITION_NONE;
+            rcCanT0EncoderCalibrationMode = 0U;
+            s_rcCanEncoderCalibrationLastCommand = 0U;
+            CIA402_Debug_Close = s_rcCanEncoderCalibrationSavedDebugClose;
+        }
+    }
+
+    spi_command = (rcCanT0EncoderSpiEnable != 0U) ? 1U : 0U;
+    if (spi_command != s_rcCanEncoderSpiLastCommand)
+    {
+        if ((s_rcCanEncoderCalibrationActive == 0U) ||
+            (s_rcCanEncoderCalibrationTransition !=
+             RC_CAN_ENCODER_TRANSITION_NONE) ||
+            (RC_CAN_EncoderCalibrationIsStopped() == 0U))
+        {
+            rcCanT0EncoderSpiEnable =
+                (Motor0_u8EncoderSpiActive != 0U) ? 1U : 0U;
+        }
+        else if (spi_command != 0U)
+        {
+            if (EncoderSpi_BusAcquire() == 0U)
+            {
+                rcCanT0EncoderSpiEnable = 0U;
+            }
+        }
+        else if (EncoderSpi_BusRelease() == 0U)
+        {
+            rcCanT0EncoderSpiEnable =
+                (Motor0_u8EncoderSpiActive != 0U) ? 1U : 0U;
+        }
+        s_rcCanEncoderSpiLastCommand =
+            (rcCanT0EncoderSpiEnable != 0U) ? 1U : 0U;
+    }
+
+    return ((s_rcCanEncoderCalibrationActive != 0U) ||
+            (s_rcCanEncoderCalibrationTransition !=
+             RC_CAN_ENCODER_TRANSITION_NONE)) ? 1U : 0U;
 }
 
 static uint8_t RC_CAN_IsStopped(void)
@@ -550,6 +719,18 @@ void RC_CAN_ControlTask1ms(void)
         RC_CAN_StartDisable();
         (void)Motor_CommandStop();
         s_rcCanCtrlState = RC_CAN_STATUS_FAULT;
+        RC_CAN_UpdateFeedback();
+        return;
+    }
+
+    if (RC_CAN_EncoderCalibrationTask1ms() != 0U)
+    {
+        /* 校准模式与普通 CAN JOG/PTP 互斥。 */
+        s_rcCanDisablePending = 0U;
+        s_rcCanEnableElapsedMs = 0U;
+        (void)RC_CAN_HeartbeatStateMachine1ms(RC_CAN_HEARTBEAT_EVENT_RESET);
+        RC_CAN_ResetPtpTask();
+        s_rcCanCtrlState = RC_CAN_STATUS_INIT;
         RC_CAN_UpdateFeedback();
         return;
     }

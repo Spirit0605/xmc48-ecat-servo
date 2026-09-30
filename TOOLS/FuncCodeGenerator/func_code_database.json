@@ -2,7 +2,7 @@
   "$schema": "func_code_database.schema.json",
   "database": {
     "schema_version": 1,
-    "parameter_version": { "major": 1, "minor": 12, "patch": 0 },
+    "parameter_version": { "major": 1, "minor": 14, "patch": 0 },
     "firmware_version": { "major": 0, "minor": 3, "patch": 3, "build": 3 },
     "firmware_build": { "date": 20260716, "time": 0 },
     "model": {
@@ -644,7 +644,9 @@
         { "grade": 21, "name": "实际使能", "description": "真实功率级及使能条件成立，不回显请求值。", "ecat_od": null, "ecat_type": null, "type": "U16", "variable": { "name": "rcCanT0ActualEnable", "storage": "external", "expression": "&rcCanT0ActualEnable", "include": "h03_user/rc_can_ctrl.h", "volatile": true }, "limits": { "lower": 0, "upper": 1, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null } },
         { "grade": 22, "name": "当前目标编号", "description": "0 无任务，1 P1，2 P2。", "ecat_od": null, "ecat_type": null, "type": "U16", "variable": { "name": "rcCanT0CurrentTarget", "storage": "external", "expression": "&rcCanT0CurrentTarget", "include": "h03_user/rc_can_ctrl.h", "volatile": true }, "limits": { "lower": 0, "upper": 2, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null } },
         { "grade": 23, "name": "剩余循环次数", "description": "有限循环逐次减 1；无限模式固定 0。", "ecat_od": null, "ecat_type": null, "type": "U16", "variable": { "name": "rcCanT0RemainingCycles", "storage": "external", "expression": "&rcCanT0RemainingCycles", "include": "h03_user/rc_can_ctrl.h", "volatile": true }, "limits": { "lower": 0, "upper": 65535, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null } },
-        { "grade": 24, "name": "试运行错误", "description": "0～9，见错误表。", "ecat_od": null, "ecat_type": null, "type": "U16", "variable": { "name": "rcCanT0Error", "storage": "external", "expression": "&rcCanT0Error", "include": "h03_user/rc_can_ctrl.h", "volatile": true }, "limits": { "lower": 0, "upper": 9, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null } }
+        { "grade": 24, "name": "试运行错误", "description": "0～9，见错误表。", "ecat_od": null, "ecat_type": null, "type": "U16", "variable": { "name": "rcCanT0Error", "storage": "external", "expression": "&rcCanT0Error", "include": "h03_user/rc_can_ctrl.h", "volatile": true }, "limits": { "lower": 0, "upper": 9, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_only" }, "eeprom": { "save": false, "index": null } },
+        { "grade": 25, "name": "编码器校准模式", "description": "边沿命令：0→1 自动停止当前控制并在停稳后进入编码器校准模式；1→0 在 SPI 已恢复后自动停机并退出。读值反馈实际模式状态。", "ecat_od": null, "ecat_type": null, "type": "U16", "variable": { "name": "rcCanT0EncoderCalibrationMode", "storage": "external", "expression": "&rcCanT0EncoderCalibrationMode", "include": "h03_user/rc_can_ctrl.h", "volatile": true }, "limits": { "lower": 0, "upper": 1, "default": 0 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "real_time", "writable": "read_write" }, "eeprom": { "save": false, "index": null } },
+        { "grade": 26, "name": "编码器SPI使能", "description": "仅编码器校准模式有效；边沿命令：0→1 MCU 接管两路 SPI，1→0 停止 USIC 并将全部 SPI 引脚置为输入高阻。", "ecat_od": null, "ecat_type": null, "type": "U16", "variable": { "name": "rcCanT0EncoderSpiEnable", "storage": "external", "expression": "&rcCanT0EncoderSpiEnable", "include": "h03_user/rc_can_ctrl.h", "volatile": true }, "limits": { "lower": 0, "upper": 1, "default": 1 }, "attribute": { "point": 0, "unit": 0, "effect_timing": "after_stop", "writable": "stop_only" }, "eeprom": { "save": false, "index": null } }
       ]
     }
   ]

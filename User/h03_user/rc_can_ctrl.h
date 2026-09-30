@@ -58,7 +58,7 @@ typedef enum
     RC_CAN_ERROR_PARAMETER       = 8U
 } RC_CAN_ERROR_E;
 
-/* T0-26 命令执行结果。 */
+/* CAN 试运行内部命令执行结果（当前未映射功能码）。 */
 typedef enum
 {
     RC_CAN_COMMAND_RESULT_OK       = 0U,
@@ -99,6 +99,10 @@ extern volatile uint16_t rcCanT0ProcessedCommandSequence;
 extern volatile uint16_t rcCanT0CommandResult;
 extern volatile uint32_t rcCanT0AppliedConfigVersion;
 extern volatile uint16_t rcCanT0LastCommand;
+/* T0-19：0->1 进入编码器校准模式，1->0 退出。 */
+extern volatile uint16_t rcCanT0EncoderCalibrationMode;
+/* T0-1A：仅在编码器校准模式内，0->1 接管 SPI，1->0 释放 SPI。 */
+extern volatile uint16_t rcCanT0EncoderSpiEnable;
 
 /* CAN 控制命令分派；命令处理后自动恢复为 NOP，避免重复执行。 */
 void RC_CAN_ControlCommandTemplate(void);

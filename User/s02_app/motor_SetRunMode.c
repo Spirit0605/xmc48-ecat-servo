@@ -437,7 +437,13 @@ void Motor0_SetCtrlMode()
     Set_CtrlMode = NONE_MODE;
 
 #if (MOTOR_ENCODER_SPI_ENABLE == 0U)
+  if(1)
+#else
+  if((Motor0_u8EncoderSpiActive == 0U) ||
+     (Motor0_u8EncoderSpiSyncPending != 0U))
+#endif
   /* Without encoder SPI feedback, closed-loop modes must never use stale data. */
+  {
   if((Set_CtrlMode == Vcl) ||
      (Set_CtrlMode == FOC_TORQUE) ||
      (Set_CtrlMode == FOC_SPEED) ||
@@ -451,7 +457,7 @@ void Motor0_SetCtrlMode()
     Motor0_stcIdqRef.i32Q8_Xd = 0;
     Motor0_stcIdqRef.i32Q8_Xq = 0;
   }
-#endif
+  }
   
   if(Set_CtrlMode != FOC_POS)
   {
@@ -592,7 +598,9 @@ uint8_t Motor_CanRequestElecAngleCalibration(void)
 #else
   int32_t speed_q8_hz = Motor0_stcAngleSensor.i32Q8_SpeedCalculateHz;
 
-  return ((fc_controlAuthority == MOTOR_CONTROL_AUTHORITY_CAN ||
+  return ((Motor0_u8EncoderSpiActive != 0U) &&
+          (Motor0_u8EncoderSpiSyncPending == 0U) &&
+          (fc_controlAuthority == MOTOR_CONTROL_AUTHORITY_CAN ||
            fc_controlAuthority == MOTOR_CONTROL_AUTHORITY_ETHERCAT) &&
           Set_RunMode == RUN_MODE &&
           Set_CtrlMode == NONE_MODE &&
@@ -626,8 +634,13 @@ uint8_t Motor_RequestElecAngleCalibration(void)
 void Motor0_SetRunMode()
 {
 #if (MOTOR_ENCODER_SPI_ENABLE == 0U)
-  /* Never enter alignment with a disabled encoder SPI interface. */
   if (Set_RunMode == ZERO_ALIGN_MODE)
+#else
+  if (((Motor0_u8EncoderSpiActive == 0U) ||
+       (Motor0_u8EncoderSpiSyncPending != 0U)) &&
+      (Set_RunMode == ZERO_ALIGN_MODE))
+#endif
+  /* Never enter alignment with a disabled encoder SPI interface. */
   {
       EleAngle_ResetProgress();
       Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_FAILED;
@@ -638,7 +651,6 @@ void Motor0_SetRunMode()
       Set_Uq = 0;
       return;
   }
-#endif
 
   if ((Set_RunMode == ZERO_ALIGN_MODE) &&
       (Motor0_stcRunPar.u32ErrorType != ERROR_NONE) &&

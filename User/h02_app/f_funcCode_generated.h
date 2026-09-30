@@ -10,9 +10,9 @@
 #define __F_FUNCCODE_GENERATED_H__
 
 #define FC_PARAMETER_VERSION_MAJOR       (1U)
-#define FC_PARAMETER_VERSION_MINOR       (12U)
+#define FC_PARAMETER_VERSION_MINOR       (14U)
 #define FC_PARAMETER_VERSION_PATCH       (0U)
-#define FC_PARAMETER_VERSION_STRING      "1.12.0"
+#define FC_PARAMETER_VERSION_STRING      "1.14.0"
 #define FC_DATABASE_PRODUCT_CODE         (1113U)
 #define FC_DATABASE_SERIAL_NUMBER        (0UL)
 #define FC_FIRMWARE_VERSION_VALUE        (0x00030303UL)
@@ -128,6 +128,8 @@ typedef enum
 	FC_ID_T0_16, /**< T0-16：当前目标编号；ECAT OD 未映射。 */
 	FC_ID_T0_17, /**< T0-17：剩余循环次数；ECAT OD 未映射。 */
 	FC_ID_T0_18, /**< T0-18：试运行错误；ECAT OD 未映射。 */
+	FC_ID_T0_19, /**< T0-19：编码器校准模式；ECAT OD 未映射。 */
+	FC_ID_T0_1A, /**< T0-1A：编码器SPI使能；ECAT OD 未映射。 */
 	FC_ID_E6_00, /**< E6-00：错误代码；ECAT OD 603F-00h (U16)。 */
 	FC_ID_E6_01, /**< E6-01：控制字；ECAT OD 6040-00h (U16)。 */
 	FC_ID_E6_02, /**< E6-02：状态字；ECAT OD 6041-00h (U16)。 */
@@ -185,7 +187,7 @@ typedef enum
 #define FC_GROUP_E2 (20U)
 #define FC_GRADE_E2_COUNT (37U)
 #define FC_GROUP_T0 (32U)
-#define FC_GRADE_T0_COUNT (25U)
+#define FC_GRADE_T0_COUNT (27U)
 #define FC_GROUP_E6 (60U)
 #define FC_GRADE_E6_COUNT (43U)
 #define FC_GROUP_COUNT (7U)
