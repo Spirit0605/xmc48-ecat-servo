@@ -47,7 +47,7 @@ uint32_t fc_firmwareBuildDate = 20260716UL;
 uint32_t fc_firmwareBuildTime = 0UL;
 
 /** A1-05：参数库版本；ECAT OD 未映射。 */
-uint32_t fc_parameterVersion = 69120UL;
+uint32_t fc_parameterVersion = 69376UL;
 
 /** A2-00：设备控制权；ECAT OD 未映射。 */
 volatile uint16_t fc_controlAuthority = 2U;
@@ -191,7 +191,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.pVar = &fc_parameterVersion,
 		.lower = FC_U32(0UL),
 		.upper = FC_U32(16777215UL),
-		.init = FC_U32(69120UL),
+		.init = FC_U32(69376UL),
 		.attribute = { .bits = {
 			.point = 0U,
 			.unit = 0U,
@@ -2023,6 +2023,116 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 			.unit = 0U,
 			.effectTiming = FC_EFFECT_AFTER_STOP,
 			.writable = FC_WRITABLE_STOP_ONLY,
+			.reserved = 0U
+		} },
+		.dataLength = 2U,
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-1B：VF d轴电压；ECAT OD 未映射。 */
+	[FC_ID_T0_1B] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 27U,
+		.type = FC_TYPE_S32,
+		.pVar = &rcCanT0VfUd,
+		.lower = FC_S32(0L),
+		.upper = FC_S32(10000L),
+		.init = FC_S32(1200L),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_AFTER_STOP,
+			.writable = FC_WRITABLE_STOP_ONLY,
+			.reserved = 0U
+		} },
+		.dataLength = 4U,
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-1C：VF 电频率；ECAT OD 未映射。 */
+	[FC_ID_T0_1C] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 28U,
+		.type = FC_TYPE_F32,
+		.pVar = &rcCanT0VfFrequency,
+		.lower = FC_F32(-100.0f),
+		.upper = FC_F32(100.0f),
+		.init = FC_F32(8.0f),
+		.attribute = { .bits = {
+			.point = 2U,
+			.unit = 4U,
+			.effectTiming = FC_EFFECT_AFTER_STOP,
+			.writable = FC_WRITABLE_STOP_ONLY,
+			.reserved = 0U
+		} },
+		.dataLength = 4U,
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-1D：VF q轴电压；ECAT OD 未映射。 */
+	[FC_ID_T0_1D] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 29U,
+		.type = FC_TYPE_S32,
+		.pVar = &rcCanT0VfUq,
+		.lower = FC_S32(-10000L),
+		.upper = FC_S32(10000L),
+		.init = FC_S32(0L),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_AFTER_STOP,
+			.writable = FC_WRITABLE_STOP_ONLY,
+			.reserved = 0U
+		} },
+		.dataLength = 4U,
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-1E：VF 运行命令；ECAT OD 未映射。 */
+	[FC_ID_T0_1E] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 30U,
+		.type = FC_TYPE_U16,
+		.pVar = &rcCanT0VfCommand,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(1U),
+		.init = FC_U16(0U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_WRITE,
+			.reserved = 0U
+		} },
+		.dataLength = 2U,
+		.eepromIndex = FC_EEPROM_INDEX_NONE,
+		.saveEnable = 0U
+	},
+
+	/** T0-1F：VF 实际状态；ECAT OD 未映射。 */
+	[FC_ID_T0_1F] =
+	{
+		.group = FC_GROUP_T0,
+		.grade = 31U,
+		.type = FC_TYPE_U16,
+		.pVar = &rcCanT0VfActual,
+		.lower = FC_U16(0U),
+		.upper = FC_U16(1U),
+		.init = FC_U16(0U),
+		.attribute = { .bits = {
+			.point = 0U,
+			.unit = 0U,
+			.effectTiming = FC_EFFECT_REAL_TIME,
+			.writable = FC_WRITABLE_READ_ONLY,
 			.reserved = 0U
 		} },
 		.dataLength = 2U,

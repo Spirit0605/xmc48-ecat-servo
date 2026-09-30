@@ -36,6 +36,11 @@ volatile uint32_t rcCanT0AppliedConfigVersion = 0U;
 volatile uint16_t rcCanT0LastCommand = 0U;
 volatile uint16_t rcCanT0EncoderCalibrationMode = 0U;
 volatile uint16_t rcCanT0EncoderSpiEnable = 1U;
+volatile int32_t rcCanT0VfUd = 1200;
+volatile float rcCanT0VfFrequency = 8.0f;
+volatile int32_t rcCanT0VfUq = 0;
+volatile uint16_t rcCanT0VfCommand = 0U;
+volatile uint16_t rcCanT0VfActual = 0U;
 
 extern volatile uint16_t fc_controlAuthority;
 extern uint16_t CIA402_Debug_Close;
@@ -58,6 +63,8 @@ static uint8_t s_rcCanEncoderCalibrationActive = 0U;
 static uint16_t s_rcCanEncoderCalibrationLastCommand = 0U;
 static uint16_t s_rcCanEncoderSpiLastCommand = 1U;
 static uint16_t s_rcCanEncoderCalibrationSavedDebugClose = 1U;
+static uint16_t s_rcCanEncoderVfLastCommand = 0U;
+static uint8_t s_rcCanEncoderVfStopPending = 0U;
 
 typedef enum
 {
@@ -159,6 +166,86 @@ static void RC_CAN_EncoderCalibrationRequestStop(void)
 {
     CIA402_Debug_Close = 1U;
     (void)Motor_CommandStop();
+}
+
+static uint8_t RC_CAN_EncoderVfCanStart(void)
+{
+    return ((s_rcCanEncoderCalibrationActive != 0U) &&
+            (s_rcCanEncoderCalibrationTransition ==
+             RC_CAN_ENCODER_TRANSITION_NONE) &&
+            (Motor0_u8EncoderSpiActive == 0U) &&
+            (RC_CAN_EncoderCalibrationCanTakeControl() != 0U) &&
+            (RC_CAN_EncoderCalibrationIsStopped() != 0U)) ? 1U : 0U;
+}
+
+static void RC_CAN_EncoderVfRequestStop(void)
+{
+    /* 关闭调试通道并走现有停机状态机；不要清空全部控制命令状态。 */
+    CIA402_Debug_Close = 1U;
+    (void)Motor_CommandStop();
+    s_rcCanEncoderVfStopPending = 1U;
+}
+
+static void RC_CAN_EncoderVfTask1ms(void)
+{
+    uint16_t command = (rcCanT0VfCommand != 0U) ? 1U : 0U;
+
+    if (command != s_rcCanEncoderVfLastCommand)
+    {
+        if (command != 0U)
+        {
+            if (RC_CAN_EncoderVfCanStart() != 0U)
+            {
+                Set_RunMode = RUN_MODE;
+                CIA402_Debug_Close = 0U;
+                Set_Ud = rcCanT0VfUd;
+                Set_F = rcCanT0VfFrequency;
+                Set_Uq = rcCanT0VfUq;
+                Set_CtrlMode = VF;
+                rcCanT0VfActual = 1U;
+                s_rcCanEncoderVfStopPending = 0U;
+            }
+            else
+            {
+                rcCanT0VfCommand = 0U;
+            }
+        }
+        else if ((rcCanT0VfActual != 0U) ||
+                 (s_rcCanEncoderVfStopPending != 0U))
+        {
+            RC_CAN_EncoderVfRequestStop();
+        }
+        s_rcCanEncoderVfLastCommand =
+            (rcCanT0VfCommand != 0U) ? 1U : 0U;
+    }
+
+    if ((rcCanT0VfActual != 0U) &&
+        ((s_rcCanEncoderCalibrationActive == 0U) ||
+         (Motor0_u8EncoderSpiActive != 0U) ||
+         (RC_CAN_EncoderCalibrationCanTakeControl() == 0U) ||
+         (Set_CtrlMode != VF)))
+    {
+        rcCanT0VfCommand = 0U;
+        s_rcCanEncoderVfLastCommand = 0U;
+        RC_CAN_EncoderVfRequestStop();
+    }
+
+    if (s_rcCanEncoderVfStopPending != 0U)
+    {
+        CIA402_Debug_Close = 1U;
+        (void)Motor_CommandStop();
+        /*
+         * Motor0_SetRunMode() 必须先处理完 STOP_MODE，清除 u8StopFlag 并
+         * 回到 RUN_MODE；否则下一次 VF 启动仍会被遗留停机标志拦截。
+         */
+        if ((RC_CAN_EncoderCalibrationIsStopped() != 0U) &&
+            (Set_RunMode == RUN_MODE) &&
+            (Motor0_stcRunPar.u8StopFlag == 0U))
+        {
+            rcCanT0VfActual = 0U;
+            s_rcCanEncoderVfStopPending = 0U;
+        }
+    }
 }
 
 /*
@@ -282,6 +369,8 @@ static uint8_t RC_CAN_EncoderCalibrationTask1ms(void)
         s_rcCanEncoderSpiLastCommand =
             (rcCanT0EncoderSpiEnable != 0U) ? 1U : 0U;
     }
+
+    RC_CAN_EncoderVfTask1ms();
 
     return ((s_rcCanEncoderCalibrationActive != 0U) ||
             (s_rcCanEncoderCalibrationTransition !=

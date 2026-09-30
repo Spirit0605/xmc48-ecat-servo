@@ -103,6 +103,12 @@ extern volatile uint16_t rcCanT0LastCommand;
 extern volatile uint16_t rcCanT0EncoderCalibrationMode;
 /* T0-1A：仅在编码器校准模式内，0->1 接管 SPI，1->0 释放 SPI。 */
 extern volatile uint16_t rcCanT0EncoderSpiEnable;
+/* T0-1B~T0-1F：编码器校准模式内的受控 VF 拖动参数、命令和实际状态。 */
+extern volatile int32_t rcCanT0VfUd;
+extern volatile float rcCanT0VfFrequency;
+extern volatile int32_t rcCanT0VfUq;
+extern volatile uint16_t rcCanT0VfCommand;
+extern volatile uint16_t rcCanT0VfActual;
 
 /* CAN 控制命令分派；命令处理后自动恢复为 NOP，避免重复执行。 */
 void RC_CAN_ControlCommandTemplate(void);
