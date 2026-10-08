@@ -45,6 +45,8 @@ extern void Motor0_SpdReg1ms(void);
 extern void Motor0_SetCstSpeedIqLimit(uint8_t active, int32_t iq_limit_q8);
 /* PP加速进度：0为启动增益，1为位置模式运行增益。 */
 extern void Motor0_SetPositionSpeedPiProgress(float progress);
+/* PP2规划速度前馈，单位为Q8电机rpm；取消规划时写0。 */
+extern void Motor0_SetPositionSpeedFeedforward(int32_t speed_rpm_q8);
 extern void Motor0_ResetSpeedPidState(void);
 
 #endif

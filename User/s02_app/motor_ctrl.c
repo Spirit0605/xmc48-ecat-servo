@@ -41,12 +41,34 @@
 #endif
 
 /*****************************************************************************/
+/* 力矩宏定义                                                           */
+/*****************************************************************************/
+#define TORQUE_ADC_GROUP       (3U)
+#define TORQUE_ADC_CHANNEL_1   (4U)
+#define TORQUE_ADC_CHANNEL_2   (5U)
+#define TORQUE_FILTER_ALPHA    (0.05f)
+#define TORQUE_ADC_REF_VOLTAGE (3.3f)
+#define TORQUE_ADC_FULL_SCALE  (4095.0f)
+#define TORQUE_SENSOR_RATED_NM (60.0f)
+#define TORQUE_SENSOR_ZERO_V   (1.65f)
+#define TORQUE_SENSOR_DIRECTION (-1.0f)
+#define TORQUE_SENSOR_ZERO_ADC (TORQUE_SENSOR_ZERO_V * TORQUE_ADC_FULL_SCALE / TORQUE_ADC_REF_VOLTAGE)
+#define TORQUE_SENSOR_NM_PER_ADC (TORQUE_SENSOR_RATED_NM / (TORQUE_ADC_FULL_SCALE - TORQUE_SENSOR_ZERO_ADC))
+#define TORQUE_SENSOR_EEPROM_ADDR (0x0810U)
+#define TORQUE_SENSOR_ZERO_DEADBAND_ADC (3.0f)
+#define TORQUE_SENSOR_CHANNEL_DIFF_ADC (204)
+#define TORQUE_SENSOR_CHANNEL_CONFIRM_COUNT (10U)
+#define TORQUE_SENSOR_ADC_VALID_MIN (8)
+#define TORQUE_SENSOR_ADC_VALID_MAX (4087)
+
+/*****************************************************************************/
 /* Global variable definitions (declared in header file with 'extern')       */
 /*****************************************************************************/
 static uint8_t s_u8CstSpeedIqLimitActive = 0;
 static int32_t s_i32CstSpeedIqLimitQ8 = 0;
 static int8_t s_i8VqLimitedDirection = 0;
 static volatile float s_f32PositionSpeedPiProgress = 1.0f;
+static volatile int32_t s_i32PositionSpeedFfQ8 = 0;
 
 /* Declared below with the other speed-loop state. */
 extern uint8_t Motor0_u8SpdPiPrevEn;
@@ -65,6 +87,11 @@ void Motor0_SetPositionSpeedPiProgress(float progress)
 	/* 由规划器写入，FOC读取；无效进度回到运行增益，不改PI状态。 */
 	s_f32PositionSpeedPiProgress =
 		(progress >= 0.0f && progress < 1.0f) ? progress : 1.0f;
+}
+
+void Motor0_SetPositionSpeedFeedforward(int32_t speed_rpm_q8)
+{
+	s_i32PositionSpeedFfQ8 = speed_rpm_q8;
 }
 
 void Motor0_ResetSpeedPidState(void)
@@ -593,6 +620,36 @@ __RAM_FUNC void Motor0_SpdReg(void)
 
 //位置环
 
+/* PP2先叠加规划速度，再统一限速；饱和时撤回本周期同向积分。 */
+static __RAM_FUNC int32_t Motor0_PositionSpeedCommand(int32_t error)
+{
+	stc_pid_t *pid = &Motor0_stcPidQ15_PosReg;
+	int32_t feedforward_q8 = s_i32PositionSpeedFfQ8;
+	int32_t integral = pid->i32_Iout;
+	int32_t remainder = pid->i32QN_Iout;
+	int64_t command_q8;
+	int64_t max_q8 = (int64_t)pid->i32_OutMax * 256;
+	int64_t min_q8 = (int64_t)pid->i32_OutMin * 256;
+
+	Pid_Pos(error, pid, 15);
+	if (feedforward_q8 == 0)
+		return pid->i32_Out * 256;
+
+	/* P+I与前馈共同使用速度预算，允许位置PI反向纠偏。 */
+	command_q8 = ((int64_t)pid->i32_Pout + pid->i32_Iout) * 256 + feedforward_q8;
+	if ((command_q8 > max_q8 && error > 0) ||
+	    (command_q8 < min_q8 && error < 0))
+	{
+		LIMIT_VAL_TO_SCOPE(integral, pid->i32_IOutMax, pid->i32_IOutMin);
+		pid->i32_Iout = integral;
+		pid->i32QN_Iout = remainder;
+		command_q8 = ((int64_t)pid->i32_Pout + integral) * 256 + feedforward_q8;
+	}
+	LIMIT_VAL_TO_SCOPE(command_q8, max_q8, min_q8);
+	pid->i32_Out = (int32_t)((command_q8 - feedforward_q8) / 256);
+	return (int32_t)command_q8;
+}
+
 __RAM_FUNC void Motor0_PosReg(void)
 {
 	/* 位置 PI 控制器函数
@@ -615,10 +672,7 @@ __RAM_FUNC void Motor0_PosReg(void)
 
 			/* 只在请求时记录同一周期数据，避免Watch跨周期读数误导诊断。 */
 
-			Pid_Pos(TempPosError, &Motor0_stcPidQ15_PosReg, 15);
-
-			// Motor0_stcRunPar.i32Q8_CmdSpdHz = -Motor0_stcPidQ15_PosReg.i32_Out;
-			Motor0_stcRunPar.i32CmdSpdRpm = Motor0_stcPidQ15_PosReg.i32_Out * 256; // Q0 rpm转Q8；支持负转速
+			Motor0_stcRunPar.i32CmdSpdRpm = Motor0_PositionSpeedCommand(TempPosError);
 			Motor0_stcRunPar.i32Q8_CmdSpdHz = Motor0_stcRunPar.i32CmdSpdRpm / 60;
 			Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Motor0_stcRunPar.i32Q8_CmdSpdHz;
 
@@ -866,23 +920,6 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 	}
 }
 stc_TorqueSensor_t TorqueSensor;
-#define TORQUE_ADC_GROUP       (3U)
-#define TORQUE_ADC_CHANNEL_1   (4U)
-#define TORQUE_ADC_CHANNEL_2   (5U)
-#define TORQUE_FILTER_ALPHA    (0.05f)
-#define TORQUE_ADC_REF_VOLTAGE (3.3f)
-#define TORQUE_ADC_FULL_SCALE  (4095.0f)
-#define TORQUE_SENSOR_RATED_NM (60.0f)
-#define TORQUE_SENSOR_ZERO_V   (1.65f)
-#define TORQUE_SENSOR_DIRECTION (-1.0f)
-#define TORQUE_SENSOR_ZERO_ADC (TORQUE_SENSOR_ZERO_V * TORQUE_ADC_FULL_SCALE / TORQUE_ADC_REF_VOLTAGE)
-#define TORQUE_SENSOR_NM_PER_ADC (TORQUE_SENSOR_RATED_NM / (TORQUE_ADC_FULL_SCALE - TORQUE_SENSOR_ZERO_ADC))
-#define TORQUE_SENSOR_EEPROM_ADDR (0x0810U)
-#define TORQUE_SENSOR_ZERO_DEADBAND_ADC (3.0f)
-#define TORQUE_SENSOR_CHANNEL_DIFF_ADC (204)
-#define TORQUE_SENSOR_CHANNEL_CONFIRM_COUNT (10U)
-#define TORQUE_SENSOR_ADC_VALID_MIN (8)
-#define TORQUE_SENSOR_ADC_VALID_MAX (4087)
 
 volatile uint8_t TorqueSensorZeroSaveCmd = 0U;
 uint8_t TorqueSensorZeroWriteOk = 0U;

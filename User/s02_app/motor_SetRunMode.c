@@ -1447,6 +1447,7 @@ static void Motor_Pp2Reset(void)
 {
   Motor0_stcPpPlan2.active = 0U;
   Motor0_stcPpPlan2.target_reached = 0U;
+  Motor0_SetPositionSpeedFeedforward(0);
 }
 
 /* 加速/减速段总时间；低速无恒加速度段，高速达到加速度上限。 */
@@ -1627,6 +1628,8 @@ static void Motor_Pp2ApplyPosition(int32_t actual_position)
   if (plan->position_q19 > INT32_MAX) plan->position_q19 = INT32_MAX;
   if (plan->position_q19 < INT32_MIN) plan->position_q19 = INT32_MIN;
   Set_MechPos = (float)(plan->position_q19 / 524288.0);
+  Motor0_SetPositionSpeedFeedforward((Motor0_stcRunPar.u8StartupCompleteFlag == 1U) ?
+                                    Q8(plan->speed_rpm) : 0);
   if (reached != 0U && plan->target_reached == 0U)
   {
     Motor0_stcPidQ15_PosReg.i32_Iout = 0;
@@ -1636,8 +1639,8 @@ static void Motor_Pp2ApplyPosition(int32_t actual_position)
   g_u8PpTargetReached = reached;
 }
 
-/* PP2入口：接收目标 → 推进S曲线 → 下发位置；EtherCAT传实际DC周期us。
- * 不新增速度前馈，不修改位置/速度PI算法；CAN仍调用原PP1。 */
+/* PP2入口：接收目标 → 推进S曲线 → 下发位置及速度前馈。
+ * EtherCAT传实际DC周期us；CAN仍调用原PP1。 */
 void Motor_SetPpTarget2(int32_t TargetPosition, uint32_t ProfileVelocity,
                       uint32_t acc, uint32_t dec, uint32_t cycle_time_us)
 {
