@@ -4,6 +4,24 @@
 #include "SSC\Src\union402appl.h"
 #include "h02_app\f_funcCode.h"
 
+/* 文件内部宏定义：PP指令、CST限速与力矩传感器修正。 */
+#define CIA402_PP_NEW_SET_POINT_MASK          0x0010U
+#define CIA402_PP_CHANGE_IMMEDIATELY_MASK     0x0020U
+#define CIA402_PP_RELATIVE_MASK               0x0040U
+#define CIA402_PP_NUDGE_ERROR_MIN                500
+#define CIA402_PP_NUDGE_ERROR_MID               3000
+#define CIA402_PP_NUDGE_ERROR_MAX               6000
+
+#define CST_SPEED_REG_TARGET_RPM       3000U
+#define CST_SPEED_REG_ENTER_RPM        2980U
+
+/* 力传只修正原CST的Iq前馈，失效时自动退回原控制。 */
+#define CST_TORQUE_SENSOR_KP_A_PER_NM          (0.05f)
+#define CST_TORQUE_SENSOR_CORRECTION_PERCENT   (50) /* 最大修正为目标Iq的50%。 */
+#define CST_TORQUE_SENSOR_SLEW_Q8              (5)  /* 每个控制周期最多变化约0.02 A。 */
+#define CST_TORQUE_SENSOR_EXIT_NM               (60.0f)
+#define CST_TORQUE_SENSOR_REENTER_NM            (55.0f)
+
 uint8_t g_u8PpTargetReached = 0;  // PP到位, motor_SetRunMode置位
 extern uint16_t g_u16FaultRecoveryCnt;  // 全局故障恢复计数, 定义在protect.c
 
@@ -14,12 +32,15 @@ static int32_t s_i32EffectivePositionTarget = 0;
 static uint64_t s_u64FollowingErrorElapsedUs = 0;
 static uint8_t s_u8FollowingErrorActive = 0;
 
-#define CIA402_PP_NEW_SET_POINT_MASK          0x0010U
-#define CIA402_PP_CHANGE_IMMEDIATELY_MASK     0x0020U
-#define CIA402_PP_RELATIVE_MASK               0x0040U
-#define CIA402_PP_NUDGE_ERROR_MIN                500
-#define CIA402_PP_NUDGE_ERROR_MID               3000
-#define CIA402_PP_NUDGE_ERROR_MAX               6000
+typedef struct
+{
+    uint64_t elapsed_us;
+    uint32_t window;
+    uint16_t time_ms;
+    int16_t mode;
+} CiA402_PositionWindowState_t;
+
+static CiA402_PositionWindowState_t s_stPositionWindow;
 
 typedef struct
 {
@@ -57,18 +78,8 @@ static int32_t CiA402_UserPositionToRaw(int32_t user_position)
     return Motor0_MechZeroUserToRaw(user_position);
 }
 
-#define CST_SPEED_REG_TARGET_RPM       3000U
-#define CST_SPEED_REG_ENTER_RPM        2980U
-
 static uint8_t s_u8CstSpeedRegActive = 0;
 static int8_t s_i8CstSpeedRegDirection = 0;
-
-/* 力传只修正原CST的Iq前馈，失效时自动退回原控制。 */
-#define CST_TORQUE_SENSOR_KP_A_PER_NM          (0.05f)
-#define CST_TORQUE_SENSOR_CORRECTION_PERCENT   (50) /* 最大修正为目标Iq的50%。 */
-#define CST_TORQUE_SENSOR_SLEW_Q8              (5)  /* 每个控制周期最多变化约0.02 A。 */
-#define CST_TORQUE_SENSOR_EXIT_NM               (60.0f)
-#define CST_TORQUE_SENSOR_REENTER_NM            (55.0f)
 
 uint8_t Motor0_u8TorqueSensorControlActive = 0U;
 int32_t Motor0_i32Q8TorqueSensorCorrectionIq = 0;
@@ -275,6 +286,7 @@ static void CiA402_PpActivate(const CiA402_PpCommand_t *command)
     s_stPpState.motion_active = 1U;
     s_stPpState.target_accepted = 1U;
     s_i32EffectivePositionTarget = command->target_position;
+    s_stPositionWindow.elapsed_us = 0U;
     s_u8PositionLimitActive = command->internal_limit_active;
 }
 
@@ -759,16 +771,6 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
     }
 
 
-    // PP到位: PP0/PP1各自维护target_reached, Motor_IsTargetReached统一判断
-    // 7.30C: FAULT状态下不清除/设置bit10(TargetReached),由CiA402_StateMachine统一管理
-    if (axis->i16State != STATE_FAULT && axis->i16State != STATE_FAULT_REACTION_ACTIVE)
-    {
-        if (Motor_IsTargetReached())
-            axis->Objects.objStatusWord |= STATUSWORD_TARGET_REACHED;
-        else
-            axis->Objects.objStatusWord &= ~STATUSWORD_TARGET_REACHED;
-    }
-
 }
 
 
@@ -779,6 +781,78 @@ uint8_t Motor_IsTargetReached(void)
     return 1;
 }
 
+
+static INT16 CiA402_CurrentActualPermille(void)
+{
+    /* Phase RMS in Q8 / rated Iq peak (75/30 Nm selected at motor init). */
+    int32_t rated_rms_q8 = (int32_t)(((int64_t)Motor0_stcProtectOverload.i32RatedIqQ8 *
+                                      7071 + 5000) / 10000);
+    int64_t current_permille;
+
+    if (rated_rms_q8 <= 0)
+        return 0;
+
+    current_permille = (int64_t)Motor_GetCurrent() * 1000 / rated_rms_q8;
+    if (current_permille < 0)
+        return 0;
+    if (current_permille > 32767)
+        return 32767;
+    return (INT16)current_permille;
+}
+
+static void CiA402_UpdatePositionReached(TCiA402Axis *axis)
+{
+    int16_t mode = axis->Objects.objModesOfOperationDisplay;
+    uint32_t window = axis->Objects.objPositionWindow;
+    uint16_t time_ms = axis->Objects.objPositionWindowTime;
+    int64_t error;
+    uint64_t required_us;
+
+    /* Outside operation enabled, the CiA402 state machine owns bit 10. */
+    if (axis->i16State != STATE_OPERATION_ENABLED)
+    {
+        s_stPositionWindow.mode = 0;
+        s_stPositionWindow.elapsed_us = 0U;
+        return;
+    }
+
+    if (fc_controlAuthority != MOTOR_CONTROL_AUTHORITY_ETHERCAT ||
+        (mode != PROFILE_POSITION_MODE && mode != CYCLIC_SYNC_POSITION_MODE))
+    {
+        s_stPositionWindow.mode = 0;
+        s_stPositionWindow.elapsed_us = 0U;
+        axis->Objects.objStatusWord &= ~STATUSWORD_TARGET_REACHED;
+        return;
+    }
+
+    if (s_stPositionWindow.mode != mode || s_stPositionWindow.window != window ||
+        s_stPositionWindow.time_ms != time_ms)
+    {
+        s_stPositionWindow.mode = mode;
+        s_stPositionWindow.window = window;
+        s_stPositionWindow.time_ms = time_ms;
+        s_stPositionWindow.elapsed_us = 0U;
+    }
+
+    /* 0xFFFFFFFF disables position-window monitoring. */
+    error = (int64_t)s_i32EffectivePositionTarget - axis->Objects.objPositionActualValue;
+    if (error < 0)
+        error = -error;
+    if (window == 0xFFFFFFFFU || (uint64_t)error > window)
+    {
+        s_stPositionWindow.elapsed_us = 0U;
+        axis->Objects.objStatusWord &= ~STATUSWORD_TARGET_REACHED;
+        return;
+    }
+
+    required_us = (uint64_t)time_ms * 1000U;
+    if (s_stPositionWindow.elapsed_us < required_us)
+        s_stPositionWindow.elapsed_us += axis->u32CycleTime;
+    if (s_stPositionWindow.elapsed_us >= required_us)
+        axis->Objects.objStatusWord |= STATUSWORD_TARGET_REACHED;
+    else
+        axis->Objects.objStatusWord &= ~STATUSWORD_TARGET_REACHED;
+}
 
 void CiA402_RealMotionFeedBack(TCiA402Axis *axis)
 {
@@ -803,7 +877,7 @@ void CiA402_RealMotionFeedBack(TCiA402Axis *axis)
             (INT16)(((int64_t)Motor_GetTorque() * 1000 / 256) /
                     Q0(ui_M0_f32RatedTorqueNm));
     }
-    axis->Objects.objCurrentActualValue  = Motor_GetCurrent();
+    axis->Objects.objCurrentActualValue = CiA402_CurrentActualPermille();
 
     /* 0x6062 is the demand actually presented to the position controller.
        PP uses its virtual trajectory target here; CSP uses the clamped target. */
@@ -873,9 +947,10 @@ void CiA402_RealMotionFeedBack(TCiA402Axis *axis)
     {
         CiA402_LocalError(Motor_MapFaultToCia402());
     }
-    else
+    else if (axis->i16State != STATE_FAULT &&
+             axis->i16State != STATE_FAULT_REACTION_ACTIVE)
     {
-        /* QXZ.030079: 故障恢复后清零 0x603F */
+        /* QXZ.030079: 退出CiA402故障状态后才清零0x603F。 */
         axis->Objects.objErrorCode = 0;
     }
 
@@ -910,21 +985,7 @@ void CiA402_RealMotionFeedBack(TCiA402Axis *axis)
     else
         axis->Objects.objStatusWord &= ~STATUSWORD_OP_MODE_SPECIFIC_13;
 
-    if (axis->Objects.objModesOfOperationDisplay == PROFILE_POSITION_MODE ||
-        axis->Objects.objModesOfOperationDisplay == CYCLIC_SYNC_POSITION_MODE)
-    {
-        int64_t pos_err = (int64_t)s_i32EffectivePositionTarget -
-                          (int64_t)axis->Objects.objPositionActualValue;
-        if (pos_err < 0) pos_err = -pos_err;
-        if (pos_err <= 100)  // 100 Q19 ≈ 0.07°
-            axis->Objects.objStatusWord |= STATUSWORD_TARGET_REACHED;
-        else
-            axis->Objects.objStatusWord &= ~STATUSWORD_TARGET_REACHED;
-    }
-    else
-    {
-        axis->Objects.objStatusWord |= STATUSWORD_TARGET_REACHED;
-    }
+    CiA402_UpdatePositionReached(axis);
     
 }
 

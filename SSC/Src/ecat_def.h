@@ -905,7 +905,7 @@ PRODUCT_CODE: Object 0x1018 SI2 (EtherCAT product code) */
 REVISION_NUMBER: Object 0x1018 SI3 (EtherCAT product revision number) */
 #ifndef REVISION_NUMBER
 /* YYMMDDNNVV：NN=01（75 Nm）、02（30 Nm）；VV=当日版次，按十进制读取。 */
-#define REVISION_NUMBER                           2609290201UL
+#define REVISION_NUMBER                           2610090201UL
 #endif
 
 /** 

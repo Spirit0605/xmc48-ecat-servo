@@ -33,6 +33,11 @@
 /******************************************************************************/
 /* Local pre-processor symbols/macros('define')                               */
 /******************************************************************************/
+/* 编码器SPI读写缓冲区长度。 */
+#define MU200_SINGLE_RW_BUF_LEN 2
+#define MU200_MULTI_RW_BUF_LEN 4//3
+#define MU128_SINGLE_RW_BUF_LEN 2
+#define MU128_MULTI_RW_BUF_LEN 4//3
 
 /******************************************************************************/
 /* Global variable definitions (declared in header file with ('extern')       */
@@ -40,15 +45,11 @@
 int16_t  Adc_i16RsltOfAdc[4][8]; //adc result
 int16_t  Adc_i16RsltOf3Shunt[3]; //adc result
 
-#define MU200_SINGLE_RW_BUF_LEN 2
-#define MU200_MULTI_RW_BUF_LEN 4//3
 uint8_t MU200_tx_init[MU200_SINGLE_RW_BUF_LEN] = {0xB0,0x83};
 uint8_t MU200_rx_init[MU200_SINGLE_RW_BUF_LEN];
 uint8_t MU200_tx_buffer[MU200_MULTI_RW_BUF_LEN] = {0xA6,0x00,0x00,0x00};
 uint8_t MU200_rx_buffer[MU200_MULTI_RW_BUF_LEN+2];//前面要留两个空字节不然位移后数据不对
 
-#define MU128_SINGLE_RW_BUF_LEN 2
-#define MU128_MULTI_RW_BUF_LEN 4//3
 uint8_t MU128_tx_init[MU128_SINGLE_RW_BUF_LEN] = {0xB0,0x83};
 uint8_t MU128_rx_init[MU128_SINGLE_RW_BUF_LEN];
 uint8_t MU128_tx_buffer[MU128_MULTI_RW_BUF_LEN] = {0xA6,0x00,0x00,0x00};
