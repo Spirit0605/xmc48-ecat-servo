@@ -54,6 +54,15 @@ uint8_t MU128_rx_init[MU128_SINGLE_RW_BUF_LEN];
 uint8_t MU128_tx_buffer[MU128_MULTI_RW_BUF_LEN] = {0xA6,0x00,0x00,0x00};
 uint8_t MU128_rx_buffer[MU128_MULTI_RW_BUF_LEN+2];//前面要留两个空字节不然位移后数据不对
 
+#define ANGLE_SENSOR_INIT_RETRY_MAX  (100U)
+
+#if (MOTOR_ENCODER_SPI_ENABLE != 0U)
+volatile uint8_t Motor0_u8EncoderSpiActive = 1U;
+#else
+volatile uint8_t Motor0_u8EncoderSpiActive = 0U;
+#endif
+volatile uint8_t Motor0_u8EncoderSpiSyncPending = 0U;
+
 
 /******************************************************************************/
 /* Local type definitions ('typedef')                                         */
@@ -760,19 +769,20 @@ void ADC_M0_3ShuntInit(void)
 //MU-Series-encoder
 int8_t AngleSensorMU200_Init()
 {
+    uint32_t retry;
     delay_ms(50);
-	int32_t readValue_init_SPI1;
-        while(MU200_rx_init[0] != MU200_tx_init[0])
+    MU200_rx_init[0] = 0U;
+    for (retry = 0U; retry < ANGLE_SENSOR_INIT_RETRY_MAX; ++retry)
+    {
+        if ((!SPI_MASTER_1.runtime->tx_busy) && (!SPI_MASTER_1.runtime->rx_busy) &&
+            (SPI_MASTER_Transfer(&SPI_MASTER_1, MU200_tx_init, MU200_rx_init, 2U) ==
+             SPI_MASTER_STATUS_SUCCESS) &&
+            (MU200_rx_init[0] == MU200_tx_init[0]))
         {
-            while (SPI_MASTER_1.runtime->tx_busy || SPI_MASTER_1.runtime->rx_busy) 
-            {
-                    ;
-            }
-            if (!SPI_MASTER_1.runtime->tx_busy && !SPI_MASTER_1.runtime->rx_busy) {
-                  readValue_init_SPI1 = SPI_MASTER_Transfer(&SPI_MASTER_1, MU200_tx_init, MU200_rx_init, 2);
-            }
+            return (int8_t)SPI_MASTER_STATUS_SUCCESS;
         }
-	return readValue_init_SPI1;
+    }
+    return (int8_t)SPI_MASTER_STATUS_FAILURE;
 }
 
 int32_t AngleSensorMU200_Read()
@@ -794,19 +804,19 @@ int32_t AngleSensorMU200_Read()
 
 int8_t AngleSensorMU128_Init()
 {
-        int32_t readValue_init_SPI0;
-        while(MU128_rx_init[0] != MU128_tx_init[0])
+    uint32_t retry;
+    MU128_rx_init[0] = 0U;
+    for (retry = 0U; retry < ANGLE_SENSOR_INIT_RETRY_MAX; ++retry)
+    {
+        if ((!SPI_MASTER_0.runtime->tx_busy) && (!SPI_MASTER_0.runtime->rx_busy) &&
+            (SPI_MASTER_Transfer(&SPI_MASTER_0, MU128_tx_init, MU128_rx_init, 2U) ==
+             SPI_MASTER_STATUS_SUCCESS) &&
+            (MU128_rx_init[0] == MU128_tx_init[0]))
         {
-            while (SPI_MASTER_0.runtime->tx_busy || SPI_MASTER_0.runtime->rx_busy) 
-            {
-                    ;
-            }
-            if (!SPI_MASTER_0.runtime->tx_busy && !SPI_MASTER_0.runtime->rx_busy) {
-
-                  readValue_init_SPI0 = SPI_MASTER_Transfer(&SPI_MASTER_0, MU128_tx_init, MU128_rx_init, 2);
-            }
+            return (int8_t)SPI_MASTER_STATUS_SUCCESS;
         }
-	return readValue_init_SPI0;
+    }
+    return (int8_t)SPI_MASTER_STATUS_FAILURE;
 }
 int32_t AngleSensorMU128_Read()
 {
@@ -823,4 +833,95 @@ int32_t AngleSensorMU128_Read()
 	}
 	readValue_SPI0 = (((MU128_rx_buffer[3]&0xFF)<<11)|((MU128_rx_buffer[4])<<3)|(MU128_rx_buffer[5]>>5));
 	return readValue_SPI0;
+}
+
+static void EncoderSpi_SetPinsHighImpedance(const SPI_MASTER_t *handle)
+{
+    uint32_t index;
+
+    XMC_GPIO_SetHardwareControl(handle->config->mosi_0_pin->port,
+        handle->config->mosi_0_pin->pin, XMC_GPIO_HWCTRL_DISABLED);
+    XMC_GPIO_SetMode(handle->config->mosi_0_pin->port,
+        handle->config->mosi_0_pin->pin, XMC_GPIO_MODE_INPUT_TRISTATE);
+    XMC_GPIO_SetMode(handle->config->mosi_1_pin->port,
+        handle->config->mosi_1_pin->pin, XMC_GPIO_MODE_INPUT_TRISTATE);
+    XMC_GPIO_SetMode(handle->config->sclk_out_pin->port,
+        handle->config->sclk_out_pin->pin, XMC_GPIO_MODE_INPUT_TRISTATE);
+
+    for (index = 0U; index < handle->config->slave_select_lines; ++index)
+    {
+        if (handle->config->slave_select_pin[index] != NULL)
+        {
+            XMC_GPIO_SetOutputHigh(handle->config->slave_select_pin[index]->port,
+                handle->config->slave_select_pin[index]->pin);
+            XMC_GPIO_SetMode(handle->config->slave_select_pin[index]->port,
+                handle->config->slave_select_pin[index]->pin,
+                XMC_GPIO_MODE_INPUT_TRISTATE);
+        }
+    }
+}
+
+static void EncoderSpi_ResetRuntime(SPI_MASTER_t *handle)
+{
+    XMC_USIC_CH_TXFIFO_Flush(handle->channel);
+    XMC_USIC_CH_RXFIFO_Flush(handle->channel);
+    handle->runtime->tx_busy = false;
+    handle->runtime->rx_busy = false;
+    handle->runtime->tx_data = NULL;
+    handle->runtime->rx_data = NULL;
+}
+
+uint8_t EncoderSpi_BusRelease(void)
+{
+#if (MOTOR_ENCODER_SPI_ENABLE == 0U)
+    return 0U;
+#else
+    XMC_SPI_CH_STATUS_t spi0_status;
+    XMC_SPI_CH_STATUS_t spi1_status;
+
+    /* 先阻止电机中断发起下一次传输，再撤销片选并释放引脚。 */
+    Motor0_u8EncoderSpiActive = 0U;
+    Motor0_u8EncoderSpiSyncPending = 0U;
+
+    XMC_SPI_CH_DisableSlaveSelect(SPI_MASTER_0.channel);
+    XMC_SPI_CH_DisableSlaveSelect(SPI_MASTER_1.channel);
+    spi0_status = XMC_SPI_CH_Stop(SPI_MASTER_0.channel);
+    spi1_status = XMC_SPI_CH_Stop(SPI_MASTER_1.channel);
+
+    /* 即使 USIC 报忙，也优先切断 GPIO 输出，确保不会和外部主机争用。 */
+    EncoderSpi_ResetRuntime(&SPI_MASTER_0);
+    EncoderSpi_ResetRuntime(&SPI_MASTER_1);
+    EncoderSpi_SetPinsHighImpedance(&SPI_MASTER_0);
+    EncoderSpi_SetPinsHighImpedance(&SPI_MASTER_1);
+    return ((spi0_status == XMC_SPI_CH_STATUS_OK) &&
+            (spi1_status == XMC_SPI_CH_STATUS_OK)) ? 1U : 0U;
+#endif
+}
+
+uint8_t EncoderSpi_BusAcquire(void)
+{
+#if (MOTOR_ENCODER_SPI_ENABLE == 0U)
+    return 0U;
+#else
+    if (Motor0_u8EncoderSpiActive != 0U)
+    {
+        return 1U;
+    }
+
+    EncoderSpi_ResetRuntime(&SPI_MASTER_0);
+    EncoderSpi_ResetRuntime(&SPI_MASTER_1);
+    if ((SPI_MASTER_Init(&SPI_MASTER_0) != SPI_MASTER_STATUS_SUCCESS) ||
+        (SPI_MASTER_Init(&SPI_MASTER_1) != SPI_MASTER_STATUS_SUCCESS) ||
+        (AngleSensorMU200_Init() != (int8_t)SPI_MASTER_STATUS_SUCCESS) ||
+        (AngleSensorMU128_Init() != (int8_t)SPI_MASTER_STATUS_SUCCESS))
+    {
+        (void)EncoderSpi_BusRelease();
+        return 0U;
+    }
+
+    /* 第一个中断采样只建立新的角度/速度基准，禁止产生虚假速度。 */
+    Motor0_u8EncoderSpiSyncPending = 1U;
+    Motor0_u8EncoderSpiActive = 1U;
+    return 1U;
+#endif
 }

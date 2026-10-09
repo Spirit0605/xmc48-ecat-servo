@@ -77,6 +77,9 @@ typedef enum {
 /*****************************************************************************/
 extern CONTROL_MOTOR_TYPE_ENUM Set_CtrlMode;
 extern RUN_MOTOR_TYPE_ENUM Set_RunMode;
+extern int32_t Set_Ud;
+extern int32_t Set_Uq;
+extern float Set_F;
 extern volatile uint8_t Motor0_u8ElecAlignState;
 extern volatile uint8_t Motor0_u8EthercatBrakeControl; /* 0：受控停机合闸，1：自动管理 */
 /*****************************************************************************/
