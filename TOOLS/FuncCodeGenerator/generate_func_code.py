@@ -100,6 +100,46 @@ def load_database(path: Path) -> dict[str, Any]:
     return require_dict(data, "root")
 
 
+def load_firmware_version(header_path: Path) -> dict[str, int]:
+    """读取 ecat_def.h 的三个十进制版本宏；不执行任意 C 表达式。"""
+    try:
+        text = header_path.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise ConfigError(f"无法读取版本来源 {header_path}: {exc}") from exc
+    text = re.sub(r"/\*.*?\*/|//[^\n]*", "", text, flags=re.DOTALL)
+    version: dict[str, int] = {}
+    for part in ("major", "minor", "patch"):
+        name = f"DEVICE_SW_VERSION_FOR_CAN_{part}"
+        definitions = re.findall(
+            rf"^[ \t]*#[ \t]*define[ \t]+{name}\b([^\n]*)", text, re.MULTILINE)
+        if len(definitions) != 1:
+            fail(str(header_path), f"{name} 必须且只能定义一次")
+        value = definitions[0].strip()
+        if not re.fullmatch(r"0|[1-9][0-9]*", value):
+            fail(name, "必须直接填写十进制整数，不带前导零、括号或 U/UL 后缀")
+        version[part] = require_int(int(value), name, 0, 255)
+    return version
+
+
+def synchronize_firmware_version(input_path: Path,
+                                 version: dict[str, int]) -> bool:
+    """只替换 JSON 的版本对象，保留其他内容及原换行格式。"""
+    try:
+        original = input_path.read_bytes().decode("utf-8")
+        replacement = '"firmware_version": { ' + ", ".join(
+            f'"{part}": {version[part]}' for part in ("major", "minor", "patch")) + " }"
+        updated, count = re.subn(
+            r'"firmware_version"\s*:\s*\{[^{}]*\}', replacement, original)
+        if count != 1:
+            fail(str(input_path), "firmware_version 对象必须且只能出现一次")
+        if updated == original:
+            return False
+        input_path.write_bytes(updated.encode("utf-8"))
+        return True
+    except (OSError, UnicodeError) as exc:
+        raise ConfigError(f"无法同步 {input_path}: {exc}") from exc
+
+
 def validate_value(value: Any, type_name: str, path: str) -> int | float:
     info = TYPE_INFO[type_name]
     if type_name != "F32":
@@ -136,13 +176,12 @@ def resolve_default_value(value: Any,
 
     if value == "$firmware_version":
         version = database["firmware_version"]
-        for part in ("major", "minor", "patch", "build"):
+        for part in ("major", "minor", "patch"):
             if version[part] > 0xFF:
                 fail(path, f"引用 $firmware_version 时 {part} 必须位于 0..255")
         return ((version["major"] << 24) |
                 (version["minor"] << 16) |
-                (version["patch"] << 8) |
-                version["build"])
+                (version["patch"] << 8))
 
     if value == "$firmware_build.date":
         return database["firmware_build"]["date"]
@@ -173,7 +212,7 @@ def validate_database(root: dict[str, Any]) -> dict[str, Any]:
 
     firmware_version = require_dict(
         database.get("firmware_version"), "database.firmware_version")
-    for part in ("major", "minor", "patch", "build"):
+    for part in ("major", "minor", "patch"):
         require_int(firmware_version.get(part),
                     f"database.firmware_version.{part}", 0, 0xFF)
 
@@ -426,10 +465,18 @@ def c_literal(type_name: str, value: int | float) -> str:
     return f"{text}f"
 
 
+def default_literal(parameter: dict[str, Any]) -> str:
+    if parameter["limits"]["default"] == "$firmware_version":
+        return "FC_FIRMWARE_VERSION_VALUE"
+    return c_literal(parameter["type"], parameter["_values"]["default"])
+
+
 def value_initializer(parameter: dict[str, Any], field: str) -> str:
     type_name = parameter["type"]
     macro = parameter["_type_info"]["value_macro"]
-    return f"{macro}({c_literal(type_name, parameter['_values'][field])})"
+    literal = (default_literal(parameter) if field == "default"
+               else c_literal(type_name, parameter['_values'][field]))
+    return f"{macro}({literal})"
 
 
 def flatten_parameters(config: dict[str, Any]) -> list[tuple[dict[str, Any], dict[str, Any]]]:
@@ -444,11 +491,6 @@ def render_header(config: dict[str, Any], source_name: str) -> str:
     database = config["database"]
     version = database["parameter_version"]
     version_string = f"{version['major']}.{version['minor']}.{version['patch']}"
-    firmware_version = database["firmware_version"]
-    firmware_version_value = ((firmware_version["major"] << 24) |
-                              (firmware_version["minor"] << 16) |
-                              (firmware_version["patch"] << 8) |
-                              firmware_version["build"])
     firmware_build = database["firmware_build"]
     model = database["model"]
     parameters = flatten_parameters(config)
@@ -469,13 +511,15 @@ def render_header(config: dict[str, Any], source_name: str) -> str:
         "#ifndef __F_FUNCCODE_GENERATED_H__",
         "#define __F_FUNCCODE_GENERATED_H__",
         "",
+        '#include "../../SSC/Src/ecat_def.h"',
+        "",
         f"#define FC_PARAMETER_VERSION_MAJOR       ({version['major']}U)",
         f"#define FC_PARAMETER_VERSION_MINOR       ({version['minor']}U)",
         f"#define FC_PARAMETER_VERSION_PATCH       ({version['patch']}U)",
         f"#define FC_PARAMETER_VERSION_STRING      {c_string(version_string)}",
         f"#define FC_DATABASE_PRODUCT_CODE         ({model['product_code']}U)",
         f"#define FC_DATABASE_SERIAL_NUMBER        ({model['serial_number']}UL)",
-        f"#define FC_FIRMWARE_VERSION_VALUE        (0x{firmware_version_value:08X}UL)",
+        "#define FC_FIRMWARE_VERSION_VALUE        DEVICE_SW_VERSION_FOR_CAN_VALUE",
         f"#define FC_FIRMWARE_BUILD_DATE           ({firmware_build['date']}UL)",
         f"#define FC_FIRMWARE_BUILD_TIME           ({firmware_build['time']}UL)",
         f"#define FC_DATABASE_MODEL_CODE           {c_string(model['code'])}",
@@ -600,10 +644,10 @@ def render_source(config: dict[str, Any], source_name: str) -> str:
             continue
         qualifier = "volatile " if variable["volatile"] else ""
         c_type = parameter["_type_info"]["c_type"]
-        default_literal = c_literal(parameter["type"], parameter["_values"]["default"])
+        initial_value = default_literal(parameter)
         lines.extend([
             f"/** {parameter_doxygen(parameter)} */",
-            f"{qualifier}{c_type} {variable['name']} = {default_literal};",
+            f"{qualifier}{c_type} {variable['name']} = {initial_value};",
             "",
         ])
 
@@ -701,8 +745,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="从 JSON 生成 FuncCode C 配置代码")
     parser.add_argument("--input", type=Path, default=script_dir / "func_code_database.json", help="参数数据库 JSON")
     parser.add_argument("--project-root", type=Path, default=project_root, help="工程根目录")
-    parser.add_argument("--check", action="store_true", help="只检查生成文件是否与 JSON 一致")
-    parser.add_argument("--validate-only", action="store_true", help="只验证 JSON，不生成文件")
+    parser.add_argument("--check", action="store_true", help="只检查版本同步及生成文件，不修改文件")
+    parser.add_argument("--validate-only", action="store_true", help="只验证 JSON 及版本一致性，不修改文件")
     return parser
 
 
@@ -710,22 +754,36 @@ def main() -> int:
     args = build_parser().parse_args()
     try:
         input_path = args.input.resolve()
-        config = validate_database(load_database(input_path))
+        project_root = args.project_root.resolve()
+        root = load_database(input_path)
+        source_version = load_firmware_version(project_root / "SSC" / "Src" / "ecat_def.h")
+        database = require_dict(root.get("database"), "database")
+        version_changed = database.get("firmware_version") != source_version
+        if version_changed and (args.check or args.validate_only):
+            message = ("database.firmware_version 与 ecat_def.h 不一致；"
+                       "运行生成器（不加 --check/--validate-only）同步")
+            if args.check:
+                print(f"FuncCodeGenerator: OUT-OF-DATE: {message}", file=sys.stderr)
+                return 1
+            fail("database.firmware_version", message)
+        database["firmware_version"] = source_version
+        config = validate_database(root)
     except ConfigError as exc:
         print(f"FuncCodeGenerator: ERROR: {exc}", file=sys.stderr)
         return 2
 
     parameter_count = len(flatten_parameters(config))
     version = config["database"]["parameter_version"]
+    firmware_version = config["database"]["firmware_version"]
     print(
         "FuncCodeGenerator: JSON valid; "
         f"version={version['major']}.{version['minor']}.{version['patch']}, "
+        f"firmware={firmware_version['major']}.{firmware_version['minor']}.{firmware_version['patch']}, "
         f"model={config['database']['model']['code']}, parameters={parameter_count}"
     )
     if args.validate_only:
         return 0
 
-    project_root = args.project_root.resolve()
     outputs = {
         project_root / "User" / "h02_app" / "f_funcCode_generated.h": render_header(config, input_path.name),
         project_root / "User" / "s02_app" / "f_funcCode_generated.c": render_source(config, input_path.name),
@@ -742,6 +800,14 @@ def main() -> int:
             return 1
         print("FuncCodeGenerator: generated files are up to date")
         return 0
+
+    if version_changed:
+        try:
+            synchronize_firmware_version(input_path, source_version)
+        except ConfigError as exc:
+            print(f"FuncCodeGenerator: ERROR: {exc}", file=sys.stderr)
+            return 2
+        print(f"FuncCodeGenerator: firmware version synchronized: {input_path}")
 
     for path, content in outputs.items():
         changed = write_if_changed(path, content)

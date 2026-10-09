@@ -3,7 +3,7 @@
   "database": {
     "schema_version": 1,
     "parameter_version": { "major": 1, "minor": 15, "patch": 0 },
-    "firmware_version": { "major": 0, "minor": 3, "patch": 3, "build": 3 },
+    "firmware_version": { "major": 0, "minor": 0, "patch": 3 },
     "firmware_build": { "date": 20260716, "time": 0 },
     "model": {
       "product_code": 1113,
@@ -44,7 +44,7 @@
         {
           "grade": 2,
           "name": "固件版本号",
-          "description": "U32 按 major.minor.patch.build 各占 8 bit 编码；0.3.3.3 对应 0x00030303。ECAT 2000-06h 为可读字符串。",
+          "description": "版本来源为 ecat_def.h 的 DEVICE_SW_VERSION_FOR_CAN_major/minor/patch；U32 分别占 bit31~24、bit23~16、bit15~8，bit7~0 保留为 0。生成器同步 JSON 版本；ECAT 2000-06h 为同源可读字符串。",
           "ecat_od": "2000-06h", "ecat_type": "STRING", "scan_feedback": true, "type": "U32",
           "variable": { "name": "fc_firmwareVersion", "storage": "generated", "volatile": false },
           "limits": { "lower": 0, "upper": 4294967295, "default": "$firmware_version" },

@@ -1,6 +1,7 @@
 # FuncCode 参数代码生成工具
 
-本工具把 `func_code_database.json` 作为功能码参数数据库的唯一数据源，自动生成：
+本工具把 `func_code_database.json` 作为功能码参数数据库的数据源（固件版本以
+`SSC/Src/ecat_def.h` 的三个数字宏为准），自动生成：
 
 - `User/h02_app/f_funcCode_generated.h`
 - `User/s02_app/f_funcCode_generated.c`
@@ -12,17 +13,20 @@
 在工程根目录执行：
 
 ```powershell
-# 验证 JSON，不修改文件
+# 验证 JSON 及固件版本一致性，不修改文件
 py -3 TOOLS\FuncCodeGenerator\generate_func_code.py --validate-only
 
-# 生成或更新 C 文件
+# 从 ecat_def.h 同步 JSON 固件版本，并生成或更新 C 文件
 py -3 TOOLS\FuncCodeGenerator\generate_func_code.py
 
-# 检查生成文件是否与 JSON 一致，适合构建或 CI 使用
+# 检查版本同步及生成文件，适合构建或 CI 使用（不修改文件）
 py -3 TOOLS\FuncCodeGenerator\generate_func_code.py --check
 ```
 
 工具仅使用 Python 标准库，不需要安装第三方包。
+
+版本同步回归测试：`py -3 TOOLS\FuncCodeGenerator\test_firmware_version.py`。
+测试使用临时副本；若安装了 Clang，还会校验版本字符串、长度及 CAN 数值宏的 C 编译结果。
 
 ## 数据库信息
 
@@ -40,8 +44,24 @@ py -3 TOOLS\FuncCodeGenerator\generate_func_code.py --check
 - `name`：便于显示的型号名称。
 - `description`：型号或参数库适用范围说明。
 
-`database.firmware_version` 按 `major.minor.patch.build` 保存固件版本，生成的
-U32 编码依次占用 Bit[31:24]、Bit[23:16]、Bit[15:8] 和 Bit[7:0]。
+固件版本只需修改 `SSC/Src/ecat_def.h` 中的三个宏：
+
+```c
+#define DEVICE_SW_VERSION_FOR_CAN_major 0
+#define DEVICE_SW_VERSION_FOR_CAN_minor 0
+#define DEVICE_SW_VERSION_FOR_CAN_patch 3
+```
+
+每段使用 `0..255` 十进制整数，不带前导零、括号或 `U/UL` 后缀。
+EtherCAT `0x100A` 的版本字符串和长度、`0x2000:06` 的固件版本字符串、
+CAN `A1-02` 的变量初值和参数默认值都引用这三个宏，不需分别修改。
+随后运行生成器，再重新编译固件；生成器同步 JSON 的版本对象，保留其余内容。
+`--check` 和 `--validate-only` 发现 JSON 与头文件不同会报错，不会写文件。
+参数库版本、EtherCAT Identity 修订号和日期型固件版本保持独立。
+
+`database.firmware_version` 按 `major.minor.patch` 保存同步后的固件版本，
+U32 编码依次占用 Bit[31:24]、Bit[23:16]、Bit[15:8]，Bit[7:0] 保留为 0。
+例如 `0.0.3` 编码为 `0x00000300`；保留原 CAN 字节布局，不再配置 `build` 字段。
 `database.firmware_build.date/time` 分别使用 `YYYYMMDD` 和 `HHMMSS` 数值格式；
 它们是 CAN 扫描用编码，不替代 ECAT `2000-0Ah/0Bh` 中的 `__DATE__/__TIME__`
 字符串。
