@@ -1216,8 +1216,8 @@ UINT8 Write0x2013(UINT16 index, UINT8 subindex, UINT32 dataSize, UINT16 MBXMEM *
 #if (BK_HARDWRAD_ENABLE == 0U)
     return ABORTIDX_IN_THIS_STATE_DATA_CANNOT_BE_READ_OR_STORED;
 #else
-    if ((RV_MotorBridge_EthercatControlAllowed(
-            (LocalAxes[0].i16State == STATE_OPERATION_ENABLED) ? 1U : 0U) == 0U) ||
+    if ((fc_controlAuthority != MOTOR_CONTROL_AUTHORITY_ETHERCAT) ||
+        (LocalAxes[0].i16State != STATE_OPERATION_ENABLED) ||
         (Set_RunMode == ZERO_ALIGN_MODE) || (sElecCalib != 0) ||
         (CIA402_Debug_Close == 0U))
         return ABORTIDX_IN_THIS_STATE_DATA_CANNOT_BE_READ_OR_STORED;
