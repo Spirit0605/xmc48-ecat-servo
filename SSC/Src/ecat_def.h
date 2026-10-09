@@ -947,7 +947,7 @@ DEVICE_HW_VERSION_LEN: Length of 'DEVICE_HW_VERSION' without '\0' */
 /* Firmware version: edit only these three decimal values (0..255, no suffix). */
 #define  DEVICE_SW_VERSION_FOR_CAN_major    0
 #define  DEVICE_SW_VERSION_FOR_CAN_minor    0
-#define  DEVICE_SW_VERSION_FOR_CAN_patch    3
+#define  DEVICE_SW_VERSION_FOR_CAN_patch    4
 
 #if (DEVICE_SW_VERSION_FOR_CAN_major < 0) || (DEVICE_SW_VERSION_FOR_CAN_major > 255) || \
     (DEVICE_SW_VERSION_FOR_CAN_minor < 0) || (DEVICE_SW_VERSION_FOR_CAN_minor > 255) || \
