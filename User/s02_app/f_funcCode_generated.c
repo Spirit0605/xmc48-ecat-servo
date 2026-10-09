@@ -38,7 +38,7 @@ uint16_t fc_deviceModelCode = 1113U;
 uint32_t fc_deviceSerialNumber = 0UL;
 
 /** A1-02：固件版本号；ECAT OD 2000-06h (STRING)；上位机扫描反馈。 */
-uint32_t fc_firmwareVersion = 197379UL;
+uint32_t fc_firmwareVersion = FC_FIRMWARE_VERSION_VALUE;
 
 /** A1-03：固件编译日期；ECAT OD 2000-0Ah (STRING)；上位机扫描反馈。 */
 uint32_t fc_firmwareBuildDate = 20260716UL;
@@ -125,7 +125,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.pVar = &fc_firmwareVersion,
 		.lower = FC_U32(0UL),
 		.upper = FC_U32(4294967295UL),
-		.init = FC_U32(197379UL),
+		.init = FC_U32(FC_FIRMWARE_VERSION_VALUE),
 		.attribute = { .bits = {
 			.point = 0U,
 			.unit = 0U,

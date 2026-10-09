@@ -23,12 +23,11 @@
         },
         "firmware_version": {
           "type": "object",
-          "required": ["major", "minor", "patch", "build"],
+          "required": ["major", "minor", "patch"],
           "properties": {
             "major": { "type": "integer", "minimum": 0, "maximum": 255 },
             "minor": { "type": "integer", "minimum": 0, "maximum": 255 },
-            "patch": { "type": "integer", "minimum": 0, "maximum": 255 },
-            "build": { "type": "integer", "minimum": 0, "maximum": 255 }
+            "patch": { "type": "integer", "minimum": 0, "maximum": 255 }
           },
           "additionalProperties": false
         },

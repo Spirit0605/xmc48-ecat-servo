@@ -944,16 +944,39 @@ DEVICE_HW_VERSION_LEN: Length of 'DEVICE_HW_VERSION' without '\0' */
 #define DEVICE_HW_VERSION_LEN                     0x3
 #endif
 
-/** 
+/* Firmware version: edit only these three decimal values (0..255, no suffix). */
+#define  DEVICE_SW_VERSION_FOR_CAN_major    0
+#define  DEVICE_SW_VERSION_FOR_CAN_minor    0
+#define  DEVICE_SW_VERSION_FOR_CAN_patch    3
+
+#if (DEVICE_SW_VERSION_FOR_CAN_major < 0) || (DEVICE_SW_VERSION_FOR_CAN_major > 255) || \
+    (DEVICE_SW_VERSION_FOR_CAN_minor < 0) || (DEVICE_SW_VERSION_FOR_CAN_minor > 255) || \
+    (DEVICE_SW_VERSION_FOR_CAN_patch < 0) || (DEVICE_SW_VERSION_FOR_CAN_patch > 255)
+#error Firmware version components must be in 0..255
+#endif
+
+/* Keep the existing CAN layout: major/minor/patch/reserved (reserved = 0). */
+#define DEVICE_SW_VERSION_FOR_CAN_VALUE \
+    (((DEVICE_SW_VERSION_FOR_CAN_major + 0UL) << 24) | \
+     ((DEVICE_SW_VERSION_FOR_CAN_minor + 0UL) << 16) | \
+     ((DEVICE_SW_VERSION_FOR_CAN_patch + 0UL) << 8))
+
+#define DEVICE_SW_VERSION_STRINGIFY_IMPL(value) #value
+#define DEVICE_SW_VERSION_STRINGIFY(value) DEVICE_SW_VERSION_STRINGIFY_IMPL(value)
+
+/**
 DEVICE_SW_VERSION: Software version of the slave device (Object 0x100A) */
 #ifndef DEVICE_SW_VERSION
-#define DEVICE_SW_VERSION                         "0.0.3"
+#define DEVICE_SW_VERSION \
+    DEVICE_SW_VERSION_STRINGIFY(DEVICE_SW_VERSION_FOR_CAN_major) "." \
+    DEVICE_SW_VERSION_STRINGIFY(DEVICE_SW_VERSION_FOR_CAN_minor) "." \
+    DEVICE_SW_VERSION_STRINGIFY(DEVICE_SW_VERSION_FOR_CAN_patch)
 #endif
 
 /** 
 DEVICE_SW_VERSION_LEN: Length of 'DEVICE_SW_VERSION' without '\0' */
 #ifndef DEVICE_SW_VERSION_LEN
-#define DEVICE_SW_VERSION_LEN                     0x5
+#define DEVICE_SW_VERSION_LEN                     (sizeof(DEVICE_SW_VERSION) - 1U)
 #endif
 
 /** 
