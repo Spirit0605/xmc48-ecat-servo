@@ -83,6 +83,7 @@ static RC_CAN_RESULT_E RC_CAN_ProcessParameter(const RC_CAN_MSG_T *request,
     int16_t parameter_result;
     uint8_t status;
     uint8_t is_calibration_parameter;
+    uint8_t is_encoder_calibration_parameter;
 
     control.all = data[3];
     value.datatype = FC_TYPE_NONE;
@@ -90,6 +91,9 @@ static RC_CAN_RESULT_E RC_CAN_ProcessParameter(const RC_CAN_MSG_T *request,
     is_calibration_parameter =
         (((data[0] == (uint8_t)FC_GROUP_M0) && (data[1] == 2U)) ||
          ((data[0] == (uint8_t)FC_GROUP_E2) && (data[1] == 18U))) ? 1U : 0U;
+    is_encoder_calibration_parameter =
+        ((data[0] == (uint8_t)FC_GROUP_T0) &&
+         ((data[1] == 25U) || (data[1] == 26U))) ? 1U : 0U;
 
     if ((data[2] != 0u) || (control.bit.reserved != 0u) ||
         (control.bit.RW > RC_CAN_PARA_RESET))
@@ -149,6 +153,17 @@ static RC_CAN_RESULT_E RC_CAN_ProcessParameter(const RC_CAN_MSG_T *request,
     else if ((control.bit.RW == RC_CAN_PARA_RESET) &&
              (is_calibration_parameter != 0U) &&
              (fc_controlAuthority != MOTOR_CONTROL_AUTHORITY_CAN))
+        parameter_result = FC_ERR_STATE;
+    else if (((control.bit.RW == RC_CAN_PARA_WRITE) ||
+              (control.bit.RW == RC_CAN_PARA_RESET)) &&
+             (is_encoder_calibration_parameter != 0U) &&
+             (fc_controlAuthority != MOTOR_CONTROL_AUTHORITY_CAN))
+        parameter_result = FC_ERR_STATE;
+    else if (((control.bit.RW == RC_CAN_PARA_WRITE) ||
+              (control.bit.RW == RC_CAN_PARA_RESET)) &&
+             (data[0] == (uint8_t)FC_GROUP_T0) &&
+             (data[1] == 26U) &&
+             (rcCanT0EncoderCalibrationMode == 0U))
         parameter_result = FC_ERR_STATE;
     else
         parameter_result = Fc_Access(data[0], data[1],

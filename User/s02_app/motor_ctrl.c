@@ -695,21 +695,59 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 	Clark(&Motor0_stcIuvw, &Motor0_stcIab);
 		
 #if (MOTOR_ENCODER_SPI_ENABLE != 0U)
-	//get angle from MU200&MU128
-	if(Motor0_stcRunPar.i32Q0_Vbus > 20){          //交叉相线200反相（客户那侧旧电机），未交叉则128反向（目前为临时的权宜之计，正常应通过配置编码器寄存器实现反向，且通过电子相序反向来使控制的旋转方向向编码器方向对齐）
-		MU200 = 524287- /*524287-*/ AngleSensorMU200_Read();    //yqy 编码器方向与电机方向对齐，此乃权宜之计
-		MU128 = AngleSensorMU128_Read();
+	if(Motor0_u8EncoderSpiActive != 0U)
+	{
+		//get angle from MU200&MU128
+		if((Motor0_stcRunPar.i32Q0_Vbus > 20) ||
+		   (Motor0_u8EncoderSpiSyncPending != 0U)){     //重新接管SPI时即使母线未上电，也必须读取新位置建立基准
+			MU200 = 524287- /*524287-*/ AngleSensorMU200_Read();    //yqy 编码器方向与电机方向对齐，此乃权宜之计
+			MU128 = AngleSensorMU128_Read();
+		}
+
+		Motor0_stcAngleSensor.i32AngleSensorValue = MU200>>4; //原19BIT转15BIT
+		Motor0_stcAngleSensor.i32PosAngleValue = MU128 ;
+
+		if(Motor0_u8EncoderSpiSyncPending != 0U)
+		{
+			/* SPI 关闭期间丢失的圈数不可恢复；重新接管后以当前单圈位置重建基准。 */
+			Read_MultiRound_Angle_Reset();
+			Motor0_stcAngleSensor.i32PosRound = 0;
+			Motor0_stcAngleSensor.i32MechAngleValue =
+				Read_MultiRound_Angle(Motor0_stcAngleSensor.i32PosAngleValue,
+					&Motor0_stcAngleSensor.i32PosRound);
+			Motor0_stcAngleSensor.i32AngleSensorValuePre =
+				Motor0_stcAngleSensor.i32AngleSensorValue;
+			Motor0_stcAngleSensor.i32AngleValueInterval = 0;
+			Motor0_stcAngleSensor.i32SpeedIntervalSum = 0;
+			Motor0_stcAngleSensor.i32SpeedCnt = 0;
+			Motor0_stcAngleSensor.i32Q8_SpeedCalculateHz = 0;
+			Motor0_stcRunPar.i32Q8_EstimWmHz = 0;
+			Motor0_stcRunPar.i32Q8_EstimWmHzf = 0;
+			Motor0_stcRunPar.i32SpdRpmLpf = 0;
+			Motor0_u8EncoderSpiSyncPending = 0U;
+		}
+		else
+		{
+			Motor0_stcAngleSensor.i32MechAngleValue =
+			Read_MultiRound_Angle(Motor0_stcAngleSensor.i32PosAngleValue, &Motor0_stcAngleSensor.i32PosRound);
+			AngleSensor_SpeedCalculate(&Motor0_stcAngleSensor);
+		}
+
+		AngleSensor_ElecAngleLinear(&Motor0_stcAngleFactor,&Motor0_stcAngleSensor);
+		Motor0_stcRunPar.u8PosCompleteFlag = AngleSensor_Position(&Motor0_stcAngleSensor,&Motor0_stcAngleFactor);
 	}
-
-	Motor0_stcAngleSensor.i32AngleSensorValue = MU200>>4; //原19BIT转15BIT
-
-	Motor0_stcAngleSensor.i32PosAngleValue = MU128 ;
-	Motor0_stcAngleSensor.i32MechAngleValue =
-	Read_MultiRound_Angle(Motor0_stcAngleSensor.i32PosAngleValue, &Motor0_stcAngleSensor.i32PosRound);
-
-	AngleSensor_SpeedCalculate(&Motor0_stcAngleSensor);
-	AngleSensor_ElecAngleLinear(&Motor0_stcAngleFactor,&Motor0_stcAngleSensor);
-	Motor0_stcRunPar.u8PosCompleteFlag = AngleSensor_Position(&Motor0_stcAngleSensor,&Motor0_stcAngleFactor);
+	else
+	{
+		/* 总线已释放给外部主机，禁止使用最后一次编码器反馈。 */
+		Motor0_stcAngleSensor.i32AngleValueInterval = 0;
+		Motor0_stcAngleSensor.i32SpeedIntervalSum = 0;
+		Motor0_stcAngleSensor.i32SpeedCnt = 0;
+		Motor0_stcAngleSensor.i32Q8_SpeedCalculateHz = 0;
+		Motor0_stcRunPar.i32Q8_EstimWmHz = 0;
+		Motor0_stcRunPar.i32Q8_EstimWmHzf = 0;
+		Motor0_stcRunPar.i32SpdRpmLpf = 0;
+		Motor0_stcRunPar.u8PosCompleteFlag = ANGLE_POS_ERROR;
+	}
 #else
 	/* VF/VPos must not touch an uninitialized encoder SPI peripheral. */
 	Motor0_stcRunPar.u8PosCompleteFlag = ANGLE_POS_ERROR;

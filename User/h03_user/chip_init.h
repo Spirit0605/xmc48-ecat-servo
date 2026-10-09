@@ -90,6 +90,12 @@ extern int8_t AngleSensorMU128_Init();
 extern int32_t AngleSensorMU200_Read();
 extern int32_t AngleSensorMU128_Read();
 
+/* 编码器 SPI 总线运行时接管/释放。释放后两路 SPI 的全部引脚均为输入高阻。 */
+extern volatile uint8_t Motor0_u8EncoderSpiActive;
+extern volatile uint8_t Motor0_u8EncoderSpiSyncPending;
+extern uint8_t EncoderSpi_BusAcquire(void);
+extern uint8_t EncoderSpi_BusRelease(void);
+
 /*****************************************************************************/
 /* Global function prototypes ('extern', definition in C source)             */
 /*****************************************************************************/
