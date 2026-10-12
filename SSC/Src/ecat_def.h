@@ -905,7 +905,7 @@ PRODUCT_CODE: Object 0x1018 SI2 (EtherCAT product code) */
 REVISION_NUMBER: Object 0x1018 SI3 (EtherCAT product revision number) */
 #ifndef REVISION_NUMBER
 /* YYMMDDNNVV：NN=01（75 Nm）、02（30 Nm）；VV=当日版次，按十进制读取。 */
-#define REVISION_NUMBER                           2610090201UL
+#define REVISION_NUMBER                           2610120201UL
 #endif
 
 /** 
@@ -944,10 +944,10 @@ DEVICE_HW_VERSION_LEN: Length of 'DEVICE_HW_VERSION' without '\0' */
 #define DEVICE_HW_VERSION_LEN                     0x3
 #endif
 
-/* Firmware version: edit only these three decimal values (0..255, no suffix). */
+/* CAN发布版本：修改这三个十进制数（0..255，无后缀），独立于0x100A日期短码。 */
 #define  DEVICE_SW_VERSION_FOR_CAN_major    0
 #define  DEVICE_SW_VERSION_FOR_CAN_minor    0
-#define  DEVICE_SW_VERSION_FOR_CAN_patch    4
+#define  DEVICE_SW_VERSION_FOR_CAN_patch    5
 
 #if (DEVICE_SW_VERSION_FOR_CAN_major < 0) || (DEVICE_SW_VERSION_FOR_CAN_major > 255) || \
     (DEVICE_SW_VERSION_FOR_CAN_minor < 0) || (DEVICE_SW_VERSION_FOR_CAN_minor > 255) || \
@@ -967,10 +967,7 @@ DEVICE_HW_VERSION_LEN: Length of 'DEVICE_HW_VERSION' without '\0' */
 /**
 DEVICE_SW_VERSION: Software version of the slave device (Object 0x100A) */
 #ifndef DEVICE_SW_VERSION
-#define DEVICE_SW_VERSION \
-    DEVICE_SW_VERSION_STRINGIFY(DEVICE_SW_VERSION_FOR_CAN_major) "." \
-    DEVICE_SW_VERSION_STRINGIFY(DEVICE_SW_VERSION_FOR_CAN_minor) "." \
-    DEVICE_SW_VERSION_STRINGIFY(DEVICE_SW_VERSION_FOR_CAN_patch)
+#define DEVICE_SW_VERSION                         "6AC1B" /* 2026-10-12，第1版，30 Nm。 */
 #endif
 
 /** 

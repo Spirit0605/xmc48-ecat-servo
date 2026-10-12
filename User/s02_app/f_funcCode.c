@@ -9,6 +9,7 @@
 #include "h02_app\f_funcCode.h"
 #include "h02_app\Motor_ctrlInit.h"
 #include "h02_app\motor_SetRunMode.h"
+#include "SSC\Src\cia402appl.h"
 #include "E_EEPROM_XMC4/e_eeprom_xmc4.h"
 
 typedef union
@@ -333,19 +334,40 @@ int16_t Fc_RestoreRaw(FC_ID id, uint8_t datatype, uint32_t rawData)
 	return (result == FC_OK) ? Fc_Write(id, &value) : result;
 }
 
+/* 数据库默认值和Flash保留旧电机单位，RAM中的这五项改为末端单位。 */
+static uint8_t Fc_IsOutputRateParameter(const FC_ITEM *item)
+{
+	return (item == &g_fcTable[FC_ID_E6_1B]) ||
+		(item == &g_fcTable[FC_ID_E6_1D]) ||
+		(item == &g_fcTable[FC_ID_E6_1E]) ||
+		(item == &g_fcTable[FC_ID_E6_1F]) ||
+		(item == &g_fcTable[FC_ID_E6_20]);
+}
+
+static FC_VALUE Fc_DefaultValue(const FC_ITEM *item)
+{
+	FC_VALUE value = item->init;
+
+	if (Fc_IsOutputRateParameter(item))
+		value.u32 /= CIA402_GEAR_RATIO;
+	return value;
+}
+
 /**
- * @brief 将指定参数恢复为参数描述表中的默认值。
+ * @brief 恢复默认值；速度类参数同步换算为当前接口的末端单位。
  * @param[in] id 功能码逻辑 ID。
  * @return 返回 Fc_Write() 的执行状态。
  */
 int16_t Fc_Reset(FC_ID id)
 {
 	const FC_ITEM *item = Fc_GetItem(id);
+	FC_VALUE value;
 
 	if (item == NULL)
 		return FC_ERR_ARGUMENT;
 
-	return Fc_Write(id, &item->init);
+	value = Fc_DefaultValue(item);
+	return Fc_Write(id, &value);
 }
 
 int16_t Fc_Access(uint16_t group,
@@ -555,6 +577,12 @@ static int16_t Fc_WriteValueToEepromBuffer(const FC_ITEM *item,
 		return FC_ERR_ARGUMENT;
 	if (Fc_ValueToRaw(item->type, value, &rawData) != FC_OK)
 		return FC_ERR_TYPE;
+	if (Fc_IsOutputRateParameter(item))
+	{
+		if (rawData > UINT32_MAX / CIA402_GEAR_RATIO)
+			return FC_ERR_RANGE;
+		rawData *= CIA402_GEAR_RATIO;
+	}
 	data[0] = (uint8_t)rawData;
 	data[1] = (uint8_t)(rawData >> 8);
 	data[2] = (uint8_t)(rawData >> 16);
@@ -621,11 +649,13 @@ int16_t Fc_StoreItemToEeprom(FC_ID id)
 		for (initId = 0U; initId < (uint32_t)FC_ID_MAX; ++initId)
 		{
 			const FC_ITEM *initItem = Fc_GetItem((FC_ID)initId);
+			FC_VALUE defaultValue;
 
 			if ((initItem == NULL) || (initItem->saveEnable == 0U))
 				continue;
+			defaultValue = Fc_DefaultValue(initItem);
 			result = Fc_WriteValueToEepromBuffer(initItem,
-				&initItem->init, &anyChanged);
+				&defaultValue, &anyChanged);
 			if (result != FC_OK)
 				return FC_ERR_SAVE;
 		}
@@ -702,6 +732,8 @@ static int16_t Fc_LoadItemFromEeprom(FC_ID id)
 	result = Fc_RawToValue(item->type, rawData, &value);
 	if (result != FC_OK)
 		return result;
+	if (Fc_IsOutputRateParameter(item))
+		value.u32 /= CIA402_GEAR_RATIO;
 	return Fc_Write(id, &value);
 }
 
@@ -779,7 +811,7 @@ int16_t f_RestoreDefaultValue(void)
 
 		if ((item == NULL) || (item->saveEnable == 0U))
 			continue;
-		result = Fc_Write((FC_ID)id, &item->init);
+		result = Fc_Reset((FC_ID)id);
 		if (result != FC_OK)
 			return result;
 	}

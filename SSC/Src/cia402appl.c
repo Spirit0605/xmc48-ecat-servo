@@ -124,7 +124,7 @@ static BOOL CiA402_RunQuickStop(TCiA402Axis *pAxis)
 
     if (state->started == 0U)
     {
-        Motor_StartQuickStop(pAxis->Objects.objQuickStopDeclaration);
+        Motor_StartQuickStop(Motor_OutputRateToMotor(pAxis->Objects.objQuickStopDeclaration));
         state->started = 1U;
     }
 

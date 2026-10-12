@@ -45,7 +45,7 @@ static CiA402_PositionWindowState_t s_stPositionWindow;
 typedef struct
 {
     int32_t target_position;
-    uint32_t profile_velocity;
+    uint32_t profile_velocity; /* 缓存已换算的电机rpm，避免重复乘减速比。 */
     uint32_t profile_acceleration;
     uint32_t profile_deceleration;
     uint8_t internal_limit_active;
@@ -218,6 +218,29 @@ static int32_t CiA402_PpAddPosition(int32_t base, int32_t increment)
     return (int32_t)result;
 }
 
+uint32_t Motor_OutputRateToMotor(uint32_t output_rate)
+{
+    uint64_t motor_rate = (uint64_t)output_rate * OVelo2Ivelo_Factor;
+
+    return (motor_rate > UINT32_MAX) ? UINT32_MAX : (uint32_t)motor_rate;
+}
+
+static int32_t CiA402_TargetVelocityToMotor(TCiA402Axis *axis, int32_t output_rpm)
+{
+    int64_t motor_rpm = (int64_t)output_rpm * OVelo2Ivelo_Factor;
+    int32_t limit_rpm = ui_M0_i32SpdRpmMax >> 8;
+
+    if (limit_rpm < 0)
+        limit_rpm = 0;
+    if (axis->Objects.objMaxMotorSpeed < (uint32_t)limit_rpm)
+        limit_rpm = (int32_t)axis->Objects.objMaxMotorSpeed;
+    if (motor_rpm > limit_rpm)
+        return limit_rpm;
+    if (motor_rpm < -(int64_t)limit_rpm)
+        return -limit_rpm;
+    return (int32_t)motor_rpm;
+}
+
 static uint32_t CiA402_PpLimitVelocity(TCiA402Axis *axis,
                                        uint32_t requested_velocity,
                                        uint8_t *limit_active)
@@ -236,6 +259,7 @@ static uint32_t CiA402_PpLimitVelocity(TCiA402Axis *axis,
         velocity = axis->Objects.objMaxProfileVelocity;
         *limit_active = 1U;
     }
+    velocity = Motor_OutputRateToMotor(velocity);
     if (velocity > axis->Objects.objMaxMotorSpeed)
     {
         velocity = axis->Objects.objMaxMotorSpeed;
@@ -265,9 +289,9 @@ static void CiA402_PpInitialize(TCiA402Axis *axis, uint8_t new_set_point)
     int32_t actual_position = CiA402_RawPositionToUser(Motor_GetPosition());
 
     s_stPpState.active.target_position = actual_position;
-    s_stPpState.active.profile_velocity = axis->Objects.objProfileVelocity;
-    s_stPpState.active.profile_acceleration = axis->Objects.objProfileAcceleration;
-    s_stPpState.active.profile_deceleration = axis->Objects.objProfileDeceleration;
+    s_stPpState.active.profile_velocity = Motor_OutputRateToMotor(axis->Objects.objProfileVelocity);
+    s_stPpState.active.profile_acceleration = Motor_OutputRateToMotor(axis->Objects.objProfileAcceleration);
+    s_stPpState.active.profile_deceleration = Motor_OutputRateToMotor(axis->Objects.objProfileDeceleration);
     s_stPpState.active.internal_limit_active = 0U;
     s_stPpState.last_accepted_target = actual_position;
     s_stPpState.previous_new_set_point = new_set_point;
@@ -319,8 +343,8 @@ static uint8_t CiA402_PpAcceptSetPoint(TCiA402Axis *axis,
                                                          &position_limit_active);
     command.internal_limit_active =
         (uint8_t)(position_limit_active | velocity_limit_active);
-    command.profile_acceleration = axis->Objects.objProfileAcceleration;
-    command.profile_deceleration = axis->Objects.objProfileDeceleration;
+    command.profile_acceleration = Motor_OutputRateToMotor(axis->Objects.objProfileAcceleration);
+    command.profile_deceleration = Motor_OutputRateToMotor(axis->Objects.objProfileDeceleration);
 
     if ((change_immediately != 0U) || (s_stPpState.motion_active == 0U))
     {
@@ -414,8 +438,8 @@ static void CiA402_PpControl(TCiA402Axis *axis)
         Motor_SetPpTarget2(CiA402_UserPositionToRaw(s_stPpState.active.target_position),
                           CiA402_PpLimitVelocity(axis, axis->Objects.objProfileVelocity,
                                                 &limit_active),
-                          axis->Objects.objProfileAcceleration,
-                          axis->Objects.objProfileDeceleration,
+                          Motor_OutputRateToMotor(axis->Objects.objProfileAcceleration),
+                          Motor_OutputRateToMotor(axis->Objects.objProfileDeceleration),
                           axis->u32CycleTime);
         return;
     }
@@ -718,9 +742,9 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
         //     break;    
 
         case PROFILE_VELOCITY_MODE:
-             Motor_SetPvTarget(axis->Objects.objTargetVelocity,
-                 axis->Objects.objProfileAcceleration,
-                 axis->Objects.objProfileDeceleration);
+             Motor_SetPvTarget(CiA402_TargetVelocityToMotor(axis, axis->Objects.objTargetVelocity),
+                 Motor_OutputRateToMotor(axis->Objects.objProfileAcceleration),
+                 Motor_OutputRateToMotor(axis->Objects.objProfileDeceleration));
             break;
 
         // case PROFILE_TORQUE_MODE:
@@ -736,7 +760,7 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
         }
 
         case CYCLIC_SYNC_VELOCITY_MODE:
-            Motor_SetCsvTarget(axis->Objects.objTargetVelocity);
+            Motor_SetCsvTarget(CiA402_TargetVelocityToMotor(axis, axis->Objects.objTargetVelocity));
             break;
 
         case CYCLIC_SYNC_TORQUE_MODE:
@@ -858,7 +882,7 @@ void CiA402_RealMotionFeedBack(TCiA402Axis *axis)
 {
     axis->Objects.objPositionActualValue = CiA402_RawPositionToUser(Motor_GetPosition());
     axis->Objects.objPositionActualInternalValue = axis->Objects.objPositionActualValue;
-    axis->Objects.objVelocityActualValue = Motor_GetVelocity();
+    axis->Objects.objVelocityActualValue = Motor_GetOutputVelocity();
 #if (TorqueSensorEnable == 1U)
     if((TorqueSensor.u8Valid != 0U) &&
        (s_u8TorqueSensorOverRange == 0U))
