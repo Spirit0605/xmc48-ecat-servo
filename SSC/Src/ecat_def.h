@@ -811,7 +811,12 @@ MBX_STRUCT_PACKED_END: Is defined after the typedef struct {} construct to pack 
 /** 
 OBJ_STRUCT_PACKED_START: Is defined before the typedef struct construct to pack the OBJECT structures if necessary */
 #ifndef OBJ_STRUCT_PACKED_START
-#define OBJ_STRUCT_PACKED_START 
+/* IAR 8+ and GCC-compatible compilers: no padding inside SDO records. */
+#if defined(__ICCARM__) || defined(__GNUC__)
+#define OBJ_STRUCT_PACKED_START __attribute__((packed, aligned(1)))
+#else
+#define OBJ_STRUCT_PACKED_START
+#endif
 #endif
 
 /** 
