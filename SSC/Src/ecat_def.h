@@ -904,8 +904,8 @@ PRODUCT_CODE: Object 0x1018 SI2 (EtherCAT product code) */
 /** 
 REVISION_NUMBER: Object 0x1018 SI3 (EtherCAT product revision number) */
 #ifndef REVISION_NUMBER
-/* YYMMDDNNVV：NN=01（75 Nm）、02（30 Nm）；VV=当日版次，按十进制读取。 */
-#define REVISION_NUMBER                           2610090201UL
+/* EtherCAT identity revision: match Releases/UNIONAI_Dexa_V3.xml; independent of firmware version. */
+#define REVISION_NUMBER                           0x00000003UL //与Ethercat xml 中 SII 版本对应，不是固件版本
 #endif
 
 /** 
