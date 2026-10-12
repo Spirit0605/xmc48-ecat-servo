@@ -336,8 +336,6 @@ V5.01 : Start file change log
 
 #define MAX_AXES    2 /**< \brief Number of supported axes*/
 
-#pragma pack(1)
-
 
 /*---------------------------------------------
 -    Module Identifications (each supported operation mode has a module)
@@ -491,14 +489,13 @@ TOBJF050;
 /** @}*/
 
 
-#pragma pack()
-
 /**
  * \addtogroup CiA402Objects CiA402 Axis Objects
  * @{
  */
 /** \brief Data structure to handle the axis specific object data*/
-typedef struct OBJ_STRUCT_PACKED_START
+/* Internal axis container, not an SDO record: keep normal member alignment. */
+typedef struct
 {
     TOBJ1600 sRxPDOMap0; /**< \brief csv/csp RxPDO (0x1600)*/
     TOBJ1601 sRxPDOMap1; /**< \brief csp RxPDO (0x1601)*/
@@ -547,7 +544,7 @@ typedef struct OBJ_STRUCT_PACKED_START
 		INT32 objPosDemand; /**< \brief Pos Demand (0x60FC)*/
     INT32 objTargetVelocity; /**< \brief Target Velocity (0x60FF)*/
     UINT32 objSupportedDriveModes; /**< \brief Supported Drive Modes (0x6502)*/
-}OBJ_STRUCT_PACKED_END
+}
 CiA402Objects;
 
 

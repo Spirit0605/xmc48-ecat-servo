@@ -811,7 +811,12 @@ MBX_STRUCT_PACKED_END: Is defined after the typedef struct {} construct to pack 
 /** 
 OBJ_STRUCT_PACKED_START: Is defined before the typedef struct construct to pack the OBJECT structures if necessary */
 #ifndef OBJ_STRUCT_PACKED_START
-#define OBJ_STRUCT_PACKED_START 
+/* IAR 8+ and GCC-compatible compilers: no padding inside SDO records. */
+#if defined(__ICCARM__) || defined(__GNUC__)
+#define OBJ_STRUCT_PACKED_START __attribute__((packed, aligned(1)))
+#else
+#define OBJ_STRUCT_PACKED_START
+#endif
 #endif
 
 /** 
@@ -904,8 +909,8 @@ PRODUCT_CODE: Object 0x1018 SI2 (EtherCAT product code) */
 /** 
 REVISION_NUMBER: Object 0x1018 SI3 (EtherCAT product revision number) */
 #ifndef REVISION_NUMBER
-/* YYMMDDNNVV：NN=01（75 Nm）、02（30 Nm）；VV=当日版次，按十进制读取。 */
-#define REVISION_NUMBER                           2610090201UL
+/* EtherCAT identity revision: match Releases/UNIONAI_Dexa_V3.xml; independent of firmware version. */
+#define REVISION_NUMBER                           0x00000003UL //与Ethercat xml 中 SII 版本对应，不是固件版本
 #endif
 
 /** 
