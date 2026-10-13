@@ -105,18 +105,18 @@ void Motor_SetPpTarget(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_
 void Motor_SetPpTarget0(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_t acc, uint32_t dec);
 void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_t acc, uint32_t dec);
 /* 七段S型PP；cycle_time_us为实际调用周期，单位us；CAN仍使用PP1。 */
-void Motor_SetPpTarget2(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_t acc,
-                      uint32_t dec, uint32_t cycle_time_us);
+void Motor_SetPpTarget2(int32_t TargetPosition, double ProfileVelocity, double acc,
+                      double dec, uint32_t cycle_time_us);
 uint8_t Motor_PpTargetReached0(void);
 uint8_t Motor_PpTargetReached1(void);
 uint8_t Motor_PpTargetReached2(void);
 void Motor_SetVlTarget(int32_t TargetVelocity) ;
-void Motor_SetPvTarget(int32_t TargetVelocity,uint32_t acc,uint32_t dec) ;
+void Motor_SetPvTarget(float TargetVelocity,float acc,float dec) ;
 void Motor_SetPtTarget(int32_t TargetTorque)   ;
 void Motor_SetCstTarget(int32_t TargetTorque)  ;
-void Motor_SetCsvTarget(int32_t TargetVelocity);
+void Motor_SetCsvTarget(float TargetVelocity);
 void Motor_SetCspTarget(int32_t TargetPosition, uint32_t max_speed_rpm);
-void Motor_StartQuickStop(uint32_t deceleration_rpm_s);
+void Motor_StartQuickStop(float deceleration_rpm_s);
 
 uint8_t Motor_CommandStop();
 

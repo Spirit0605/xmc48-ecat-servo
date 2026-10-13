@@ -28,7 +28,6 @@
 #define Motor_GetPosition() (Motor0_stcAngleSensor.i32MechAngleValue)   //获取机械位置Q19格式
 #define OVelo2Ivelo_Factor  CIA402_GEAR_RATIO //减速比，输出转速转输入转速的系数
 #define Motor_GetVelocity() (Motor0_stcRunPar.i32SpdRpmLpf ) //电机端rpm
-#define Motor_GetOutputVelocity() (Motor_GetVelocity() / OVelo2Ivelo_Factor) //末端rpm
 //Iq*转矩常数，实际转矩=交轴电流有效值*转矩常数*减速比，当前转矩常数约为0.14Nm/A
 #if (MOTOR_TYPE == 1)
 #define Iq2Torque_Factor  3.086f  /* 75Nm torque-bench calibration: 75Nm / 24.3A */
@@ -59,8 +58,12 @@ extern int32_t Motor0_i32Q8TorqueSensorCorrectionIq;
 
 void CiA402_RealMotionControl(TCiA402Axis *axis);
 
-/* 末端rpm或rpm/s转电机单位，超范围时饱和，避免乘法回绕。 */
-uint32_t Motor_OutputRateToMotor(uint32_t output_rate);
+uint8_t Motor_IsPositionLimitExceeded(void);
+void Motor_CheckPositionLimit(void); /* 1ms保护任务：实际越界锁存故障。 */
+
+/* 协议count/s或count/s²转电机rpm或rpm/s，保留小数。 */
+double Motor_OutputRateToMotor(uint32_t output_rate);
+int32_t Motor_GetOutputVelocity(void); /* 末端count/s，使用滤波Q8 Hz反馈。 */
 
 /* EtherCAT CST、CAN转矩和MIT共用的转矩控制入口。 */
 void Motor_ApplyTorqueControl(int32_t iq_target, int32_t iq_max,

@@ -204,6 +204,7 @@
 #define ERROR_ANGLE_SENSOR         0x8000 /** angle sensor protection         */
 #define ERROR_OVERLOAD            0x00010000 /** I²t overload protection        */
 #define ERROR_FOLLOWING            0x00020000 /** CiA402 position following error */
+#define ERROR_POSITION_LIMIT       0x00040000 /** 实际位置超出0x607D软件限位 */
 #define ERROR_REPEATED_DC           0      /** DC反复故障锁存(非bit位,独立标志) */
 
 /*******************************************************************************

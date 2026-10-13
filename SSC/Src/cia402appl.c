@@ -729,7 +729,9 @@ void CiA402_StateMachine(void)
             if (s_u8FaultResetPending[counter] != 0U)
             {
                 /* 底层停机完成后才能复位，禁止出现CiA402已使能而电机仍在停机的状态。 */
-                if (Motor0_stcRunPar.u8Status == MOTOR_STOP)
+                if (Motor0_stcRunPar.u8Status == MOTOR_STOP &&
+                    (((Motor0_stcRunPar.u32ErrorType & ERROR_POSITION_LIMIT) == 0U) ||
+                     (Motor_IsPositionLimitExceeded() == 0U)))
                 {
                     Motor0_stcRunPar.u32ErrorType = ERROR_NONE;
                     Motor0_stcRunPar.u8StopFlag = 0;

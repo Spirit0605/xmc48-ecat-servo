@@ -53,9 +53,9 @@ typedef struct
   uint8_t braking;                  /* 换目标时先制动，停稳后再规划。 */
   uint8_t phase;                    /* 0~2加速，3匀速，4~6减速，7结束。 */
   int32_t target_position;
-  uint32_t profile_velocity;
-  uint32_t profile_acc;
-  uint32_t profile_dec;
+  double profile_velocity;          /* 电机rpm，保留count/s换算后的小数。 */
+  double profile_acc;
+  double profile_dec;
   double phase_time_s[PP2_FINISHED]; /* 各段持续时间，单位s。 */
   double phase_jerk[PP2_FINISHED];   /* 各段加加速度，单位rpm/s²。 */
   double remaining_s;
@@ -99,7 +99,7 @@ float Set_F = 0,Set_Pos = 0;//freq of ele (HZ)
 
 int32_t Set_Id = 0,Set_Iq = 0;//Q8格式1A为256
 
-int32_t Set_Spd = 0;//RPM
+float Set_Spd = 0.0f; //电机RPM；小数保留到内部Q8换算。
 static uint8_t Motor0_u8SpeedRampRequest = 1U; /* PV/Debug用斜坡，CSV直接跟随。 */
 
 /* Hz/s转1ms步进Q22：转换前检查范围，避免大加速度溢出成负数。 */
@@ -540,12 +540,14 @@ void Motor0_SetCtrlMode()
       Motor0_stcAngleSensor.i32PosCtrlEn = 0;//位置环禁止
 
       /* 先按现有速度上限钳位，再转Q8；负速度用乘法，避免负数左移。 */
-      if (Set_Spd > Motor0_stcRunPar.i32CmdSpdRpmMax / 256)
+      if (Set_Spd != Set_Spd)
+        Motor0_stcRunPar.i32CmdSpdRpm = 0; /* Debug浮点NaN不能转成运动指令。 */
+      else if (Set_Spd > Motor0_stcRunPar.i32CmdSpdRpmMax / 256)
         Motor0_stcRunPar.i32CmdSpdRpm = Motor0_stcRunPar.i32CmdSpdRpmMax;
       else if (Set_Spd < -(Motor0_stcRunPar.i32CmdSpdRpmMax / 256))
         Motor0_stcRunPar.i32CmdSpdRpm = -Motor0_stcRunPar.i32CmdSpdRpmMax;
       else
-        Motor0_stcRunPar.i32CmdSpdRpm = Set_Spd * 256;
+        Motor0_stcRunPar.i32CmdSpdRpm = (int32_t)(Set_Spd * 256.0f);
 
       break;
     case FOC_POS:
@@ -1463,7 +1465,7 @@ static void Motor_Pp2Reset(void)
 }
 
 /* 加速/减速段总时间；低速无恒加速度段，高速达到加速度上限。 */
-static double Motor_Pp2RampTime(double speed, uint32_t acceleration)
+static double Motor_Pp2RampTime(double speed, double acceleration)
 {
   double time_to_speed = speed / (double)acceleration;
   if (time_to_speed < PP2_JERK_TIME_S)
@@ -1472,13 +1474,13 @@ static double Motor_Pp2RampTime(double speed, uint32_t acceleration)
 }
 
 /* 加速/减速的平均速度均为峰值的一半，rpm除60换成电机圈数。 */
-static double Motor_Pp2RampDistance(double speed, uint32_t acc, uint32_t dec)
+static double Motor_Pp2RampDistance(double speed, double acc, double dec)
 {
   return speed * (Motor_Pp2RampTime(speed, acc) +
                   Motor_Pp2RampTime(speed, dec)) / 120.0;
 }
 
-static void Motor_Pp2StartPlan(int32_t speed_limit_rpm)
+static void Motor_Pp2StartPlan(double speed_limit_rpm)
 {
   motor_pp2_plan_t *plan = &Motor0_stcPpPlan2;
   double distance = fabs((double)plan->target_position - plan->position_q19) *
@@ -1530,7 +1532,7 @@ static void Motor_Pp2StartPlan(int32_t speed_limit_rpm)
 /* 三段制动：增加减速度 → 恒减速（可为0）→ 减速度回到0。
  * 从已有速度/加速度连续接入，不翻转速度或清掉承载电流。
  * 使用旧段的制动限制；新参数在停稳后的新轨迹生效。 */
-static void Motor_Pp2StartBrake(uint32_t dec)
+static void Motor_Pp2StartBrake(double dec)
 {
   motor_pp2_plan_t *plan = &Motor0_stcPpPlan2;
   double direction = (plan->speed_rpm >= 0.0) ? 1.0 : -1.0;
@@ -1653,12 +1655,12 @@ static void Motor_Pp2ApplyPosition(int32_t actual_position)
 
 /* PP2入口：接收目标 → 推进S曲线 → 下发位置及速度前馈。
  * EtherCAT传实际DC周期us；CAN仍调用原PP1。 */
-void Motor_SetPpTarget2(int32_t TargetPosition, uint32_t ProfileVelocity,
-                      uint32_t acc, uint32_t dec, uint32_t cycle_time_us)
+void Motor_SetPpTarget2(int32_t TargetPosition, double ProfileVelocity,
+                      double acc, double dec, uint32_t cycle_time_us)
 {
   motor_pp2_plan_t *plan = &Motor0_stcPpPlan2;
   int32_t actual_position = Motor0_stcAngleSensor.i32MechAngleValue;
-  int32_t speed_limit = Motor_PpLimitProfileVelocity(ProfileVelocity);
+  double speed_limit = fmin(ProfileVelocity, (double)(ui_M0_i32SpdRpmMax >> 8));
   uint8_t new_plan = (plan->active == 0U) || (Set_CtrlMode != FOC_POS) ||
       (Motor_PpAbsDiffI32(plan->target_position, TargetPosition) > 4) ||
       (plan->profile_velocity != ProfileVelocity) ||
@@ -1678,17 +1680,17 @@ void Motor_SetPpTarget2(int32_t TargetPosition, uint32_t ProfileVelocity,
   Motor0_u8PosModeTargetValid = 1U;
   Motor0_stcPpPlan1.active = 0U;
   Motor0_stcRunPar.u8ChangeSpeedEn = 0U;
-  Motor_ApplyPositionSpeedLimit(speed_limit);
+  Motor_ApplyPositionSpeedLimit((int32_t)ceil(fmax(0.0, speed_limit)));
 
   /* 无效参数锁定当前位置，禁止把零速度/零加减速当成到位。 */
-  if (speed_limit == 0 || acc == 0U || dec == 0U)
+  if (!(speed_limit > 0.0) || !(acc > 0.0) || !(dec > 0.0))
   {
     Motor_Pp2CancelAtPosition(actual_position);
     return;
   }
   if (new_plan)
   {
-    uint32_t brake_dec = (plan->active != 0U) ? plan->profile_dec : dec;
+    double brake_dec = (plan->active != 0U) ? plan->profile_dec : dec;
     plan->active = 1U;
     plan->target_reached = 0U;
     plan->target_position = TargetPosition;
@@ -1719,7 +1721,7 @@ void Motor_SetPpTarget2(int32_t TargetPosition, uint32_t ProfileVelocity,
 }
 
 //PV模式下输入目标速度，单位rpm，正反转由正负号控制,输入加速度和减速度，单位rpm/s
-void Motor_SetPvTarget(int32_t TargetVelocity,uint32_t acc,uint32_t dec)
+void Motor_SetPvTarget(float TargetVelocity,float acc,float dec)
 {
   Motor_Pp2Reset();
   Set_CtrlMode = FOC_SPEED;
@@ -1799,7 +1801,7 @@ void Motor_SetCspTarget(int32_t TargetPosition, uint32_t max_speed_rpm)
   Motor0_u8PosModeTargetValid = 1;//Q19转float，即0~1为0~2pi或0~360的物理位置
   g_u8PpTargetReached = 1;        // CSP始终跟随指令, 视为到位
 }
-void Motor_SetCsvTarget(int32_t TargetVelocity)
+void Motor_SetCsvTarget(float TargetVelocity)
 {
   Motor_Pp2Reset();
    Set_CtrlMode = FOC_SPEED;
@@ -1812,7 +1814,7 @@ void Motor_SetCsvTarget(int32_t TargetVelocity)
   Motor0_stcRunPar.i32Q22_TargetWmDecTs = Motor_AccelerationToQ22(ui_M0_f32SpdDecHz);
 }
 /* 从实际转速和当前转矩无扰接管，再按0x6085斜坡减速到零。 */
-void Motor_StartQuickStop(uint32_t deceleration_rpm_s)
+void Motor_StartQuickStop(float deceleration_rpm_s)
 {
   int32_t speed_hz_q8 = Motor0_stcRunPar.i32Q8_EstimWmHzf;
 

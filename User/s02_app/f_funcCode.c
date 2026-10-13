@@ -334,7 +334,7 @@ int16_t Fc_RestoreRaw(FC_ID id, uint8_t datatype, uint32_t rawData)
 	return (result == FC_OK) ? Fc_Write(id, &value) : result;
 }
 
-/* 数据库默认值和Flash保留旧电机单位，RAM中的这五项改为末端单位。 */
+/* 生成数据库保留电机单位；协议RAM及FCP2保存末端count单位。 */
 static uint8_t Fc_IsOutputRateParameter(const FC_ITEM *item)
 {
 	return (item == &g_fcTable[FC_ID_E6_1B]) ||
@@ -344,12 +344,19 @@ static uint8_t Fc_IsOutputRateParameter(const FC_ITEM *item)
 		(item == &g_fcTable[FC_ID_E6_20]);
 }
 
+static uint32_t Fc_MotorRateToCounts(uint32_t motor_rate)
+{
+	uint64_t counts = CIA402_MOTOR_RATE_TO_COUNTS(motor_rate);
+
+	return (counts > UINT32_MAX) ? UINT32_MAX : (uint32_t)counts;
+}
+
 static FC_VALUE Fc_DefaultValue(const FC_ITEM *item)
 {
 	FC_VALUE value = item->init;
 
 	if (Fc_IsOutputRateParameter(item))
-		value.u32 /= CIA402_GEAR_RATIO;
+		value.u32 = Fc_MotorRateToCounts(value.u32);
 	return value;
 }
 
@@ -489,7 +496,7 @@ static uint8_t Fc_WriteEepromMagic(void)
 		magic, (uint16_t)sizeof(magic)) ? 1U : 0U;
 }
 
-static uint8_t Fc_IsEepromMagicValid(void)
+static uint32_t Fc_ReadEepromMagic(void)
 {
 	uint8_t data[4];
 	uint32_t magic;
@@ -500,7 +507,15 @@ static uint8_t Fc_IsEepromMagicValid(void)
 		((uint32_t)data[1] << 8) |
 		((uint32_t)data[2] << 16) |
 		((uint32_t)data[3] << 24);
-	return (magic == FC_EEPROM_MAGIC_VALUE) ? 1U : 0U;
+	return magic;
+}
+
+static uint8_t Fc_IsEepromMagicValid(void)
+{
+	uint32_t magic = Fc_ReadEepromMagic();
+
+	return (magic == FC_EEPROM_MAGIC_VALUE) ||
+		(magic == FC_EEPROM_LEGACY_MAGIC_VALUE);
 }
 
 static uint32_t Fc_UpdateCrc32(uint32_t crc, const uint8_t *data,
@@ -577,18 +592,36 @@ static int16_t Fc_WriteValueToEepromBuffer(const FC_ITEM *item,
 		return FC_ERR_ARGUMENT;
 	if (Fc_ValueToRaw(item->type, value, &rawData) != FC_OK)
 		return FC_ERR_TYPE;
-	if (Fc_IsOutputRateParameter(item))
-	{
-		if (rawData > UINT32_MAX / CIA402_GEAR_RATIO)
-			return FC_ERR_RANGE;
-		rawData *= CIA402_GEAR_RATIO;
-	}
 	data[0] = (uint8_t)rawData;
 	data[1] = (uint8_t)(rawData >> 8);
 	data[2] = (uint8_t)(rawData >> 16);
 	data[3] = (uint8_t)(rawData >> 24);
 	if (E_EEPROM_XMC4_WriteArray(item->eepromIndex, data, item->dataLength))
 		*changed = 1U;
+	return FC_OK;
+}
+
+/* 单参数保存前迁移全部旧速度字段，防止新标志搭配未转换的旧数据。 */
+static int16_t Fc_MigrateOutputRates(uint8_t *changed)
+{
+	uint32_t id;
+
+	for (id = 0U; id < (uint32_t)FC_ID_MAX; ++id)
+	{
+		const FC_ITEM *item = Fc_GetItem((FC_ID)id);
+		uint8_t data[4];
+		FC_VALUE value;
+		int16_t result;
+
+		if ((item == NULL) || !Fc_IsOutputRateParameter(item))
+			continue;
+		E_EEPROM_XMC4_ReadArray(item->eepromIndex, data, 4U);
+		value.u32 = Fc_MotorRateToCounts((uint32_t)data[0] |
+			((uint32_t)data[1] << 8) | ((uint32_t)data[2] << 16) |
+			((uint32_t)data[3] << 24));
+		result = Fc_WriteValueToEepromBuffer(item, &value, changed);
+		if (result != FC_OK) return result;
+	}
 	return FC_OK;
 }
 
@@ -659,6 +692,12 @@ int16_t Fc_StoreItemToEeprom(FC_ID id)
 			if (result != FC_OK)
 				return FC_ERR_SAVE;
 		}
+	}
+	else if ((Fc_ReadEepromMagic() == FC_EEPROM_LEGACY_MAGIC_VALUE) &&
+		(Fc_IsEepromPayloadValid() != 0U))
+	{
+		result = Fc_MigrateOutputRates(&anyChanged);
+		if (result != FC_OK) return result;
 	}
 	result = Fc_WriteValueToEepromBuffer(item, &value, &anyChanged);
 	if (result != FC_OK)
@@ -732,8 +771,9 @@ static int16_t Fc_LoadItemFromEeprom(FC_ID id)
 	result = Fc_RawToValue(item->type, rawData, &value);
 	if (result != FC_OK)
 		return result;
-	if (Fc_IsOutputRateParameter(item))
-		value.u32 /= CIA402_GEAR_RATIO;
+	if (Fc_IsOutputRateParameter(item) &&
+		(Fc_ReadEepromMagic() == FC_EEPROM_LEGACY_MAGIC_VALUE))
+		value.u32 = Fc_MotorRateToCounts(value.u32);
 	return Fc_Write(id, &value);
 }
 
