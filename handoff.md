@@ -1057,4 +1057,10 @@ Flash参数标志升级为FCP2，新格式直接保存协议count单位，避免
 
 验证：IAR Debug构建0错误、22警告；从源码提取换算函数检查一圈/秒、低速小数、正反反馈及INT32饱和通过。默认0x6081=53499 count/s，0x6083/0x6084=10699755 count/s²，0x6085=106998 count/s²，0x607F=784649 count/s。Flash迁移和实机低速跟随尚需实测；本轮修改未暂存或提交，此前暂存的位置越界改动保留。
 
+### 2026-10-13：控制周期与任务命名修正
+
+`ui_M0_u8SpdPiCycleMs`改为`ui_M0_u8SpdPiIsrDiv`，`ui_M0_u8PosPiCycleMs`改为`ui_M0_u8PosPiIsrDiv`，表示FOC中断分频次数；默认值仍为1和20，所以20kHz FOC下速度PI仍为20kHz、位置PI仍为1kHz。`Motor0_SpdReg1ms()`改为`Motor0_SpeedTask1ms()`，明确它负责1ms速度目标、斜坡、功率限制和运行参数更新，并非速度PI本体。共用类型`stc_spdLoop_t`改为`stc_ctrlLoopDivider_t`，成员`LoopCnt/LoopCyl`改为`u8IsrCnt/u8IsrDiv`，保留两字节布局及原全局实例名。
+
+本轮只更名和修正注释，不调整增益、周期、分频计算或调用位置；生成文件、JSON及预编译库无上述旧符号引用，未修改它们。历史经验中的旧名称保留为历史记录。IAR Watch后续使用新参数和成员名，实际频率为FOC频率除以u8IsrDiv。
+
 若本文件与旧专项文档冲突，以当前源代码和实机结果为准，并在发版前回写文档。

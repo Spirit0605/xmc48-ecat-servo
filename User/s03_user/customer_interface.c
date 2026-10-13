@@ -146,7 +146,7 @@ float ui_M0_f32RatedTorqueNm = 30.0f;
 
 int32_t ui_M0_i32Q8SpdLow    = Q8(0.5f);    // speed threshold 1, 低速段起点 0.5Hz(30rpm)
 int32_t ui_M0_i32Q8SpdHigh   = Q8(6.74f);   // speed threshold 2, 6.74Hz(404rpm)满增益: 恢复低速段Kp斜率(=0.4时代), 高速封顶0.28
-uint8_t ui_M0_u8SpdPiCycleMs = 1;        // (1/20(CarryFreq khz) ms) spd PI regulate cycle
+uint8_t ui_M0_u8SpdPiIsrDiv = 1;        // FOC中断分频：20 kHz / 1 = 20 kHz速度PI
 /* 速度前馈系数(A/Hz)。Q8量纲修正后保持原有实际前馈强度。 */
 float   ui_M0_f32SpdFfK      = 0.1f / 256.0f;
 
@@ -168,7 +168,7 @@ float ui_M0_f32PosKp         = 0.4f;
 
 float ui_M0_f32PosKi2         = 0.000031;//0.00025f*8;  // position loop PI ki
 float ui_M0_f32PosKp2         = 0.05;//0.002;;//0.001 0.06f*4;    // position loop PI Kp
-uint8_t ui_M0_u8PosPiCycleMs = 20;        // 实为FOC中断分频次数：20 kHz / 20 = 1 kHz位置环
+uint8_t ui_M0_u8PosPiIsrDiv = 20;        // FOC中断分频：20 kHz / 20 = 1 kHz位置PI
 /*******************************************************************************
  * motor startup parameters
  ******************************************************************************/

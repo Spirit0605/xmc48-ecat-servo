@@ -75,10 +75,10 @@ stc_motor_Run_t    Motor0_stcRunPar;
 stc_soft_timers_t  Motor0_stcSoftTimer;
 
 //speed loop PI cycle
-stc_spdLoop_t      Motor0_SpdLoopCtrl;
+stc_ctrlLoopDivider_t Motor0_SpdLoopCtrl;
 stc_SpdFedBack_t   Motor0_stcSpdFedBack;
 
-stc_spdLoop_t      Motor0_PosLoopCtrl;
+stc_ctrlLoopDivider_t Motor0_PosLoopCtrl;
 
 //speed hz/rpm filter 
 stc_SpdHzRpmLpfPar_t Motor0_stcSpdLpfPar;
@@ -488,11 +488,11 @@ void Motor0_PidInit(void)
     Motor0_stcPidQ15_SpdReg.i32_E0Max = Q8(200); //10hz
     Motor0_stcPidQ15_SpdReg.i32_E0Min = Q8(-200); //-10hz
 
-	Motor0_SpdLoopCtrl.LoopCnt = 0;
-	Motor0_SpdLoopCtrl.LoopCyl = ui_M0_u8SpdPiCycleMs;
+	Motor0_SpdLoopCtrl.u8IsrCnt = 0;
+	Motor0_SpdLoopCtrl.u8IsrDiv = ui_M0_u8SpdPiIsrDiv;
 	
-	Motor0_PosLoopCtrl.LoopCnt = 0;
-	Motor0_PosLoopCtrl.LoopCyl = ui_M0_u8PosPiCycleMs;
+	Motor0_PosLoopCtrl.u8IsrCnt = 0;
+	Motor0_PosLoopCtrl.u8IsrDiv = ui_M0_u8PosPiIsrDiv;
 
 	Motor0_stcPidQ15_PosReg.i32QN_Kp = Q15(ui_M0_f32PosKp);
     Motor0_stcPidQ15_PosReg.i32QN_Ki = Q15(ui_M0_f32PosKi);

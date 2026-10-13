@@ -323,9 +323,9 @@ static int32_t Motor_SpeedRampStep(int32_t current, int32_t target,
     return target;
 }
 
-void Motor0_SpdReg1ms(void)
+void Motor0_SpeedTask1ms(void)
 {
-	// 1ms 速度控制主函数：
+	// 1ms速度目标与运行参数任务，速度PI另在FOC中断中执行：
 	// 1) 速度目标按照加减速斜坡过滤
 	// 2) 功率/转速限制逻辑对限速候选值做整合
 	// 3) 启动完成后，设置速度滤波、5段SVPWM、功率滤波、死区补偿开关
@@ -477,15 +477,15 @@ static float Spd_PID_para_Linear(float run_para, float start_para)
 __RAM_FUNC void Motor0_SpdReg(void) 
 {
 	/* 速度 PI 控制器函数
-	   - 在FOC中断中按SpdLoopCtrl.LoopCyl分频执行。
+	   - 在FOC中断中按SpdLoopCtrl.u8IsrDiv分频执行。
 	   - 仅当 u8SpeedPiEn 开启时执行 PI 计算，提高系统灵活性
 	*/
 	if(Motor0_stcRunPar.u8SpeedPiEn == 1)
 	{ 
-		Motor0_SpdLoopCtrl.LoopCnt++;
-		if(Motor0_SpdLoopCtrl.LoopCnt >= Motor0_SpdLoopCtrl.LoopCyl) 
+		Motor0_SpdLoopCtrl.u8IsrCnt++;
+		if(Motor0_SpdLoopCtrl.u8IsrCnt >= Motor0_SpdLoopCtrl.u8IsrDiv)
 		{
-			Motor0_SpdLoopCtrl.LoopCnt = 0;
+			Motor0_SpdLoopCtrl.u8IsrCnt = 0;
 			int32_t i32IqRefMax;
 			int32_t i32IqRefMin;
 			int32_t i32SpdFf;
@@ -653,7 +653,7 @@ static __RAM_FUNC int32_t Motor0_PositionSpeedCommand(int32_t error)
 __RAM_FUNC void Motor0_PosReg(void)
 {
 	/* 位置 PI 控制器函数
-	   - 在FOC中断中分频执行；20 kHz下LoopCyl=20对应1 ms。
+	   - 在FOC中断中分频执行；20 kHz下u8IsrDiv=20对应1 ms。
 	   - 仅当 u8PosPiEn 开启时执行 PI 计算，提高系统灵活性
 	*/
 	if(Motor0_stcPosSet.i32PosCtrlEn == 1)
@@ -661,10 +661,10 @@ __RAM_FUNC void Motor0_PosReg(void)
 		Motor0_stcRunPar.u8SpeedPiEn = 1;  // 确保速度环在跑
 		Motor0_stcPidQ15_SpdReg.i32QN_Kp = Q15(Spd_PID_para_Linear(ui_M0_f32spdKp_pos, ui_M0_f32spdKp_start));
 		Motor0_stcPidQ15_SpdReg.i32QN_Ki = Q24(Spd_PID_para_Linear(ui_M0_f32spdKi_pos, ui_M0_f32spdKi_start));
-		Motor0_PosLoopCtrl.LoopCnt++;
-		if(Motor0_PosLoopCtrl.LoopCnt >= Motor0_PosLoopCtrl.LoopCyl) 
+		Motor0_PosLoopCtrl.u8IsrCnt++;
+		if(Motor0_PosLoopCtrl.u8IsrCnt >= Motor0_PosLoopCtrl.u8IsrDiv)
 		{
-			Motor0_PosLoopCtrl.LoopCnt = 0;
+			Motor0_PosLoopCtrl.u8IsrCnt = 0;
 
 			int32_t TempPosError = 
 			(int32_t)(((int64_t)Motor0_stcPosSet.i32PosAngleTargetValue -
