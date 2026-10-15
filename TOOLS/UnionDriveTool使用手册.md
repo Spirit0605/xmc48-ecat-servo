@@ -1,4 +1,8 @@
 # UnionDriveTool 使用手册
+
+手册版本：V1
+上位机版本：V3.0.4
+
 # 1. 说明
 
 UnionDriveTool 上位机用于方便用户进行伺服参数调节，试运行控制电机功能。
@@ -36,7 +40,7 @@ UnionDriveTool_vx.x.x.exe
 ![alt text](image-6.png)
 
 # 7. 设备维护
-1. 用于内部人员使用
+1. 用于内部人员使用，工厂密码：Dexa8888
 ![alt text](image-7.png)
 
 
