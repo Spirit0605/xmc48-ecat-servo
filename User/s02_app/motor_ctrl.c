@@ -530,7 +530,7 @@ __RAM_FUNC void Motor0_SpdReg(void)
 			}
 
 			/* 75 Nm位置模式复用下方抗饱和处理；30 Nm保持原位置模式算法。 */
-			if ((Motor0_stcPosSet.i32PosCtrlEn == 1) && (MOTOR_TYPE != 1))
+			if ((Motor0_stcPosSet.i32PosCtrlEn == 1) && (MOTOR_TYPE != MOTOR_TYPE_75NM))
 			{
 				Pid_IncKiQ24(TempSpeedError, &Motor0_stcPidQ15_SpdReg);
 				i32SpdFf = (int32_t)(ui_M0_f32SpdFfK *
@@ -575,7 +575,7 @@ __RAM_FUNC void Motor0_SpdReg(void)
 				if (Motor0_stcIdqRef.i32Q8_Xq < i32IqRefMin)
 					Motor0_stcIdqRef.i32Q8_Xq = i32IqRefMin;
 				/* 75 Nm位置模式还原总电流边界，避免启动未完成时反复扣除前馈。 */
-				if ((MOTOR_TYPE == 1) && (Motor0_stcPosSet.i32PosCtrlEn == 1))
+				if ((MOTOR_TYPE == MOTOR_TYPE_75NM) && (Motor0_stcPosSet.i32PosCtrlEn == 1))
 				{
 					Motor0_stcPidQ15_SpdReg.i32_OutMax = i32IqRefMax;
 					Motor0_stcPidQ15_SpdReg.i32_OutMin = i32IqRefMin;
@@ -925,7 +925,7 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 		DeadtimeComp_Reset(&Motor0_stcDeadTimeComp);
 
 	/* 75 Nm停机也更新热模型；30 Nm保留启动完成后的原调用条件。 */
-	if ((MOTOR_TYPE == 1) || Motor0_stcRunPar.u8StartupCompleteFlag == 1)
+	if ((MOTOR_TYPE == MOTOR_TYPE_75NM) || Motor0_stcRunPar.u8StartupCompleteFlag == 1)
 	{
 		static uint8_t s8OverloadCnt = 0;
 		if (++s8OverloadCnt >= 20)
@@ -933,7 +933,7 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 			s8OverloadCnt = 0;
 			int32_t iq = CV0_stcLimit.i32Q8_Iqf;
 			/* 75 Nm封波后按零电流冷却，不能用停机前的旧滤波值继续加热。 */
-			if ((MOTOR_TYPE == 1) && (Motor0_stcRunPar.u8ControlDoingFlag == 0U ||
+			if ((MOTOR_TYPE == MOTOR_TYPE_75NM) && (Motor0_stcRunPar.u8ControlDoingFlag == 0U ||
 			                        Motor0_stcStartup.u8DisablePwmFlag != 0U))
 				iq = 0;
 			Protect_Overload0(iq, &Motor0_stcProtectOverload);

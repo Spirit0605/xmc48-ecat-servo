@@ -43,11 +43,11 @@ int32_t  ui_M0_i32SpdRpmMin = 0;     // (rpm Q8) motor min spd rpm
  * motor run max current
  */
  
-#if (MOTOR_TYPE == 1) /* 75 Nm */
+#if (MOTOR_TYPE == MOTOR_TYPE_75NM) /* 75 Nm */
 float   ui_M0_f32CloseLoopIpeakMaxA = 40.0f;
 float   ui_M0_f32CloseLoopIsMaxA    = 40.0f;
 float   ui_M0_f32StartupIsMaxA      = 40.0f;
-#else                 /* 30 Nm */
+#elif (MOTOR_TYPE == MOTOR_TYPE_30NM) /* 30 Nm */
 float   ui_M0_f32CloseLoopIpeakMaxA = 27.0f;
 float   ui_M0_f32CloseLoopIsMaxA    = 27.0f;
 float   ui_M0_f32StartupIsMaxA      = 27.0f;
@@ -111,10 +111,16 @@ float ui_M0_f32ShortTestTimeUs = 2.0;      // (us), > dead time; test motor u,v,
 /*******************************************************************************
  * PID parameters: current PI calculation: Kp = 2*PI*fc*L; Ki = 2*PI*fc*R*Ts;
  ******************************************************************************/
-#if (MOTOR_TYPE == 1) /* 75 Nm: Rphase=0.1527 ohm, Ld/Lq about 155 uH, fc=1.1 kHz */
+#if (MOTOR_TYPE == MOTOR_TYPE_75NM) /* 75 Nm: Rphase=0.1527 ohm, Ld/Lq about 155 uH, fc=1.1 kHz */
 #define M0_CURRENT_PI_KP  1.07128f
 #define M0_CURRENT_PI_KI  0.05277f
-#elif (MOTOR_TYPE == 2) /* 30 Nm: Rphase=0.3798 ohm, Ld/Lq about 261.11 uH, fc=1.1 kHz */
+#elif (MOTOR_TYPE == MOTOR_TYPE_30NM) /* 30 Nm: Rphase=0.3798 ohm, Ld/Lq about 261.11 uH, fc=1.1 kHz */
+#define M0_CURRENT_PI_KP  1.80466f
+#define M0_CURRENT_PI_KI  0.13125f
+#elif (MOTOR_TYPE == MOTOR_TYPE_28NM) /* 28 Nm：暂用30 Nm电流PI，非本型号带宽标定值。 */
+#define M0_CURRENT_PI_KP  1.80466f
+#define M0_CURRENT_PI_KI  0.13125f
+#elif (MOTOR_TYPE == MOTOR_TYPE_45NM) /* 45 Nm：暂用30 Nm电流PI，非本型号带宽标定值。 */
 #define M0_CURRENT_PI_KP  1.80466f
 #define M0_CURRENT_PI_KI  0.13125f
 #else
@@ -126,7 +132,7 @@ float ui_M0_f32qKi           = M0_CURRENT_PI_KI;
 float ui_M0_f32qKp           = M0_CURRENT_PI_KP;
 
 /* 保留Q24精度，初值按旧Q15实际生效值设置。 */
-#if (MOTOR_TYPE == 1) /* 75 Nm */
+#if (MOTOR_TYPE == MOTOR_TYPE_75NM) /* 75 Nm */
 float ui_M0_f32spdKi         = 13.0f / 32768.0f;
 float ui_M0_f32spdKp         = 0.8f;
 float ui_M0_f32spdKi_start   = 3.0f / 32768.0f;
@@ -134,7 +140,7 @@ float ui_M0_f32spdKp_start   = 0.05f;
 float ui_M0_f32spdKp_pos     = 0.8f;
 float ui_M0_f32spdKi_pos     = 13.0f / 32768.0f;
 float ui_M0_f32RatedTorqueNm = 75.0f;
-#elif (MOTOR_TYPE == 2) /* 30 Nm */
+#elif (MOTOR_TYPE == MOTOR_TYPE_30NM) /* 30 Nm */
 float ui_M0_f32spdKi         = 6.0f / 32768.0f;
 float ui_M0_f32spdKp         = 0.4f;
 float ui_M0_f32spdKi_start   = 1.0f / 32768.0f;
@@ -142,6 +148,22 @@ float ui_M0_f32spdKp_start   = 0.05f;
 float ui_M0_f32spdKp_pos     = 0.8f;
 float ui_M0_f32spdKi_pos     = 13.0f / 32768.0f;
 float ui_M0_f32RatedTorqueNm = 30.0f;
+#elif (MOTOR_TYPE == MOTOR_TYPE_28NM) /* 28 Nm：暂用30 Nm速度PI，后续独立调参。 */
+float ui_M0_f32spdKi         = 6.0f / 32768.0f;
+float ui_M0_f32spdKp         = 0.4f;
+float ui_M0_f32spdKi_start   = 1.0f / 32768.0f;
+float ui_M0_f32spdKp_start   = 0.05f;
+float ui_M0_f32spdKp_pos     = 0.8f;
+float ui_M0_f32spdKi_pos     = 13.0f / 32768.0f;
+float ui_M0_f32RatedTorqueNm = 28.0f;
+#elif (MOTOR_TYPE == MOTOR_TYPE_45NM) /* 45 Nm：暂用30 Nm速度PI，后续独立调参。 */
+float ui_M0_f32spdKi         = 6.0f / 32768.0f;
+float ui_M0_f32spdKp         = 0.4f;
+float ui_M0_f32spdKi_start   = 1.0f / 32768.0f;
+float ui_M0_f32spdKp_start   = 0.05f;
+float ui_M0_f32spdKp_pos     = 0.8f;
+float ui_M0_f32spdKi_pos     = 13.0f / 32768.0f;
+float ui_M0_f32RatedTorqueNm = 45.0f;
 #endif
 
 int32_t ui_M0_i32Q8SpdLow    = Q8(0.5f);    // speed threshold 1, 低速段起点 0.5Hz(30rpm)
@@ -158,10 +180,16 @@ int32_t ui_M0_i32PosPISwitchPoint  = 20000;//if current angle - set angle> the v
 
 int32_t ui_M0_i32PosPISwitchPoint2 = 1000;//if current angle - set angle< the value will use ui_M1_f32PosKi2,Kp=0
 
-#if (MOTOR_TYPE == 1) /* 75 Nm */
+#if (MOTOR_TYPE == MOTOR_TYPE_75NM) /* 75 Nm */
 float ui_M0_f32PosKi         = 0.001f;
 float ui_M0_f32PosKp         = 0.2f;
-#else                 /* 30 Nm */
+#elif (MOTOR_TYPE == MOTOR_TYPE_30NM) /* 30 Nm */
+float ui_M0_f32PosKi         = 0.001f;
+float ui_M0_f32PosKp         = 0.4f;
+#elif (MOTOR_TYPE == MOTOR_TYPE_28NM) /* 28 Nm：暂用30 Nm位置PI。 */
+float ui_M0_f32PosKi         = 0.001f;
+float ui_M0_f32PosKp         = 0.4f;
+#elif (MOTOR_TYPE == MOTOR_TYPE_45NM) /* 45 Nm：暂用30 Nm位置PI。 */
 float ui_M0_f32PosKi         = 0.001f;
 float ui_M0_f32PosKp         = 0.4f;
 #endif
@@ -293,9 +321,9 @@ float   ui_M0_f32DtTonoffDelayUs     = 0.0f;  // (us) 器件等效开关延迟�
 uint8_t ui_M0_u8PowerLimitEn          = 1;   // enable or disable power protection
 uint8_t ui_M0_u8PowerLimitMode        = POWER_LIMIT_BY_CURRENT_DOWN;   // 0: output power is limited by speed down
 									       // 1: output power limited by reference current down
-#if (MOTOR_TYPE == 1) /* 75 Nm */
+#if (MOTOR_TYPE == MOTOR_TYPE_75NM) /* 75 Nm */
 uint16_t ui_M0_u16PowerMaxW           = 900;
-#else                 /* 30 Nm */
+#elif (MOTOR_TYPE == MOTOR_TYPE_30NM) /* 30 Nm */
 uint16_t ui_M0_u16PowerMaxW           = 400;
 #endif
 uint16_t ui_M0_u16PowerLimitMinSpd    = 400; // (watt) the limited min speed >= ui_M0_i32SpdRpmMin
@@ -328,18 +356,18 @@ uint16_t  ui_M0_u16VbusErrorClearTimeMs  = 2000;      // (ms) time delay to clea
 
 /* SW/HW over current error */
 uint8_t   ui_M0_u8SwOcProtectEn          = 1;         // enable or disable software over current protect
-#if (MOTOR_TYPE == 1) /* 75 Nm */
+#if (MOTOR_TYPE == MOTOR_TYPE_75NM) /* 75 Nm */
 float     ui_M0_f32CurrentMaxA           = 55.0f; // 临时测试：75 Nm瞬时软件过流，正常值55 A
-#else                 /* 30 Nm */
+#elif (MOTOR_TYPE == MOTOR_TYPE_30NM) /* 30 Nm */
 float     ui_M0_f32CurrentMaxA           = 30.0f;
 #endif
 uint8_t   ui_M0_u8SwOcPwmCycle           = 3;         // 连续3次才报(600μs), 过滤ADC毛刺
 uint8_t   ui_M0_u8SWHwRetryTimes         = 5;         // (number of times) software and hardware over current retry times
 uint16_t  ui_M0_u16OcRestartTime5Ms      = 5*1000/5;  // (5ms) time delay to clear over current if oc happened
 uint16_t  ui_M0_u16OcClearRetryTime5Ms   = 30*1000/5; // (5ms) time delay to clear over current after retry counter reach max 
-#if (MOTOR_TYPE == 1)
+#if (MOTOR_TYPE == MOTOR_TYPE_75NM)
 float     ui_M0_f32CurrentAverMaxA	 = 45.0f;
-#else
+#elif (MOTOR_TYPE == MOTOR_TYPE_30NM)
 float     ui_M0_f32CurrentAverMaxA	 = 25.0f;
 #endif
 uint8_t   ui_M0_f32CurrentAverTimeAcc	 = 50;		  // (ms)software over average current time accuracy, 50ms record once
@@ -379,10 +407,10 @@ uint8_t  ui_M0_u8MotorTempExtHigh         = 110;  // (celsius degree) recover te
 
 uint8_t ui_M0_u8OverloadProtectEn = 1; /* 总开关：0关闭，1开启 */
 
-#if (MOTOR_TYPE == 1) /* 75 Nm */
+#if (MOTOR_TYPE == MOTOR_TYPE_75NM) /* 75 Nm */
 float ui_M0_f32OverloadRatedIqA = 24.3f;
 float ui_M0_f32OverloadTripS    = 1200.0f;
-#else                 /* 30 Nm */
+#elif (MOTOR_TYPE == MOTOR_TYPE_30NM) /* 30 Nm */
 float ui_M0_f32OverloadRatedIqA = 10.25f;
 float ui_M0_f32OverloadTripS    = 208.0f;
 #endif

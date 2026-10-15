@@ -97,10 +97,14 @@
 	#define ADC_M0_GRP_W			VADC2_GROUP_PTR
 	#define ADC_M0_GRP_W_NUM		VADC2_GROUP_NUM
 
-    #if (MOTOR_TYPE == 1) /* 75 Nm */
+    #if (MOTOR_TYPE == MOTOR_TYPE_75NM) || \
+        (MOTOR_TYPE == MOTOR_TYPE_28NM) || (MOTOR_TYPE == MOTOR_TYPE_45NM)
+    /* 75/28/45 Nm：采样电阻1 mΩ。28/45 Nm控制参数待补齐。 */
     #define ADC_M0_SHUNT_RS      (0.001f) /** current sample resistance      */
-    #elif (MOTOR_TYPE == 2) /* 30 Nm */
+    #elif (MOTOR_TYPE == MOTOR_TYPE_30NM) /* 30 Nm：采样电阻2 mΩ。 */
     #define ADC_M0_SHUNT_RS      (0.002f) /** current sample resistance      */
+    #else
+    #error Unsupported MOTOR_TYPE for current shunt resistance
     #endif
     #define ADC_M0_SHUNT_GAIN    (20.0f) /** current sample gain            */
     #define ADC_M0_OffsetAD	    (2048)

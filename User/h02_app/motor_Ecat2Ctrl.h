@@ -29,9 +29,9 @@
 #define OVelo2Ivelo_Factor  CIA402_GEAR_RATIO //减速比，输出转速转输入转速的系数
 #define Motor_GetVelocity() (Motor0_stcRunPar.i32SpdRpmLpf ) //电机端rpm
 //Iq*转矩常数，实际转矩=交轴电流有效值*转矩常数*减速比，当前转矩常数约为0.14Nm/A
-#if (MOTOR_TYPE == 1)
+#if (MOTOR_TYPE == MOTOR_TYPE_75NM)
 #define Iq2Torque_Factor  3.086f  /* 75Nm torque-bench calibration: 75Nm / 24.3A */
-#elif (MOTOR_TYPE == 2)
+#elif (MOTOR_TYPE == MOTOR_TYPE_30NM)
 #define Iq2Torque_Factor  2.9255f /* 30Nm torque-bench calibration */
 #endif
 // per-mille基准来自 customer_interface.c: ui_M0_f32RatedTorqueNm (MOTOR_TYPE切换)
