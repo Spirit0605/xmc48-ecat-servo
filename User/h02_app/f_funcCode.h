@@ -67,8 +67,9 @@ typedef struct
 #define FC_EEPROM_INDEX_NONE       (0xFFFFU)
 /** @brief 参数区有效标志在 E_EEPROM_XMC4 数据块中的字节偏移。 */
 #define FC_EEPROM_MAGIC_ADDRESS    (0x0900U)
-/** @brief 参数区有效标志，按小端存储后对应 ASCII "FCP1"。 */
-#define FC_EEPROM_MAGIC_VALUE      (0x31504346UL)
+/** @brief FCP1保存电机rpm；FCP2的协议速度参数保存末端count单位。 */
+#define FC_EEPROM_LEGACY_MAGIC_VALUE (0x31504346UL)
+#define FC_EEPROM_MAGIC_VALUE      (0x32504346UL)
 /** @brief 持久参数 Payload CRC32 的 EEPROM 字节偏移。 */
 #define FC_EEPROM_CRC32_ADDRESS    (0x0904U)
 /** @brief 后续参数保存命令写入ASCII "save"时的32位小端值。 */

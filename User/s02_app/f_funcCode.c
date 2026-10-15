@@ -9,6 +9,7 @@
 #include "h02_app\f_funcCode.h"
 #include "h02_app\Motor_ctrlInit.h"
 #include "h02_app\motor_SetRunMode.h"
+#include "SSC\Src\cia402appl.h"
 #include "E_EEPROM_XMC4/e_eeprom_xmc4.h"
 
 typedef union
@@ -333,19 +334,47 @@ int16_t Fc_RestoreRaw(FC_ID id, uint8_t datatype, uint32_t rawData)
 	return (result == FC_OK) ? Fc_Write(id, &value) : result;
 }
 
+/* 生成数据库保留电机单位；协议RAM及FCP2保存末端count单位。 */
+static uint8_t Fc_IsOutputRateParameter(const FC_ITEM *item)
+{
+	return (item == &g_fcTable[FC_ID_E6_1B]) ||
+		(item == &g_fcTable[FC_ID_E6_1D]) ||
+		(item == &g_fcTable[FC_ID_E6_1E]) ||
+		(item == &g_fcTable[FC_ID_E6_1F]) ||
+		(item == &g_fcTable[FC_ID_E6_20]);
+}
+
+static uint32_t Fc_MotorRateToCounts(uint32_t motor_rate)
+{
+	uint64_t counts = CIA402_MOTOR_RATE_TO_COUNTS(motor_rate);
+
+	return (counts > UINT32_MAX) ? UINT32_MAX : (uint32_t)counts;
+}
+
+static FC_VALUE Fc_DefaultValue(const FC_ITEM *item)
+{
+	FC_VALUE value = item->init;
+
+	if (Fc_IsOutputRateParameter(item))
+		value.u32 = Fc_MotorRateToCounts(value.u32);
+	return value;
+}
+
 /**
- * @brief 将指定参数恢复为参数描述表中的默认值。
+ * @brief 恢复默认值；速度类参数同步换算为当前接口的末端单位。
  * @param[in] id 功能码逻辑 ID。
  * @return 返回 Fc_Write() 的执行状态。
  */
 int16_t Fc_Reset(FC_ID id)
 {
 	const FC_ITEM *item = Fc_GetItem(id);
+	FC_VALUE value;
 
 	if (item == NULL)
 		return FC_ERR_ARGUMENT;
 
-	return Fc_Write(id, &item->init);
+	value = Fc_DefaultValue(item);
+	return Fc_Write(id, &value);
 }
 
 int16_t Fc_Access(uint16_t group,
@@ -467,7 +496,7 @@ static uint8_t Fc_WriteEepromMagic(void)
 		magic, (uint16_t)sizeof(magic)) ? 1U : 0U;
 }
 
-static uint8_t Fc_IsEepromMagicValid(void)
+static uint32_t Fc_ReadEepromMagic(void)
 {
 	uint8_t data[4];
 	uint32_t magic;
@@ -478,7 +507,15 @@ static uint8_t Fc_IsEepromMagicValid(void)
 		((uint32_t)data[1] << 8) |
 		((uint32_t)data[2] << 16) |
 		((uint32_t)data[3] << 24);
-	return (magic == FC_EEPROM_MAGIC_VALUE) ? 1U : 0U;
+	return magic;
+}
+
+static uint8_t Fc_IsEepromMagicValid(void)
+{
+	uint32_t magic = Fc_ReadEepromMagic();
+
+	return (magic == FC_EEPROM_MAGIC_VALUE) ||
+		(magic == FC_EEPROM_LEGACY_MAGIC_VALUE);
 }
 
 static uint32_t Fc_UpdateCrc32(uint32_t crc, const uint8_t *data,
@@ -564,6 +601,30 @@ static int16_t Fc_WriteValueToEepromBuffer(const FC_ITEM *item,
 	return FC_OK;
 }
 
+/* 单参数保存前迁移全部旧速度字段，防止新标志搭配未转换的旧数据。 */
+static int16_t Fc_MigrateOutputRates(uint8_t *changed)
+{
+	uint32_t id;
+
+	for (id = 0U; id < (uint32_t)FC_ID_MAX; ++id)
+	{
+		const FC_ITEM *item = Fc_GetItem((FC_ID)id);
+		uint8_t data[4];
+		FC_VALUE value;
+		int16_t result;
+
+		if ((item == NULL) || !Fc_IsOutputRateParameter(item))
+			continue;
+		E_EEPROM_XMC4_ReadArray(item->eepromIndex, data, 4U);
+		value.u32 = Fc_MotorRateToCounts((uint32_t)data[0] |
+			((uint32_t)data[1] << 8) | ((uint32_t)data[2] << 16) |
+			((uint32_t)data[3] << 24));
+		result = Fc_WriteValueToEepromBuffer(item, &value, changed);
+		if (result != FC_OK) return result;
+	}
+	return FC_OK;
+}
+
 /** @brief 只校验参数值，不修改真实变量。 */
 static int16_t Fc_ValidateValue(const FC_ITEM *item, const FC_VALUE *value)
 {
@@ -621,14 +682,22 @@ int16_t Fc_StoreItemToEeprom(FC_ID id)
 		for (initId = 0U; initId < (uint32_t)FC_ID_MAX; ++initId)
 		{
 			const FC_ITEM *initItem = Fc_GetItem((FC_ID)initId);
+			FC_VALUE defaultValue;
 
 			if ((initItem == NULL) || (initItem->saveEnable == 0U))
 				continue;
+			defaultValue = Fc_DefaultValue(initItem);
 			result = Fc_WriteValueToEepromBuffer(initItem,
-				&initItem->init, &anyChanged);
+				&defaultValue, &anyChanged);
 			if (result != FC_OK)
 				return FC_ERR_SAVE;
 		}
+	}
+	else if ((Fc_ReadEepromMagic() == FC_EEPROM_LEGACY_MAGIC_VALUE) &&
+		(Fc_IsEepromPayloadValid() != 0U))
+	{
+		result = Fc_MigrateOutputRates(&anyChanged);
+		if (result != FC_OK) return result;
 	}
 	result = Fc_WriteValueToEepromBuffer(item, &value, &anyChanged);
 	if (result != FC_OK)
@@ -702,6 +771,9 @@ static int16_t Fc_LoadItemFromEeprom(FC_ID id)
 	result = Fc_RawToValue(item->type, rawData, &value);
 	if (result != FC_OK)
 		return result;
+	if (Fc_IsOutputRateParameter(item) &&
+		(Fc_ReadEepromMagic() == FC_EEPROM_LEGACY_MAGIC_VALUE))
+		value.u32 = Fc_MotorRateToCounts(value.u32);
 	return Fc_Write(id, &value);
 }
 
@@ -779,7 +851,7 @@ int16_t f_RestoreDefaultValue(void)
 
 		if ((item == NULL) || (item->saveEnable == 0U))
 			continue;
-		result = Fc_Write((FC_ID)id, &item->init);
+		result = Fc_Reset((FC_ID)id);
 		if (result != FC_OK)
 			return result;
 	}

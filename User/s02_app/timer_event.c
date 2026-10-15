@@ -31,6 +31,7 @@
 #include "h03_user\isr.h"
 
 #include "h02_app\motor_SetRunMode.h"
+#include "h02_app\motor_Ecat2Ctrl.h"
 
 /*****************************************************************************/
 /* Local pre-processor symbols/macros ('#define')                            */
@@ -132,6 +133,7 @@ void Timer0_Event(void)
 		CV0_LimitCtrl();
 		// Protect_DcVoltage(Motor0_stcRunPar.i32Q0_Vbus, &Motor0_stcProtectDc);
 		Protect_DcVoltage0(Motor0_stcRunPar.i32Q0_Vbus, &Motor0_stcProtectDc);
+		Motor_CheckPositionLimit();
         TorqueSensor_Read();
 		EleAngle_Zero_Align();
 //		Vofa_Sendgraph();
