@@ -972,7 +972,10 @@ DEVICE_HW_VERSION_LEN: Length of 'DEVICE_HW_VERSION' without '\0' */
 /**
 DEVICE_SW_VERSION: Software version of the slave device (Object 0x100A) */
 #ifndef DEVICE_SW_VERSION
-#define DEVICE_SW_VERSION                         "6AC1B" /* 2026-10-12，第1版，30 Nm。 */
+#define DEVICE_SW_VERSION            \
+    DEVICE_SW_VERSION_STRINGIFY(DEVICE_SW_VERSION_FOR_CAN_major) "." \
+    DEVICE_SW_VERSION_STRINGIFY(DEVICE_SW_VERSION_FOR_CAN_minor) "." \
+    DEVICE_SW_VERSION_STRINGIFY(DEVICE_SW_VERSION_FOR_CAN_patch)
 #endif
 
 /** 
