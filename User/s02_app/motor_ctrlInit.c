@@ -637,32 +637,17 @@ void Motor0_SVMInit(void)
 *******************************************************************************/
 void Motor0_DeadTimeCompensateInit(int32_t sample_freq)
 {
-	/* 死区补偿初始化：
-	 * - u16PwmDeadTime 为硬件设置死区 + 器件开关延迟
-	 * - 通过当前采样频率计算补偿时间常数
-	 */
 	stc_DtComp_cfg_t stc_DtCfg;
-	
-	stc_DtCfg.u8ShuntNumber = 2;//SHUNT_M0_NUM;
-	stc_DtCfg.u8CompTimeRiseTs = sample_freq/1000/2; //0.5ms
-	stc_DtCfg.u16PwmDeadTime = Motor0_stcSvmGen.i16DeadTime + Q0(ui_M0_f32DtTonoffDelayUs*PWM_FREQUENCY_Mhz);
-	if(ui_M0_f32DtCompMaxCurrentA == 0) 
-	{
-		stc_DtCfg.i32Q8_DtMaxRatio = Q8(ui_M0_f32DtMaxRatio);
-		stc_DtCfg.i32Q8_DtMinRatio = Q8(ui_M0_f32DtMaxRatio);
-	}
-	else
-	{
-		stc_DtCfg.i32Q8_CurrentRatio = Q8(1.0f/ui_M0_f32DtCompMaxCurrentA);
-		stc_DtCfg.i32Q8_DtMaxRatio = Q8(ui_M0_f32DtMaxRatio);
-		stc_DtCfg.i32Q8_DtMinRatio = Q8(ui_M0_f32DtMinRatio);
-	}
-	stc_DtCfg.i32Q15_DtLpfKts = Q15((2.0f*PI*ui_M0_f32DtFiterCutFreqRatio/sample_freq)/ \
-									(1.0f+2.0f*PI*ui_M0_f32DtFiterCutFreqRatio/sample_freq));
-	stc_DtCfg.i32Q12_DtInitLpf = (stc_DtCfg.i32Q15_DtLpfKts*Q8(ui_M0_f32DtFiterCutFreqMin))>>11;
-	stc_DtCfg.i32Q12_DtMaxLpf = (stc_DtCfg.i32Q15_DtLpfKts*Q8(ui_M0_f32DtFiterCutFreqMax))>>11;
-	stc_DtCfg.i32Q12_DtMinLpf = stc_DtCfg.i32Q12_DtInitLpf;
-	Deadtime_Init(stc_DtCfg, &Motor0_stcDeadTimeComp);	
+
+	/* 中心对齐计数器往返一次才是完整PWM周期，避免补偿幅值放大两倍。 */
+	stc_DtCfg.u32PwmPeriodTicks = (Motor0_stcSvmGen.i16Cycle > 0) ?
+		(uint32_t)Motor0_stcSvmGen.i16Cycle * 2U : 0U;
+	stc_DtCfg.u32UpdateFreqHz = (sample_freq > 0) ? (uint32_t)sample_freq : 0U;
+	stc_DtCfg.f32EffectiveDeadTimeTicks = (float)Motor0_stcSvmGen.i16DeadTime +
+		ui_M0_f32DtTonoffDelayUs * PWM_FREQUENCY_Mhz;
+	stc_DtCfg.f32CompRatio = ui_M0_f32DtMaxRatio;
+	stc_DtCfg.f32CurrentWindowA = ui_M0_f32DtCompMaxCurrentA;
+	DeadtimeComp_Init(&stc_DtCfg, &Motor0_stcDeadTimeComp);
 }
 
 

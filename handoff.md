@@ -2,7 +2,12 @@
 
 > 最后核对：2026-10-09（记录人：QXZ.030079；旧章节仍需按源码逐项核对）
 > 工程：`ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3`
-> 当前源码版本：`6A91B`（2026-10-09、第1版；当前 `MOTOR_TYPE=2`，30 Nm）
+> 当前源码版本：`6AE1B`（2026-10-14、第1版；当前 `MOTOR_TYPE=2`，30 Nm），CAN发布版本 `0.0.6`。
+
+### 2026-10-14：版本标识同步
+
+- 当前30 Nm当天第1版：0x100A短版本为`6AE1B`，0x2000:05长版本为`202610140201`，0x1018:03十进制修订号为`2610140201`。Base36的A表示10月、E表示14日，B及数字型号02表示30 Nm。
+- CAN发布版本独立递增：三个十进制宏保持major=0、minor=0，patch由5更新为6，即`0.0.6`。保留本轮源码死区补偿改动，默认开关仍关闭；版本更新不修改控制逻辑、生成文件、JSON、DAVE、eeprom.h或ESI，未暂存或提交。
 > 本版名称：`故障码同步与抱闸接口修订6A91B`
 > 本文件描述当前代码事实；历史细节通过 Git、`note.txt` 和专项文档查询。
 
@@ -1062,5 +1067,15 @@ Flash参数标志升级为FCP2，新格式直接保存协议count单位，避免
 `ui_M0_u8SpdPiCycleMs`改为`ui_M0_u8SpdPiIsrDiv`，`ui_M0_u8PosPiCycleMs`改为`ui_M0_u8PosPiIsrDiv`，表示FOC中断分频次数；默认值仍为1和20，所以20kHz FOC下速度PI仍为20kHz、位置PI仍为1kHz。`Motor0_SpdReg1ms()`改为`Motor0_SpeedTask1ms()`，明确它负责1ms速度目标、斜坡、功率限制和运行参数更新，并非速度PI本体。共用类型`stc_spdLoop_t`改为`stc_ctrlLoopDivider_t`，成员`LoopCnt/LoopCyl`改为`u8IsrCnt/u8IsrDiv`，保留两字节布局及原全局实例名。
 
 本轮只更名和修正注释，不调整增益、周期、分频计算或调用位置；生成文件、JSON及预编译库无上述旧符号引用，未修改它们。历史经验中的旧名称保留为历史记录。IAR Watch后续使用新参数和成员名，实际频率为FOC频率除以u8IsrDiv。
+
+### 2026-10-14：死区补偿改为独立源码模块
+
+新增User/s01_module/deadTimeCompensation.c并加入IAR工程，实现DeadtimeComp_Init/Apply/Reset。方案为每相电流软符号sat(I/Iwindow)产生等效死区电压，Clarke消除共模后叠加到InvPark输出，SVPWM继续统一计算扇区、过调制及采样窗口；不再在最终PWM比较值上追加补偿。硬件死区配置保持原样，中心对齐PWM完整周期按2×计数器半周期计算，器件等效延迟通过已有ui_M0_f32DtTonoffDelayUs修正。
+
+默认ui_M0_u8DtCompEn=0，写1启用；正常FOC运行中5ms渐入渐出，未启动完成、开环/校准、ADC电流未就绪、故障或停机时立即清运行状态。取消旧2200rpm单向硬开关，补偿幅度根据原电压圆的余量连续衰减；保守余量公式保证原指令在电压圆内时补偿后不超圆，原指令已在圆外时不继续追加。实时路径仅整数计算，初始化使用浮点，不使用旧补偿滤波或开方函数。每相过零窗口初值0.5A、补偿比例0.75、器件延迟修正0us；幅度和窗口参数需停机重新初始化生效，总开关可运行时切换。旧DtMinRatio及三个DtFiter参数无其他绑定，已删除。
+
+预编译库中的Deadtime_Init/Deadtime_CurrentFilterSet/Deadtime_Compensation/Deadtime_Compensation2无源码调用且不再出现在最终链接映射。新函数均来自应用源码deadTimeCompensation.o [1]。编码器/启动等其他功能仍使用原库；反汇编确认启动库会向Motor0_stcDeadTimeComp偏移0写一个标志字节，故保留结构首字节cEnFlag兼容，但新算法不读取该字节，使能状态看u8Active，补偿电压看stcCompVoltage，避免旧启动逻辑影响新配置和补偿状态。
+
+验证：IAR Debug完整构建0错误、22个原有警告，未增加补偿模块警告；从源码转换的整数算术仿真检查了关闭透传、完整PWM周期、5ms渐变、零电流/共模、513组过零正反对称、50000组电压圆边界及极值/无效配置，均通过。尚未烧录或验证实际电流波形、有效死区/补偿极性及FOC耗时；不能据此宣称已消除过调制畸变。生成文件、JSON、DAVE、eeprom.h、ESI及库文件未修改，未提交本轮更改。
 
 若本文件与旧专项文档冲突，以当前源代码和实机结果为准，并在发版前回写文档。

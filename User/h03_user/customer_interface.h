@@ -215,11 +215,7 @@ extern int32_t ui_M0_i32AngleCurveSinMathKp;
 extern uint8_t ui_M0_u8DtCompEn;
 extern float   ui_M0_f32DtCompMaxCurrentA;
 extern float   ui_M0_f32DtMaxRatio;
-extern float   ui_M0_f32DtMinRatio;
 extern float   ui_M0_f32DtTonoffDelayUs;
-extern float   ui_M0_f32DtFiterCutFreqRatio;
-extern float   ui_M0_f32DtFiterCutFreqMin;
-extern float   ui_M0_f32DtFiterCutFreqMax;
 
 /*******************************************************************************
  * Motor Stop process parameters 

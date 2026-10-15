@@ -237,33 +237,6 @@ void Motor0_SvpwmDualEnSet(void)
 
 /**
 ********************************************************************************
-** \brief motor dead time compensation turn off in high speed
-** \param [in] none
-** \retval	none
-** \note: function executed when motor startup completed
-*******************************************************************************/
-void Motor0_DeadTimeDisEnSet(void)
-{
-	// 死区补偿: ≤2200rpm开启, 超高速关闭
-	if(ui_M0_u8DtCompEn != 0)
-	{
-		if(Motor0_stcRunPar.i32SpdRpmLpf > 2200)
-		{
-			Motor0_stcDeadTimeComp.cEnFlag = 0;
-		}
-		else
-		{
-			Motor0_stcDeadTimeComp.cEnFlag = 1;
-		}
-	}
-	else
-	{
-		Motor0_stcDeadTimeComp.cEnFlag = 0;
-	}
-}
-
-/**
-********************************************************************************
 ** \brief FOC angle generate. Q22 format. Q22(0.5) = 180 degree. execute in foc interrupt
 ** \param [in] none
 ** \retval	none
@@ -328,7 +301,7 @@ void Motor0_SpeedTask1ms(void)
 	// 1ms速度目标与运行参数任务，速度PI另在FOC中断中执行：
 	// 1) 速度目标按照加减速斜坡过滤
 	// 2) 功率/转速限制逻辑对限速候选值做整合
-	// 3) 启动完成后，设置速度滤波、5段SVPWM、功率滤波、死区补偿开关
+	// 3) 启动完成后，更新速度滤波、5段SVPWM和功率滤波
 
 	/* CSV关闭斜坡时仍须更新功率限流/过载保护；位置模式保持原行为。 */
 	if((Motor0_stcRunPar.u8ChangeSpeedEn == 1) ||
@@ -433,12 +406,8 @@ void Motor0_SpeedTask1ms(void)
 		/* motor power lpf */
 		Motor0_PowerLpf();
 
-		/* dead time compensation enable update */
-		Motor0_DeadTimeDisEnSet();
 	}
 	
-	/*dead time current filter set*/
-	Deadtime_CurrentFilterSet(Motor0_stcRunPar.i32Q8_TargetSpeedWmHz, &Motor0_stcDeadTimeComp);	
 }
 
 static float Spd_PID_para_Linear(float run_para, float start_para)
@@ -700,8 +669,8 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 		//get angle from MU200&MU128
 		if((Motor0_stcRunPar.i32Q0_Vbus > 20) ||
 		   (Motor0_u8EncoderSpiSyncPending != 0U)){     //重新接管SPI时即使母线未上电，也必须读取新位置建立基准
-			MU200 = 524287- /*524287-*/ AngleSensorMU200_Read();    //yqy 编码器方向与电机方向对齐，此乃权宜之计
-			MU128 = AngleSensorMU128_Read();
+			MU200 = /*524287-*/ AngleSensorMU200_Read();    //yqy 编码器方向与电机方向对齐，此乃权宜之计
+			MU128 = 524287- AngleSensorMU128_Read();
 		}
 
 		Motor0_stcAngleSensor.i32AngleSensorValue = MU200>>4; //原19BIT转15BIT
@@ -900,6 +869,20 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 		//Motor0_stcVdqRef.i32Q8_Xd = 0;
 		//Motor0_stcVdqRef.i32Q8_Xq = testVq;
 		InvPark(&Motor0_stcVdqRef, &Motor0_stcVabRef);
+		/* 正常FOC用源码补偿；校准、故障和未建立电流反馈时立即清零。 */
+		if (Motor0_stcRunPar.u8StartupCompleteFlag == 1U &&
+		    Motor0_stcRunPar.u8CloseLoopFlag == 1U &&
+		    Motor0_stcStartup.u8IpdDoingFlag == 0U &&
+		    Motor0_stcStartup.u8DisablePwmFlag == 0U &&
+		    Motor0_stcRunPar.u32ErrorType == ERROR_NONE &&
+		    Adc_M0_u8Status == SENSOR_RUNNING)
+		{
+			DeadtimeComp_Apply(&Motor0_stcVabRef, &Motor0_stcIuvw,
+				Motor0_stcRunPar.i32Q8_Vbus, CV0_stcLimit.i32Q8_VsUse,
+				ui_M0_u8DtCompEn, &Motor0_stcDeadTimeComp);
+		}
+		else
+			DeadtimeComp_Reset(&Motor0_stcDeadTimeComp);
 		
 		if(Motor0_stcStartup.u8DisablePwmFlag == 0)
 		{ 
@@ -924,8 +907,6 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 		    Motor0_stcSvmGen.i8DualShuntEn = Motor0_stcSvmCalc.i8DualShuntEn;
 			Motor0_stcSvmGen.i8SectorPre = Motor0_stcSvmGen.i8Sector;
 			Motor0_stcSvmGen.i8Sector = Motor0_stcSvmCalc.u16Sector;
-			Deadtime_Compensation(&Motor0_stcSvmGen, Motor0_stcIdq.i32Q8_Xq, Motor0_stcIuvw, &Motor0_stcDeadTimeComp);
-		   //Deadtime_Compensation2(&Motor0_stcSvmGen, Motor0_stcIdq,  &Motor0_stcDeadTimeComp);
 
 		#if(SHUNT_M0_NUM == 3)
 			ADC_M0_Trigger(Motor0_stcSvmGen.i8DualShuntEn, Motor0_stcSvmGen.i8SectorPre);
@@ -940,6 +921,8 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 		PWM_M0_UpdateCCBuff(&Motor0_stcSvmGen);
 
 	}
+	else
+		DeadtimeComp_Reset(&Motor0_stcDeadTimeComp);
 
 	/* 75 Nm停机也更新热模型；30 Nm保留启动完成后的原调用条件。 */
 	if ((MOTOR_TYPE == 1) || Motor0_stcRunPar.u8StartupCompleteFlag == 1)

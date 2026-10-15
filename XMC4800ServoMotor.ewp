@@ -5316,6 +5316,9 @@
                 <name>$PROJ_DIR$\User\s01_module\coordinate_transform.c</name>
             </file>
             <file>
+                <name>$PROJ_DIR$\User\s01_module\deadTimeCompensation.c</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\User\s01_module\filter.c</name>
             </file>
             <file>

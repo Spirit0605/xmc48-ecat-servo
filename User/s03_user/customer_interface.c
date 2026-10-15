@@ -281,14 +281,10 @@ int32_t ui_M0_i32AngleCurveSinMathKp = Q8(0.8);//proportionality factor for s cu
 /*******************************************************************************
  * Dead time compensation parameters  
  ******************************************************************************/
-uint8_t ui_M0_u8DtCompEn             = 0;     // enable or disable dead time compensation
-float   ui_M0_f32DtCompMaxCurrentA   = 0.1f;  // (A) compensate max dead time when current reach this value
-float   ui_M0_f32DtMaxRatio          = 0.75f;  // compensate max dead time = pwm dead time * ui_M0_f32DtMaxRatio
-float   ui_M0_f32DtMinRatio          = 0.0f;  // compensate min dead time = pwm dead time * ui_M0_f32DtMinRatio
-float   ui_M0_f32DtTonoffDelayUs     = 0.0f;  // (us) the sum of IGBT or Mos turn on/off delay time 
-float   ui_M0_f32DtFiterCutFreqRatio = 1.0f;  // input reference current low pass filter ratio: Cuf-off freq = ui_M0_f32DtFiterCutFreqRatio * MechFreq  
-float   ui_M0_f32DtFiterCutFreqMin   = 10.0f;  // input reference current minmum cut-off frequency
-float   ui_M0_f32DtFiterCutFreqMax   = 10.0f; // input reference current maxmum cut-off frequency
+uint8_t ui_M0_u8DtCompEn             = 1;     // 源码补偿总开关，写1启用；正常运行时5ms渐入渐出
+float   ui_M0_f32DtCompMaxCurrentA   = 0.5f;  // (A) 每相过零软符号窗口，达到此电流后充分补偿
+float   ui_M0_f32DtMaxRatio          = 0.75f; // (0,1] 有效死区补偿比例
+float   ui_M0_f32DtTonoffDelayUs     = 0.0f;  // (us) 器件等效开关延迟修正，需实机标定
 
 
 /*******************************************************************************
