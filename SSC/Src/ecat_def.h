@@ -905,7 +905,7 @@ PRODUCT_CODE: Object 0x1018 SI2 (EtherCAT product code) */
 REVISION_NUMBER: Object 0x1018 SI3 (EtherCAT product revision number) */
 #ifndef REVISION_NUMBER
 /* YYMMDDNNVV：NN=01（75 Nm）、02（30 Nm）；VV=当日版次，按十进制读取。 */
-#define REVISION_NUMBER                           2610150202UL
+#define REVISION_NUMBER                           2610200201UL
 #endif
 
 /** 
@@ -947,7 +947,7 @@ DEVICE_HW_VERSION_LEN: Length of 'DEVICE_HW_VERSION' without '\0' */
 /* CAN发布版本：修改这三个十进制数（0..255，无后缀），独立于0x100A日期短码。 */
 #define  DEVICE_SW_VERSION_FOR_CAN_major    0
 #define  DEVICE_SW_VERSION_FOR_CAN_minor    0
-#define  DEVICE_SW_VERSION_FOR_CAN_patch    8
+#define  DEVICE_SW_VERSION_FOR_CAN_patch    9
 
 #if (DEVICE_SW_VERSION_FOR_CAN_major < 0) || (DEVICE_SW_VERSION_FOR_CAN_major > 255) || \
     (DEVICE_SW_VERSION_FOR_CAN_minor < 0) || (DEVICE_SW_VERSION_FOR_CAN_minor > 255) || \
@@ -967,7 +967,7 @@ DEVICE_HW_VERSION_LEN: Length of 'DEVICE_HW_VERSION' without '\0' */
 /**
 DEVICE_SW_VERSION: Software version of the slave device (Object 0x100A) */
 #ifndef DEVICE_SW_VERSION
-#define DEVICE_SW_VERSION                         "6AF2B" /* 2026-10-15，第2版，30 Nm。 */
+#define DEVICE_SW_VERSION                         "6AK1B" /* 2026-10-20，第1版；28 Nm暂沿用30 Nm型号标识。 */
 #endif
 
 /** 
