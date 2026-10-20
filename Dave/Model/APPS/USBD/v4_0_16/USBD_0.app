@@ -4,13 +4,13 @@
   <properties singleton="true"/>
   <virtualSignals name="usb_irq" URI="http://resources/4.0.16/app/USBD/0/vs_nvic_signal_in" hwSignal="signal_in" hwResource="//@hwResources.0" required="false"/>
   <requiredApps URI="http://resources/4.0.16/app/USBD/0/appres_cpu" requiredAppName="CPU_CTRL_XMC4" requiringMode="SHARABLE">
-    <downwardMapList xsi:type="ResourceModel:App" href="../../CPU_CTRL_XMC4/v4_0_12/CPU_CTRL_XMC4_0.app#/"/>
+    <downwardMapList xsi:type="ResourceModel:App" href="../../CPU_CTRL_XMC4/v4_0_18/CPU_CTRL_XMC4_0.app#/"/>
   </requiredApps>
   <requiredApps URI="http://resources/4.0.16/app/USBD/0/appres_clock_xmc4" requiredAppName="CLOCK_XMC4" requiringMode="SHARABLE">
-    <downwardMapList xsi:type="ResourceModel:App" href="../../CLOCK_XMC4/v4_0_18/CLOCK_XMC4_0.app#/"/>
+    <downwardMapList xsi:type="ResourceModel:App" href="../../CLOCK_XMC4/v4_0_24/CLOCK_XMC4_0.app#/"/>
   </requiredApps>
   <hwResources name="NVIC Node" URI="http://resources/4.0.16/app/USBD/0/hwres_usbd_xmc4_node" resourceGroupUri="peripheral/cpu/0/nvic/interrupt/sv0" solverVariable="true" mResGrpUri="peripheral/cpu/0/nvic/interrupt/sv0">
-    <downwardMapList xsi:type="ResourceModel:ResourceGroup" href="../../../HW_RESOURCES/cpu/cpu_0.dd#//@provided.19"/>
+    <downwardMapList xsi:type="ResourceModel:ResourceGroup" href="../../../HW_RESOURCES/cpu/cpu_0.dd#//@provided.47"/>
     <solverVarMap index="5">
       <value variableName="sv0" solverValue="107"/>
     </solverVarMap>

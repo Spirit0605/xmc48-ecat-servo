@@ -44,6 +44,9 @@ define region EROM_region = mem:[from __ICFEDIT_region_EROM1_start__ to __ICFEDI
 define region IRAM_region = mem:[from __ICFEDIT_region_IRAM1_start__ to __ICFEDIT_region_IRAM1_end__]
                            | mem:[from __ICFEDIT_region_IRAM2_start__ to __ICFEDIT_region_IRAM2_end__]
                            | mem:[from __ICFEDIT_region_IRAM3_start__ to __ICFEDIT_region_IRAM3_end__];
+/* USB DMA cannot access PSRAM. Restrict USB buffers to DSRAM1/DSRAM2. */
+define region USB_DMA_region = mem:[from __ICFEDIT_region_IRAM2_start__ to __ICFEDIT_region_IRAM3_end__];
+
 define region ERAM_region = mem:[from __ICFEDIT_region_ERAM1_start__ to __ICFEDIT_region_ERAM1_end__]
                            | mem:[from __ICFEDIT_region_ERAM2_start__ to __ICFEDIT_region_ERAM2_end__]
                            | mem:[from __ICFEDIT_region_ERAM3_start__ to __ICFEDIT_region_ERAM3_end__];
@@ -63,3 +66,4 @@ place in IROM_region { readonly };
 place in EROM_region { readonly section application_specific_ro };
 place in IRAM_region { readwrite, block CSTACK, block HEAP };
 place in ERAM_region { readwrite section application_specific_rw };
+place in USB_DMA_region { readwrite section .dram };
