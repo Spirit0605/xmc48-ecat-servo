@@ -69,6 +69,13 @@ static int32_t s_i32CstSpeedIqLimitQ8 = 0;
 static int8_t s_i8VqLimitedDirection = 0;
 static volatile float s_f32PositionSpeedPiProgress = 1.0f;
 static volatile int32_t s_i32PositionSpeedFfQ8 = 0;
+/* 启动时锁存反馈源；旧测速保留位置累计及对比功能。 */
+volatile uint8_t Motor0_u8SpeedEstimateUseNew = 1U;
+uint8_t Motor0_u8SpeedEstimateActive = 0U;
+static uint8_t s_u8SpeedEstimateUseNew = 1U;
+volatile uint8_t Motor0_u8SpeedEstimateCompareEn = 1U;
+stc_SpeedEstimator_t Motor0_stcSpeedEstimator;
+volatile int32_t Motor0_i32SpeedEstimateDiffQ8Hz = 0;
 
 /* Declared below with the other speed-loop state. */
 extern uint8_t Motor0_u8SpdPiPrevEn;
@@ -127,16 +134,32 @@ static uint8_t u8StartupDonePrev = 0;  // 启动完成边沿: 接管瞬间预置
 
 /**
 ********************************************************************************
-** \brief motor speed hz low order filter, executed in foc interrupt
-**        Note: this speed used for seed PI loop
+** \brief initialize speed estimation and latch the requested feedback source
+**        Called together with angle sensor initialization before startup.
 ** \param [in] none
 ** \retval	none
 *******************************************************************************/
+void Motor0_SpeedEstimateInit(void)
+{
+	s_u8SpeedEstimateUseNew = (Motor0_u8SpeedEstimateUseNew != 0U) ? 1U : 0U;
+	Motor0_u8SpeedEstimateActive = 0U;
+	/* 不清零共享周期计数器，只初始化独立测速状态。 */
+	CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
+	DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
+	SpeedEstimator_Init(&Motor0_stcSpeedEstimator, SystemCoreClock);
+	Motor0_i32SpeedEstimateDiffQ8Hz = 0;
+}
+
+/* FOC速度反馈入口：选定测速值后，仍使用原一阶滤波器。 */
 __RAM_FUNC void Motor0_SpeedHzLpf(void)
 {
-	// 该函数在 FOC 中断周期调用，获取角度传感器速度并做一阶低通滤波
-	// 用于速度 PI 回路（内环）目标速度输出
-	Motor0_stcRunPar.i32Q8_EstimWmHz = Motor0_stcAngleSensor.i32Q8_SpeedCalculateHz; // 取速度测量值Motor0_stcRunPar.i32Q8_EstimWmHz
+	/* 新值未形成完整窗口或检测异常时回退旧值，沿用同一滤波器。 */
+	Motor0_u8SpeedEstimateActive = (s_u8SpeedEstimateUseNew != 0U &&
+		Motor0_stcSpeedEstimator.u8Initialized != 0U &&
+		(Motor0_stcSpeedEstimator.u8Status == SPEED_EST_VALID ||
+		 Motor0_stcSpeedEstimator.u8Status == SPEED_EST_STOPPED)) ? 1U : 0U;
+	Motor0_stcRunPar.i32Q8_EstimWmHz = (Motor0_u8SpeedEstimateActive != 0U) ?
+		Motor0_stcSpeedEstimator.i32Q8_Speed : Motor0_stcAngleSensor.i32Q8_SpeedCalculateHz;
 	Filter_OneOderLpf(Motor0_stcRunPar.i32Q8_EstimWmHz, &Motor0_stcRunPar.i32Q8_EstimWmHzf, &Motor0_stcSpdLpfPar.stcSpdHzLpfPar);
 }
 
@@ -660,6 +683,8 @@ __RAM_FUNC void Motor0_PosReg(void)
 int32_t MU200 = 0,MU128 = 0,BIT_MOVE = 0;        
 __RAM_FUNC void Motor0_CtrlProcess(void)
 {
+	if (Motor0_stcRunPar.u8ControlDoingFlag == FALSE)
+		Motor0_u8SpeedEstimateActive = 0U;
 	Adc_M0_CurrentCalculate(Motor0_stcSvmGen.i8SectorPre);
 	Clark(&Motor0_stcIuvw, &Motor0_stcIab);
 		
@@ -694,12 +719,31 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 			Motor0_stcRunPar.i32Q8_EstimWmHzf = 0;
 			Motor0_stcRunPar.i32SpdRpmLpf = 0;
 			Motor0_u8EncoderSpiSyncPending = 0U;
+			SpeedEstimator_Reset(&Motor0_stcSpeedEstimator);
+			Motor0_i32SpeedEstimateDiffQ8Hz = 0;
 		}
 		else
 		{
 			Motor0_stcAngleSensor.i32MechAngleValue =
 			Read_MultiRound_Angle(Motor0_stcAngleSensor.i32PosAngleValue, &Motor0_stcAngleSensor.i32PosRound);
 			AngleSensor_SpeedCalculate(&Motor0_stcAngleSensor);
+			if ((Motor0_u8SpeedEstimateCompareEn != 0U || s_u8SpeedEstimateUseNew != 0U) &&
+			    Motor0_stcRunPar.i32Q0_Vbus > 20)
+			{
+				int64_t difference;
+				SpeedEstimator_Update(&Motor0_stcSpeedEstimator, MU200, DWT->CYCCNT);
+				difference = (int64_t)Motor0_stcSpeedEstimator.i32Q8_Speed -
+					Motor0_stcAngleSensor.i32Q8_SpeedCalculateHz;
+				if (difference > INT32_MAX) difference = INT32_MAX;
+				if (difference < INT32_MIN) difference = INT32_MIN;
+				Motor0_i32SpeedEstimateDiffQ8Hz = (int32_t)difference;
+			}
+			else
+			{
+				if (Motor0_stcSpeedEstimator.u8Initialized != 0U)
+					SpeedEstimator_Reset(&Motor0_stcSpeedEstimator);
+				Motor0_i32SpeedEstimateDiffQ8Hz = 0;
+			}
 		}
 
 		AngleSensor_ElecAngleLinear(&Motor0_stcAngleFactor,&Motor0_stcAngleSensor);
@@ -716,6 +760,9 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 		Motor0_stcRunPar.i32Q8_EstimWmHzf = 0;
 		Motor0_stcRunPar.i32SpdRpmLpf = 0;
 		Motor0_stcRunPar.u8PosCompleteFlag = ANGLE_POS_ERROR;
+		if (Motor0_stcSpeedEstimator.u8Initialized != 0U)
+			SpeedEstimator_Reset(&Motor0_stcSpeedEstimator);
+		Motor0_i32SpeedEstimateDiffQ8Hz = 0;
 	}
 #else
 	/* VF/VPos must not touch an uninitialized encoder SPI peripheral. */

@@ -137,11 +137,13 @@
 		{
 			int32_t i32DerateQ8 = (int32_t)Motor0_stcProtectIpmTemp.i16DerateFactorQ8;
 			int32_t i32IsMaxUse = (CV0_stcLimit.i32Q8_IsMax * i32DerateQ8) >> 8;
-			/* Q轴电流限制：在最大电流和d轴电流约束下求IQ最大值 */
-			i32Temp1 = (i32IsMaxUse >> 4) * i32IsMaxUse; // Q12
-			i32Temp2 = (CV0_stcLimit.i32Q8_Idf >> 4) * CV0_stcLimit.i32Q8_Idf; // Q12
-			i32Temp0 = i32Temp1 - i32Temp2;
-			CV0_stcLimit.i32Q8_IqMax = Math_Sqrt(i32Temp0)<<2; // Q8
+			/* Q8直接平方为Q16，开方得到Q8，避免提前右移丢失精度。 */
+			int64_t i64IqMaxSq = (int64_t)i32IsMaxUse * i32IsMaxUse -
+			                    (int64_t)CV0_stcLimit.i32Q8_Idf * CV0_stcLimit.i32Q8_Idf;
+			/* 限制到32位整数开方范围；超范围时保守限制电流。 */
+			if (i64IqMaxSq < 0) i64IqMaxSq = 0;
+			if (i64IqMaxSq > 0x7FFFFFFFLL) i64IqMaxSq = 0x7FFFFFFFLL;
+			CV0_stcLimit.i32Q8_IqMax = Math_Sqrt((int32_t)i64IqMaxSq); // Q8
 		}
 
 		IsUse_calc(); // 计算实际使用的电流幅值，供监控或其他功能使用

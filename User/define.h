@@ -55,12 +55,11 @@ typedef void                (*func_ptr_arg1_t)(uint8_t);
 #define MOTOR_TYPE_30NM  2
 #define MOTOR_TYPE_28NM  3
 #define MOTOR_TYPE_45NM  4
-#define MOTOR_TYPE  MOTOR_TYPE_30NM   // 1：75 Nm，2：30 Nm，3：28 Nm，4：45 Nm
+#define MOTOR_TYPE  MOTOR_TYPE_28NM   // 1：75 Nm，2：30 Nm，3：28 Nm，4：45 Nm
 
-/* 28/45 Nm的PI暂用30 Nm初值；额定Iq、限流及保护等参数补齐后再开放运行。 */
-#if (MOTOR_TYPE == MOTOR_TYPE_28NM) || (MOTOR_TYPE == MOTOR_TYPE_45NM)
-#error Configure 28/45 Nm rated current, limits and torque scaling before selecting MOTOR_TYPE
-#elif (MOTOR_TYPE != MOTOR_TYPE_75NM) && (MOTOR_TYPE != MOTOR_TYPE_30NM)
+/* 28/45 Nm暂用30 Nm控制及保护初值，仅采样电阻和额定转矩标签独立设置。 */
+#if (MOTOR_TYPE != MOTOR_TYPE_75NM) && (MOTOR_TYPE != MOTOR_TYPE_30NM) && \
+    (MOTOR_TYPE != MOTOR_TYPE_28NM) && (MOTOR_TYPE != MOTOR_TYPE_45NM)
 #error Unsupported MOTOR_TYPE
 #endif
 

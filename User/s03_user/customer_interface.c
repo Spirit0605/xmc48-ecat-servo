@@ -51,6 +51,14 @@ float   ui_M0_f32StartupIsMaxA      = 40.0f;
 float   ui_M0_f32CloseLoopIpeakMaxA = 27.0f;
 float   ui_M0_f32CloseLoopIsMaxA    = 27.0f;
 float   ui_M0_f32StartupIsMaxA      = 27.0f;
+#elif (MOTOR_TYPE == MOTOR_TYPE_28NM) /* 28 Nm：暂用30 Nm电流上限。 */
+float   ui_M0_f32CloseLoopIpeakMaxA = 27.0f;
+float   ui_M0_f32CloseLoopIsMaxA    = 27.0f;
+float   ui_M0_f32StartupIsMaxA      = 27.0f;
+#elif (MOTOR_TYPE == MOTOR_TYPE_45NM) /* 45 Nm：暂用30 Nm电流上限。 */
+float   ui_M0_f32CloseLoopIpeakMaxA = 27.0f;
+float   ui_M0_f32CloseLoopIsMaxA    = 27.0f;
+float   ui_M0_f32StartupIsMaxA      = 27.0f;
 #endif
 /*
  * motor accelerate and dec speed
@@ -325,6 +333,10 @@ uint8_t ui_M0_u8PowerLimitMode        = POWER_LIMIT_BY_CURRENT_DOWN;   // 0: out
 uint16_t ui_M0_u16PowerMaxW           = 900;
 #elif (MOTOR_TYPE == MOTOR_TYPE_30NM) /* 30 Nm */
 uint16_t ui_M0_u16PowerMaxW           = 400;
+#elif (MOTOR_TYPE == MOTOR_TYPE_28NM) /* 28 Nm：暂用30 Nm功率限制。 */
+uint16_t ui_M0_u16PowerMaxW           = 400;
+#elif (MOTOR_TYPE == MOTOR_TYPE_45NM) /* 45 Nm：暂用30 Nm功率限制。 */
+uint16_t ui_M0_u16PowerMaxW           = 400;
 #endif
 uint16_t ui_M0_u16PowerLimitMinSpd    = 400; // (watt) the limited min speed >= ui_M0_i32SpdRpmMin
 
@@ -360,6 +372,10 @@ uint8_t   ui_M0_u8SwOcProtectEn          = 1;         // enable or disable softw
 float     ui_M0_f32CurrentMaxA           = 55.0f; // 临时测试：75 Nm瞬时软件过流，正常值55 A
 #elif (MOTOR_TYPE == MOTOR_TYPE_30NM) /* 30 Nm */
 float     ui_M0_f32CurrentMaxA           = 30.0f;
+#elif (MOTOR_TYPE == MOTOR_TYPE_28NM) /* 28 Nm：暂用30 Nm瞬时过流阈值。 */
+float     ui_M0_f32CurrentMaxA           = 30.0f;
+#elif (MOTOR_TYPE == MOTOR_TYPE_45NM) /* 45 Nm：暂用30 Nm瞬时过流阈值。 */
+float     ui_M0_f32CurrentMaxA           = 30.0f;
 #endif
 uint8_t   ui_M0_u8SwOcPwmCycle           = 3;         // 连续3次才报(600μs), 过滤ADC毛刺
 uint8_t   ui_M0_u8SWHwRetryTimes         = 5;         // (number of times) software and hardware over current retry times
@@ -368,6 +384,10 @@ uint16_t  ui_M0_u16OcClearRetryTime5Ms   = 30*1000/5; // (5ms) time delay to cle
 #if (MOTOR_TYPE == MOTOR_TYPE_75NM)
 float     ui_M0_f32CurrentAverMaxA	 = 45.0f;
 #elif (MOTOR_TYPE == MOTOR_TYPE_30NM)
+float     ui_M0_f32CurrentAverMaxA	 = 25.0f;
+#elif (MOTOR_TYPE == MOTOR_TYPE_28NM) /* 28 Nm：暂用30 Nm平均过流阈值。 */
+float     ui_M0_f32CurrentAverMaxA	 = 25.0f;
+#elif (MOTOR_TYPE == MOTOR_TYPE_45NM) /* 45 Nm：暂用30 Nm平均过流阈值。 */
 float     ui_M0_f32CurrentAverMaxA	 = 25.0f;
 #endif
 uint8_t   ui_M0_f32CurrentAverTimeAcc	 = 50;		  // (ms)software over average current time accuracy, 50ms record once
@@ -411,6 +431,12 @@ uint8_t ui_M0_u8OverloadProtectEn = 1; /* 总开关：0关闭，1开启 */
 float ui_M0_f32OverloadRatedIqA = 24.3f;
 float ui_M0_f32OverloadTripS    = 1200.0f;
 #elif (MOTOR_TYPE == MOTOR_TYPE_30NM) /* 30 Nm */
+float ui_M0_f32OverloadRatedIqA = 10.25f;
+float ui_M0_f32OverloadTripS    = 208.0f;
+#elif (MOTOR_TYPE == MOTOR_TYPE_28NM) /* 28 Nm：暂用30 Nm热模型基准，待实测标定。 */
+float ui_M0_f32OverloadRatedIqA = 10.25f;
+float ui_M0_f32OverloadTripS    = 208.0f;
+#elif (MOTOR_TYPE == MOTOR_TYPE_45NM) /* 45 Nm：暂用30 Nm热模型基准，待实测标定。 */
 float ui_M0_f32OverloadRatedIqA = 10.25f;
 float ui_M0_f32OverloadTripS    = 208.0f;
 #endif

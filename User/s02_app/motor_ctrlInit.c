@@ -19,6 +19,7 @@
 #include "h03_user\customer_interface.h"
 #include "h03_user\hardware_config.h"
 #include "h02_app\motor_ctrlInit.h"
+#include "h02_app\motor_ctrl.h"
 #include "h02_app\adc_sample.h"
 #include "h02_app\limitation.h"
 #include "h02_app\Motor_startup.h"
@@ -800,6 +801,7 @@ void Motor0_AngleSensorInit(void)
 	int32_t rounds = Motor0_stcAngleSensor.i32PosRound;
 	int32_t single_turn = Motor0_stcAngleSensor.i32PosAngleValue;
 	AngleSensor_Init(&Motor0_stcAngleFactor,&Motor0_stcAngleSensor, Angle_stcCfg);
+	Motor0_SpeedEstimateInit();
 	Motor0_stcAngleSensor.i32MechAngleValue = position;
 	Motor0_stcAngleSensor.i32PosRound = rounds;
 	Motor0_stcAngleSensor.i32PosAngleValue = single_turn;

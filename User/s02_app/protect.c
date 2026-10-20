@@ -82,7 +82,9 @@ static const int32_t I2tRatioTbl[] = {
 static const int32_t I2tWeightTbl[] = {
     0, 256, 819, 2048, 5120, 5585, 10240, 15360
 };
-#elif (MOTOR_TYPE == MOTOR_TYPE_30NM) /* 30 Nm保持原曲线与Q8倍数。 */
+#elif (MOTOR_TYPE == MOTOR_TYPE_30NM) || \
+      (MOTOR_TYPE == MOTOR_TYPE_28NM) || (MOTOR_TYPE == MOTOR_TYPE_45NM)
+/* 30 Nm原曲线与Q8倍数；28/45 Nm暂用此曲线，待实测标定。 */
 static const int32_t I2tRatioTbl[] = {
     Q8(0.70), Q8(0.85), Q8(1.00), Q8(1.10), Q8(1.20), Q8(1.50), Q8(2.00), Q8(3.00)
 };
@@ -1070,7 +1072,8 @@ void Protect_Overload0(int32_t i32Q8_Iq, stc_ProtectOverload_t* pstc)
     /* 电流折算负载倍数：75 Nm用Q16，30 Nm保留Q8。 */
 #if (MOTOR_TYPE == MOTOR_TYPE_75NM)
     int64_t ratio = ((int64_t)i32IqAbs << 16) / pstc->i32RatedIqQ8;
-#elif (MOTOR_TYPE == MOTOR_TYPE_30NM)
+#elif (MOTOR_TYPE == MOTOR_TYPE_30NM) || \
+      (MOTOR_TYPE == MOTOR_TYPE_28NM) || (MOTOR_TYPE == MOTOR_TYPE_45NM)
     int64_t ratio = ((int64_t)i32IqAbs << 8) / pstc->i32RatedIqQ8;
 #endif
 
@@ -1107,7 +1110,8 @@ void Protect_Overload0(int32_t i32Q8_Iq, stc_ProtectOverload_t* pstc)
         int64_t accumulated = (int64_t)pstc->i32Accum + weight;
         pstc->i32Accum = (accumulated > pstc->i32TripThreshold) ?
                          pstc->i32TripThreshold + 1 : (int32_t)accumulated;
-#elif (MOTOR_TYPE == MOTOR_TYPE_30NM)
+#elif (MOTOR_TYPE == MOTOR_TYPE_30NM) || \
+      (MOTOR_TYPE == MOTOR_TYPE_28NM) || (MOTOR_TYPE == MOTOR_TYPE_45NM)
         pstc->i32Accum += weight;
 #endif
     }
@@ -1116,7 +1120,8 @@ void Protect_Overload0(int32_t i32Q8_Iq, stc_ProtectOverload_t* pstc)
         /* 冷却门槛按电机类型区分，沿用配置的冷却时间。 */
 #if (MOTOR_TYPE == MOTOR_TYPE_75NM)
         if (ratio <= I2tRatioTbl[0]) /* 75 Nm：≤0.411倍衰减热累积。 */
-#elif (MOTOR_TYPE == MOTOR_TYPE_30NM)
+#elif (MOTOR_TYPE == MOTOR_TYPE_30NM) || \
+      (MOTOR_TYPE == MOTOR_TYPE_28NM) || (MOTOR_TYPE == MOTOR_TYPE_45NM)
         if (i32IqAbs <= (pstc->i32RatedIqQ8 >> 1))  /* 30 Nm：≤0.5倍冷却。 */
 #endif
         {

@@ -99,7 +99,7 @@
 
     #if (MOTOR_TYPE == MOTOR_TYPE_75NM) || \
         (MOTOR_TYPE == MOTOR_TYPE_28NM) || (MOTOR_TYPE == MOTOR_TYPE_45NM)
-    /* 75/28/45 Nm：采样电阻1 mΩ。28/45 Nm控制参数待补齐。 */
+    /* 75/28/45 Nm：采样电阻1 mΩ，28/45 Nm其余参数暂用30 Nm初值。 */
     #define ADC_M0_SHUNT_RS      (0.001f) /** current sample resistance      */
     #elif (MOTOR_TYPE == MOTOR_TYPE_30NM) /* 30 Nm：采样电阻2 mΩ。 */
     #define ADC_M0_SHUNT_RS      (0.002f) /** current sample resistance      */
