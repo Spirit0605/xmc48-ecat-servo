@@ -190,6 +190,11 @@ DAVE_STATUS_t DAVE_Init(void)
   {
 	 /**  Initialization of INTERRUPT APP instance INTERRUPT_CAN */
 	 init_status = (DAVE_STATUS_t)INTERRUPT_Init(&INTERRUPT_CAN); 
+   } 
+  if (init_status == DAVE_STATUS_SUCCESS)
+  {
+	 /**  Initialization of USBD_VCOM APP instance USBD_VCOM_0 */
+	 init_status = (DAVE_STATUS_t)USBD_VCOM_Init(&USBD_VCOM_0); 
    }  
   return init_status;
 } /**  End of function DAVE_Init */
