@@ -18,8 +18,6 @@
 /* Include files                                                             */
 /*****************************************************************************/
 #include "define.h"
-#include "h01_module\svpwm.h"
-#include "h01_module\filter.h"
 #include "h01_module\coordinate_transform.h"
 
 /*****************************************************************************/
@@ -30,38 +28,23 @@
 /* Global type definitions ('typedef')                                       */
 /*****************************************************************************/
 typedef struct {
-	uint8_t u8ShuntNumber;
-	uint8_t u8CompTimeRiseTs;
-	uint16_t u16PwmDeadTime;
-	int32_t i32Q8_CurrentRatio;
-	int32_t i32Q8_DtMaxRatio;
-	int32_t i32Q8_DtMinRatio;
-	int32_t i32Q15_DtLpfKts;
-	int32_t i32Q12_DtInitLpf;
-	int32_t i32Q12_DtMaxLpf;
-	int32_t i32Q12_DtMinLpf;
+	uint32_t u32PwmPeriodTicks;       /* 中心对齐PWM的完整周期，非半周期。 */
+	uint32_t u32UpdateFreqHz;
+	float f32EffectiveDeadTimeTicks; /* 硬件死区计数加器件等效延迟。 */
+	float f32CompRatio;
+	float f32CurrentWindowA;
 }stc_DtComp_cfg_t;
 
 typedef struct {
-	char     cEnFlag;
-	uint16_t u16CompTime;
-	uint16_t u16CompTimeTemp;
-	uint8_t	 u8MaxDeadtime;
-	uint8_t	 u8MinDeadtime;
-	uint8_t  u8CompRiseTs;
-	uint8_t  u8CompRiseTsCnt;
-	int32_t  i32Q8_CompCurrentRatio;
-	
-	int32_t  i32Q15_DtLpfKts;
-	int32_t  i32Q12_DtMaxLpf;
-	int32_t  i32Q12_DtMinLpf;
-	int32_t  i32Q8_IqLpf;
-	stc_oneOrderLpf_t stcIqCurrentLpf;
-
-	stc_oneOrderLpf_t stcIdCurrentLpf;
-	stc_dq_t  stc2rCurrent;
-	stc_ab_t  stc2sCurrent;
-	stc_uvw_t stc3sCurrent;
+	char cEnFlag; /* 必须保留在偏移0：旧启动库只写此字节，新补偿不读取它。 */
+	uint8_t u8ConfigValid;
+	uint8_t u8Active;
+	int32_t i32Q24_DutyLoss;
+	int32_t i32Q8_CurrentWindow;
+	int32_t i32Q15_RampStep;
+	int32_t i32Q15_Ramp;
+	int32_t i32Q15_Headroom;
+	stc_ab_t stcCompVoltage; /* 本周期实际叠加的α/β补偿电压，Q8 V。 */
 } stc_DtComp_t;
 
 /*****************************************************************************/
@@ -71,10 +54,11 @@ typedef struct {
 /*****************************************************************************/
 /* Global function prototypes ('extern', definition in C source)             */
 /*****************************************************************************/
-extern void Deadtime_Init(stc_DtComp_cfg_t cfg, stc_DtComp_t *obj);
-extern __RAM_FUNC void Deadtime_Compensation(stc_svm_gen_t *pstcSvpwm, int32_t i32Q8_Iq, stc_uvw_t stcIuvw, stc_DtComp_t *pstcDT);
-extern void Deadtime_CurrentFilterSet(int32_t i32Q8_TargetSpeedHz, stc_DtComp_t *pstcDT);
-extern __RAM_FUNC void Deadtime_Compensation2(stc_svm_gen_t *pstcSvpwm, stc_dq_t pstcDQcurrent, stc_DtComp_t *pstcDT);
+void DeadtimeComp_Init(const stc_DtComp_cfg_t *cfg, stc_DtComp_t *obj);
+__RAM_FUNC void DeadtimeComp_Reset(stc_DtComp_t *obj);
+/* 在InvPark之后、SVPWM之前调用；电流和电压均为Q8，enable支持渐入渐出。 */
+__RAM_FUNC void DeadtimeComp_Apply(stc_ab_t *voltage, const stc_uvw_t *current,
+    int32_t bus_q8, int32_t limit_q8, uint8_t enable, stc_DtComp_t *obj);
 
 #endif
 

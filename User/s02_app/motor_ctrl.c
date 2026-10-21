@@ -69,6 +69,13 @@ static int32_t s_i32CstSpeedIqLimitQ8 = 0;
 static int8_t s_i8VqLimitedDirection = 0;
 static volatile float s_f32PositionSpeedPiProgress = 1.0f;
 static volatile int32_t s_i32PositionSpeedFfQ8 = 0;
+/* 启动时锁存反馈源；旧测速保留位置累计及对比功能。 */
+volatile uint8_t Motor0_u8SpeedEstimateUseNew = 1U;
+uint8_t Motor0_u8SpeedEstimateActive = 0U;
+static uint8_t s_u8SpeedEstimateUseNew = 1U;
+volatile uint8_t Motor0_u8SpeedEstimateCompareEn = 1U;
+stc_SpeedEstimator_t Motor0_stcSpeedEstimator;
+volatile int32_t Motor0_i32SpeedEstimateDiffQ8Hz = 0;
 
 /* Declared below with the other speed-loop state. */
 extern uint8_t Motor0_u8SpdPiPrevEn;
@@ -127,16 +134,32 @@ static uint8_t u8StartupDonePrev = 0;  // 启动完成边沿: 接管瞬间预置
 
 /**
 ********************************************************************************
-** \brief motor speed hz low order filter, executed in foc interrupt
-**        Note: this speed used for seed PI loop
+** \brief initialize speed estimation and latch the requested feedback source
+**        Called together with angle sensor initialization before startup.
 ** \param [in] none
 ** \retval	none
 *******************************************************************************/
+void Motor0_SpeedEstimateInit(void)
+{
+	s_u8SpeedEstimateUseNew = (Motor0_u8SpeedEstimateUseNew != 0U) ? 1U : 0U;
+	Motor0_u8SpeedEstimateActive = 0U;
+	/* 不清零共享周期计数器，只初始化独立测速状态。 */
+	CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
+	DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
+	SpeedEstimator_Init(&Motor0_stcSpeedEstimator, SystemCoreClock);
+	Motor0_i32SpeedEstimateDiffQ8Hz = 0;
+}
+
+/* FOC速度反馈入口：选定测速值后，仍使用原一阶滤波器。 */
 __RAM_FUNC void Motor0_SpeedHzLpf(void)
 {
-	// 该函数在 FOC 中断周期调用，获取角度传感器速度并做一阶低通滤波
-	// 用于速度 PI 回路（内环）目标速度输出
-	Motor0_stcRunPar.i32Q8_EstimWmHz = Motor0_stcAngleSensor.i32Q8_SpeedCalculateHz; // 取速度测量值Motor0_stcRunPar.i32Q8_EstimWmHz
+	/* 新值未形成完整窗口或检测异常时回退旧值，沿用同一滤波器。 */
+	Motor0_u8SpeedEstimateActive = (s_u8SpeedEstimateUseNew != 0U &&
+		Motor0_stcSpeedEstimator.u8Initialized != 0U &&
+		(Motor0_stcSpeedEstimator.u8Status == SPEED_EST_VALID ||
+		 Motor0_stcSpeedEstimator.u8Status == SPEED_EST_STOPPED)) ? 1U : 0U;
+	Motor0_stcRunPar.i32Q8_EstimWmHz = (Motor0_u8SpeedEstimateActive != 0U) ?
+		Motor0_stcSpeedEstimator.i32Q8_Speed : Motor0_stcAngleSensor.i32Q8_SpeedCalculateHz;
 	Filter_OneOderLpf(Motor0_stcRunPar.i32Q8_EstimWmHz, &Motor0_stcRunPar.i32Q8_EstimWmHzf, &Motor0_stcSpdLpfPar.stcSpdHzLpfPar);
 }
 
@@ -237,33 +260,6 @@ void Motor0_SvpwmDualEnSet(void)
 
 /**
 ********************************************************************************
-** \brief motor dead time compensation turn off in high speed
-** \param [in] none
-** \retval	none
-** \note: function executed when motor startup completed
-*******************************************************************************/
-void Motor0_DeadTimeDisEnSet(void)
-{
-	// 死区补偿: ≤2200rpm开启, 超高速关闭
-	if(ui_M0_u8DtCompEn != 0)
-	{
-		if(Motor0_stcRunPar.i32SpdRpmLpf > 2200)
-		{
-			Motor0_stcDeadTimeComp.cEnFlag = 0;
-		}
-		else
-		{
-			Motor0_stcDeadTimeComp.cEnFlag = 1;
-		}
-	}
-	else
-	{
-		Motor0_stcDeadTimeComp.cEnFlag = 0;
-	}
-}
-
-/**
-********************************************************************************
 ** \brief FOC angle generate. Q22 format. Q22(0.5) = 180 degree. execute in foc interrupt
 ** \param [in] none
 ** \retval	none
@@ -323,12 +319,12 @@ static int32_t Motor_SpeedRampStep(int32_t current, int32_t target,
     return target;
 }
 
-void Motor0_SpdReg1ms(void)
+void Motor0_SpeedTask1ms(void)
 {
-	// 1ms 速度控制主函数：
+	// 1ms速度目标与运行参数任务，速度PI另在FOC中断中执行：
 	// 1) 速度目标按照加减速斜坡过滤
 	// 2) 功率/转速限制逻辑对限速候选值做整合
-	// 3) 启动完成后，设置速度滤波、5段SVPWM、功率滤波、死区补偿开关
+	// 3) 启动完成后，更新速度滤波、5段SVPWM和功率滤波
 
 	/* CSV关闭斜坡时仍须更新功率限流/过载保护；位置模式保持原行为。 */
 	if((Motor0_stcRunPar.u8ChangeSpeedEn == 1) ||
@@ -433,12 +429,8 @@ void Motor0_SpdReg1ms(void)
 		/* motor power lpf */
 		Motor0_PowerLpf();
 
-		/* dead time compensation enable update */
-		Motor0_DeadTimeDisEnSet();
 	}
 	
-	/*dead time current filter set*/
-	Deadtime_CurrentFilterSet(Motor0_stcRunPar.i32Q8_TargetSpeedWmHz, &Motor0_stcDeadTimeComp);	
 }
 
 static float Spd_PID_para_Linear(float run_para, float start_para)
@@ -477,15 +469,15 @@ static float Spd_PID_para_Linear(float run_para, float start_para)
 __RAM_FUNC void Motor0_SpdReg(void) 
 {
 	/* 速度 PI 控制器函数
-	   - 在FOC中断中按SpdLoopCtrl.LoopCyl分频执行。
+	   - 在FOC中断中按SpdLoopCtrl.u8IsrDiv分频执行。
 	   - 仅当 u8SpeedPiEn 开启时执行 PI 计算，提高系统灵活性
 	*/
 	if(Motor0_stcRunPar.u8SpeedPiEn == 1)
 	{ 
-		Motor0_SpdLoopCtrl.LoopCnt++;
-		if(Motor0_SpdLoopCtrl.LoopCnt >= Motor0_SpdLoopCtrl.LoopCyl) 
+		Motor0_SpdLoopCtrl.u8IsrCnt++;
+		if(Motor0_SpdLoopCtrl.u8IsrCnt >= Motor0_SpdLoopCtrl.u8IsrDiv)
 		{
-			Motor0_SpdLoopCtrl.LoopCnt = 0;
+			Motor0_SpdLoopCtrl.u8IsrCnt = 0;
 			int32_t i32IqRefMax;
 			int32_t i32IqRefMin;
 			int32_t i32SpdFf;
@@ -561,7 +553,7 @@ __RAM_FUNC void Motor0_SpdReg(void)
 			}
 
 			/* 75 Nm位置模式复用下方抗饱和处理；30 Nm保持原位置模式算法。 */
-			if ((Motor0_stcPosSet.i32PosCtrlEn == 1) && (MOTOR_TYPE != 1))
+			if ((Motor0_stcPosSet.i32PosCtrlEn == 1) && (MOTOR_TYPE != MOTOR_TYPE_75NM))
 			{
 				Pid_IncKiQ24(TempSpeedError, &Motor0_stcPidQ15_SpdReg);
 				i32SpdFf = (int32_t)(ui_M0_f32SpdFfK *
@@ -606,7 +598,7 @@ __RAM_FUNC void Motor0_SpdReg(void)
 				if (Motor0_stcIdqRef.i32Q8_Xq < i32IqRefMin)
 					Motor0_stcIdqRef.i32Q8_Xq = i32IqRefMin;
 				/* 75 Nm位置模式还原总电流边界，避免启动未完成时反复扣除前馈。 */
-				if ((MOTOR_TYPE == 1) && (Motor0_stcPosSet.i32PosCtrlEn == 1))
+				if ((MOTOR_TYPE == MOTOR_TYPE_75NM) && (Motor0_stcPosSet.i32PosCtrlEn == 1))
 				{
 					Motor0_stcPidQ15_SpdReg.i32_OutMax = i32IqRefMax;
 					Motor0_stcPidQ15_SpdReg.i32_OutMin = i32IqRefMin;
@@ -653,7 +645,7 @@ static __RAM_FUNC int32_t Motor0_PositionSpeedCommand(int32_t error)
 __RAM_FUNC void Motor0_PosReg(void)
 {
 	/* 位置 PI 控制器函数
-	   - 在FOC中断中分频执行；20 kHz下LoopCyl=20对应1 ms。
+	   - 在FOC中断中分频执行；20 kHz下u8IsrDiv=20对应1 ms。
 	   - 仅当 u8PosPiEn 开启时执行 PI 计算，提高系统灵活性
 	*/
 	if(Motor0_stcPosSet.i32PosCtrlEn == 1)
@@ -661,10 +653,10 @@ __RAM_FUNC void Motor0_PosReg(void)
 		Motor0_stcRunPar.u8SpeedPiEn = 1;  // 确保速度环在跑
 		Motor0_stcPidQ15_SpdReg.i32QN_Kp = Q15(Spd_PID_para_Linear(ui_M0_f32spdKp_pos, ui_M0_f32spdKp_start));
 		Motor0_stcPidQ15_SpdReg.i32QN_Ki = Q24(Spd_PID_para_Linear(ui_M0_f32spdKi_pos, ui_M0_f32spdKi_start));
-		Motor0_PosLoopCtrl.LoopCnt++;
-		if(Motor0_PosLoopCtrl.LoopCnt >= Motor0_PosLoopCtrl.LoopCyl) 
+		Motor0_PosLoopCtrl.u8IsrCnt++;
+		if(Motor0_PosLoopCtrl.u8IsrCnt >= Motor0_PosLoopCtrl.u8IsrDiv)
 		{
-			Motor0_PosLoopCtrl.LoopCnt = 0;
+			Motor0_PosLoopCtrl.u8IsrCnt = 0;
 
 			int32_t TempPosError = 
 			(int32_t)(((int64_t)Motor0_stcPosSet.i32PosAngleTargetValue -
@@ -691,6 +683,8 @@ __RAM_FUNC void Motor0_PosReg(void)
 int32_t MU200 = 0,MU128 = 0,BIT_MOVE = 0;        
 __RAM_FUNC void Motor0_CtrlProcess(void)
 {
+	if (Motor0_stcRunPar.u8ControlDoingFlag == FALSE)
+		Motor0_u8SpeedEstimateActive = 0U;
 	Adc_M0_CurrentCalculate(Motor0_stcSvmGen.i8SectorPre);
 	Clark(&Motor0_stcIuvw, &Motor0_stcIab);
 		
@@ -700,7 +694,7 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 		//get angle from MU200&MU128
 		if((Motor0_stcRunPar.i32Q0_Vbus > 20) ||
 		   (Motor0_u8EncoderSpiSyncPending != 0U)){     //重新接管SPI时即使母线未上电，也必须读取新位置建立基准
-			MU200 = 524287- /*524287-*/ AngleSensorMU200_Read();    //yqy 编码器方向与电机方向对齐，此乃权宜之计
+			MU200 = 524287-/*524287-*/ AngleSensorMU200_Read();    //yqy 编码器方向与电机方向对齐，此乃权宜之计
 			MU128 = AngleSensorMU128_Read();
 		}
 
@@ -725,12 +719,31 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 			Motor0_stcRunPar.i32Q8_EstimWmHzf = 0;
 			Motor0_stcRunPar.i32SpdRpmLpf = 0;
 			Motor0_u8EncoderSpiSyncPending = 0U;
+			SpeedEstimator_Reset(&Motor0_stcSpeedEstimator);
+			Motor0_i32SpeedEstimateDiffQ8Hz = 0;
 		}
 		else
 		{
 			Motor0_stcAngleSensor.i32MechAngleValue =
 			Read_MultiRound_Angle(Motor0_stcAngleSensor.i32PosAngleValue, &Motor0_stcAngleSensor.i32PosRound);
 			AngleSensor_SpeedCalculate(&Motor0_stcAngleSensor);
+			if ((Motor0_u8SpeedEstimateCompareEn != 0U || s_u8SpeedEstimateUseNew != 0U) &&
+			    Motor0_stcRunPar.i32Q0_Vbus > 20)
+			{
+				int64_t difference;
+				SpeedEstimator_Update(&Motor0_stcSpeedEstimator, MU200, DWT->CYCCNT);
+				difference = (int64_t)Motor0_stcSpeedEstimator.i32Q8_Speed -
+					Motor0_stcAngleSensor.i32Q8_SpeedCalculateHz;
+				if (difference > INT32_MAX) difference = INT32_MAX;
+				if (difference < INT32_MIN) difference = INT32_MIN;
+				Motor0_i32SpeedEstimateDiffQ8Hz = (int32_t)difference;
+			}
+			else
+			{
+				if (Motor0_stcSpeedEstimator.u8Initialized != 0U)
+					SpeedEstimator_Reset(&Motor0_stcSpeedEstimator);
+				Motor0_i32SpeedEstimateDiffQ8Hz = 0;
+			}
 		}
 
 		AngleSensor_ElecAngleLinear(&Motor0_stcAngleFactor,&Motor0_stcAngleSensor);
@@ -747,6 +760,9 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 		Motor0_stcRunPar.i32Q8_EstimWmHzf = 0;
 		Motor0_stcRunPar.i32SpdRpmLpf = 0;
 		Motor0_stcRunPar.u8PosCompleteFlag = ANGLE_POS_ERROR;
+		if (Motor0_stcSpeedEstimator.u8Initialized != 0U)
+			SpeedEstimator_Reset(&Motor0_stcSpeedEstimator);
+		Motor0_i32SpeedEstimateDiffQ8Hz = 0;
 	}
 #else
 	/* VF/VPos must not touch an uninitialized encoder SPI peripheral. */
@@ -900,6 +916,20 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 		//Motor0_stcVdqRef.i32Q8_Xd = 0;
 		//Motor0_stcVdqRef.i32Q8_Xq = testVq;
 		InvPark(&Motor0_stcVdqRef, &Motor0_stcVabRef);
+		/* 正常FOC用源码补偿；校准、故障和未建立电流反馈时立即清零。 */
+		if (Motor0_stcRunPar.u8StartupCompleteFlag == 1U &&
+		    Motor0_stcRunPar.u8CloseLoopFlag == 1U &&
+		    Motor0_stcStartup.u8IpdDoingFlag == 0U &&
+		    Motor0_stcStartup.u8DisablePwmFlag == 0U &&
+		    Motor0_stcRunPar.u32ErrorType == ERROR_NONE &&
+		    Adc_M0_u8Status == SENSOR_RUNNING)
+		{
+			DeadtimeComp_Apply(&Motor0_stcVabRef, &Motor0_stcIuvw,
+				Motor0_stcRunPar.i32Q8_Vbus, CV0_stcLimit.i32Q8_VsUse,
+				ui_M0_u8DtCompEn, &Motor0_stcDeadTimeComp);
+		}
+		else
+			DeadtimeComp_Reset(&Motor0_stcDeadTimeComp);
 		
 		if(Motor0_stcStartup.u8DisablePwmFlag == 0)
 		{ 
@@ -924,8 +954,6 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 		    Motor0_stcSvmGen.i8DualShuntEn = Motor0_stcSvmCalc.i8DualShuntEn;
 			Motor0_stcSvmGen.i8SectorPre = Motor0_stcSvmGen.i8Sector;
 			Motor0_stcSvmGen.i8Sector = Motor0_stcSvmCalc.u16Sector;
-			Deadtime_Compensation(&Motor0_stcSvmGen, Motor0_stcIdq.i32Q8_Xq, Motor0_stcIuvw, &Motor0_stcDeadTimeComp);
-		   //Deadtime_Compensation2(&Motor0_stcSvmGen, Motor0_stcIdq,  &Motor0_stcDeadTimeComp);
 
 		#if(SHUNT_M0_NUM == 3)
 			ADC_M0_Trigger(Motor0_stcSvmGen.i8DualShuntEn, Motor0_stcSvmGen.i8SectorPre);
@@ -940,9 +968,11 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 		PWM_M0_UpdateCCBuff(&Motor0_stcSvmGen);
 
 	}
+	else
+		DeadtimeComp_Reset(&Motor0_stcDeadTimeComp);
 
 	/* 75 Nm停机也更新热模型；30 Nm保留启动完成后的原调用条件。 */
-	if ((MOTOR_TYPE == 1) || Motor0_stcRunPar.u8StartupCompleteFlag == 1)
+	if ((MOTOR_TYPE == MOTOR_TYPE_75NM) || Motor0_stcRunPar.u8StartupCompleteFlag == 1)
 	{
 		static uint8_t s8OverloadCnt = 0;
 		if (++s8OverloadCnt >= 20)
@@ -950,7 +980,7 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 			s8OverloadCnt = 0;
 			int32_t iq = CV0_stcLimit.i32Q8_Iqf;
 			/* 75 Nm封波后按零电流冷却，不能用停机前的旧滤波值继续加热。 */
-			if ((MOTOR_TYPE == 1) && (Motor0_stcRunPar.u8ControlDoingFlag == 0U ||
+			if ((MOTOR_TYPE == MOTOR_TYPE_75NM) && (Motor0_stcRunPar.u8ControlDoingFlag == 0U ||
 			                        Motor0_stcStartup.u8DisablePwmFlag != 0U))
 				iq = 0;
 			Protect_Overload0(iq, &Motor0_stcProtectOverload);

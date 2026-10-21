@@ -794,18 +794,11 @@ static uint8_t offset_num = 0;
 
 static void EleAngle_ResetProgress(void)
 {
-  uint8_t i;
-
+  /* 只复位流程，保留测量数据供调试；下次采样及统计会重新覆盖。 */
   status_zero_align = 0;
   align_time_count = 0;
   offset_num = 0;
-  avg_offset_level = 0;
-  sum_offst = 0;
-  average_offst = 0;
   Set_Pos = 0.0f;
-
-  for(i = 0; i < 5U; i++)
-    zero_offset[i] = 0;
 }
 
 /* Convert a cyclic electrical-angle difference to [-0.5, 0.5) revolution. */

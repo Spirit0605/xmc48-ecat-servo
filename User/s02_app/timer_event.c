@@ -124,7 +124,7 @@ void Timer0_Event(void)
 	                Motor0_stcPidQ12_IqReg.i32_Out, &Motor0_stcIdqRef.i32Q8_Xd,
 	                Motor0_stcRunPar.u8RunningStage, Motor0_stcRunPar.i32SpdRpmLpf);*/
 			}
-	        Motor0_SpdReg1ms();
+	        Motor0_SpeedTask1ms();
 			Motor0_SpeedRpmLpf();
 		}
 		Motor0_StopTimerDec();

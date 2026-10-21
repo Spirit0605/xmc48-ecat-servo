@@ -5235,6 +5235,9 @@
                 <name>$PROJ_DIR$\User\h01_module\pid.h</name>
             </file>
             <file>
+                <name>$PROJ_DIR$\User\h01_module\speed_estimator.h</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\User\h01_module\single_shunt.h</name>
             </file>
             <file>
@@ -5316,6 +5319,9 @@
                 <name>$PROJ_DIR$\User\s01_module\coordinate_transform.c</name>
             </file>
             <file>
+                <name>$PROJ_DIR$\User\s01_module\deadTimeCompensation.c</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\User\s01_module\filter.c</name>
             </file>
             <file>
@@ -5323,6 +5329,9 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\User\s01_module\pid.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\User\s01_module\speed_estimator.c</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\User\s01_module\svpwm.c</name>

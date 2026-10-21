@@ -952,7 +952,7 @@ DEVICE_HW_VERSION_LEN: Length of 'DEVICE_HW_VERSION' without '\0' */
 /* CAN发布版本：修改这三个十进制数（0..255，无后缀），独立于0x100A日期短码。 */
 #define  DEVICE_SW_VERSION_FOR_CAN_major    0
 #define  DEVICE_SW_VERSION_FOR_CAN_minor    0
-#define  DEVICE_SW_VERSION_FOR_CAN_patch    5
+#define  DEVICE_SW_VERSION_FOR_CAN_patch    9
 
 #if (DEVICE_SW_VERSION_FOR_CAN_major < 0) || (DEVICE_SW_VERSION_FOR_CAN_major > 255) || \
     (DEVICE_SW_VERSION_FOR_CAN_minor < 0) || (DEVICE_SW_VERSION_FOR_CAN_minor > 255) || \
