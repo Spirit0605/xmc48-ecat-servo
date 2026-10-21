@@ -83,7 +83,7 @@
 也可以手动指定路径：
 
 ```powershell
-.\SSC\Tools\Sync-EepromWithEcatDef.exe -EcatDefPath .\SSC\Src\ecat_def.h -EepromPath .\SSC\Src\eeprom.h -EsiPath .\SSC\UNIONT_ECT_Cia402.xml -WhatIf
+.\SSC\Tools\Sync-EepromWithEcatDef.exe -EcatDefPath .\SSC\Src\ecat_def.h -EepromPath .\SSC\Src\eeprom.h -EsiPath .\Releases\UNIONAI_Dexa_V2.xml -WhatIf
 ```
 
 ## GenerateFoEImage
