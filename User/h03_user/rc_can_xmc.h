@@ -8,6 +8,8 @@ void RC_CAN_XMC_Init(uint16_t node_address);
 void RC_CAN_XMC_IRQHandler(void);
 void RC_CAN_XMC_1msTask(void);
 void RC_CAN_XMC_RenewFeedbackLease(void);
+/* Shared status serialization; does not transmit or access CAN message objects. */
+void RC_CAN_XMC_BuildFeedback(uint8_t status[8], uint8_t motion[8]);
 
 typedef struct
 {

@@ -59,19 +59,14 @@ static uint8_t RC_CAN_XMC_GetDriveState(void)
     return (Motor0_stcRunPar.u8Status == MOTOR_RUNNING) ? 0u : 1u;
 }
 
-static void RC_CAN_XMC_SendFbStatus(void)
+void RC_CAN_XMC_BuildFeedback(uint8_t status[8], uint8_t motion[8])
 {
     uint64_t payload = 0u;
-    uint32_t data_words[2];
     int32_t current_deciamp;
     int32_t torque_deci_nm;
-
-    if ((CAN_NODE_MO_GetStatus(&RC_CAN_FB_STATUS_LMO) &
-         XMC_CAN_MO_STATUS_TX_REQUEST) != 0u)
-    {
-        g_rc_can_status.tx_busy_count++;
-        return;
-    }
+    uint8_t i;
+    uint32_t position = (uint32_t)LocalAxes[0].Objects.objPositionActualValue;
+    uint32_t velocity = (uint32_t)LocalAxes[0].Objects.objVelocityActualValue;
 
     current_deciamp = RC_CAN_XMC_ClampS32(
         (CV0_stcLimit.i32Q8_IsUse * 10 + 128) >> 8, -32768, 32767);
@@ -99,8 +94,25 @@ static void RC_CAN_XMC_SendFbStatus(void)
     payload |= (uint64_t)(uint16_t)current_deciamp << 32;
     payload |= (uint64_t)(uint16_t)torque_deci_nm << 48;
 
-    data_words[0] = (uint32_t)payload;
-    data_words[1] = (uint32_t)(payload >> 32);
+    for (i = 0U; i < 8U; ++i) status[i] = (uint8_t)(payload >> (i * 8U));
+    for (i = 0U; i < 4U; ++i)
+    {
+        motion[i] = (uint8_t)(position >> (i * 8U));
+        motion[i + 4U] = (uint8_t)(velocity >> (i * 8U));
+    }
+}
+
+static void RC_CAN_XMC_SendFbStatus(void)
+{
+    uint32_t data_words[2];
+    uint8_t motion[8];
+    if ((CAN_NODE_MO_GetStatus(&RC_CAN_FB_STATUS_LMO) &
+         XMC_CAN_MO_STATUS_TX_REQUEST) != 0u)
+    {
+        g_rc_can_status.tx_busy_count++;
+        return;
+    }
+    RC_CAN_XMC_BuildFeedback((uint8_t *)data_words, motion);
     if ((CAN_NODE_MO_UpdateData(&RC_CAN_FB_STATUS_LMO,
                                 (uint8_t *)data_words) != CAN_NODE_STATUS_SUCCESS) ||
         (CAN_NODE_MO_Transmit(&RC_CAN_FB_STATUS_LMO) != CAN_NODE_STATUS_SUCCESS))

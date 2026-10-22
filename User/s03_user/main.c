@@ -46,6 +46,7 @@
 #include "h03_user\rc_can_ctrl.h"
 #include "h03_user\rc_can_protocol.h"
 #include "h03_user\rc_can_xmc.h"
+#include "h03_user/usb_debug.h"
 
 //#include "h03_user\tse_calibration.h"
 #include "h02_app\position_set.h"
@@ -112,6 +113,7 @@ static void EcatEeprom_Store(void);
 *******************************************************************************/
 void SysTickTimer_Handler(void *args) //systick timer interrupt
 {
+	USB_Debug_Tick1ms();
 	Systick1msFlag = 1;  // generate 1ms timer flag
 	Timer_Trigger();     // call timer 1ms and 5ms trigger function
 }
@@ -202,29 +204,6 @@ void CAN_node_IRQHandler(void)
     RC_CAN_XMC_IRQHandler();
 }
 
-static void USB_VCOM_EchoTask(void)
-{
-  int8_t rx_byte;
-
-  if (!USBD_VCOM_IsEnumDone())
-  {
-    return;
-  }
-
-  CDC_Device_USBTask(&USBD_VCOM_cdc_interface);
-  Endpoint_SelectEndpoint(USBD_VCOM_cdc_interface.Config.DataINEndpoint.Address);
-  if (!Endpoint_IsINReady() || !Endpoint_IsReadWriteAllowed())
-  {
-    return;
-  }
-
-  if ((USBD_VCOM_BytesReceived() > 0U) &&
-      (USBD_VCOM_ReceiveByte(&rx_byte) == USBD_VCOM_STATUS_SUCCESS))
-  {
-    (void)USBD_VCOM_SendByte((uint8_t)(rx_byte+1));
-  }
-}
-
 int main(void) // XMC4800-2048   
 {
   DAVE_STATUS_t status;
@@ -312,7 +291,7 @@ int main(void) // XMC4800-2048
 
   while(1U)
   {
-        USB_VCOM_EchoTask();
+        USB_Debug_Task();
 
     CiA402_HandleControlAuthorityChange();
     MainLoop();
