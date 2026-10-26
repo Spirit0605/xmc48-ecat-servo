@@ -63,7 +63,7 @@ typedef void                (*func_ptr_arg1_t)(uint8_t);
 #error Unsupported MOTOR_TYPE
 #endif
 
-#define BK_HARDWRAD_ENABLE 0U  // 0：无抱闸硬件，1：有抱闸硬件
+#define BK_HARDWRAD_ENABLE 1aU  // 0：无抱闸硬件，1：有抱闸硬件
 #define TorqueSensorEnable 0U  // 0：不使用力矩传感器，1：使用力矩传感器
 /** basic motor type *****************************************/
 #define MOTOR_FAN           0x00
@@ -298,7 +298,7 @@ extern uint8_t g_u8BkCtrl;  /* 保留兼容: IAR watch 窗口调试用 */
 #define __RAM_FUNC __attribute__((section(".ram_code"), long_call))
 #elif defined ( __TASKING__ )
 #define __RAM_FUNC __attribute__((section(".ram_code")))
-#endif
+#endifa
 #endif
 
 /******************************************************************************/

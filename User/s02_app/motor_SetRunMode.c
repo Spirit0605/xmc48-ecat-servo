@@ -9,6 +9,7 @@
 #include "h03_user\chip_init.h"
 #include "h02_app\adc_sample.h"
 #include "h02_app\motor_SetRunMode.h"
+#include "h02_app\BrakeControl.h"
 #include "h02_app\limitation.h"
 #include "h02_app\Motor_startup.h"
 #include "h02_app\motor_ctrl.h"
@@ -32,12 +33,6 @@
 #define CSP_HOLD_SPEED_RPM      6
 #define CSP_HOLD_RELEASE_COUNTS_PER_RPM 8
 #define CSP_HOLD_LIMIT_STEP_RPM 2
-#define BRAKE_MAGNETIZE_TIME_MS       50U
-#define BRAKE_RELEASE_DELAY_MS       100U
-#define BRAKE_ENGAGE_HOLD_TIME_MS    150U
-#define BRAKE_STOP_DIAG_TIME_MS      500U
-#define BRAKE_LOW_SPEED_CONFIRM_MS    50U
-#define BRAKE_ENGAGE_SPEED_RPM        30
 #define ELEC_OFFSET_EEPROM_ADDR        0x0800U
 #define ELEC_OFFSET_EEPROM_SIZE        4U
 
@@ -65,30 +60,11 @@ typedef struct
   double peak_speed_rpm;
 } motor_pp2_plan_t;
 
-typedef enum
-{
-  MOTOR_BRAKE_ENGAGED = 0,
-  MOTOR_BRAKE_MAGNETIZING,
-  MOTOR_BRAKE_RELEASING,
-  MOTOR_BRAKE_RELEASED,
-  MOTOR_BRAKE_STOPPING,
-  MOTOR_BRAKE_ENGAGING
-} MOTOR_BRAKE_STATE_ENUM;
 
 /*****************************************************************************/
 /* 文件内部状态变量                                                          */
 /*****************************************************************************/
 static motor_pp2_plan_t Motor0_stcPpPlan2 = {0};
-static MOTOR_BRAKE_STATE_ENUM Motor0_eBrakeState = MOTOR_BRAKE_ENGAGED;
-volatile uint8_t Motor0_u8EthercatBrakeControl = 1U;
-#if (BK_HARDWRAD_ENABLE == 1U)
-static uint16_t Motor0_u16BrakeTimerMs = 0;
-static uint16_t Motor0_u16BrakeLowSpeedMs = 0;
-static int32_t Motor0_i32BrakeHoldPosition = 0;
-static uint8_t Motor0_u8EthercatBrakeActive = 0;
-static uint8_t Motor0_u8EthercatBrakeRelease = 0;
-#endif
-
 CONTROL_MOTOR_TYPE_ENUM Set_CtrlMode = NONE_MODE;
 extern uint8_t g_u8PpTargetReached;  // 定义在motor_Ecat2Ctrl.c
 
@@ -123,39 +99,8 @@ float Set_MechPos = 0;//Q19格式一圈为2^19 = 524288
 #if (BK_HARDWRAD_ENABLE == 1U)
 static void Motor0_ResetPositionPidState(void);
 
-static void Motor_BrakeStartStopping(void)
-{
-  int32_t speed_hz_q8;
-  int32_t iq_hold_q8;
-
-  Motor0_u16BrakeTimerMs = BRAKE_STOP_DIAG_TIME_MS;
-  Motor0_u16BrakeLowSpeedMs = 0U;
-
-  if (Motor0_stcRunPar.u32ErrorType == ERROR_NONE)
-  {
-    /* 从实际转速和当前Iq无扰接管，避免竖直负载在切换瞬间失去支撑。 */
-    speed_hz_q8 = Motor0_stcRunPar.i32Q8_EstimWmHzf;
-    iq_hold_q8 = Motor0_stcIdqRef.i32Q8_Xq;
-    Motor0_ResetSpeedPidState();
-    Motor0_stcPidQ15_SpdReg.i32_Out = iq_hold_q8;
-    Motor0_stcPidQ15_SpdReg.i32_OutPre = iq_hold_q8;
-    Motor0_stcRunPar.i32CmdSpdRpm = 0;
-    Motor0_stcRunPar.u32CmdSpdRpm = 0U;
-    Motor0_stcRunPar.i32Q8_CmdSpdHz = 0;
-    Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = speed_hz_q8;
-    Motor0_stcRunPar.i32Q22_TargetSpeedWmHz = speed_hz_q8 * 16384;
-    Motor0_stcRunPar.i32TargetSpdRpm = (speed_hz_q8 * 60) >> 8;
-    Motor_SetPvTarget(0, 0U, 0U); /* 抱闸减速明确使用默认斜坡。 */
-  }
-  else
-  {
-    Motor_CommandStop();
-  }
-
-  Motor0_eBrakeState = MOTOR_BRAKE_STOPPING;
-}
-
-static void Motor_BrakeSetPositionHold(int32_t target_position)
+/* 为抱闸建立位置保持，保留速度环承载积分。 */
+void Motor_SetBrakePositionHold(int32_t target_position)
 {
   Motor_Pp2Reset();
   Motor0_SetPositionSpeedPiProgress(1.0f);
@@ -168,195 +113,6 @@ static void Motor_BrakeSetPositionHold(int32_t target_position)
   Motor0_u8PosModeTargetValid = 1U;
 }
 #endif
-
-void Motor_BrakeSetEthercatRequest(uint8_t active, uint8_t release)
-{
-#if (BK_HARDWRAD_ENABLE == 1U)
-  Motor0_u8EthercatBrakeActive = (active != 0U) ? 1U : 0U;
-  Motor0_u8EthercatBrakeRelease = (release != 0U) ? 1U : 0U;
-  if (active == 0U)
-    Motor0_u8EthercatBrakeControl = 1U; /* 交出控制权后不残留EtherCAT手动请求。 */
-#else
-  (void)active;
-  (void)release;
-#endif
-}
-
-uint8_t Motor_BrakeIsReleased(void)
-{
-#if (BK_HARDWRAD_ENABLE == 1U)
-  return (Motor0_eBrakeState == MOTOR_BRAKE_RELEASED) ? 1U : 0U;
-#else
-  return 1U;
-#endif
-}
-
-uint8_t Motor_BrakeIsEngaged(void)
-{
-#if (BK_HARDWRAD_ENABLE == 1U)
-  return (Motor0_eBrakeState == MOTOR_BRAKE_ENGAGED) ? 1U : 0U;
-#else
-  /* 无抱闸硬件时，合闸等待条件视为已满足，避免停用流程永久卡住。 */
-  (void)Motor0_eBrakeState;
-  return 1U;
-#endif
-}
-
-uint8_t Motor_BrakeIsMotionAllowed(void)
-{
-  return Motor_BrakeIsReleased();
-}
-
-uint8_t Motor_BrakeNeedsTorqueHold(void)
-{
-#if (BK_HARDWRAD_ENABLE == 1U)
-  return ((Motor0_eBrakeState != MOTOR_BRAKE_ENGAGED) &&
-          (Motor0_stcRunPar.u32ErrorType == ERROR_NONE)) ? 1U : 0U;
-#else
-  return 0U;
-#endif
-}
-
-void Motor_BrakeManager1ms(void)
-{
-#if (BK_HARDWRAD_ENABLE == 0U)
-  /* 无抱闸硬件时不操作BK引脚，也不执行松闸延时和锁闸流程。 */
-  Motor0_eBrakeState = MOTOR_BRAKE_RELEASED;
-  return;
-#else
-  uint8_t release_request;
-  int32_t speed_rpm = (Motor0_stcAngleSensor.i32Q8_SpeedCalculateHz * 60) >> 8;
-
-  if (Set_RunMode == ZERO_ALIGN_MODE)
-    release_request = 1U;
-  else if (Motor0_u8EthercatBrakeActive != 0U)
-    release_request = Motor0_u8EthercatBrakeRelease;
-  else
-    release_request = ((sBrakeCtrl != 0U) || (g_u8BkCtrl != 0U)) ? 1U : 0U;
-
-  if (Motor0_stcRunPar.u32ErrorType != ERROR_NONE)
-    release_request = 0U;
-
-  /* SDO只取消释放请求，减速、保持、低速确认和落闸仍走原状态机。 */
-  if ((Motor0_u8EthercatBrakeActive != 0U) && (Motor0_u8EthercatBrakeControl == 0U))
-    release_request = 0U;
-
-  switch (Motor0_eBrakeState)
-  {
-    case MOTOR_BRAKE_ENGAGED:
-      DIGITAL_IO_SetOutputLow(&BK_IO);
-      if (release_request != 0U)
-      {
-        Motor0_u16BrakeTimerMs = BRAKE_MAGNETIZE_TIME_MS;
-        Motor0_eBrakeState = MOTOR_BRAKE_MAGNETIZING;
-      }
-      break;
-
-    case MOTOR_BRAKE_MAGNETIZING:
-      DIGITAL_IO_SetOutputLow(&BK_IO);
-      if (release_request == 0U)
-        Motor0_eBrakeState = MOTOR_BRAKE_ENGAGED;
-      else if ((Set_RunMode != ZERO_ALIGN_MODE) &&
-               (Motor0_u8EthercatBrakeActive != 0U) &&
-               ((Set_CtrlMode != FOC_POS) ||
-                (Motor0_stcPosSet.i32PosCtrlEn == 0) ||
-                (Motor0_stcRunPar.u8ControlDoingFlag == 0)))
-      {
-        /* 功率级或位置环未接管时保持锁紧，并重新要求连续50 ms励磁。 */
-        Motor0_u16BrakeTimerMs = BRAKE_MAGNETIZE_TIME_MS;
-      }
-      else if ((Motor0_u16BrakeTimerMs == 0U) || (--Motor0_u16BrakeTimerMs == 0U))
-      {
-        DIGITAL_IO_SetOutputHigh(&BK_IO);
-        Motor0_u16BrakeTimerMs = BRAKE_RELEASE_DELAY_MS;
-        Motor0_eBrakeState = MOTOR_BRAKE_RELEASING;
-      }
-      break;
-
-    case MOTOR_BRAKE_RELEASING:
-      DIGITAL_IO_SetOutputHigh(&BK_IO);
-      if (release_request == 0U)
-      {
-        Motor_BrakeStartStopping();
-      }
-      else if ((Motor0_u16BrakeTimerMs == 0U) || (--Motor0_u16BrakeTimerMs == 0U))
-        Motor0_eBrakeState = MOTOR_BRAKE_RELEASED;
-      break;
-
-    case MOTOR_BRAKE_RELEASED:
-      DIGITAL_IO_SetOutputHigh(&BK_IO);
-      if (release_request == 0U)
-      {
-        Motor_BrakeStartStopping();
-      }
-      break;
-
-    case MOTOR_BRAKE_STOPPING:
-      DIGITAL_IO_SetOutputHigh(&BK_IO);
-
-      if (release_request != 0U)
-      {
-        /* 机械抱闸尚未动作，重新使能时可直接取消合闸。 */
-        Motor0_u16BrakeLowSpeedMs = 0U;
-        Motor0_eBrakeState = MOTOR_BRAKE_RELEASED;
-        break;
-      }
-
-      /* 正常停机保留电流环并主动减速；故障时不强行建立保持力矩。 */
-      if (Motor0_stcRunPar.u32ErrorType == ERROR_NONE)
-        Motor_SetPvTarget(0, 0U, 0U);
-      else
-        Motor_CommandStop();
-
-      if (Motor0_u16BrakeTimerMs != 0U)
-        Motor0_u16BrakeTimerMs--;
-
-      if ((speed_rpm <= BRAKE_ENGAGE_SPEED_RPM) &&
-          (speed_rpm >= -BRAKE_ENGAGE_SPEED_RPM))
-      {
-        if (Motor0_u16BrakeLowSpeedMs < BRAKE_LOW_SPEED_CONFIRM_MS)
-          Motor0_u16BrakeLowSpeedMs++;
-      }
-      else
-      {
-        Motor0_u16BrakeLowSpeedMs = 0U;
-      }
-
-      /* 超时只保留诊断计时；必须连续低速确认后才能落机械抱闸。 */
-      if (Motor0_u16BrakeLowSpeedMs >= BRAKE_LOW_SPEED_CONFIRM_MS)
-      {
-        /* 落闸前锁存当前位置，机械抱闸动作期间继续承载负载。 */
-        Motor0_i32BrakeHoldPosition = Motor0_stcAngleSensor.i32MechAngleValue;
-        if (Motor0_stcRunPar.u32ErrorType == ERROR_NONE)
-          Motor_BrakeSetPositionHold(Motor0_i32BrakeHoldPosition);
-        DIGITAL_IO_SetOutputLow(&BK_IO);
-        Motor0_u16BrakeTimerMs = BRAKE_ENGAGE_HOLD_TIME_MS;
-        Motor0_u16BrakeLowSpeedMs = 0U;
-        Motor0_eBrakeState = MOTOR_BRAKE_ENGAGING;
-      }
-      break;
-
-    case MOTOR_BRAKE_ENGAGING:
-      DIGITAL_IO_SetOutputLow(&BK_IO);
-      if (Motor0_stcRunPar.u32ErrorType == ERROR_NONE)
-        Motor_BrakeSetPositionHold(Motor0_i32BrakeHoldPosition);
-      else
-        Motor_CommandStop();
-      if ((Motor0_u16BrakeTimerMs == 0U) || (--Motor0_u16BrakeTimerMs == 0U))
-      {
-        Motor_CommandStop();
-        Motor0_eBrakeState = MOTOR_BRAKE_ENGAGED;
-      }
-      break;
-
-    default:
-      DIGITAL_IO_SetOutputLow(&BK_IO);
-      Motor0_u16BrakeLowSpeedMs = 0U;
-      Motor0_eBrakeState = MOTOR_BRAKE_ENGAGED;
-      break;
-  }
-#endif
-}
 
 static void Motor0_ResetPositionPidState(void)
 {
@@ -399,6 +155,17 @@ static void Motor_PreparePositionModeEntry(void)
 *////////////////////////////////////////////////////////////////////////////////////////
 void Motor0_SetCtrlMode()
 {
+#if (BK_HARDWRAD_ENABLE == 1U)
+  /* Apply ownership at the ISR entry too, before external commands can move
+   * the position target during mechanical release/engagement. */
+  int32_t brake_hold_position;
+  uint8_t brake_holding = Motor_BrakeGetPositionHold(&brake_hold_position);
+  if (brake_holding != 0U)
+  {
+    Set_CtrlMode = FOC_POS;
+    Motor0_u8PosModeTargetValid = 1U;
+  }
+#endif
   //和ethercat切换模式冲突了先注释掉
   // static uint8_t Last_CtrlMode = 0,CtrlModeChangedFlag = 0;
   // //当模式切换时，先停机复位初始化后再传回当前模式，目前直接传回设置的模式
@@ -571,6 +338,11 @@ void Motor0_SetCtrlMode()
       {
         Motor0_stcPosSet.i32PosAngleTargetValue = Q19(Set_MechPos);
       }
+#if (BK_HARDWRAD_ENABLE == 1U)
+      /* Preserve the exact multi-turn integer target, without float rounding. */
+      if (brake_holding != 0U)
+        Motor0_stcPosSet.i32PosAngleTargetValue = brake_hold_position;
+#endif
 
       Motor0_stcPosSet.i32PosCtrlEn = 1;
       Motor0_u8PosModeEnabledLast = 1;

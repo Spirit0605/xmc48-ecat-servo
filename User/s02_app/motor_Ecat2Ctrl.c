@@ -1,4 +1,5 @@
 #include "h02_app\motor_Ecat2Ctrl.h"
+#include "h02_app\BrakeControl.h"
 #include "h02_app\motor_ctrl.h"
 #include "SSC\Src\cia402appl.h"
 #include "SSC\Src\union402appl.h"
@@ -613,7 +614,6 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
 {
     static uint8_t brake_hold_active = 0U;
     static uint8_t operation_enabled_last = 0U;
-    static int32_t brake_hold_position = 0;
     uint8_t ethercat_control_allowed =
         (fc_controlAuthority == MOTOR_CONTROL_AUTHORITY_ETHERCAT) ? 1U : 0U;
     uint8_t motion_mode_valid = CiA402_IsMotionMode(axis->Objects.objModesOfOperation);
@@ -696,17 +696,8 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
 
     if (Motor_BrakeIsMotionAllowed() == 0U)
     {
-        /*
-         * 松闸前只锁存一次当前位置并建立位置保持，不能持续跟随反馈更新目标，
-         * 否则负载带动关节移动时位置环不会产生恢复力矩。
-         */
-        if (brake_hold_active == 0U)
-        {
-            brake_hold_position = Motor0_stcAngleSensor.i32MechAngleValue;
-            brake_hold_active = 1U;
-        }
-        Motor_SetCspTarget(brake_hold_position,
-                           (uint32_t)Motor0_stcPidQ15_PosReg.i32_OutMax);
+        /* The brake manager owns the latched hold target and stop ramp. */
+        brake_hold_active = 1U;
         CiA402_ResetCstSpeedGovernor();
         return;
     }
