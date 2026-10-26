@@ -94,13 +94,5 @@ int32_t Read_MultiRound_Angle(int32_t value,int32_t *pos_round)
 
 
 
-/**
- * Motor0_PosSetCmd
- *
- * 功能：主位置命令处理入口
- */
-void Motor0_PosSetCmd(void)
-{
-  ;
-}
+
 /* [] END OF FILE */
