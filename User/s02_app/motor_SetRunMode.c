@@ -1,5 +1,3 @@
-
-
 /*****************************************************************************/
 /* Include files                                                             */
 /*****************************************************************************/
@@ -60,24 +58,85 @@ typedef struct
   double peak_speed_rpm;
 } motor_pp2_plan_t;
 
+typedef struct
+{
+  uint8_t active;
+  uint8_t target_reached;
+  int32_t target_position;
+  int32_t start_position;
+  int32_t total_distance;
+  uint32_t profile_velocity;
+  uint32_t profile_acc;
+  uint32_t profile_dec;
+} motor_pp0_plan_t;
+
+typedef struct
+{
+  uint8_t active;
+  uint8_t target_reached;
+  int32_t target_position;
+  int32_t start_position;
+  int32_t total_distance;
+  int32_t direction;
+  uint32_t profile_velocity;
+  uint32_t profile_acc;
+  uint32_t profile_dec;
+  float plan_speed_rpm;
+  float peak_speed_rpm;
+  uint8_t startup_accel; /* 只在本段初次加速使用启动增益，制动后不重入。 */
+  uint8_t reversing;
+  int32_t reverse_direction;
+  float reverse_speed_rpm;
+} motor_pp1_plan_t;
 
 /*****************************************************************************/
 /* 文件内部状态变量                                                          */
 /*****************************************************************************/
-static motor_pp2_plan_t Motor0_stcPpPlan2 = {0};
-CONTROL_MOTOR_TYPE_ENUM Set_CtrlMode = NONE_MODE;
+static motor_pp0_plan_t Motor0_stcPpPlan0 = {0}; // 距离限速规划状态
+static motor_pp1_plan_t Motor0_stcPpPlan1 = {0}; // 速度规划与换向状态
+static motor_pp2_plan_t Motor0_stcPpPlan2 = {0}; // 七段S曲线状态
+RUN_MOTOR_TYPE_ENUM Set_RunMode = 1; // 保留上电进入电角度校准的默认值
+volatile uint8_t Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_UNCALIBRATED; // 校准状态反馈
+static uint16_t s_u16AlignAuthority = MOTOR_CONTROL_AUTHORITY_NONE; // 校准发起方控制权
+static uint8_t s_u8RuntimeAlignActive = 0U; // 运行时请求的校准正在执行
+static uint16_t s_u16AlignDebugClose = 0U; // 校准前的EtherCAT控制开关
+static int32_t s_i32AlignOldOffset = 0; // 校准中止时回滚的原零偏
+
+/* 五点电角度校准的采样与统计状态。 */
+static int32_t zero_offset[5] = {0}; // 五个定向点测得的电角度偏差，Q22
+static int32_t avg_offset_level = 0; // 五点相对平均值的绝对偏差总和
+static int32_t sum_offst = 0; // 电角度偏差累计和
+static int32_t average_offst = 0; // 五点平均电角度偏差
+static uint8_t status_zero_align = 0; // 当前定向点/完成阶段
+static uint16_t align_time_count = 0; // 当前定向点等待计数，1ms任务递增
+static uint8_t offset_num = 0; // 已采集的偏差数量
+
+CONTROL_MOTOR_TYPE_ENUM Set_CtrlMode = NONE_MODE; // 当前电压/转矩/速度/位置控制模式
 extern uint8_t g_u8PpTargetReached;  // 定义在motor_Ecat2Ctrl.c
 
-//stc_motor_ctrl_t Motor0_stcCtrlPar = {0};
-
-int32_t Set_Ud = 0,Set_Uq = 0;
-float Set_F = 0,Set_Pos = 0;//freq of ele (HZ)
+int32_t Set_Ud = 0,Set_Uq = 0; // dq电压给定，Q8 V
+float Set_F = 0,Set_Pos = 0; // 开环电频率Hz、定向电角度（圈）
 
 int32_t Set_Id = 0,Set_Iq = 0;//Q8格式1A为256
 
 float Set_Spd = 0.0f; //电机RPM；小数保留到内部Q8换算。
 static uint8_t Motor0_u8SpeedRampRequest = 1U; /* PV/Debug用斜坡，CSV直接跟随。 */
 
+/* EEPROM读回诊断值；ReadArray读取的是缓存。 */
+int32_t sVerifyOffset = 0;
+static uint8_t Motor0_u8ElecOffsetSavePending = 0U; // 停机后保存零偏请求
+
+static uint8_t Motor0_u8PosModeTargetValid = 0; // 当前位置目标有效
+static uint8_t Motor0_u8PosModeEnabledLast = 0; // 检测首次进入位置模式
+static void Motor_Pp2Reset(void);
+
+float Set_MechPos = 0; // 机械目标位置，单位圈；下发时转Q19
+
+extern uint16_t CIA402_Debug_Close;
+void EleAngle_Zero_Align(void);
+static void EleAngle_ResetProgress(void);
+
+/* ==================== 通用换算与位置模式复位 ==================== */
 /* Hz/s转1ms步进Q22：转换前检查范围，避免大加速度溢出成负数。 */
 static int32_t Motor_AccelerationToQ22(float acceleration_hz_s)
 {
@@ -85,16 +144,6 @@ static int32_t Motor_AccelerationToQ22(float acceleration_hz_s)
   if (acceleration_hz_s >= 512000.0f) return INT32_MAX;
   return Q22(acceleration_hz_s / 1000.0f);
 }
-
-/* 写后读回验证: 校准写Flash(0x800)后读回, IAR watch 看是否与偏移一致且非0 */
-int32_t sVerifyOffset = 0;
-static uint8_t Motor0_u8ElecOffsetSavePending = 0U;
-
-static uint8_t Motor0_u8PosModeTargetValid = 0;
-static uint8_t Motor0_u8PosModeEnabledLast = 0;
-static void Motor_Pp2Reset(void);
-
-float Set_MechPos = 0;//Q19格式一圈为2^19 = 524288
 
 #if (BK_HARDWRAD_ENABLE == 1U)
 static void Motor0_ResetPositionPidState(void);
@@ -144,63 +193,119 @@ static void Motor_PreparePositionModeEntry(void)
   }
 }
 /******************************************************************************/
-/* Global variable definitions (declared in header file with ('extern')       */
 /* definitions                                                                */
 /******************************************************************************/
 
 /////////////////////////////////////////////////////////////////////////////////////////
-/**YQY.030035——260403
- \brief    Motor0_SetCtrlMode
- \brief this functions provides an simple feedback functionality
-*////////////////////////////////////////////////////////////////////////////////////////
-void Motor0_SetCtrlMode()
+/* 开环VF：按给定频率累加电角度并输出dq电压。 */
+/* ==================== 各控制模式配置 ==================== */
+static void Motor_ApplyVfMode(void)
 {
-#if (BK_HARDWRAD_ENABLE == 1U)
-  /* Apply ownership at the ISR entry too, before external commands can move
-   * the position target during mechanical release/engagement. */
-  int32_t brake_hold_position;
-  uint8_t brake_holding = Motor_BrakeGetPositionHold(&brake_hold_position);
-  if (brake_holding != 0U)
+  Motor0_stcStartup.u8IpdDoingFlag = 1; //关电流环
+  Motor0_stcRunPar.u8CloseLoopFlag = 0; //电角度不取自传感器
+  Motor0_stcRunPar.u8SpeedPiEn = 0;     //关速度环
+  Motor0_stcAngleSensor.i32PosCtrlEn = 0;//位置环禁止
+
+  Motor0_stcRunPar.i32Q22_DeltaThetaTs = Set_F * Motor0_stcRunPar.i32Q22_DeltaThetaKTs;//电角度增量=频率*Ts即20Khz*(Set_F/Q22(1) ) = r/s in elefrequency
+  Motor0_stcVdqRef.i32Q8_Xq = Set_Uq;//电压值=设定值*电压基准/2^8
+  Motor0_stcVdqRef.i32Q8_Xd = Set_Ud;//电压值=设定值*电压基准/2^8
+}
+
+/* 电角度定向：固定电角度并输出给定dq电压。 */
+static void Motor_ApplyVoltagePositionMode(void)
+{
+  Motor0_stcStartup.u8IpdDoingFlag = 1; //关电流环
+  Motor0_stcRunPar.u8CloseLoopFlag = 0; //电角度不取自传感器
+  Motor0_stcRunPar.u8SpeedPiEn = 0;     //关速度环
+  Motor0_stcAngleSensor.i32PosCtrlEn = 0;//位置环禁止
+
+  Motor0_stcRunPar.i32Q22_DeltaThetaTs = 0;
+  Motor0_stcVdqRef.i32Q8_Xq = Set_Uq;//电压值=设定值*电压基准/2^8
+  Motor0_stcVdqRef.i32Q8_Xd = Set_Ud;//电压值=设定值*电压基准/2^8
+  Motor0_stcRunPar.i32Q22_ElecAngle = Q22(Set_Pos) ;//电角度=位置*电角度基准即20Khz/2pi(约等于Q22(1) )*Set_Pos
+}
+
+/* 有感电压模式：使用编码器角度，不启用电流PI。 */
+static void Motor_ApplyClosedLoopVoltageMode(void)
+{
+  Motor0_stcStartup.u8IpdDoingFlag = 1; //关电流环
+  Motor0_stcRunPar.u8CloseLoopFlag = 1; //电角度取自传感器
+  Motor0_stcRunPar.u8SpeedPiEn = 0;     //关速度环
+  Motor0_stcAngleSensor.i32PosCtrlEn = 0;//位置环禁止
+
+  Motor0_stcVdqRef.i32Q8_Xq = Set_Uq;//电压值=设定值*电压基准/2^8
+  Motor0_stcVdqRef.i32Q8_Xd = Set_Ud;//电压值=设定值*电压基准/2^8
+}
+
+/* 转矩模式：设置Id/Iq并限制最大Iq。 */
+static void Motor_ApplyTorqueMode(void)
+{
+  Motor0_stcStartup.u8IpdDoingFlag = 0; //开电流环
+  Motor0_stcRunPar.u8CloseLoopFlag = 1; //电角度取自传感器
+  Motor0_stcRunPar.u8SpeedPiEn = 0;     //关速度环
+  Motor0_stcAngleSensor.i32PosCtrlEn = 0;//位置环禁止
+
+  Motor0_stcIdqRef.i32Q8_Xd = Set_Id;
+  Motor0_stcIdqRef.i32Q8_Xq = Set_Iq;
+  if (Motor0_stcIdqRef.i32Q8_Xq > Motor0_stcRunPar.i32Q8CmdIqRefMax)
+    Motor0_stcIdqRef.i32Q8_Xq = Motor0_stcRunPar.i32Q8CmdIqRefMax;
+  else if (Motor0_stcIdqRef.i32Q8_Xq < -Motor0_stcRunPar.i32Q8CmdIqRefMax)
+    Motor0_stcIdqRef.i32Q8_Xq = -Motor0_stcRunPar.i32Q8CmdIqRefMax;
+}
+
+/* 速度模式：恢复速度上限，检查给定并换算Q8 rpm。 */
+static void Motor_ApplySpeedMode(void)
+{
+  Motor0_stcStartup.u8IpdDoingFlag = 0; //开电流环
+  Motor0_stcRunPar.u8CloseLoopFlag = 1; //电角度取自传感器
+  Motor0_stcRunPar.u8SpeedPiEn = 1;     //开速度环
+  Motor0_stcRunPar.u8ChangeSpeedEn = Motor0_u8SpeedRampRequest;
+  /* PP会缩小公共速度上限；纯速度模式必须恢复电机配置上限。 */
+  Motor0_stcRunPar.i32CmdSpdRpmMax = ui_M0_i32SpdRpmMax;
+  Motor0_stcAngleSensor.i32PosCtrlEn = 0;//位置环禁止
+
+  /* 先按现有速度上限钳位，再转Q8；负速度用乘法，避免负数左移。 */
+  if (Set_Spd != Set_Spd)
+    Motor0_stcRunPar.i32CmdSpdRpm = 0; /* Debug浮点NaN不能转成运动指令。 */
+  else if (Set_Spd > Motor0_stcRunPar.i32CmdSpdRpmMax / 256)
+    Motor0_stcRunPar.i32CmdSpdRpm = Motor0_stcRunPar.i32CmdSpdRpmMax;
+  else if (Set_Spd < -(Motor0_stcRunPar.i32CmdSpdRpmMax / 256))
+    Motor0_stcRunPar.i32CmdSpdRpm = -Motor0_stcRunPar.i32CmdSpdRpmMax;
+  else
+    Motor0_stcRunPar.i32CmdSpdRpm = (int32_t)(Set_Spd * 256.0f);
+}
+
+/* 位置模式：首次进入锁定当前位置，并接收有效位置给定。 */
+static void Motor_ApplyPositionMode(void)
+{
+  Motor0_stcStartup.u8IpdDoingFlag = 0;
+  Motor0_stcRunPar.u8CloseLoopFlag = 1;
+  Motor0_stcRunPar.u8SpeedPiEn = 1;
+
+  if(Motor0_u8PosModeEnabledLast == 0)
   {
-    Set_CtrlMode = FOC_POS;
-    Motor0_u8PosModeTargetValid = 1U;
+    Motor0_ResetPositionPidState();
+    if(Motor0_u8PosModeTargetValid == 0)
+    {
+      Motor0_stcPosSet.i32PosAngleTargetValue = Motor0_stcAngleSensor.i32MechAngleValue;
+      /* 首次进入先保持当前点，随后仍允许Debug修改Set_MechPos。 */
+      Set_MechPos = (float)Motor0_stcPosSet.i32PosAngleTargetValue / 524288.0f;
+      Motor0_u8PosModeTargetValid = 1U;
+    }
   }
-#endif
-  //和ethercat切换模式冲突了先注释掉
-  // static uint8_t Last_CtrlMode = 0,CtrlModeChangedFlag = 0;
-  // //当模式切换时，先停机复位初始化后再传回当前模式，目前直接传回设置的模式
-  // //①判断模式切换，NONE_MODE与其他模式互相切换不判定为模式切换，其他模式之间切换才判定为模式切换
-  // if( Set_CtrlMode != NONE_MODE && Set_CtrlMode != Last_CtrlMode )
-  // {
-  //   Last_CtrlMode = Set_CtrlMode;
-  //   CtrlModeChangedFlag = 1;
-  // }
-  // else
-  // {
-  //   CtrlModeChangedFlag = 0;
-  // }
-  // //②若模式切换了，先停机复位初始化
-  // if(CtrlModeChangedFlag)
-  // {
-  //   Motor_CommandStop();
-  // }
-  // else 
-  // {
-  //   //模式没有切换，j记录上次模式
-  //   Last_CtrlMode = Set_CtrlMode;
-  
-  // }
-  // //③判断停机完成后再传回当前模式
-  // if(Motor0_stcRunPar.u8Status == MOTOR_STOP)
-  // {
-  //   //停机完成，传回当前模式
-  //   Set_CtrlMode = Last_CtrlMode;
-  // }
 
+  if(Motor0_u8PosModeTargetValid != 0)
+  {
+    Motor0_stcPosSet.i32PosAngleTargetValue = Q19(Set_MechPos);
+  }
+}
 
+/* 故障或编码器反馈无效时，禁止使用旧反馈进行闭环控制。 */
+static void Motor_CheckControlFeedback(void)
+{
   //故障停机处理
   if(Motor0_stcRunPar.u32ErrorType != 0 )
-//     ||(LocalAxes[0].i16State != STATE_OPERATION_ENABLED))
+
     Set_CtrlMode = NONE_MODE;
 
 #if (MOTOR_ENCODER_SPI_ENABLE == 0U)
@@ -225,7 +330,11 @@ void Motor0_SetCtrlMode()
     Motor0_stcIdqRef.i32Q8_Xq = 0;
   }
   }
-  
+}
+
+/* 退出位置/速度模式时清理专用状态，非空模式请求进入初始化。 */
+static void Motor_PrepareControlMode(void)
+{
   if(Set_CtrlMode != FOC_POS)
   {
     Motor_Pp2Reset();
@@ -238,106 +347,59 @@ void Motor0_SetCtrlMode()
     Motor0_u8SpeedRampRequest = 1U;
 
   if(Set_CtrlMode != NONE_MODE )
-  {	
+  {
     if(Motor0_stcRunPar.u8Status == MOTOR_STOP)
     {
       Motor0_stcRunPar.u8Status = MOTOR_INIT;
-    } 
+    }
   }
+}
+
+/* 控制入口：抱闸接管、反馈保护、状态清理，再应用当前控制模式。 */
+void Motor0_SetCtrlMode()
+{
+#if (BK_HARDWRAD_ENABLE == 1U)
+  /* Apply ownership at the ISR entry too, before external commands can move
+   * the position target during mechanical release/engagement. */
+  int32_t brake_hold_position;
+  uint8_t brake_holding = Motor_BrakeGetPositionHold(&brake_hold_position);
+  if (brake_holding != 0U)
+  {
+    Set_CtrlMode = FOC_POS;
+    Motor0_u8PosModeTargetValid = 1U;
+  }
+#endif
+  Motor_CheckControlFeedback();
+
+  Motor_PrepareControlMode();
 
   switch(Set_CtrlMode)
   {
     case NONE_MODE:
-//      Motor0_stcRunPar.u8StopFlag = (Motor0_stcRunPar.u8StopFlag && Motor0_stcRunPar.u32ErrorType == 0)?0:1;
+
       break;
     case VF:
-      Motor0_stcStartup.u8IpdDoingFlag = 1; //关电流环
-      Motor0_stcRunPar.u8CloseLoopFlag = 0; //电角度不取自传感器
-      Motor0_stcRunPar.u8SpeedPiEn = 0;     //关速度环
-      Motor0_stcAngleSensor.i32PosCtrlEn = 0;//位置环禁止
-
-      Motor0_stcRunPar.i32Q22_DeltaThetaTs = Set_F * Motor0_stcRunPar.i32Q22_DeltaThetaKTs;//电角度增量=频率*Ts即20Khz*(Set_F/Q22(1) ) = r/s in elefrequency
-      Motor0_stcVdqRef.i32Q8_Xq = Set_Uq;//电压值=设定值*电压基准/2^8
-      Motor0_stcVdqRef.i32Q8_Xd = Set_Ud;//电压值=设定值*电压基准/2^8
+      Motor_ApplyVfMode();
 
       break;
     case VPos:
-      Motor0_stcStartup.u8IpdDoingFlag = 1; //关电流环
-      Motor0_stcRunPar.u8CloseLoopFlag = 0; //电角度不取自传感器
-      Motor0_stcRunPar.u8SpeedPiEn = 0;     //关速度环
-      Motor0_stcAngleSensor.i32PosCtrlEn = 0;//位置环禁止
-      
-      Motor0_stcRunPar.i32Q22_DeltaThetaTs = 0;
-      Motor0_stcVdqRef.i32Q8_Xq = Set_Uq;//电压值=设定值*电压基准/2^8
-      Motor0_stcVdqRef.i32Q8_Xd = Set_Ud;//电压值=设定值*电压基准/2^8
-      Motor0_stcRunPar.i32Q22_ElecAngle = Q22(Set_Pos) ;//电角度=位置*电角度基准即20Khz/2pi(约等于Q22(1) )*Set_Pos
+      Motor_ApplyVoltagePositionMode();
 
       break;
     case Vcl:
-      Motor0_stcStartup.u8IpdDoingFlag = 1; //关电流环
-      Motor0_stcRunPar.u8CloseLoopFlag = 1; //电角度取自传感器
-      Motor0_stcRunPar.u8SpeedPiEn = 0;     //关速度环
-      Motor0_stcAngleSensor.i32PosCtrlEn = 0;//位置环禁止
-      
-      Motor0_stcVdqRef.i32Q8_Xq = Set_Uq;//电压值=设定值*电压基准/2^8
-      Motor0_stcVdqRef.i32Q8_Xd = Set_Ud;//电压值=设定值*电压基准/2^8
+      Motor_ApplyClosedLoopVoltageMode();
 
       break;
     case FOC_TORQUE:
-      Motor0_stcStartup.u8IpdDoingFlag = 0; //开电流环
-      Motor0_stcRunPar.u8CloseLoopFlag = 1; //电角度取自传感器
-      Motor0_stcRunPar.u8SpeedPiEn = 0;     //关速度环
-      Motor0_stcAngleSensor.i32PosCtrlEn = 0;//位置环禁止
-      
-      Motor0_stcIdqRef.i32Q8_Xd = Set_Id;
-      Motor0_stcIdqRef.i32Q8_Xq = Set_Iq;
-      if (Motor0_stcIdqRef.i32Q8_Xq > Motor0_stcRunPar.i32Q8CmdIqRefMax)
-        Motor0_stcIdqRef.i32Q8_Xq = Motor0_stcRunPar.i32Q8CmdIqRefMax;
-      else if (Motor0_stcIdqRef.i32Q8_Xq < -Motor0_stcRunPar.i32Q8CmdIqRefMax)
-        Motor0_stcIdqRef.i32Q8_Xq = -Motor0_stcRunPar.i32Q8CmdIqRefMax;
+      Motor_ApplyTorqueMode();
 
       break;
     case FOC_SPEED:
-      Motor0_stcStartup.u8IpdDoingFlag = 0; //开电流环
-      Motor0_stcRunPar.u8CloseLoopFlag = 1; //电角度取自传感器
-      Motor0_stcRunPar.u8SpeedPiEn = 1;     //开速度环
-      Motor0_stcRunPar.u8ChangeSpeedEn = Motor0_u8SpeedRampRequest;
-      /* PP会缩小公共速度上限；纯速度模式必须恢复电机配置上限。 */
-      Motor0_stcRunPar.i32CmdSpdRpmMax = ui_M0_i32SpdRpmMax;
-      Motor0_stcAngleSensor.i32PosCtrlEn = 0;//位置环禁止
-
-      /* 先按现有速度上限钳位，再转Q8；负速度用乘法，避免负数左移。 */
-      if (Set_Spd != Set_Spd)
-        Motor0_stcRunPar.i32CmdSpdRpm = 0; /* Debug浮点NaN不能转成运动指令。 */
-      else if (Set_Spd > Motor0_stcRunPar.i32CmdSpdRpmMax / 256)
-        Motor0_stcRunPar.i32CmdSpdRpm = Motor0_stcRunPar.i32CmdSpdRpmMax;
-      else if (Set_Spd < -(Motor0_stcRunPar.i32CmdSpdRpmMax / 256))
-        Motor0_stcRunPar.i32CmdSpdRpm = -Motor0_stcRunPar.i32CmdSpdRpmMax;
-      else
-        Motor0_stcRunPar.i32CmdSpdRpm = (int32_t)(Set_Spd * 256.0f);
+      Motor_ApplySpeedMode();
 
       break;
     case FOC_POS:
-      Motor0_stcStartup.u8IpdDoingFlag = 0;
-      Motor0_stcRunPar.u8CloseLoopFlag = 1;
-      Motor0_stcRunPar.u8SpeedPiEn = 1;
-
-      if(Motor0_u8PosModeEnabledLast == 0)
-      {
-        Motor0_ResetPositionPidState();
-        if(Motor0_u8PosModeTargetValid == 0)
-        {
-          Motor0_stcPosSet.i32PosAngleTargetValue = Motor0_stcAngleSensor.i32MechAngleValue;
-          /* 首次进入先保持当前点，随后仍允许Debug修改Set_MechPos。 */
-          Set_MechPos = (float)Motor0_stcPosSet.i32PosAngleTargetValue / 524288.0f;
-          Motor0_u8PosModeTargetValid = 1U;
-        }
-      }
-
-      if(Motor0_u8PosModeTargetValid != 0)
-      {
-        Motor0_stcPosSet.i32PosAngleTargetValue = Q19(Set_MechPos);
-      }
+      Motor_ApplyPositionMode();
 #if (BK_HARDWRAD_ENABLE == 1U)
       /* Preserve the exact multi-turn integer target, without float rounding. */
       if (brake_holding != 0U)
@@ -352,19 +414,9 @@ void Motor0_SetCtrlMode()
 
       break;
   }
-  
+
 }
-extern uint16_t CIA402_Debug_Close;
-void EleAngle_Zero_Align(void);
-static void EleAngle_ResetProgress(void);
-
-RUN_MOTOR_TYPE_ENUM Set_RunMode = 1;//设为1上电校0
-volatile uint8_t Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_UNCALIBRATED;
-static uint16_t s_u16AlignAuthority = MOTOR_CONTROL_AUTHORITY_NONE;
-static uint8_t s_u8RuntimeAlignActive = 0U;
-static uint16_t s_u16AlignDebugClose = 0U;
-static int32_t s_i32AlignOldOffset = 0;
-
+/* ==================== 校准请求与运行状态管理 ==================== */
 uint8_t Motor_CanRequestElecAngleCalibration(void)
 {
 #if (MOTOR_ENCODER_SPI_ENABLE == 0U)
@@ -404,8 +456,9 @@ uint8_t Motor_RequestElecAngleCalibration(void)
   return 1U;
 }
 
-//RUN IN 1ms TimerEvent
-void Motor0_SetRunMode()
+/* 以下运行状态管理由主循环调度。 */
+/* 校准缺少有效编码器时退出；返回1表示本周期不再处理运行状态。 */
+static uint8_t Motor_RejectCalibrationWithoutEncoder(void)
 {
 #if (MOTOR_ENCODER_SPI_ENABLE == 0U)
   if (Set_RunMode == ZERO_ALIGN_MODE)
@@ -423,9 +476,14 @@ void Motor0_SetRunMode()
       Set_CtrlMode = NONE_MODE;
       Set_Ud = 0;
       Set_Uq = 0;
-      return;
+      return 1U;
   }
+  return 0U;
+}
 
+/* 处理校准请求、控制权变化及中止回滚，保留原保护条件。 */
+static void Motor_ProcessCalibrationRequest(void)
+{
   if ((Set_RunMode == ZERO_ALIGN_MODE) &&
       (Motor0_stcRunPar.u32ErrorType != ERROR_NONE) &&
       (s_u8RuntimeAlignActive == 0U))
@@ -492,11 +550,72 @@ void Motor0_SetRunMode()
       sElecCalib = 0;  // 校准结束且停机完成 → 空闲
       s_u8RuntimeAlignActive = 0U;
   }
+}
+
+/* 电机停止后提交电角度零偏，校验EEPROM缓存并更新校准状态。 */
+static void Motor_SaveElectricalOffset(void)
+{
+  if (Motor0_u8ElecOffsetSavePending != 0U)
+  {
+      E_EEPROM_XMC4_STATUS_t flash_status;
+
+      /* Program Flash only after the motor and PWM have stopped. */
+      (void)E_EEPROM_XMC4_WriteArray(
+          ELEC_OFFSET_EEPROM_ADDR,
+          (uint8_t*)&ui_M0_i32AngleSenOffsetAngleCW,
+          ELEC_OFFSET_EEPROM_SIZE);
+      flash_status = E_EEPROM_XMC4_UpdateFlashContents();
+
+      /* ReadArray verifies the EEPROM RAM buffer, not physical Flash. */
+      sVerifyOffset = 0;
+      E_EEPROM_XMC4_ReadArray(
+          ELEC_OFFSET_EEPROM_ADDR,
+          (uint8_t*)&sVerifyOffset,
+          ELEC_OFFSET_EEPROM_SIZE);
+
+      if ((flash_status == E_EEPROM_XMC4_STATUS_OK) &&
+          (sVerifyOffset == ui_M0_i32AngleSenOffsetAngleCW))
+      {
+          Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_VALID;
+          CIA402_Debug_Close = 1;
+      }
+      else
+      {
+          Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_FAILED;
+      }
+
+      Motor0_u8ElecOffsetSavePending = 0U;
+  }
+}
+
+/* 运行时请求停止；停止后保存零偏，再返回空闲运行状态。 */
+static void Motor_ProcessStopMode(void)
+{
+  if(Motor0_stcRunPar.u8Status == MOTOR_RUNNING)
+  {
+      Motor0_stcRunPar.u8StopFlag = 1;
+      Set_CtrlMode = 0;
+  }
+  else if(Motor0_stcRunPar.u8Status == MOTOR_STOP)
+  {
+      Motor_SaveElectricalOffset();
+
+      Motor0_stcRunPar.u8StopFlag = 0;
+      Set_RunMode = 0;//调试方便，停机后回到初始模式，正常可以关掉，这个状态由CIA402状态机控制即可
+  }
+}
+
+/* 运行入口：检查校准条件、处理校准请求，再执行运行/校准/停止状态。 */
+void Motor0_SetRunMode()
+{
+  if (Motor_RejectCalibrationWithoutEncoder() != 0U)
+    return;
+
+  Motor_ProcessCalibrationRequest();
 
   switch(Set_RunMode)
   {
     case 0:
-
 
       break;
     case  1://对齐电角度，触发式
@@ -506,64 +625,15 @@ void Motor0_SetRunMode()
       Set_Uq = 0; //寻相只允许d轴电压，避免遗留q轴电压产生额外转矩
 
       break;
-    case 2://停机 ，触发式 
-      if(Motor0_stcRunPar.u8Status == MOTOR_RUNNING)
-      {
-          Motor0_stcRunPar.u8StopFlag = 1;
-          Set_CtrlMode = 0;
-      }
-      else if(Motor0_stcRunPar.u8Status == MOTOR_STOP)
-      {
-          if (Motor0_u8ElecOffsetSavePending != 0U)
-          {
-              E_EEPROM_XMC4_STATUS_t flash_status;
-
-              /* Program Flash only after the motor and PWM have stopped. */
-              (void)E_EEPROM_XMC4_WriteArray(
-                  ELEC_OFFSET_EEPROM_ADDR,
-                  (uint8_t*)&ui_M0_i32AngleSenOffsetAngleCW,
-                  ELEC_OFFSET_EEPROM_SIZE);
-              flash_status = E_EEPROM_XMC4_UpdateFlashContents();
-
-              /* ReadArray verifies the EEPROM RAM buffer, not physical Flash. */
-              sVerifyOffset = 0;
-              E_EEPROM_XMC4_ReadArray(
-                  ELEC_OFFSET_EEPROM_ADDR,
-                  (uint8_t*)&sVerifyOffset,
-                  ELEC_OFFSET_EEPROM_SIZE);
-
-              if ((flash_status == E_EEPROM_XMC4_STATUS_OK) &&
-                  (sVerifyOffset == ui_M0_i32AngleSenOffsetAngleCW))
-              {
-                  Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_VALID;
-                  CIA402_Debug_Close = 1;
-              }
-              else
-              {
-                  Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_FAILED;
-              }
-
-              Motor0_u8ElecOffsetSavePending = 0U;
-          }
-
-          Motor0_stcRunPar.u8StopFlag = 0;
-          Set_RunMode = 0;//调试方便，停机后回到初始模式，正常可以关掉，这个状态由CIA402状态机控制即可
-      }
+    case 2://停机 ，触发式
+      Motor_ProcessStopMode();
 
       break;
     default:
       break;
   }
 }
-/* Electrical-angle calibration working data. */
-static int32_t zero_offset[5] = {0};
-static int32_t avg_offset_level = 0;
-static int32_t sum_offst = 0;
-static int32_t average_offst = 0;
-static uint8_t status_zero_align = 0;
-static uint16_t align_time_count = 0;
-static uint8_t offset_num = 0;
-
+/* ==================== 电角度五点校准 ==================== */
 static void EleAngle_ResetProgress(void)
 {
   /* 只复位流程，保留测量数据供调试；下次采样及统计会重新覆盖。 */
@@ -600,11 +670,62 @@ static int32_t EleAngle_NormalizeUnsignedQ22(int32_t angle_q22)
   return angle_q22;
 }
 
+/* 计算五点平均偏差，校验后应用新零偏并进入停机保存流程。 */
+static void EleAngle_CompleteCalibration(void)
+{
+
+  //取平均值
+  sum_offst = 0;
+  avg_offset_level = 0;
+  for(uint8_t i=0;i<offset_num;i++)
+  {
+      sum_offst += zero_offset[i];
+  }
+  average_offst = sum_offst / offset_num;
+
+  //计算平均绝对偏差防止有数据和平均值偏差太大
+  for(uint8_t i = 0;i<offset_num;i++)
+  {
+      avg_offset_level += abs(EleAngle_NormalizeSignedQ22(
+          zero_offset[i] - average_offst));
+  }
+
+  if(avg_offset_level < (104858 * 5)) //9°平均容差
+  {
+      //偏差值在允许范围内，修正编码器零位
+      ui_M0_i32AngleSenOffsetAngleCW = EleAngle_NormalizeUnsignedQ22(
+          ui_M0_i32AngleSenOffsetAngleCW + average_offst);
+
+      /* Apply the new offset immediately; do not wait for Motor0_InitPar(). */
+      Motor0_stcAngleFactor.i32Q22_OffsetElecAngleCW =
+          ui_M0_i32AngleSenOffsetAngleCW;
+      Motor0_stcAngleFactor.i32Q22_OffsetElecAngle =
+          ui_M0_i32AngleSenOffsetAngleCW;
+
+      /* 校准通过，待电机完全停止后再写入 Flash。 */
+      Motor0_u8ElecOffsetSavePending = 1U;
+  }
+  else
+  {
+      //偏差值过大，保持原零位不变
+        Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_FAILED;
+      Motor0_u8ElecOffsetSavePending = 0U;
+  }
+
+  EleAngle_ResetProgress();
+  Set_RunMode = 2; //回到停机模式
+  Set_CtrlMode = NONE_MODE; //回到默认模式
+  Set_Ud = 0;
+
+  Motor0_stcRunPar.u8StopFlag = 1;
+  //初始化各个标志位
+}
+
 void EleAngle_Zero_Align(void)
 {
   if(Set_RunMode != ZERO_ALIGN_MODE || Motor_BrakeIsMotionAllowed() == 0U) return ;
   Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_RUNNING;
-  
+
   if(align_time_count++ >= 400)//1ms task: wait 400ms at each alignment position
   {
     zero_offset[offset_num] = EleAngle_NormalizeSignedQ22(
@@ -612,90 +733,43 @@ void EleAngle_Zero_Align(void)
     offset_num++;
 
     align_time_count = 0;
-    status_zero_align++;  
+    status_zero_align++;
   }
 
   switch (status_zero_align)
   {
       case 0:	//未启动或完成
-          /* code */
+
           Set_Pos = 0;//强拖到0°电角度
           break;
       case 1:
-          /* code */
+
           Set_Pos = 0.1;//强拖到36°电角度
           break;
       case 2:
-          /* code */
+
           Set_Pos = 0;//强拖到0°电角度（+36°与-36°之间新增校准点）
           break;
       case 3:
-          /* code */
+
           Set_Pos = 0.9;//强拖到-36°电角度
           break;
       case 4:
-          /* code */
+
           Set_Pos = 0;//强拖到0°电角度
           break;
       case 5:
-          /* code */
-          //取平均值
-          sum_offst = 0;
-          avg_offset_level = 0;
-          for(uint8_t i=0;i<offset_num;i++)
-          {
-              sum_offst += zero_offset[i];
-          }
-          average_offst = sum_offst / offset_num;
+          EleAngle_CompleteCalibration();
 
-          //计算平均绝对偏差防止有数据和平均值偏差太大
-          for(uint8_t i = 0;i<offset_num;i++)
-          {
-              avg_offset_level += abs(EleAngle_NormalizeSignedQ22(
-                  zero_offset[i] - average_offst));
-          }
-          
-          if(avg_offset_level < (104858 * 5)) //9°平均容差 
-          {
-              //偏差值在允许范围内，修正编码器零位
-              ui_M0_i32AngleSenOffsetAngleCW = EleAngle_NormalizeUnsignedQ22(
-                  ui_M0_i32AngleSenOffsetAngleCW + average_offst);
-
-              /* Apply the new offset immediately; do not wait for Motor0_InitPar(). */
-              Motor0_stcAngleFactor.i32Q22_OffsetElecAngleCW =
-                  ui_M0_i32AngleSenOffsetAngleCW;
-              Motor0_stcAngleFactor.i32Q22_OffsetElecAngle =
-                  ui_M0_i32AngleSenOffsetAngleCW;
-              
-              /* 校准通过，待电机完全停止后再写入 Flash。 */
-              Motor0_u8ElecOffsetSavePending = 1U;
-          }
-          else
-          {
-              //偏差值过大，保持原零位不变
-              //此处应添加判断矫正失败与不用矫正的情况，前者还需要报个错
-              Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_FAILED;
-              Motor0_u8ElecOffsetSavePending = 0U;
-          }
-          
-          EleAngle_ResetProgress();
-          Set_RunMode = 2; //回到停机模式
-          Set_CtrlMode = NONE_MODE; //回到默认模式
-          Set_Ud = 0; 
-
-          Motor0_stcRunPar.u8StopFlag = 1;
-          //初始化各个标志位
-          
           break;
       default://完成四段强拖，计算平均偏差，修正编码器零位，重新初始化相关变量,并退出当前模式
-          
+
           break;
   }
 
 }
 
-
-
+/* ==================== 基础位置命令与PP通用计算 ==================== */
 void Motor_SetPpTarget(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_t acc, uint32_t dec)
 {
   Motor_Pp2Reset();
@@ -706,7 +780,6 @@ void Motor_SetPpTarget(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_
   Set_MechPos =  (float)(TargetPosition)/524288.0f;
   Motor0_u8PosModeTargetValid = 1;//Q19转float，即0~1为0~2pi或0~360的物理位置
 
-  // 下面三项要按你底层 position_set / speed_set 的真实变量名替换
   // 目标：让位置环输出速度时，受 6081/6083/6084 限制
 
   // 2.1 位置模式最大轮廓速度（rpm）设置
@@ -716,8 +789,7 @@ void Motor_SetPpTarget(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_
 
   // 2.2 加速度（rpm/s -> r/s²）
        // rpm/s -> Hz/s(rps/s)
-    // ui_M0_f32SpdAccHz = (float)acc / 60.0f;//下次别把初始化变量改了
-    // ui_M0_f32SpdDecHz = (float)dec / 60.0f;
+
     float SpdAccHz = (float)acc / 60.0f;
     float SpdDecHz = (float)dec / 60.0f;
 
@@ -725,40 +797,6 @@ void Motor_SetPpTarget(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_
   Motor0_stcRunPar.i32Q22_TargetWmDecTs = Motor_AccelerationToQ22(SpdDecHz);
 
 }
-
-typedef struct
-{
-  uint8_t active;
-  uint8_t target_reached;
-  int32_t target_position;
-  int32_t start_position;
-  int32_t total_distance;
-  uint32_t profile_velocity;
-  uint32_t profile_acc;
-  uint32_t profile_dec;
-} motor_pp0_plan_t;
-
-typedef struct
-{
-  uint8_t active;
-  uint8_t target_reached;
-  int32_t target_position;
-  int32_t start_position;
-  int32_t total_distance;
-  int32_t direction;
-  uint32_t profile_velocity;
-  uint32_t profile_acc;
-  uint32_t profile_dec;
-  float plan_speed_rpm;
-  float peak_speed_rpm;
-  uint8_t startup_accel; /* 只在本段初次加速使用启动增益，制动后不重入。 */
-  uint8_t reversing;
-  int32_t reverse_direction;
-  float reverse_speed_rpm;
-} motor_pp1_plan_t;
-
-static motor_pp0_plan_t Motor0_stcPpPlan0 = {0};
-static motor_pp1_plan_t Motor0_stcPpPlan1 = {0};
 
 static int32_t Motor_PpAbsDiffI32(int32_t a, int32_t b)
 {
@@ -984,6 +1022,7 @@ static int32_t Motor_Pp1CalcVirtualTarget(int32_t actual_position)
 }
 
 // PP模式实验版：目标位置直接给位置环，按6081/6083/6084动态限制位置环输出速度
+/* ==================== PP0：基于剩余距离限速 ==================== */
 void Motor_SetPpTarget0(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_t acc, uint32_t dec)
 {
   uint8_t new_plan =
@@ -1051,6 +1090,49 @@ static uint8_t Motor_PpTargetReachedN(int n)
 }
 
 // PP模式实验版1：规划速度，再反推位置环虚拟目标位置，使位置环输出接近规划速度
+/* 换向前将旧方向规划速度降到零，保留速度环承载电流。 */
+/* ==================== PP1：速度规划及虚拟位置目标 ==================== */
+static void Motor_Pp1ApplyReverseBrake(int32_t actual_position)
+{
+  int32_t virtual_target;
+  float dec_step_rpm = (float)Motor0_stcPpPlan1.profile_dec / 1000.0f;
+  int32_t measured_speed_rpm = Motor0_stcRunPar.i32SpdRpmLpf;
+  int32_t kp = Motor0_stcPidQ15_PosReg.i32QN_Kp;
+  int32_t reverse_cmd_rpm;
+  int64_t reverse_error_q15;
+
+  Motor0_SetPositionSpeedPiProgress(1.0f);
+  if(Motor0_stcPpPlan1.reverse_speed_rpm > dec_step_rpm)
+    Motor0_stcPpPlan1.reverse_speed_rpm -= dec_step_rpm;
+  else
+    Motor0_stcPpPlan1.reverse_speed_rpm = 0.0f;
+
+  reverse_cmd_rpm = (int32_t)((float)Motor0_stcPpPlan1.reverse_direction *
+                              Motor0_stcPpPlan1.reverse_speed_rpm);
+  if(kp > 0)
+  {
+    /* 制动阶段同样按P+I反推，零速指令不能叠加遗留位置积分。 */
+    reverse_error_q15 = (((int64_t)reverse_cmd_rpm -
+                         (int64_t)Motor0_stcPidQ15_PosReg.i32_Iout) * 32768LL) / (int64_t)kp;
+    virtual_target = (int32_t)((int64_t)actual_position + reverse_error_q15 * 4LL);
+  }
+  else
+  {
+    virtual_target = actual_position;
+  }
+
+  Set_MechPos = (float)virtual_target / 524288.0f;
+  Motor0_u8PosModeTargetValid = 1;
+
+  if(Motor0_stcPpPlan1.reverse_speed_rpm <= 0.0f &&
+     measured_speed_rpm <= 5 && measured_speed_rpm >= -5)
+  {
+    Motor0_stcPpPlan1.reversing = 0U;
+    Motor_PpResetPositionPid();
+    /* 只复位位置规划状态；保留零速时抵抗负载的速度PI电流。 */
+  }
+}
+
 void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_t acc, uint32_t dec)
 {
   int32_t actual_position = Motor0_stcAngleSensor.i32MechAngleValue;
@@ -1173,42 +1255,7 @@ void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
      the normal planner accelerate toward the new target with 0x6083. */
   if(Motor0_stcPpPlan1.reversing)
   {
-    float dec_step_rpm = (float)Motor0_stcPpPlan1.profile_dec / 1000.0f;
-    int32_t measured_speed_rpm = Motor0_stcRunPar.i32SpdRpmLpf;
-    int32_t kp = Motor0_stcPidQ15_PosReg.i32QN_Kp;
-    int32_t reverse_cmd_rpm;
-    int64_t reverse_error_q15;
-
-    Motor0_SetPositionSpeedPiProgress(1.0f);
-    if(Motor0_stcPpPlan1.reverse_speed_rpm > dec_step_rpm)
-      Motor0_stcPpPlan1.reverse_speed_rpm -= dec_step_rpm;
-    else
-      Motor0_stcPpPlan1.reverse_speed_rpm = 0.0f;
-
-    reverse_cmd_rpm = (int32_t)((float)Motor0_stcPpPlan1.reverse_direction *
-                                Motor0_stcPpPlan1.reverse_speed_rpm);
-    if(kp > 0)
-    {
-      /* 制动阶段同样按P+I反推，零速指令不能叠加遗留位置积分。 */
-      reverse_error_q15 = (((int64_t)reverse_cmd_rpm -
-                           (int64_t)Motor0_stcPidQ15_PosReg.i32_Iout) * 32768LL) / (int64_t)kp;
-      virtual_target = (int32_t)((int64_t)actual_position + reverse_error_q15 * 4LL);
-    }
-    else
-    {
-      virtual_target = actual_position;
-    }
-
-    Set_MechPos = (float)virtual_target / 524288.0f;
-    Motor0_u8PosModeTargetValid = 1;
-
-    if(Motor0_stcPpPlan1.reverse_speed_rpm <= 0.0f &&
-       measured_speed_rpm <= 5 && measured_speed_rpm >= -5)
-    {
-      Motor0_stcPpPlan1.reversing = 0U;
-      Motor_PpResetPositionPid();
-      /* 只复位位置规划状态；保留零速时抵抗负载的速度PI电流。 */
-    }
+    Motor_Pp1ApplyReverseBrake(actual_position);
     return;
   }
 
@@ -1222,6 +1269,7 @@ void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32
 /* PP2：七段S型位置规划，爬升时间在motor_SetRunMode.h中配置。
  * 6081限制电机rpm，6083/6084限制电机rpm/s；位置仍为输出轴Q19。
  * 短行程会缩短恒加速度/匀速段，并自动降低峰值速度。 */
+/* ==================== PP2：七段S曲线规划 ==================== */
 static void Motor_Pp2Reset(void)
 {
   Motor0_stcPpPlan2.active = 0U;
@@ -1486,6 +1534,7 @@ void Motor_SetPpTarget2(int32_t TargetPosition, double ProfileVelocity,
 }
 
 //PV模式下输入目标速度，单位rpm，正反转由正负号控制,输入加速度和减速度，单位rpm/s
+/* ==================== PV / CSP / CSV / CST命令接口 ==================== */
 void Motor_SetPvTarget(float TargetVelocity,float acc,float dec)
 {
   Motor_Pp2Reset();
@@ -1601,12 +1650,13 @@ void Motor_StartQuickStop(float deceleration_rpm_s)
 }
 
 void Motor_SetCstTarget(int32_t TargetTorque)
-{  
+{
   Motor_Pp2Reset();
   Set_CtrlMode = FOC_TORQUE;
   Set_Iq = TargetTorque;
 }
 
+/* ==================== 停机与命令复位 ==================== */
 uint8_t Motor_CommandStop()
 {
   Motor_Pp2Reset();
@@ -1651,5 +1701,4 @@ void Motor_ResetControlCommandState(void)
   Motor0_stcVdqRef.i32Q8_Xd = 0;
   Motor0_stcVdqRef.i32Q8_Xq = 0;
 }
-
 
