@@ -58,6 +58,7 @@ V4.30 : create file (state machine; handling state transition options; input fee
 #include "coeappl.h"
 #include "../Bootloader/firmwareupdate_SSC.h"
 #include "h02_app\motor_SetRunMode.h"
+#include "h02_app\BrakeControl.h"
 #include "h02_app\Motor_ctrlInit.h"
 
 #define _CiA402_

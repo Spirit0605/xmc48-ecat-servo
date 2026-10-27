@@ -81,21 +81,16 @@ extern int32_t Set_Ud;
 extern int32_t Set_Uq;
 extern float Set_F;
 extern volatile uint8_t Motor0_u8ElecAlignState;
-extern volatile uint8_t Motor0_u8EthercatBrakeControl; /* 0：受控停机合闸，1：自动管理 */
 /*****************************************************************************/
 /* Global function prototypes ('extern', definition in C source)             */
 /*****************************************************************************/
 extern void Motor0_SetCtrlMode(void);
+/* 抱闸专用：建立位置保持，不清除速度环承载积分。 */
+void Motor_SetBrakePositionHold(int32_t target_position);
 
 extern void Motor0_SetRunMode(void);
 extern void Motor_ResetPositionModeState(void);
 extern void Motor_ResetControlCommandState(void);
-extern void Motor_BrakeManager1ms(void);
-extern void Motor_BrakeSetEthercatRequest(uint8_t active, uint8_t release);
-extern uint8_t Motor_BrakeIsReleased(void);
-extern uint8_t Motor_BrakeIsEngaged(void);
-extern uint8_t Motor_BrakeIsMotionAllowed(void);
-extern uint8_t Motor_BrakeNeedsTorqueHold(void);
 /* 仅排队寻相请求；实际切换由主循环/1 ms 电机状态机完成。 */
 extern uint8_t Motor_RequestElecAngleCalibration(void);
 extern uint8_t Motor_CanRequestElecAngleCalibration(void);

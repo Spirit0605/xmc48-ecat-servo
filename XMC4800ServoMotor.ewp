@@ -5274,6 +5274,9 @@
                 <name>$PROJ_DIR$\User\h02_app\motor_SetRunMode.h</name>
             </file>
             <file>
+                <name>$PROJ_DIR$\User\h02_app\BrakeControl.h</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\User\h02_app\motor_startup.h</name>
             </file>
             <file>
@@ -5362,6 +5365,9 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\User\s02_app\motor_SetRunMode.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\User\s02_app\BrakeControl.c</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\User\s02_app\position_set.c</name>

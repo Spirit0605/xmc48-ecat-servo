@@ -63,8 +63,8 @@ typedef void                (*func_ptr_arg1_t)(uint8_t);
 #error Unsupported MOTOR_TYPE
 #endif
 
-#define BK_HARDWRAD_ENABLE 0U  // 0：无抱闸硬件，1：有抱闸硬件
-#define TorqueSensorEnable 0U  // 0：不使用力矩传感器，1：使用力矩传感器
+#define BK_HARDWRAD_ENABLE 1U  // 0：无抱闸硬件，1：有抱闸硬件
+#define TorqueSensorEnable 1U  // 0：不使用力矩传感器，1：使用力矩传感器
 /** basic motor type *****************************************/
 #define MOTOR_FAN           0x00
 #define MOTOR_BLDC          0x01

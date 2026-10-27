@@ -27,6 +27,7 @@
 #include "h02_app\angle_sensor.h"
 #include "h02_app\position_set.h"
 #include "h02_app\motor_SetRunMode.h"
+#include "h02_app\BrakeControl.h"
 #include "E_EEPROM_XMC4/e_eeprom_xmc4.h"
 
 #define MOTOR_MECH_ZERO_EEPROM_OFFSET  0x804U

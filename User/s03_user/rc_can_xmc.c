@@ -6,6 +6,7 @@
 #include "h02_app\limitation.h"
 #include "h02_app\motor_Ecat2Ctrl.h"
 #include "h02_app\motor_SetRunMode.h"
+#include "h02_app\BrakeControl.h"
 #include "SSC\Src\ecatslv.h"
 #include "SSC\Src\cia402appl.h"
 

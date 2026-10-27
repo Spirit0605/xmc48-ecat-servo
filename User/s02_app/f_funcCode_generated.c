@@ -41,7 +41,7 @@ uint32_t fc_deviceSerialNumber = 0UL;
 uint32_t fc_firmwareVersion = FC_FIRMWARE_VERSION_VALUE;
 
 /** A1-03：固件编译日期；ECAT OD 2000-0Ah (STRING)；上位机扫描反馈。 */
-uint32_t fc_firmwareBuildDate = 20260716UL;
+uint32_t fc_firmwareBuildDate = 20261026UL;
 
 /** A1-04：固件编译时间；ECAT OD 2000-0Bh (STRING)；上位机扫描反馈。 */
 uint32_t fc_firmwareBuildTime = 0UL;
@@ -147,7 +147,7 @@ const FC_ITEM g_fcTable[FC_ID_MAX] =
 		.pVar = &fc_firmwareBuildDate,
 		.lower = FC_U32(0UL),
 		.upper = FC_U32(99991231UL),
-		.init = FC_U32(20260716UL),
+		.init = FC_U32(20261026UL),
 		.attribute = { .bits = {
 			.point = 0U,
 			.unit = 0U,

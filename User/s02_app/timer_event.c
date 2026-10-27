@@ -31,6 +31,7 @@
 #include "h03_user\isr.h"
 
 #include "h02_app\motor_SetRunMode.h"
+#include "h02_app\BrakeControl.h"
 #include "h02_app\motor_Ecat2Ctrl.h"
 
 /*****************************************************************************/
@@ -173,7 +174,6 @@ void Timer0_Event(void)
 		Protect_IpmTemperature0(Adc_i16RsltOfAdc[ADC_GRP_BOARD_TEMP_NUM][ADC_CH_BOARD_TEMP], &Motor0_stcProtectIpmTemp);
 		Protect_MotorTemperature0(Adc_i16RsltOfAdc[ADC_GRP_MOTOR_TEMP_NUM][ADC_CH_MOTOR_TEMP], &Motor0_stcProtectMotorTemp);
 
-		DemoRun();
 
 	}
 }

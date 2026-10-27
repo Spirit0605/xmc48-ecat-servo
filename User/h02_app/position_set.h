@@ -47,7 +47,6 @@ extern stc_posSet_t Motor0_stcPosSet;
 extern int32_t Read_MultiRound_Angle(int32_t value,int32_t *pos_round);
 extern void Read_MultiRound_Angle_Reset(void);
 
-extern void Motor0_PosSetCmd(void);
 
 #endif 
 /* [] END OF FILE */
