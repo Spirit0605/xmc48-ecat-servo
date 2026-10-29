@@ -362,7 +362,7 @@ void Motor0_SpeedTask1ms(void)
 	// 2) 功率/转速限制逻辑对限速候选值做整合
 	// 3) 启动完成后，更新速度滤波、5段SVPWM和功率滤波
 
-	/* CSV关闭斜坡时仍须更新功率限流/过载保护；位置模式保持原行为。 */
+	/* CSV关闭斜坡时仍须更新功率限流/过载保护；位置模式保持原行为，不调用功率限速 */
 	if((Motor0_stcRunPar.u8ChangeSpeedEn == 1) ||
 	   ((Motor0_stcRunPar.u8SpeedPiEn == 1) && (Motor0_stcPosSet.i32PosCtrlEn == 0)))
 	{
@@ -371,12 +371,12 @@ void Motor0_SpeedTask1ms(void)
 				 Motor0_stcRunPar.i32SpdRpmLpf,
 				 Motor0_stcRunPar.i32CmdSpdRpm >> 8, // Q8→Q0 for power limit
 				 CV0_stcLimit.i32Q8_IqMax,
-				 &Motor0_stcPowerSpdLimit);
+				 &Motor0_stcPowerSpdLimit);//功率限速
 	}
 
 	Motor0_UpdateSpeedTarget();
 
-	if(Motor0_stcRunPar.u8StartupCompleteFlag == 1)
+	if(Motor0_stcRunPar.u8StartupCompleteFlag == 1)//目标速度加减速斜坡使能
 	{
 		/* speed filter set */
 		Motor0_SpeedHzFilterSet();
@@ -790,7 +790,7 @@ static __RAM_FUNC void Motor0_RunProtectionSlot(void)
 }
 
 /* 执行dq电流PI及D轴优先电压限幅，回写抗饱和状态。 */
-static __RAM_FUNC void Motor0_RunCurrentLoop(void)
+static __RAM_FUNC void Motor0_RunCurrentLoop(void)//电流环（20k）
 {
 	s_i8VqLimitedDirection = 0;
 	if(Motor0_stcStartup.u8IpdDoingFlag == 0)
@@ -934,21 +934,21 @@ static __RAM_FUNC void Motor0_UpdateOverloadProtection(void)
 /* FOC入口：采样、编码器、坐标变换、位置/速度/电流环、调制输出。 */
 __RAM_FUNC void Motor0_CtrlProcess(void)
 {
-	if (Motor0_stcRunPar.u8ControlDoingFlag == FALSE)
+	if (Motor0_stcRunPar.u8ControlDoingFlag == FALSE)//控制未执行
 		Motor0_u8SpeedEstimateActive = 0U;
-	Adc_M0_CurrentCalculate(Motor0_stcSvmGen.i8SectorPre);
+	Adc_M0_CurrentCalculate(Motor0_stcSvmGen.i8SectorPre);//ADC码值转换为三相电流
 	Clark(&Motor0_stcIuvw, &Motor0_stcIab);
 
 	Motor0_UpdateEncoderFeedback();
 
 	if(Motor0_stcRunPar.u8ControlDoingFlag == TRUE)
 	{
-		Motor0_ThetaGen();
+		Motor0_ThetaGen();//角度生成+sin/cos计算
 		Park(&Motor0_stcIab, &Motor0_stcIdq);
 
-		Motor0_SpeedHzLpf();
+		Motor0_SpeedHzLpf();//速度反馈选择+滤波
 
-		Motor0_PosReg();
+		Motor0_PosReg();//位置环（1K）
 		Motor0_SpdReg(); // FOC中断内分频执行速度PI
 
 #if(MOTOR0_TYPE == MOTOR_COMPRESSOR) // suggest drive compressor on XMC14

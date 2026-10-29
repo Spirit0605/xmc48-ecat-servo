@@ -203,7 +203,7 @@ void CAN_node_IRQHandler(void)
 }
 
 
-int main(void) // XMC4800-2048   
+int main(void) // XMC4800-2048   主函数
 {
   DAVE_STATUS_t status;
 
@@ -216,7 +216,7 @@ int main(void) // XMC4800-2048
 #ifdef CIA402
   CiA402_Init();
 #endif
-  APPL_GenerateMapping(&nPdInputSize, &nPdOutputSize);
+  APPL_GenerateMapping(&nPdInputSize, &nPdOutputSize);//计算PDO输入输出大小
 
   if (status != DAVE_STATUS_SUCCESS)
   {
@@ -229,14 +229,14 @@ int main(void) // XMC4800-2048
     }
   }
 
-  __disable_irq();
-  RC_CAN_XMC_Init(g_rc_can_node_address);
+  __disable_irq();//关中断，开始初始化外设
+  RC_CAN_XMC_Init(g_rc_can_node_address);//初始化CAN节点地址
 
   XMC_GPIO_SetOutputLevel(XMC_GPIO_PORT0,15U,XMC_GPIO_OUTPUT_LEVEL_LOW);
   //XMC_MATH_Enable();    //clock enable
  // MATH->GLBCON = 0x00U; //no MATH result chaining is selected
   
-  PWM_M0_TimerInit();
+  PWM_M0_TimerInit();// 初始化电机定时器和参数
   Motor0_InitPar();
 #if (MOTOR_ENCODER_SPI_ENABLE != 0U)
   AngleSensorMU200_Init();
@@ -251,7 +251,7 @@ int main(void) // XMC4800-2048
   	INTERRUPT_Enable(&INTERRUPT_M0_Trap); //enable Trap interrupt
   #endif
   //INTERRUPT_Enable(&INTERRUPT_UART);
-  __enable_irq();
+  __enable_irq(); //开总中断
   
   //XMC_UART_CH_Start(UART_CONFIG_0.channel);
   //TSE_Calibration_Init();
@@ -285,9 +285,9 @@ int main(void) // XMC4800-2048
 
   while(1U)
   {
-    CiA402_HandleControlAuthorityChange();
-    MainLoop();
-	if(FWUPDATE_GetDownloadFinished() == 1U)
+    CiA402_HandleControlAuthorityChange();//处理 CiA402 控制权切换
+    MainLoop();//轮询，Freerun/SM模式，协议状态（SDO、状态机、错误处理）
+	if(FWUPDATE_GetDownloadFinished() == 1U)//检测固件下载是否完成，完成进入bootloader
 	{
 		FirmwareUpdate_ResetToBootloader();
 	}
@@ -324,7 +324,7 @@ int main(void) // XMC4800-2048
 	if(Systick1msFlag == 1) 
 	{
 		Systick1msFlag = 0;
-		RcCan1msMainFlag = 1;
+		RcCan1msMainFlag = 1;//CAN任务
 		
 		/* class B clcok 1ms counter */
 		#if defined (__ICCARM__)
@@ -351,18 +351,18 @@ int main(void) // XMC4800-2048
 	//Uart_Communicate();
 	
 	/* read background ADC channel value */
-	ADC_M0_ReadBackGroundChannel();
+	ADC_M0_ReadBackGroundChannel();   //读ADC采样值
 
 	/* 1ms systick timer event for low priority foc function */
-	Timer0_Event();
+	Timer0_Event();//1ms、5ms、50ms定时器事件，轮询调用
 	TorqueSensor_FlashTask();
 	if(RcCan1msMainFlag != 0u)
 	{
 		RcCan1msMainFlag = 0u;
 		/* 先处理 CAN 收发及参数写入，再执行 CAN 电机控制状态任务。 */
-		RC_CAN_XMC_1msTask();
+		RC_CAN_XMC_1msTask();          //通信层，处理CAN收发及地址配置
 		CiA402_HandleControlAuthorityChange();
-		RC_CAN_ControlTask1ms();
+		RC_CAN_ControlTask1ms();       //CAN电机控制状态任务
 	}
 	
 	/* user set speed command variable: Motor0_stcRunPar.i32CmdSpdRpm */

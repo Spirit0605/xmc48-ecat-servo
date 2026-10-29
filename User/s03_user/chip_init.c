@@ -111,34 +111,34 @@ void PWM_M0_TimerInit(void)
 	XMC_CCU8_SetSuspendMode(CCU80,XMC_CCU8_SUSPEND_MODE_SAFE_STOP);
 #endif
     /* configure dead time */
-	uint16_t deadUp = (uint16_t)(ui_M0_f32DeadTimeUs * PWM_FREQUENCY_Mhz);
+	uint16_t deadUp = (uint16_t)(ui_M0_f32DeadTimeUs * PWM_FREQUENCY_Mhz);//0.07us*72=5.04，5个计数时钟周期
 	uint16_t deadDn = (uint16_t)(ui_M0_f32DeadTimeUs * PWM_FREQUENCY_Mhz);
 	PWM_CCU8_SetDeadTime(&PWM_CCU8_M0_U, PWM_CCU8_M0_U.config_ptr->ext_load_selector, deadUp, deadDn);
 	PWM_CCU8_SetDeadTime(&PWM_CCU8_M0_V, PWM_CCU8_M0_V.config_ptr->ext_load_selector, deadUp, deadDn);
 	PWM_CCU8_SetDeadTime(&PWM_CCU8_M0_W, PWM_CCU8_M0_W.config_ptr->ext_load_selector, deadUp, deadDn);
 
     /* configure CCU8 U,V,W timer period, compare */
-    uint16_t temp_period = ((PWM_FREQUENCY_Hz/ui_M0_i32PWMCarryFreq) >> 1) - 1;
+    uint16_t temp_period = ((PWM_FREQUENCY_Hz/ui_M0_i32PWMCarryFreq) >> 1) - 1;//72000000/20 000= 129600/2=64800, 64800-1=64799
 	read_Temp = temp_period;
     XMC_CCU8_SLICE_SetTimerPeriodMatch(PWM_CCU8_M0_U.ccu8_slice_ptr,temp_period);
     XMC_CCU8_SLICE_SetTimerPeriodMatch(PWM_CCU8_M0_V.ccu8_slice_ptr,temp_period);
     XMC_CCU8_SLICE_SetTimerPeriodMatch(PWM_CCU8_M0_W.ccu8_slice_ptr,temp_period);
 
-    XMC_CCU8_SLICE_SetTimerCompareMatchChannel1(PWM_CCU8_M0_U.ccu8_slice_ptr,temp_period);
+    XMC_CCU8_SLICE_SetTimerCompareMatchChannel1(PWM_CCU8_M0_U.ccu8_slice_ptr,temp_period);//初始占空比设为0
     XMC_CCU8_SLICE_SetTimerCompareMatchChannel1(PWM_CCU8_M0_V.ccu8_slice_ptr,temp_period);
     XMC_CCU8_SLICE_SetTimerCompareMatchChannel1(PWM_CCU8_M0_W.ccu8_slice_ptr,temp_period);
     XMC_CCU8_SLICE_SetTimerCompareMatchChannel2(PWM_CCU8_M0_U.ccu8_slice_ptr,temp_period);
     XMC_CCU8_SLICE_SetTimerCompareMatchChannel2(PWM_CCU8_M0_V.ccu8_slice_ptr,temp_period);
     XMC_CCU8_SLICE_SetTimerCompareMatchChannel2(PWM_CCU8_M0_W.ccu8_slice_ptr,temp_period);
 
-    /* configure CCU8 algorithm trigger timer period, compare */
+    /* configure CCU8 algorithm trigger timer period, compare *////trigger切片，专门触发ADC采样
     uint8_t periodK = (uint8_t)(ui_M0_i32PWMCarryFreq/ui_M0_i32CurrentCarryFreq);
-    uint16_t temp_period_algo  = (((temp_period+1) << 1)*periodK) - 1;
+    uint16_t temp_period_algo  = (((temp_period+1) << 1)*periodK) - 1;//触发定时器周期计数值=整个PWM周期计数值*载波频率/电流环采样频率
     XMC_CCU8_SLICE_SetTimerPeriodMatch(PWM_CCU8_M0_Trigger.ccu8_slice_ptr,temp_period_algo);
 #if(SHUNT_M0_NUM != 1 )
-    uint16_t temp_triggerCompare  = (uint16_t)(PWM_FREQUENCY_Mhz* ABS(ui_M0_f32AdcMultiShuntTrigOffsetUs));
+    uint16_t temp_triggerCompare  = (uint16_t)(PWM_FREQUENCY_Mhz* ABS(ui_M0_f32AdcMultiShuntTrigOffsetUs));//触发偏移计数值
     if(ui_M0_f32AdcMultiShuntTrigOffsetUs >= 0) {
-	  XMC_CCU8_SLICE_SetTimerCompareMatchChannel1(PWM_CCU8_M0_Trigger.ccu8_slice_ptr,temp_triggerCompare);
+	  XMC_CCU8_SLICE_SetTimerCompareMatchChannel1(PWM_CCU8_M0_Trigger.ccu8_slice_ptr,temp_triggerCompare);//计数值为0时，波谷采样
     } else {
 	  XMC_CCU8_SLICE_SetTimerCompareMatchChannel1(PWM_CCU8_M0_Trigger.ccu8_slice_ptr,temp_period_algo - temp_triggerCompare);
     }
