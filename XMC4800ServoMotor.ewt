@@ -2370,6 +2370,27 @@
         </settings>
     </configuration>
     <group>
+        <name>Generated dictionary integration</name>
+        <file>
+            <name>$PROJ_DIR$\User\Parameter\PrmAccess.c</name>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\User\Parameter\PrmControl.c</name>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\User\Parameter\PrmSsc.c</name>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\TOOLS\prmgen\output\generated\PrmTbl.c</name>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\SSC\Src\ssc_dictionary.c</name>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\SSC\Src\ssc_legacy_compat.c</name>
+        </file>
+    </group>
+    <group>
         <name>IAR Startup</name>
         <file>
             <name>$PROJ_DIR$\IAR Startup\startup_XMC4800.s</name>
@@ -2383,6 +2404,9 @@
         <group>
             <name>Header Files</name>
             <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\common\attributes.h</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\Dave\Generated\CAN_NODE\can_node.h</name>
             </file>
             <file>
@@ -2392,6 +2416,15 @@
                 <name>$PROJ_DIR$\Dave\Generated\CAN_NODE\can_node_extern.h</name>
             </file>
             <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD_VCOM\class_driver\cdc_class.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD_VCOM\class_driver\common\cdc_class_common.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD_VCOM\class_driver\device\cdc_class_device.h</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\Dave\Generated\CLOCK_XMC4\clock_xmc4.h</name>
             </file>
             <file>
@@ -2399,6 +2432,12 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\CLOCK_XMC4\clock_xmc4_extern.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\common\common.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\common\compiler_specific.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\CPU_CTRL_XMC4\cpu_ctrl_xmc4.h</name>
@@ -2414,6 +2453,12 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\DAVE_Common.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD_VCOM\virtual_com\descriptors.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\core\device.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\DIGITAL_IO\digital_io.h</name>
@@ -2443,6 +2488,15 @@
                 <name>$PROJ_DIR$\Dave\Generated\ECAT_SSC\ecat_ssc_extern.h</name>
             </file>
             <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\common\endianness.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\core\endpoint.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\core\endpoint_stream.h</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\Dave\Generated\EVENT_DETECTOR\event_detector.h</name>
             </file>
             <file>
@@ -2459,6 +2513,9 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\EVENT_GENERATOR\event_generator_extern.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\core\events.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\GLOBAL_CAN\global_can.h</name>
@@ -2515,6 +2572,12 @@
                 <name>$PROJ_DIR$\Dave\Generated\SPI_MASTER\spi_master_extern.h</name>
             </file>
             <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\core\std_descriptors.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\core\std_request_type.h</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\Dave\Generated\SYSTIMER\systimer.h</name>
             </file>
             <file>
@@ -2531,6 +2594,42 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\TIMER\timer_extern.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\core\usb_controller.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\core\usb_mode.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\core\usb_task.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usbd.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usbd_conf.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\core\xmc4000\usbd_device_xmc4000.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\core\xmc4000\usbd_endpoint_stream_xmc4000.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\core\xmc4000\usbd_endpoint_xmc4000.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usbd_extern.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD_VCOM\usbd_vcom.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD_VCOM\usbd_vcom_conf.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD_VCOM\usbd_vcom_extern.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\VADC_GLOBAL_CONFIG\vadc_global_config.h</name>
@@ -2563,6 +2662,9 @@
                 <name>$PROJ_DIR$\Dave\Generated\CAN_NODE\can_node_conf.c</name>
             </file>
             <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD_VCOM\class_driver\device\cdc_class_device.c</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\Dave\Generated\CLOCK_XMC4\clock_xmc4.c</name>
             </file>
             <file>
@@ -2576,6 +2678,9 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\DAVE.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD_VCOM\virtual_com\descriptors.c</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\DIGITAL_IO\digital_io.c</name>
@@ -2654,6 +2759,27 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\TIMER\timer_conf.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\core\usb_task.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usbd.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usbd_conf.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\core\xmc4000\usbd_endpoint_stream_xmc4000.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\core\xmc4000\usbd_endpoint_xmc4000.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD_VCOM\usbd_vcom.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD_VCOM\usbd_vcom_conf.c</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\VADC_GLOBAL_CONFIG\vadc_global_config.c</name>
@@ -3151,6 +3277,12 @@
                 <name>$PROJ_DIR$\User\h02_app\angle_sensor.h</name>
             </file>
             <file>
+                <name>$PROJ_DIR$\User\h02_app\f_funcCode.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\User\h02_app\f_funcCode_generated.h</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\User\h02_app\limitation.h</name>
             </file>
             <file>
@@ -3199,10 +3331,10 @@
                 <name>$PROJ_DIR$\User\h03_user\isr.h</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\User\h03_user\rv_can_slave.h</name>
+                <name>$PROJ_DIR$\User\h03_user\rc_can_protocol.h</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\User\h03_user\rv_can_xmc.h</name>
+                <name>$PROJ_DIR$\User\h03_user\rc_can_xmc.h</name>
             </file>
         </group>
         <group>
@@ -3227,6 +3359,12 @@
             <name>s02_app</name>
             <file>
                 <name>$PROJ_DIR$\User\s02_app\adc_sample.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\User\s02_app\f_funcCode.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\User\s02_app\f_funcCode_generated.c</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\User\s02_app\limitation.c</name>
@@ -3274,10 +3412,19 @@
                 <name>$PROJ_DIR$\User\s03_user\main.c</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\User\s03_user\rv_can_slave.c</name>
+                <name>$PROJ_DIR$\User\s03_user\rc_can_ctrl.c</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\User\s03_user\rv_can_xmc.c</name>
+                <name>$PROJ_DIR$\User\s03_user\rc_can_protocol.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\User\s03_user\rc_can_xmc.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\User\s03_user\usb_debug.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\User\s03_user\usb_debug_protocol.c</name>
             </file>
         </group>
         <file>

@@ -345,29 +345,25 @@
                 </option>
                 <option>
                     <name>CCIncludePath2</name>
-                    <state>$PROJ_DIR$\SSC</state>
-                    <state>$PROJ_DIR$\Libraries\CMSIS\Include</state>
+                    <state>$PROJ_DIR$\SSC\Src</state>
+                    <state>$PROJ_DIR$\SSC\Generated</state>
+                    <state>$PROJ_DIR$</state>
                     <state>$PROJ_DIR$\User</state>
+                    <state>$PROJ_DIR$\User\Parameter</state>
+                    <state>$PROJ_DIR$\TOOLS\prmgen\output\generated</state>
+                    <state>$PROJ_DIR$\Dave\Generated</state>
+                    <state>$PROJ_DIR$\Libraries</state>
                     <state>$PROJ_DIR$\Libraries\XMCLib\inc</state>
                     <state>$PROJ_DIR$\Libraries\CMSIS\Include</state>
                     <state>$PROJ_DIR$\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                    <state>$PROJ_DIR$</state>
-                    <state>$PROJ_DIR$\Dave\Generated</state>
-                    <state>$PROJ_DIR$\Libraries</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\XMCLib\inc</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\User</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\CMSIS\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Dave\Generated</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries</state>
-                    <state>C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\-FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Libraries\XMCLib\inc</state>
-                    <state>C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\-FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\User</state>
-                    <state>C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\-FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Libraries\CMSIS\Include</state>
-                    <state>C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\-FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                    <state>C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\-FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3</state>
-                    <state>C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\-FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Dave\Generated</state>
-                    <state>C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\-FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Libraries</state>
+                    <state>$PROJ_DIR$\SSC</state>
+                    <state>E:\zhuomian\xmc48_ws\dave_ws1\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Libraries\XMCLib\inc</state>
+                    <state>E:\zhuomian\xmc48_ws\dave_ws1\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\User</state>
+                    <state>E:\zhuomian\xmc48_ws\dave_ws1\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Libraries\CMSIS\Include</state>
+                    <state>E:\zhuomian\xmc48_ws\dave_ws1\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
+                    <state>E:\zhuomian\xmc48_ws\dave_ws1\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3</state>
+                    <state>E:\zhuomian\xmc48_ws\dave_ws1\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Dave\Generated</state>
+                    <state>E:\zhuomian\xmc48_ws\dave_ws1\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Libraries</state>
                 </option>
                 <option>
                     <name>CCStdIncCheck</name>
@@ -1419,202 +1415,17 @@
                 </option>
                 <option>
                     <name>CCIncludePath2</name>
-                    <state>C:\Workspace\XMC_motor_collateral\importProject\ETHCAT_SSC_AUT_BASE_XMC48_Servo\Libraries\XMCLib\inc</state>
-                    <state>C:\Workspace\XMC_motor_collateral\importProject\ETHCAT_SSC_AUT_BASE_XMC48_Servo\Libraries\CMSIS\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\importProject\ETHCAT_SSC_AUT_BASE_XMC48_Servo\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\importProject\ETHCAT_SSC_AUT_BASE_XMC48_Servo</state>
-                    <state>C:\Workspace\XMC_motor_collateral\importProject\ETHCAT_SSC_AUT_BASE_XMC48_Servo\Dave\Generated</state>
-                    <state>C:\Workspace\XMC_motor_collateral\importProject\ETHCAT_SSC_AUT_BASE_XMC48_Servo\Libraries</state>
-                    <state>C:\Workspace\XMC_motor_collateral\importProject\ETHCAT_SSC_AUT_BASE_XMC48_Servo\User</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo\Libraries\XMCLib\inc</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo\Libraries\CMSIS\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo\Dave\Generated</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo\Libraries</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo\User</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.1\Libraries\XMCLib\inc</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.1\Libraries\CMSIS\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.1\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.1</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.1\Dave\Generated</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.1\Libraries</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.1\User</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.2\Libraries\XMCLib\inc</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.2\User</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.2\Libraries\CMSIS\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.2\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.2</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.2\Dave\Generated</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.2\Libraries</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.3\Libraries\XMCLib\inc</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.3\User</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.3\Libraries\CMSIS\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.3\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.3</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.3\Dave\Generated</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.3\Libraries</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.4\Libraries\XMCLib\inc</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.4\User</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.4\Libraries\CMSIS\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.4\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.4</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.4\Dave\Generated</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.4\Libraries</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.5\Libraries\XMCLib\inc</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.5\User</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.5\Libraries\CMSIS\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.5\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.5</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.5\Dave\Generated</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.5\Libraries</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.6\Libraries\XMCLib\inc</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.6\User</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.6\Libraries\CMSIS\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.6\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.6</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.6\Dave\Generated</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.6\Libraries</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.7\Libraries\XMCLib\inc</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.7\User</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.7\Libraries\CMSIS\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.7\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.7</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.7\Dave\Generated</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.0.7\Libraries</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.1.1\Libraries\XMCLib\inc</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.1.1\User</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.1.1\Libraries\CMSIS\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.1.1\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.1.1</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.1.1\Dave\Generated</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.1.1\Libraries</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.1.7\Libraries\XMCLib\inc</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.1.7\User</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.1.7\Libraries\CMSIS\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.1.7\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.1.7</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.1.7\Dave\Generated</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.1.7\Libraries</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.4\Libraries\XMCLib\inc</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.4\User</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.4\Libraries\CMSIS\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.4\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.4</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.4\Dave\Generated</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.4\Libraries</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.5\Libraries\XMCLib\inc</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.5\User</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.5\Libraries\CMSIS\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.5\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.5</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.5\Dave\Generated</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.5\Libraries</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.6\Libraries\XMCLib\inc</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.6\User</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.6\Libraries\CMSIS\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.6\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.6</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.6\Dave\Generated</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.6\Libraries</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.7\Libraries\XMCLib\inc</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.7\User</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.7\Libraries\CMSIS\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.7\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.7</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.7\Dave\Generated</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.7\Libraries</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.8\Libraries\XMCLib\inc</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.8\User</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.8\Libraries\CMSIS\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.8\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.8</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.8\Dave\Generated</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.8\Libraries</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.9\Libraries\XMCLib\inc</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.9\User</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.9\Libraries\CMSIS\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.9\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.9</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.9\Dave\Generated</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.2.9\Libraries</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.0\Libraries\XMCLib\inc</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.0\User</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.0\Libraries\CMSIS\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.0\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.0</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.0\Dave\Generated</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\Code\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.0\Libraries</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.1\Libraries\XMCLib\inc</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.1\User</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.1\Libraries\CMSIS\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.1\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.1</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.1\Dave\Generated</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.1\Libraries</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\XMCLib\inc</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\User</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\CMSIS\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Dave\Generated</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\forSend\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\XMCLib\inc</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\forSend\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\User</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\forSend\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\CMSIS\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\forSend\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\forSend\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\forSend\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Dave\Generated</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\forSend\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotorYoulian\code\forSend\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\XMCLib\inc</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotorYoulian\code\forSend\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\User</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotorYoulian\code\forSend\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\CMSIS\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotorYoulian\code\forSend\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotorYoulian\code\forSend\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotorYoulian\code\forSend\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Dave\Generated</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotorYoulian\code\forSend\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotorYoulian\code\forSend\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Libraries\XMCLib\inc</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotorYoulian\code\forSend\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\User</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotorYoulian\code\forSend\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Libraries\CMSIS\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotorYoulian\code\forSend\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotorYoulian\code\forSend\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotorYoulian\code\forSend\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Dave\Generated</state>
-                    <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotorYoulian\code\forSend\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Libraries</state>
-                    <state>E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Libraries\XMCLib\inc</state>
-                    <state>E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\User</state>
-                    <state>E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Libraries\CMSIS\Include</state>
-                    <state>E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                    <state>E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3</state>
-                    <state>E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Dave\Generated</state>
-                    <state>E:\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Libraries</state>
-                    <state>E:\zhuomian\xmc48_ws\gitclone\-FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Libraries\XMCLib\inc</state>
-                    <state>E:\zhuomian\xmc48_ws\gitclone\-FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\User</state>
-                    <state>E:\zhuomian\xmc48_ws\gitclone\-FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Libraries\CMSIS\Include</state>
-                    <state>E:\zhuomian\xmc48_ws\gitclone\-FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                    <state>E:\zhuomian\xmc48_ws\gitclone\-FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3</state>
-                    <state>E:\zhuomian\xmc48_ws\gitclone\-FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Dave\Generated</state>
-                    <state>E:\zhuomian\xmc48_ws\gitclone\-FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Libraries</state>
-                    <state>C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\-FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Libraries\XMCLib\inc</state>
-                    <state>C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\-FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\User</state>
-                    <state>C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\-FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Libraries\CMSIS\Include</state>
-                    <state>C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\-FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                    <state>C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\-FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3</state>
-                    <state>C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\-FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Dave\Generated</state>
-                    <state>C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\-FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Libraries</state>
-                    <state>C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3.3\Libraries\XMCLib\inc</state>
-                    <state>C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3.3\User</state>
-                    <state>C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3.3\Libraries\CMSIS\Include</state>
-                    <state>C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3.3\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                    <state>C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3.3</state>
-                    <state>C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3.3\Dave\Generated</state>
-                    <state>C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3.3\Libraries</state>
-                    <state>D:\ZHUOMIAN\sensorTest\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Libraries\XMCLib\inc</state>
-                    <state>D:\ZHUOMIAN\sensorTest\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\User</state>
-                    <state>D:\ZHUOMIAN\sensorTest\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Libraries\CMSIS\Include</state>
-                    <state>D:\ZHUOMIAN\sensorTest\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                    <state>D:\ZHUOMIAN\sensorTest\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3</state>
-                    <state>D:\ZHUOMIAN\sensorTest\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Dave\Generated</state>
-                    <state>D:\ZHUOMIAN\sensorTest\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Libraries</state>
+                    <state>$PROJ_DIR$\SSC\Src</state>
+                    <state>$PROJ_DIR$\SSC\Generated</state>
+                    <state>$PROJ_DIR$</state>
+                    <state>$PROJ_DIR$\User</state>
+                    <state>$PROJ_DIR$\User\Parameter</state>
+                    <state>$PROJ_DIR$\TOOLS\prmgen\output\generated</state>
+                    <state>$PROJ_DIR$\Dave\Generated</state>
+                    <state>$PROJ_DIR$\Libraries</state>
+                    <state>$PROJ_DIR$\Libraries\XMCLib\inc</state>
+                    <state>$PROJ_DIR$\Libraries\CMSIS\Include</state>
+                    <state>$PROJ_DIR$\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
                     <state>E:\zhuomian\xmc48_ws\dave_ws1\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Libraries\XMCLib\inc</state>
                     <state>E:\zhuomian\xmc48_ws\dave_ws1\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\User</state>
                     <state>E:\zhuomian\xmc48_ws\dave_ws1\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Libraries\CMSIS\Include</state>
@@ -1622,27 +1433,6 @@
                     <state>E:\zhuomian\xmc48_ws\dave_ws1\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3</state>
                     <state>E:\zhuomian\xmc48_ws\dave_ws1\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Dave\Generated</state>
                     <state>E:\zhuomian\xmc48_ws\dave_ws1\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Libraries</state>
-                    <state>E:\prjs\UNION_DRIVE\SOFTWARE\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Libraries\XMCLib\inc</state>
-                    <state>E:\prjs\UNION_DRIVE\SOFTWARE\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\User</state>
-                    <state>E:\prjs\UNION_DRIVE\SOFTWARE\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Libraries\CMSIS\Include</state>
-                    <state>E:\prjs\UNION_DRIVE\SOFTWARE\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                    <state>E:\prjs\UNION_DRIVE\SOFTWARE\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3</state>
-                    <state>E:\prjs\UNION_DRIVE\SOFTWARE\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Dave\Generated</state>
-                    <state>E:\prjs\UNION_DRIVE\SOFTWARE\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Libraries</state>
-                    <state>e:\prjs\UNION_DRIVE\SOFTWARE\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Libraries\XMCLib\inc</state>
-                    <state>e:\prjs\UNION_DRIVE\SOFTWARE\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\User</state>
-                    <state>e:\prjs\UNION_DRIVE\SOFTWARE\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Libraries\CMSIS\Include</state>
-                    <state>e:\prjs\UNION_DRIVE\SOFTWARE\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                    <state>e:\prjs\UNION_DRIVE\SOFTWARE\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3</state>
-                    <state>e:\prjs\UNION_DRIVE\SOFTWARE\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Dave\Generated</state>
-                    <state>e:\prjs\UNION_DRIVE\SOFTWARE\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\-fwlib-ethcat_ssc_aut_base_xmc48_servo_v0.3.3\Libraries</state>
-                    <state>D:\ZHUOMIAN\sensorTest\xmc48-ecat-servo\Libraries\XMCLib\inc</state>
-                    <state>D:\ZHUOMIAN\sensorTest\xmc48-ecat-servo\User</state>
-                    <state>D:\ZHUOMIAN\sensorTest\xmc48-ecat-servo\Libraries\CMSIS\Include</state>
-                    <state>D:\ZHUOMIAN\sensorTest\xmc48-ecat-servo\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                    <state>D:\ZHUOMIAN\sensorTest\xmc48-ecat-servo</state>
-                    <state>D:\ZHUOMIAN\sensorTest\xmc48-ecat-servo\Dave\Generated</state>
-                    <state>D:\ZHUOMIAN\sensorTest\xmc48-ecat-servo\Libraries</state>
                 </option>
                 <option>
                     <name>CCStdIncCheck</name>
@@ -2113,7 +1903,7 @@
                 </option>
                 <option>
                     <name>IlinkAdditionalLibs</name>
-                    <state></state>
+                    <state>$PROJ_DIR$\User\XMC4800ServoMotor.a</state>
                 </option>
                 <option>
                     <name>IlinkOverrideProgramEntryLabel</name>
@@ -2350,6 +2140,27 @@
         </settings>
     </configuration>
     <group>
+        <name>Generated dictionary integration</name>
+        <file>
+            <name>$PROJ_DIR$\User\Parameter\PrmAccess.c</name>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\User\Parameter\PrmControl.c</name>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\User\Parameter\PrmSsc.c</name>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\TOOLS\prmgen\output\generated\PrmTbl.c</name>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\SSC\Src\ssc_dictionary.c</name>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\SSC\Src\ssc_legacy_compat.c</name>
+        </file>
+    </group>
+    <group>
         <name>IAR Startup</name>
         <file>
             <name>$PROJ_DIR$\IAR Startup\startup_XMC4800.s</name>
@@ -2363,6 +2174,9 @@
         <group>
             <name>Header Files</name>
             <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\common\attributes.h</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\Dave\Generated\CAN_NODE\can_node.h</name>
             </file>
             <file>
@@ -2372,6 +2186,15 @@
                 <name>$PROJ_DIR$\Dave\Generated\CAN_NODE\can_node_extern.h</name>
             </file>
             <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD_VCOM\class_driver\cdc_class.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD_VCOM\class_driver\common\cdc_class_common.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD_VCOM\class_driver\device\cdc_class_device.h</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\Dave\Generated\CLOCK_XMC4\clock_xmc4.h</name>
             </file>
             <file>
@@ -2379,6 +2202,12 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\CLOCK_XMC4\clock_xmc4_extern.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\common\common.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\common\compiler_specific.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\CPU_CTRL_XMC4\cpu_ctrl_xmc4.h</name>
@@ -2394,6 +2223,12 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\DAVE_Common.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD_VCOM\virtual_com\descriptors.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\core\device.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\DIGITAL_IO\digital_io.h</name>
@@ -2423,6 +2258,15 @@
                 <name>$PROJ_DIR$\Dave\Generated\ECAT_SSC\ecat_ssc_extern.h</name>
             </file>
             <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\common\endianness.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\core\endpoint.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\core\endpoint_stream.h</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\Dave\Generated\EVENT_DETECTOR\event_detector.h</name>
             </file>
             <file>
@@ -2439,6 +2283,9 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\EVENT_GENERATOR\event_generator_extern.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\core\events.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\GLOBAL_CAN\global_can.h</name>
@@ -2495,6 +2342,12 @@
                 <name>$PROJ_DIR$\Dave\Generated\SPI_MASTER\spi_master_extern.h</name>
             </file>
             <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\core\std_descriptors.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\core\std_request_type.h</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\Dave\Generated\SYSTIMER\systimer.h</name>
             </file>
             <file>
@@ -2511,6 +2364,42 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\TIMER\timer_extern.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\core\usb_controller.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\core\usb_mode.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\core\usb_task.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usbd.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usbd_conf.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\core\xmc4000\usbd_device_xmc4000.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\core\xmc4000\usbd_endpoint_stream_xmc4000.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\core\xmc4000\usbd_endpoint_xmc4000.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usbd_extern.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD_VCOM\usbd_vcom.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD_VCOM\usbd_vcom_conf.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD_VCOM\usbd_vcom_extern.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\VADC_GLOBAL_CONFIG\vadc_global_config.h</name>
@@ -2543,6 +2432,9 @@
                 <name>$PROJ_DIR$\Dave\Generated\CAN_NODE\can_node_conf.c</name>
             </file>
             <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD_VCOM\class_driver\device\cdc_class_device.c</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\Dave\Generated\CLOCK_XMC4\clock_xmc4.c</name>
             </file>
             <file>
@@ -2556,6 +2448,9 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\DAVE.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD_VCOM\virtual_com\descriptors.c</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\DIGITAL_IO\digital_io.c</name>
@@ -2634,6 +2529,27 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\TIMER\timer_conf.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\core\usb_task.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usbd.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usbd_conf.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\core\xmc4000\usbd_endpoint_stream_xmc4000.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD\usb\core\xmc4000\usbd_endpoint_xmc4000.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD_VCOM\usbd_vcom.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\Dave\Generated\USBD_VCOM\usbd_vcom_conf.c</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\Dave\Generated\VADC_GLOBAL_CONFIG\vadc_global_config.c</name>
@@ -3138,29 +3054,18 @@
                             </option>
                             <option>
                                 <name>CCIncludePath2</name>
-                                <state>$PROJ_DIR$\SSC</state>
-                                <state>$PROJ_DIR$\Libraries\CMSIS\Include</state>
+                                <state>$PROJ_DIR$\SSC\Src</state>
+                                <state>$PROJ_DIR$\SSC\Generated</state>
+                                <state>$PROJ_DIR$</state>
                                 <state>$PROJ_DIR$\User</state>
+                                <state>$PROJ_DIR$\User\Parameter</state>
+                                <state>$PROJ_DIR$\TOOLS\prmgen\output\generated</state>
+                                <state>$PROJ_DIR$\Dave\Generated</state>
+                                <state>$PROJ_DIR$\Libraries</state>
                                 <state>$PROJ_DIR$\Libraries\XMCLib\inc</state>
                                 <state>$PROJ_DIR$\Libraries\CMSIS\Include</state>
                                 <state>$PROJ_DIR$\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                                <state>$PROJ_DIR$</state>
-                                <state>$PROJ_DIR$\Dave\Generated</state>
-                                <state>$PROJ_DIR$\Libraries</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\XMCLib\inc</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\User</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\CMSIS\Include</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Dave\Generated</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries</state>
-                                <state>C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\-FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Libraries\XMCLib\inc</state>
-                                <state>C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\-FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\User</state>
-                                <state>C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\-FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Libraries\CMSIS\Include</state>
-                                <state>C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\-FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                                <state>C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\-FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3</state>
-                                <state>C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\-FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Dave\Generated</state>
-                                <state>C:\Users\yyyqqqyyy\Documents\XMC\(FWLIB)ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\-FWLIB-ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.3\Libraries</state>
+                                <state>$PROJ_DIR$\SSC</state>
                             </option>
                             <option>
                                 <name>CCStdIncCheck</name>
@@ -3418,22 +3323,18 @@
                             </option>
                             <option>
                                 <name>CCIncludePath2</name>
-                                <state>$PROJ_DIR$\SSC</state>
-                                <state>$PROJ_DIR$\Libraries\CMSIS\Include</state>
+                                <state>$PROJ_DIR$\SSC\Src</state>
+                                <state>$PROJ_DIR$\SSC\Generated</state>
+                                <state>$PROJ_DIR$</state>
                                 <state>$PROJ_DIR$\User</state>
+                                <state>$PROJ_DIR$\User\Parameter</state>
+                                <state>$PROJ_DIR$\TOOLS\prmgen\output\generated</state>
+                                <state>$PROJ_DIR$\Dave\Generated</state>
+                                <state>$PROJ_DIR$\Libraries</state>
                                 <state>$PROJ_DIR$\Libraries\XMCLib\inc</state>
                                 <state>$PROJ_DIR$\Libraries\CMSIS\Include</state>
                                 <state>$PROJ_DIR$\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                                <state>$PROJ_DIR$</state>
-                                <state>$PROJ_DIR$\Dave\Generated</state>
-                                <state>$PROJ_DIR$\Libraries</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\XMCLib\inc</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\User</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\CMSIS\Include</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Dave\Generated</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries</state>
+                                <state>$PROJ_DIR$\SSC</state>
                             </option>
                             <option>
                                 <name>CCStdIncCheck</name>
@@ -3694,22 +3595,18 @@
                             </option>
                             <option>
                                 <name>CCIncludePath2</name>
-                                <state>$PROJ_DIR$\SSC</state>
-                                <state>$PROJ_DIR$\Libraries\CMSIS\Include</state>
+                                <state>$PROJ_DIR$\SSC\Src</state>
+                                <state>$PROJ_DIR$\SSC\Generated</state>
+                                <state>$PROJ_DIR$</state>
                                 <state>$PROJ_DIR$\User</state>
+                                <state>$PROJ_DIR$\User\Parameter</state>
+                                <state>$PROJ_DIR$\TOOLS\prmgen\output\generated</state>
+                                <state>$PROJ_DIR$\Dave\Generated</state>
+                                <state>$PROJ_DIR$\Libraries</state>
                                 <state>$PROJ_DIR$\Libraries\XMCLib\inc</state>
                                 <state>$PROJ_DIR$\Libraries\CMSIS\Include</state>
                                 <state>$PROJ_DIR$\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                                <state>$PROJ_DIR$</state>
-                                <state>$PROJ_DIR$\Dave\Generated</state>
-                                <state>$PROJ_DIR$\Libraries</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\XMCLib\inc</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\User</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\CMSIS\Include</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Dave\Generated</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries</state>
+                                <state>$PROJ_DIR$\SSC</state>
                             </option>
                             <option>
                                 <name>CCStdIncCheck</name>
@@ -3967,22 +3864,18 @@
                             </option>
                             <option>
                                 <name>CCIncludePath2</name>
-                                <state>$PROJ_DIR$\SSC</state>
-                                <state>$PROJ_DIR$\Libraries\CMSIS\Include</state>
+                                <state>$PROJ_DIR$\SSC\Src</state>
+                                <state>$PROJ_DIR$\SSC\Generated</state>
+                                <state>$PROJ_DIR$</state>
                                 <state>$PROJ_DIR$\User</state>
+                                <state>$PROJ_DIR$\User\Parameter</state>
+                                <state>$PROJ_DIR$\TOOLS\prmgen\output\generated</state>
+                                <state>$PROJ_DIR$\Dave\Generated</state>
+                                <state>$PROJ_DIR$\Libraries</state>
                                 <state>$PROJ_DIR$\Libraries\XMCLib\inc</state>
                                 <state>$PROJ_DIR$\Libraries\CMSIS\Include</state>
                                 <state>$PROJ_DIR$\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                                <state>$PROJ_DIR$</state>
-                                <state>$PROJ_DIR$\Dave\Generated</state>
-                                <state>$PROJ_DIR$\Libraries</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\XMCLib\inc</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\User</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\CMSIS\Include</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Dave\Generated</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries</state>
+                                <state>$PROJ_DIR$\SSC</state>
                             </option>
                             <option>
                                 <name>CCStdIncCheck</name>
@@ -4246,22 +4139,18 @@
                             </option>
                             <option>
                                 <name>CCIncludePath2</name>
-                                <state>$PROJ_DIR$\SSC</state>
-                                <state>$PROJ_DIR$\Libraries\CMSIS\Include</state>
+                                <state>$PROJ_DIR$\SSC\Src</state>
+                                <state>$PROJ_DIR$\SSC\Generated</state>
+                                <state>$PROJ_DIR$</state>
                                 <state>$PROJ_DIR$\User</state>
+                                <state>$PROJ_DIR$\User\Parameter</state>
+                                <state>$PROJ_DIR$\TOOLS\prmgen\output\generated</state>
+                                <state>$PROJ_DIR$\Dave\Generated</state>
+                                <state>$PROJ_DIR$\Libraries</state>
                                 <state>$PROJ_DIR$\Libraries\XMCLib\inc</state>
                                 <state>$PROJ_DIR$\Libraries\CMSIS\Include</state>
                                 <state>$PROJ_DIR$\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                                <state>$PROJ_DIR$</state>
-                                <state>$PROJ_DIR$\Dave\Generated</state>
-                                <state>$PROJ_DIR$\Libraries</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\XMCLib\inc</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\User</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\CMSIS\Include</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Dave\Generated</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries</state>
+                                <state>$PROJ_DIR$\SSC</state>
                             </option>
                             <option>
                                 <name>CCStdIncCheck</name>
@@ -4531,22 +4420,18 @@
                             </option>
                             <option>
                                 <name>CCIncludePath2</name>
-                                <state>$PROJ_DIR$\SSC</state>
-                                <state>$PROJ_DIR$\Libraries\CMSIS\Include</state>
+                                <state>$PROJ_DIR$\SSC\Src</state>
+                                <state>$PROJ_DIR$\SSC\Generated</state>
+                                <state>$PROJ_DIR$</state>
                                 <state>$PROJ_DIR$\User</state>
+                                <state>$PROJ_DIR$\User\Parameter</state>
+                                <state>$PROJ_DIR$\TOOLS\prmgen\output\generated</state>
+                                <state>$PROJ_DIR$\Dave\Generated</state>
+                                <state>$PROJ_DIR$\Libraries</state>
                                 <state>$PROJ_DIR$\Libraries\XMCLib\inc</state>
                                 <state>$PROJ_DIR$\Libraries\CMSIS\Include</state>
                                 <state>$PROJ_DIR$\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                                <state>$PROJ_DIR$</state>
-                                <state>$PROJ_DIR$\Dave\Generated</state>
-                                <state>$PROJ_DIR$\Libraries</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\XMCLib\inc</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\User</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\CMSIS\Include</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Dave\Generated</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries</state>
+                                <state>$PROJ_DIR$\SSC</state>
                             </option>
                             <option>
                                 <name>CCStdIncCheck</name>
@@ -4804,22 +4689,18 @@
                             </option>
                             <option>
                                 <name>CCIncludePath2</name>
-                                <state>$PROJ_DIR$\SSC</state>
-                                <state>$PROJ_DIR$\Libraries\CMSIS\Include</state>
+                                <state>$PROJ_DIR$\SSC\Src</state>
+                                <state>$PROJ_DIR$\SSC\Generated</state>
+                                <state>$PROJ_DIR$</state>
                                 <state>$PROJ_DIR$\User</state>
+                                <state>$PROJ_DIR$\User\Parameter</state>
+                                <state>$PROJ_DIR$\TOOLS\prmgen\output\generated</state>
+                                <state>$PROJ_DIR$\Dave\Generated</state>
+                                <state>$PROJ_DIR$\Libraries</state>
                                 <state>$PROJ_DIR$\Libraries\XMCLib\inc</state>
                                 <state>$PROJ_DIR$\Libraries\CMSIS\Include</state>
                                 <state>$PROJ_DIR$\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                                <state>$PROJ_DIR$</state>
-                                <state>$PROJ_DIR$\Dave\Generated</state>
-                                <state>$PROJ_DIR$\Libraries</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\XMCLib\inc</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\User</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\CMSIS\Include</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Dave\Generated</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries</state>
+                                <state>$PROJ_DIR$\SSC</state>
                             </option>
                             <option>
                                 <name>CCStdIncCheck</name>
@@ -5077,22 +4958,18 @@
                             </option>
                             <option>
                                 <name>CCIncludePath2</name>
-                                <state>$PROJ_DIR$\SSC</state>
-                                <state>$PROJ_DIR$\Libraries\CMSIS\Include</state>
+                                <state>$PROJ_DIR$\SSC\Src</state>
+                                <state>$PROJ_DIR$\SSC\Generated</state>
+                                <state>$PROJ_DIR$</state>
                                 <state>$PROJ_DIR$\User</state>
+                                <state>$PROJ_DIR$\User\Parameter</state>
+                                <state>$PROJ_DIR$\TOOLS\prmgen\output\generated</state>
+                                <state>$PROJ_DIR$\Dave\Generated</state>
+                                <state>$PROJ_DIR$\Libraries</state>
                                 <state>$PROJ_DIR$\Libraries\XMCLib\inc</state>
                                 <state>$PROJ_DIR$\Libraries\CMSIS\Include</state>
                                 <state>$PROJ_DIR$\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                                <state>$PROJ_DIR$</state>
-                                <state>$PROJ_DIR$\Dave\Generated</state>
-                                <state>$PROJ_DIR$\Libraries</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\XMCLib\inc</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\User</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\CMSIS\Include</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Dave\Generated</state>
-                                <state>C:\Workspace\XMC_motor_collateral\XMC48ServoMotor\CodeForYoulian\ETHCAT_SSC_AUT_BASE_XMC48_Servo_V0.3.2\Libraries</state>
+                                <state>$PROJ_DIR$\SSC</state>
                             </option>
                             <option>
                                 <name>CCStdIncCheck</name>
@@ -5286,7 +5163,7 @@
                 <name>$PROJ_DIR$\User\h02_app\speed_set.h</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\User\h02_app\Timer_Event.h</name>
+                <name>$PROJ_DIR$\User\h02_app\timer_event.h</name>
             </file>
         </group>
         <group>
@@ -5385,13 +5262,13 @@
                 <name>$PROJ_DIR$\User\s03_user\main.c</name>
             </file>
             <file>
+                <name>$PROJ_DIR$\User\s03_user\rc_can_ctrl.c</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\User\s03_user\rc_can_protocol.c</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\User\s03_user\rc_can_xmc.c</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\User\s03_user\rc_can_ctrl.c</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\User\s03_user\usb_debug.c</name>

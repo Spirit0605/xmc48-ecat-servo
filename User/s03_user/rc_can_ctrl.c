@@ -153,7 +153,7 @@ static uint8_t RC_CAN_EncoderCalibrationCanTakeControl(void)
             (Motor0_u8ElecAlignState != MOTOR_ELEC_ALIGN_RUNNING) &&
             (LocalAxes[0].i16State != STATE_OPERATION_ENABLED) &&
             (LocalAxes[0].bAxisFunctionEnabled == FALSE) &&
-            ((LocalAxes[0].Objects.objControlWord & 0x0008U) == 0U)) ? 1U : 0U;
+            ((ControlWord0x6040 & 0x0008U) == 0U)) ? 1U : 0U;
 }
 
 static uint8_t RC_CAN_EncoderCalibrationIsStopped(void)
@@ -564,7 +564,7 @@ static int32_t RC_CAN_GetPtpTargetPosition(void)
 static void RC_CAN_StartPtpTask(void)
 {
     /* T0-11 与 EtherCAT PP 共用 CiA402 位置窗口对象 0x6067。 */
-    LocalAxes[0].Objects.objPositionWindow = rcCanT0PositionWindow;
+    SubIndex0000x6067 = rcCanT0PositionWindow;
     s_rcCanPtp.active = 1U;
     s_rcCanPtp.returnToP1 = 0U;
     s_rcCanPtp.waitElapsedMs = 0U;
@@ -732,7 +732,7 @@ static void RC_CAN_RunPtp(void)
         rcCanT0PtpDecelerationTime);
 
     /* T0-11 是实时参数，运行期间的改写也同步到 CiA402 0x6067。 */
-    LocalAxes[0].Objects.objPositionWindow = rcCanT0PositionWindow;
+    SubIndex0000x6067 = rcCanT0PositionWindow;
 
     /* 与 EtherCAT PP 使用同一实际轨迹规划器；必须每 1 ms 持续推进。 */
     Motor_SetPpTarget1(RC_CAN_GetPtpTargetPosition(),

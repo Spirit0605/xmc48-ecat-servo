@@ -153,7 +153,7 @@ V4.00 APPL 6: The main function was split in MainInit and MainLoop
 /*ECATCHANGE_END(V5.13) CIA402 3*/
 #include "cia402appl.h"
 
-#include "eeprom.h"
+#include "../Generated/eeprom.h"
 
 #undef SET_EEPROM_PTR
 

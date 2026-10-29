@@ -42,6 +42,30 @@ V5.01 : Start file change log
 ------    Defines and Types
 ------
 -----------------------------------------------------------------------------------------*/
+/*---------------------------------------------
+-    0x1010
+-----------------------------------------------*/
+/**
+* \brief 0x1010 (Store parameters) object structure
+*/
+typedef struct OBJ_STRUCT_PACKED_START {
+    UINT16   u16SubIndex0; /**< \brief SubIndex 0*/
+    UINT32   aEntries[1]; /**< \brief Entry buffer*/
+} OBJ_STRUCT_PACKED_END
+TOBJ1010;
+
+/*---------------------------------------------
+-    0x1011
+-----------------------------------------------*/
+/**
+* \brief 0x1011 (Restore default parameters) object structure
+*/
+typedef struct OBJ_STRUCT_PACKED_START {
+    UINT16   u16SubIndex0;
+    UINT32   aEntries[1];
+} OBJ_STRUCT_PACKED_END
+TOBJ1011;
+
 
 
 /*---------------------------------------------
@@ -59,10 +83,25 @@ typedef struct OBJ_STRUCT_PACKED_START {
 } OBJ_STRUCT_PACKED_END
 TOBJ1018;
 
-/** \brief 0x1018 Identity Object 的运行时对象，供参数数据库只读映射。 */
+/* Defined in coeappl.c; shared with application parameter tables. */
 extern TOBJ1018 sIdentity;
 
 
+
+/*---------------------------------------------
+-    0x10F0
+-----------------------------------------------*/
+/**
+* \brief 0x10F0 (Backup parameter handling) object structure
+*/
+typedef struct OBJ_STRUCT_PACKED_START {
+    UINT16   u16SubIndex0; /**< \brief SubIndex 0*/
+    UINT32   u32Checksum; /**< \brief Checksum*/
+    /*ECATCHANGE_START(V5.13) COE6*/
+	BOOLEAN(bBackupPrameterChanged); /**< \brief Backup Parameter Changed*/
+    /*ECATCHANGE_END(V5.13) COE6*/
+} OBJ_STRUCT_PACKED_END
+TOBJ10F0;
 
 
 

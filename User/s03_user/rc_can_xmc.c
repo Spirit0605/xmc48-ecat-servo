@@ -65,8 +65,8 @@ void RC_CAN_XMC_BuildFeedback(uint8_t status[8], uint8_t motion[8])
     int32_t current_deciamp;
     int32_t torque_deci_nm;
     uint8_t i;
-    uint32_t position = (uint32_t)LocalAxes[0].Objects.objPositionActualValue;
-    uint32_t velocity = (uint32_t)LocalAxes[0].Objects.objVelocityActualValue;
+    uint32_t position = (uint32_t)PositionActualValue0x6064;
+    uint32_t velocity = (uint32_t)VelocityActualValue0x606C;
 
     current_deciamp = RC_CAN_XMC_ClampS32(
         (CV0_stcLimit.i32Q8_IsUse * 10 + 128) >> 8, -32768, 32767);
@@ -83,7 +83,7 @@ void RC_CAN_XMC_BuildFeedback(uint8_t status[8], uint8_t motion[8])
     payload |= (uint64_t)(RC_CAN_XMC_GetDriveState() & 0x03u) << 4;
     /* 协议信号名沿用 sBrakeCtrl，发送值取实际完成状态而非控制请求。 */
     payload |= (uint64_t)(Motor_BrakeIsReleased() & 0x03u) << 6;
-    payload |= (uint64_t)((uint16_t)LocalAxes[0].Objects.objModesOfOperationDisplay &
+    payload |= (uint64_t)((uint16_t)ModesOfOperationDisplay0x6061 &
                           0x0Fu) << 8;
     payload |= (uint64_t)((uint8_t)Set_RunMode & 0x03u) << 12;
     payload |= (uint64_t)(fc_controlAuthority & 0x03u) << 14;
@@ -134,8 +134,8 @@ static void RC_CAN_XMC_SendPositionVelocity(void)
         return;
     }
 
-    data_words[0] = (uint32_t)LocalAxes[0].Objects.objPositionActualValue;
-    data_words[1] = (uint32_t)LocalAxes[0].Objects.objVelocityActualValue;
+    data_words[0] = (uint32_t)PositionActualValue0x6064;
+    data_words[1] = (uint32_t)VelocityActualValue0x606C;
     if ((CAN_NODE_MO_UpdateData(&RC_CAN_FB_POSITION_VELOCITY_LMO,
                                 (uint8_t *)data_words) != CAN_NODE_STATUS_SUCCESS) ||
         (CAN_NODE_MO_Transmit(&RC_CAN_FB_POSITION_VELOCITY_LMO) !=

@@ -611,7 +611,7 @@ uint8_t Motor_CanRequestElecAngleCalibration(void)
           Motor0_stcRunPar.u32ErrorType == ERROR_NONE &&
           LocalAxes[0].i16State != STATE_OPERATION_ENABLED &&
           LocalAxes[0].bAxisFunctionEnabled == FALSE &&
-          (LocalAxes[0].Objects.objControlWord & 0x0008U) == 0U &&
+          (ControlWord0x6040 & 0x0008U) == 0U &&
           Motor0_u8ElecAlignState != MOTOR_ELEC_ALIGN_RUNNING &&
           Motor0_u8EthercatBrakeControl != 0U &&
           Motor_BrakeIsEngaged() != 0U &&
@@ -696,7 +696,7 @@ void Motor0_SetRunMode()
        (fc_controlAuthority != s_u16AlignAuthority) ||
        (LocalAxes[0].i16State == STATE_OPERATION_ENABLED) ||
        (LocalAxes[0].bAxisFunctionEnabled != FALSE) ||
-       ((LocalAxes[0].Objects.objControlWord & 0x0008U) != 0U) ||
+       ((ControlWord0x6040 & 0x0008U) != 0U) ||
        (Motor0_u8EthercatBrakeControl == 0U)))
   {
       s_u8RuntimeAlignActive = 0U;

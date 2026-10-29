@@ -18,6 +18,8 @@ typedef union
 	uint32_t u32;
 } FC_RAW_FLOAT;
 
+static int16_t Fc_ValidateValue(const FC_ITEM *item, const FC_VALUE *value);
+
 static uint16_t Fc_TypeDataLength(FC_DATA_TYPE type)
 {
 	switch (type)
@@ -208,6 +210,18 @@ int16_t Fc_Read(FC_ID id, FC_VALUE *value)
 	if (item == NULL)
 		return FC_ERR_ARGUMENT;
 
+	/* Preserve legacy CAN widths without dereferencing a differently sized OD variable. */
+	switch (id)
+	{
+	case FC_ID_E6_08: value->s16 = ModesOfOperation0x6060; return FC_OK;
+	case FC_ID_E6_09: value->s16 = ModesOfOperationDisplay0x6061; return FC_OK;
+	case FC_ID_E6_0D: value->u32 = (uint32_t)FollowingErrorWindow0x6065; return FC_OK;
+	case FC_ID_E6_0E: if (FollowingErrorTimeOut0x6066 < 0 || FollowingErrorTimeOut0x6066 > 65535L) return FC_ERR_RANGE; value->u16 = (uint16_t)FollowingErrorTimeOut0x6066; return FC_OK;
+	case FC_ID_E6_0F: value->u32 = (uint32_t)SubIndex0000x6067; return FC_OK;
+	case FC_ID_E6_14: if (TorqueActualValue0x6077 < -32768L || TorqueActualValue0x6077 > 32767L) return FC_ERR_RANGE; value->s16 = (int16_t)TorqueActualValue0x6077; return FC_OK;
+	default: break;
+	}
+
 	switch (item->type)
 	{
 		case FC_TYPE_U8:
@@ -258,6 +272,25 @@ int16_t Fc_Write(FC_ID id, const FC_VALUE *value)
 	item = Fc_GetItem(id);
 	if (item == NULL)
 		return FC_ERR_ARGUMENT;
+
+	/* Validate the legacy wire value before converting to native OD storage. */
+	if (id == FC_ID_E6_08 || id == FC_ID_E6_09 || id == FC_ID_E6_0D ||
+	    id == FC_ID_E6_0E || id == FC_ID_E6_0F || id == FC_ID_E6_14)
+	{
+		int16_t status = Fc_ValidateValue(item, value);
+		if (status != FC_OK) return status;
+		switch (id)
+		{
+		case FC_ID_E6_08: if (value->s16 < -128 || value->s16 > 127) return FC_ERR_RANGE; ModesOfOperation0x6060 = (INT8)value->s16; break;
+		case FC_ID_E6_09: if (value->s16 < -128 || value->s16 > 127) return FC_ERR_RANGE; ModesOfOperationDisplay0x6061 = (INT8)value->s16; break;
+		case FC_ID_E6_0D: if (value->u32 > 2147483647UL) return FC_ERR_RANGE; FollowingErrorWindow0x6065 = (INT32)value->u32; break;
+		case FC_ID_E6_0E: FollowingErrorTimeOut0x6066 = value->u16; break;
+		case FC_ID_E6_0F: if (value->u32 > 2147483647UL) return FC_ERR_RANGE; SubIndex0000x6067 = (INT32)value->u32; break;
+		case FC_ID_E6_14: TorqueActualValue0x6077 = value->s16; break;
+		default: return FC_ERR_ARGUMENT;
+		}
+		return FC_OK;
+	}
 
 	switch (item->type)
 	{
