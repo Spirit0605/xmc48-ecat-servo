@@ -1643,6 +1643,13 @@
                     <state>D:\ZHUOMIAN\sensorTest\xmc48-ecat-servo</state>
                     <state>D:\ZHUOMIAN\sensorTest\xmc48-ecat-servo\Dave\Generated</state>
                     <state>D:\ZHUOMIAN\sensorTest\xmc48-ecat-servo\Libraries</state>
+                    <state>C:\Users\SFZ-030148\Desktop\Files\Code\xmc48-ecat-servo\Libraries\XMCLib\inc</state>
+                    <state>C:\Users\SFZ-030148\Desktop\Files\Code\xmc48-ecat-servo\User</state>
+                    <state>C:\Users\SFZ-030148\Desktop\Files\Code\xmc48-ecat-servo\Libraries\CMSIS\Include</state>
+                    <state>C:\Users\SFZ-030148\Desktop\Files\Code\xmc48-ecat-servo\Libraries\CMSIS\Infineon\XMC4800_series\Include</state>
+                    <state>C:\Users\SFZ-030148\Desktop\Files\Code\xmc48-ecat-servo</state>
+                    <state>C:\Users\SFZ-030148\Desktop\Files\Code\xmc48-ecat-servo\Dave\Generated</state>
+                    <state>C:\Users\SFZ-030148\Desktop\Files\Code\xmc48-ecat-servo\Libraries</state>
                 </option>
                 <option>
                     <name>CCStdIncCheck</name>
@@ -5235,10 +5242,10 @@
                 <name>$PROJ_DIR$\User\h01_module\pid.h</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\User\h01_module\speed_estimator.h</name>
+                <name>$PROJ_DIR$\User\h01_module\single_shunt.h</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\User\h01_module\single_shunt.h</name>
+                <name>$PROJ_DIR$\User\h01_module\speed_estimator.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\User\h01_module\svpwm.h</name>
@@ -5251,6 +5258,9 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\User\h02_app\angle_sensor.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\User\h02_app\BrakeControl.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\User\h02_app\f_funcCode.h</name>
@@ -5274,9 +5284,6 @@
                 <name>$PROJ_DIR$\User\h02_app\motor_SetRunMode.h</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\User\h02_app\BrakeControl.h</name>
-            </file>
-            <file>
                 <name>$PROJ_DIR$\User\h02_app\motor_startup.h</name>
             </file>
             <file>
@@ -5292,7 +5299,7 @@
                 <name>$PROJ_DIR$\User\h02_app\speed_set.h</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\User\h02_app\Timer_Event.h</name>
+                <name>$PROJ_DIR$\User\h02_app\timer_event.h</name>
             </file>
         </group>
         <group>
@@ -5346,6 +5353,9 @@
                 <name>$PROJ_DIR$\User\s02_app\adc_sample.c</name>
             </file>
             <file>
+                <name>$PROJ_DIR$\User\s02_app\BrakeControl.c</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\User\s02_app\f_funcCode.c</name>
             </file>
             <file>
@@ -5365,9 +5375,6 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\User\s02_app\motor_SetRunMode.c</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\User\s02_app\BrakeControl.c</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\User\s02_app\position_set.c</name>
@@ -5400,13 +5407,13 @@
                 <name>$PROJ_DIR$\User\s03_user\main.c</name>
             </file>
             <file>
+                <name>$PROJ_DIR$\User\s03_user\rc_can_ctrl.c</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\User\s03_user\rc_can_protocol.c</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\User\s03_user\rc_can_xmc.c</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\User\s03_user\rc_can_ctrl.c</name>
             </file>
         </group>
         <file>
