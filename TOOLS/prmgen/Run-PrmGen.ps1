@@ -13,8 +13,11 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 if (-not $OutDir) {
-    $prmOutputName = if ($Mode -eq 'Generate') { 'output\generated' } else { 'output\preview' }
-    $OutDir = Join-Path $PSScriptRoot $prmOutputName
+    $OutDir = if ($Mode -eq 'Generate') {
+        Join-Path $ProjectRoot 'User\Parameter'
+    } else {
+        Join-Path $PSScriptRoot 'output\preview'
+    }
 }
 if (-not $NodePath) {
     $nodeCommand = Get-Command node -CommandType Application -ErrorAction SilentlyContinue

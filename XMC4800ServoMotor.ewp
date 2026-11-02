@@ -350,7 +350,6 @@
                     <state>$PROJ_DIR$</state>
                     <state>$PROJ_DIR$\User</state>
                     <state>$PROJ_DIR$\User\Parameter</state>
-                    <state>$PROJ_DIR$\TOOLS\prmgen\output\generated</state>
                     <state>$PROJ_DIR$\Dave\Generated</state>
                     <state>$PROJ_DIR$\Libraries</state>
                     <state>$PROJ_DIR$\Libraries\XMCLib\inc</state>
@@ -1420,7 +1419,6 @@
                     <state>$PROJ_DIR$</state>
                     <state>$PROJ_DIR$\User</state>
                     <state>$PROJ_DIR$\User\Parameter</state>
-                    <state>$PROJ_DIR$\TOOLS\prmgen\output\generated</state>
                     <state>$PROJ_DIR$\Dave\Generated</state>
                     <state>$PROJ_DIR$\Libraries</state>
                     <state>$PROJ_DIR$\Libraries\XMCLib\inc</state>
@@ -2148,10 +2146,28 @@
             <name>$PROJ_DIR$\User\Parameter\PrmControl.c</name>
         </file>
         <file>
+            <name>$PROJ_DIR$\User\Parameter\PrmStore.c</name>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\User\Parameter\PrmStore.h</name>
+        </file>
+        <file>
             <name>$PROJ_DIR$\User\Parameter\PrmSsc.c</name>
         </file>
         <file>
-            <name>$PROJ_DIR$\TOOLS\prmgen\output\generated\PrmTbl.c</name>
+            <name>$PROJ_DIR$\User\Parameter\PrmUsbProtocol.c</name>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\User\Parameter\PrmUsb.c</name>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\User\Parameter\PrmUsbVcom.c</name>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\User\Parameter\PrmDeviceInfo.c</name>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\User\Parameter\PrmTbl.c</name>
         </file>
         <file>
             <name>$PROJ_DIR$\SSC\Src\ssc_dictionary.c</name>
@@ -3059,7 +3075,6 @@
                                 <state>$PROJ_DIR$</state>
                                 <state>$PROJ_DIR$\User</state>
                                 <state>$PROJ_DIR$\User\Parameter</state>
-                                <state>$PROJ_DIR$\TOOLS\prmgen\output\generated</state>
                                 <state>$PROJ_DIR$\Dave\Generated</state>
                                 <state>$PROJ_DIR$\Libraries</state>
                                 <state>$PROJ_DIR$\Libraries\XMCLib\inc</state>
@@ -3328,7 +3343,6 @@
                                 <state>$PROJ_DIR$</state>
                                 <state>$PROJ_DIR$\User</state>
                                 <state>$PROJ_DIR$\User\Parameter</state>
-                                <state>$PROJ_DIR$\TOOLS\prmgen\output\generated</state>
                                 <state>$PROJ_DIR$\Dave\Generated</state>
                                 <state>$PROJ_DIR$\Libraries</state>
                                 <state>$PROJ_DIR$\Libraries\XMCLib\inc</state>
@@ -3600,7 +3614,6 @@
                                 <state>$PROJ_DIR$</state>
                                 <state>$PROJ_DIR$\User</state>
                                 <state>$PROJ_DIR$\User\Parameter</state>
-                                <state>$PROJ_DIR$\TOOLS\prmgen\output\generated</state>
                                 <state>$PROJ_DIR$\Dave\Generated</state>
                                 <state>$PROJ_DIR$\Libraries</state>
                                 <state>$PROJ_DIR$\Libraries\XMCLib\inc</state>
@@ -3869,7 +3882,6 @@
                                 <state>$PROJ_DIR$</state>
                                 <state>$PROJ_DIR$\User</state>
                                 <state>$PROJ_DIR$\User\Parameter</state>
-                                <state>$PROJ_DIR$\TOOLS\prmgen\output\generated</state>
                                 <state>$PROJ_DIR$\Dave\Generated</state>
                                 <state>$PROJ_DIR$\Libraries</state>
                                 <state>$PROJ_DIR$\Libraries\XMCLib\inc</state>
@@ -4144,7 +4156,6 @@
                                 <state>$PROJ_DIR$</state>
                                 <state>$PROJ_DIR$\User</state>
                                 <state>$PROJ_DIR$\User\Parameter</state>
-                                <state>$PROJ_DIR$\TOOLS\prmgen\output\generated</state>
                                 <state>$PROJ_DIR$\Dave\Generated</state>
                                 <state>$PROJ_DIR$\Libraries</state>
                                 <state>$PROJ_DIR$\Libraries\XMCLib\inc</state>
@@ -4425,7 +4436,6 @@
                                 <state>$PROJ_DIR$</state>
                                 <state>$PROJ_DIR$\User</state>
                                 <state>$PROJ_DIR$\User\Parameter</state>
-                                <state>$PROJ_DIR$\TOOLS\prmgen\output\generated</state>
                                 <state>$PROJ_DIR$\Dave\Generated</state>
                                 <state>$PROJ_DIR$\Libraries</state>
                                 <state>$PROJ_DIR$\Libraries\XMCLib\inc</state>
@@ -4694,7 +4704,6 @@
                                 <state>$PROJ_DIR$</state>
                                 <state>$PROJ_DIR$\User</state>
                                 <state>$PROJ_DIR$\User\Parameter</state>
-                                <state>$PROJ_DIR$\TOOLS\prmgen\output\generated</state>
                                 <state>$PROJ_DIR$\Dave\Generated</state>
                                 <state>$PROJ_DIR$\Libraries</state>
                                 <state>$PROJ_DIR$\Libraries\XMCLib\inc</state>
@@ -4963,7 +4972,6 @@
                                 <state>$PROJ_DIR$</state>
                                 <state>$PROJ_DIR$\User</state>
                                 <state>$PROJ_DIR$\User\Parameter</state>
-                                <state>$PROJ_DIR$\TOOLS\prmgen\output\generated</state>
                                 <state>$PROJ_DIR$\Dave\Generated</state>
                                 <state>$PROJ_DIR$\Libraries</state>
                                 <state>$PROJ_DIR$\Libraries\XMCLib\inc</state>
@@ -5127,12 +5135,6 @@
                 <name>$PROJ_DIR$\User\h02_app\angle_sensor.h</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\User\h02_app\f_funcCode.h</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\User\h02_app\f_funcCode_generated.h</name>
-            </file>
-            <file>
                 <name>$PROJ_DIR$\User\h02_app\limitation.h</name>
             </file>
             <file>
@@ -5180,12 +5182,6 @@
             <file>
                 <name>$PROJ_DIR$\User\h03_user\isr.h</name>
             </file>
-            <file>
-                <name>$PROJ_DIR$\User\h03_user\rc_can_protocol.h</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\User\h03_user\rc_can_xmc.h</name>
-            </file>
         </group>
         <group>
             <name>s01_module</name>
@@ -5209,12 +5205,6 @@
             <name>s02_app</name>
             <file>
                 <name>$PROJ_DIR$\User\s02_app\adc_sample.c</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\User\s02_app\f_funcCode.c</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\User\s02_app\f_funcCode_generated.c</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\User\s02_app\limitation.c</name>
@@ -5260,21 +5250,6 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\User\s03_user\main.c</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\User\s03_user\rc_can_ctrl.c</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\User\s03_user\rc_can_protocol.c</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\User\s03_user\rc_can_xmc.c</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\User\s03_user\usb_debug.c</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\User\s03_user\usb_debug_protocol.c</name>
             </file>
         </group>
         <file>

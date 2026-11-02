@@ -2,7 +2,6 @@
 #include "h02_app\motor_ctrl.h"
 #include "SSC\Src\cia402appl.h"
 #include "SSC\Src\union402appl.h"
-#include "h02_app\f_funcCode.h"
 
 /* 文件内部宏定义：PP指令、CST限速与力矩传感器修正。 */
 #define CIA402_PP_NEW_SET_POINT_MASK          0x0010U
@@ -615,7 +614,7 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
     static uint8_t operation_enabled_last = 0U;
     static int32_t brake_hold_position = 0;
     uint8_t ethercat_control_allowed =
-        (fc_controlAuthority == MOTOR_CONTROL_AUTHORITY_ETHERCAT) ? 1U : 0U;
+        (ControlAuthority0x5000 == MOTOR_CONTROL_AUTHORITY_ETHERCAT) ? 1U : 0U;
     uint8_t motion_mode_valid = CiA402_IsMotionMode(ModesOfOperation0x6060);
 
     if((ethercat_control_allowed != 0U) &&
@@ -877,7 +876,7 @@ static void CiA402_UpdatePositionReached(TCiA402Axis *axis)
         return;
     }
 
-    if (fc_controlAuthority != MOTOR_CONTROL_AUTHORITY_ETHERCAT ||
+    if (ControlAuthority0x5000 != MOTOR_CONTROL_AUTHORITY_ETHERCAT ||
         (mode != PROFILE_POSITION_MODE && mode != CYCLIC_SYNC_POSITION_MODE))
     {
         s_stPositionWindow.mode = 0;

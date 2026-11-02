@@ -727,7 +727,7 @@ TOBJ2000;
 */
 PROTO TOBJ2000 FirmwareInformation0x2000
 #if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
-={9,"v2.0.0","v1.0.0","v1.0.0","v1.0.0","v1.0.0","v1.0.0","v1.0.0","v1.0.0","v1.0.0"}
+={9,"v2.0.1","v1.0.0","v1.0.0","v1.0.0","v1.0.0","v1.0.0","v1.0.0","v1.0.0","v1.0.0"}
 #endif
 ;
 /** @}*/

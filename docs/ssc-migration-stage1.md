@@ -4,6 +4,8 @@
 
 2026-10-29 调整：后处理改为以本次 outputs/ssc_tool_export 的导出内容为准，不再从当前固件配置覆写设备信息或强制更换回调。本文下方的编译、参数数目和固件版本数字为首次迁移时的验证记录，不代表后来重新导出的文件已完成固件验证。
 
+后续 USB 接入已完成 INFO、连续读取和已开放参数的 RAM 写入；当前参数库为 v2.0.1、139 项。主循环改用 PrmUsbVcomTask，详细文件来源、版本字段变更、验证结果和存储边界见 [USB 接入记录](usb-prm-migration.md)。下文未接入 USB 的描述为首次迁移时的状态。
+
 ## 文件职责
 
 | 文件/目录 | 职责 |
@@ -17,8 +19,7 @@
 | SSC/Src/cia402appl.c/.h | 现有状态机、快停、抱闸、控制权及 PDO 映射适配；轴结构只保存运行状态 |
 | SSC/Src/union402appl.h | 旧厂商变量名到生成变量的兼容别名，不再维护第二套对象描述 |
 | SSC/Src/ssc_legacy_compat.c | CAN 配置、维护和试运行变量到新增对象的读取快照 |
-| User/Parameter | PrmAccess 类型/长度/范围检查、PrmSsc 邮箱适配、第一阶段 PrmControl 服务 |
-| TOOLS/prmgen/output/generated | PrmTbl、类型、编号头及参数 JSON；IAR 显式编译 PrmTbl.c，DAVE 配置了独立 source entry |
+| User/Parameter | 手写 PrmAccess、PrmSsc、PrmControl，以及正式生成的 PrmTbl、类型/编号/回调头和参数 JSON；IAR 显式编译 PrmTbl.c，DAVE 由工程源码扫描纳入 |
 | SSC/DexaServoDrive_V0x3.xml | 导入后的 ESI；文件名后缀取自 RevisionNo，身份、版本、协议和对象集合以本次导出为准 |
 | SSC/Generated/eeprom.h | 从最终 ESI 经官方 SSC Tool 库生成的 SII 默认镜像；Src/eeprom.h 仅兼容转发 |
 

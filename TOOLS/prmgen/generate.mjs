@@ -398,7 +398,7 @@ export async function render(model,{preview=false,odInclude='DexaServoDrive.h'}=
       f('Reserved',0,'保留位'),
       f('AccessViaSsc',+e.viaSsc,'1 已配置 SSC 专用读或写函数'),
       f('DataLength',e.length,e.isString?'字符串缓冲区长度：字节':'参数长度：字节'),
-      f('eepromIndex',e.eepromIndex===null?'FC_EEPROM_INDEX_NONE':e.eepromIndex,'B/S 含 B 时的保存条目编号，否则不可保存'),
+      f('eepromIndex',e.eepromIndex===null?'PRM_EEPROM_INDEX_NONE':e.eepromIndex,'B/S 含 B 时的保存条目编号，否则不可保存'),
       f('PnNumber',hx(e.pn??0),'可选内部编号；是否配置以 PrmPnTbl 为准'),
       f('LowerLimit',literal(e.min),e.isString?'字符串不使用数值下限':'设置下限'),
       f('UpperLimit',literal(e.max),e.isString?'字符串不使用数值上限':'设置上限'),

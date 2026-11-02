@@ -1,4 +1,4 @@
-> 当前固件迁移范围、业务写入白名单和 Flash 限制见 [迁移说明](../../docs/ssc-migration-stage1.md)。新元数据目前包含 138 项，生成库不代表所有业务写入已开放。
+> 当前固件已删除 FuncCode，业务写入和 Flash 边界见 [旧库移除记录](../../docs/prm-funcode-removal.md)。Prm 元数据包含 139 项；描述表不代表所有业务写入或掉电保存已经实现。
 
 ESI 使用修订号文件名，例如 SSC/DexaServoDrive_V0x3.xml。Run-PrmGen.ps1 自动读取唯一的修订版；有多份时，用 -EsiPath .\SSC\DexaServoDrive_V0x3.xml 明确选择（在工程根目录执行）。
 
@@ -34,12 +34,12 @@ Set-Location .\TOOLS\prmgen
 .\Run-PrmGen.ps1 -Mode Generate
 ~~~
 
-默认工程根据工具位置自动定位到当前工程根目录。Generate 默认写入 output/generated；Check 和 Preview 默认使用 output/preview。可用 -OutDir 指定其他目录。
+默认工程根据工具位置自动定位到当前工程根目录。Generate 默认写入工程根目录下的 User/Parameter；Check 和 Preview 默认使用工具目录下的 output/preview。可用 -OutDir 指定其他目录。
 
-明确指定正式输出目录的示例：
+使用默认正式输出目录的示例：
 
 ~~~powershell
-.\Run-PrmGen.ps1 -Mode Generate -OutDir .\output\generated
+.\Run-PrmGen.ps1 -Mode Generate
 ~~~
 
 policies.example.json 是可选配置示例，并非正式生成的必需条件。只有确认其中策略适合产品时，才附加 -ConfigFile .\policies.example.json。
@@ -74,7 +74,7 @@ TOOLS\prmgen\output\preview\
   report.json
 ~~~
 
-正式文件默认位于同级 output/generated，文件名相同。
+正式文件默认位于工程的 User/Parameter，包含上述 C/H、PrmNumbers.gen.h，以及配套 parameters.json、manifest.json 和 report.json。原有手写 PrmAccess、PrmControl、PrmSsc 文件不会被生成器覆盖。
 
 ### 常见运行问题
 
@@ -125,7 +125,7 @@ XLSX 的整数 Min、Max、Default 中，正向十六进制输入按数据类型
 
 B 表示 Backup，可保存；S 表示 Setting，单独的 S 不分配保存编号。B/S 与 XML Backup、SSC OBJACCESS_BACKUP 标记必须一致。只有 XML 的系统对象从 XML 的 Backup 标记获取保存属性。
 
-可保存且属于本版支持范围的条目按 Index/SubIndex 排序，从 0 连续分配 eepromIndex；其他条目填写 FC_EEPROM_INDEX_NONE（UINT16 的 0xFFFF）。字符串也占一个保存条目，DataLength 给出容量。这是条目编号，不是 EEPROM 字节地址，也不表示已实现掉电保存。
+可保存且属于本版支持范围的条目按 Index/SubIndex 排序，从 0 连续分配 eepromIndex；其他条目填写 PRM_EEPROM_INDEX_NONE（UINT16 的 0xFFFF）。字符串也占一个保存条目，DataLength 给出容量。这是条目编号，不是 EEPROM 字节地址，也不表示已实现掉电保存。
 
 预览中即使某条 B 参数校验失败，也为它保留编号，因此后面的合法条目不会因预览排除而改变 index。本版按顺序编号，新增/删除 B 参数仍可能使旧数据的编号变化；版本迁移应由后续存储格式管理。
 
@@ -150,7 +150,7 @@ C 输入使用当前 SSC 的单行 TOBJECT、PROTO 和 Subindex 成员注释格�
 
 工具不实现参数读写核心、重启生效调度、状态检查、Flash 后端或控制算法，也不修改编译列表。PDO 不调用 SDO 回调，接入时需要单独处理。
 
-工程已在 IAR Debug/Release 配置添加正式输出目录的 include path，并在 Parameter table 分组直接编译一份 tools/prmgen/output/generated/PrmTbl.c；三个生成头文件一并列入工程。SSC/Src 的 include path 保留。DAVE Debug/Release 配置将工具目录从默认源码扫描中排除，再单独加入 generated 源目录，避免编译 preview 和验证副本。按生成声明实现计算回调。
+IAR Debug/Release 通过 User/Parameter 的 include path 读取生成头文件，并显式编译一份 User/Parameter/PrmTbl.c。DAVE Debug/Release 直接扫描 User/Parameter，TOOLS 及 outputs 继续排除，避免编译预览和验证副本。按生成声明实现计算回调。
 
 IAR Debug/Release 已执行完整重建（-build），两者均为0错误、14条警告，PrmTbl.c 已参与编译及链接输入。日志保存为 IAR/build-prm-Debug.log 和 IAR/build-prm-Release.log。为修复阻断编译的问题，生成字典中的9个原始NUL字节改为等价C转义 \000，温度回调改用当前 MotorTemperature0x200A/BoardTemperature0x200B。参数默认字节未改变；再次使用SSC生成时需保留合法的字符串转义。DAVE 尚未执行实际构建，未进行硬件验证。
 
@@ -163,7 +163,7 @@ IAR Debug/Release 已执行完整重建（-build），两者均为0错误、14�
 正式生成会同时输出PrmNumbers.gen.h、描述符ParamNo、parameters.json和manifest.json，并将首份/新版本发布包保留在output/releases/<厂商-产品>/<参数库版本>/。同版本定义改变时拒绝覆盖；必须先在源表更新2000:01并重新生成SSC字典/XML。
 
 - `./Run-PrmGen.ps1 -Mode Generate -ReleaseDir <目录>`可指定历史发布库根目录；持续使用同一历史目录才能执行版本冻结检查。
-- `./Publish-ParameterLibrary.ps1`重新生成后将配套文件分发到当前上位机源码的ParameterLibraries目录；可用-HostRoot指定其他目录。
+- `./Publish-ParameterLibrary.ps1 -EsiPath ../../SSC/DexaServoDrive_V0x4.xml`（在工具目录执行）重新生成后将配套文件分发到当前上位机源码的 ParameterLibraries 目录；可用 -HostRoot 指定其他目录。工程根目录执行时使用 `./TOOLS/prmgen/Publish-ParameterLibrary.ps1 -EsiPath ./SSC/DexaServoDrive_V0x4.xml`。有多份 ESI 时必须明确选择。
 - `./Run-PrmGen.ps1 -Mode Test`执行原生成器测试和distribution.test.mjs发布契约测试。
 - report.json新增paramNo；其中version仍是报告格式版本，不是参数库版本。
 - 正式参数库使用schema_version=1，与旧上位机功能码库分开。

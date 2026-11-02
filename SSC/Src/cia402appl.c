@@ -63,7 +63,6 @@ V4.30 : create file (state machine; handling state transition options; input fee
 #include "cia402appl.h"
 
 #include "h02_app\motor_Ecat2Ctrl.h"
-#include "h02_app\f_funcCode.h"
 #include "PrmSsc.h"
 
 extern uint16_t g_u16FaultRecoveryCnt; // protect.c, FaultReset清零
@@ -233,7 +232,7 @@ static void CiA402_StopAxesOnOutputLoss(void)
     CiA402_ResetAxes();
 
     /* EtherCAT output loss must not stop a motor owned by CAN. */
-    if ((fc_controlAuthority != MOTOR_CONTROL_AUTHORITY_CAN) &&
+    if ((ControlAuthority0x5000 != MOTOR_CONTROL_AUTHORITY_CAN) &&
         (Motor_BrakeNeedsTorqueHold() == 0U))
     {
         Motor_CommandStop();
@@ -243,7 +242,7 @@ static void CiA402_StopAxesOnOutputLoss(void)
 void CiA402_HandleControlAuthorityChange(void)
 {
     static UINT16 previous_authority = 0xFFFFU;
-    UINT16 current_authority = fc_controlAuthority;
+    UINT16 current_authority = ControlAuthority0x5000;
 
     if (previous_authority == 0xFFFFU)
     {
@@ -901,7 +900,7 @@ void CiA402_Application(TCiA402Axis *pCiA402Axis)
     }
     /* 新 CAN 协议仅提供参数通道，控制权直接由 A2-00 参数决定。 */
     ethercat_control_allowed =
-        (fc_controlAuthority == MOTOR_CONTROL_AUTHORITY_ETHERCAT) ? 1U : 0U;
+        (ControlAuthority0x5000 == MOTOR_CONTROL_AUTHORITY_ETHERCAT) ? 1U : 0U;
     /* 抱闸请求由周期状态机维护，不依赖DC运动控制继续运行。 */
     Motor_BrakeSetEthercatRequest(ethercat_control_allowed,
         ((pCiA402Axis->bBrakeApplied == FALSE) &&
@@ -972,7 +971,7 @@ UINT8 Write0x2010(UINT16 index, UINT8 subindex, UINT32 dataSize, UINT16 MBXMEM *
         return 0U;
 
     Motor0_u8MechZeroWriteOk = 0U;
-    if ((fc_controlAuthority != MOTOR_CONTROL_AUTHORITY_ETHERCAT) ||
+    if ((ControlAuthority0x5000 != MOTOR_CONTROL_AUTHORITY_ETHERCAT) ||
         (LocalAxes[0].i16State == STATE_OPERATION_ENABLED) ||
         (LocalAxes[0].bAxisFunctionEnabled != FALSE) ||
         ((ControlWord0x6040 & 0x0008U) != 0U) ||
@@ -997,7 +996,7 @@ UINT8 Write0x2018(UINT16 index, UINT8 subindex, UINT32 dataSize, UINT16 MBXMEM *
     request = (UINT8)(SWAPWORD(pData[0]) & 0xFFU);
     if (request > 1U)
         return ABORTIDX_VALUE_EXCEEDED;
-    if (fc_controlAuthority != MOTOR_CONTROL_AUTHORITY_ETHERCAT)
+    if (ControlAuthority0x5000 != MOTOR_CONTROL_AUTHORITY_ETHERCAT)
         return ABORTIDX_IN_THIS_STATE_DATA_CANNOT_BE_READ_OR_STORED;
     if (request == 0U)
     {
@@ -1029,7 +1028,7 @@ UINT8 Write0x2013(UINT16 index, UINT8 subindex, UINT32 dataSize, UINT16 MBXMEM *
 #if (BK_HARDWRAD_ENABLE == 0U)
     return ABORTIDX_IN_THIS_STATE_DATA_CANNOT_BE_READ_OR_STORED;
 #else
-    if ((fc_controlAuthority != MOTOR_CONTROL_AUTHORITY_ETHERCAT) ||
+    if ((ControlAuthority0x5000 != MOTOR_CONTROL_AUTHORITY_ETHERCAT) ||
         (LocalAxes[0].i16State != STATE_OPERATION_ENABLED) ||
         (Set_RunMode == ZERO_ALIGN_MODE) || (sElecCalib != 0) ||
         (CIA402_Debug_Close == 0U))
@@ -1316,7 +1315,7 @@ UINT16 APPL_StopOutputHandler(void)
 {
     /* OP输出停止时立即撤销松闸请求，不能等待DC周期再次运行。 */
     Motor_BrakeSetEthercatRequest(
-        (fc_controlAuthority == MOTOR_CONTROL_AUTHORITY_ETHERCAT) ? 1U : 0U, 0U);
+        (ControlAuthority0x5000 == MOTOR_CONTROL_AUTHORITY_ETHERCAT) ? 1U : 0U, 0U);
     CiA402_StopAxesOnOutputLoss();
 
     return ALSTATUSCODE_NOERROR;

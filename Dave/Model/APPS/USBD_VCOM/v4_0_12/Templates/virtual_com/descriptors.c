@@ -276,9 +276,9 @@ const USB_Descriptor_String_t PROGMEM manufacturer_string =
 const USB_Descriptor_String_t PROGMEM product_string =
 {
 	.Header                 =
-						{.Size = USB_STRING_LEN(7), .Type = DTYPE_String},
+						{.Size = USB_STRING_LEN(14), .Type = DTYPE_String},
 
-	.UnicodeString          = {'I','F','X',' ','C','D','C'}
+	.UnicodeString          = {'D','e','x','a',' ','S','e','r','v','o',' ','U','S','B'}
 };
 
 /**********************************************************************************************************************

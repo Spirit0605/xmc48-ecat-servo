@@ -24,8 +24,8 @@ typedef PRM_RESULT (*PRM_CAL_CALLBACK)(
     PRM_CAL_EVENT Event, UINT16 ArrayIdx, void *AxParam, const void *Value);
 
 /* EEPROM 保存条目编号；这是条目序号，不是字节地址 */
-#ifndef FC_EEPROM_INDEX_NONE
-#define FC_EEPROM_INDEX_NONE ((UINT16)0xFFFFU)
+#ifndef PRM_EEPROM_INDEX_NONE
+#define PRM_EEPROM_INDEX_NONE ((UINT16)0xFFFFU)
 #endif
 
 /* 默认值按 DataType 解释；字符串按 DataLength 访问，不依赖结尾 NUL */
@@ -50,7 +50,7 @@ typedef struct {
     UINT16 Reserved : 7;                 /* 保留位，填写 0 */
 
     UINT16 DataLength;                   /* 单个元素字节数，不使用位域 */
-    UINT16 eepromIndex;                  /* 保存条目序号，不可保存为 FC_EEPROM_INDEX_NONE */
+    UINT16 eepromIndex;                  /* 保存条目序号，不可保存为 PRM_EEPROM_INDEX_NONE */
     UINT16 PnNumber;                     /* 可选内部编号，是否配置以 PrmPnTbl 为准 */
     int32_t LowerLimit;                  /* 32 位下限位模式，Sign=0 时按 uint32_t 解释 */
     int32_t UpperLimit;                  /* 32 位上限位模式，Sign=0 时按 uint32_t 解释 */

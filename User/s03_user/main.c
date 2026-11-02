@@ -37,16 +37,15 @@
 #include "h02_app\Timer_Event.h"
 #include "h02_app\motor_ctrl.h"
 #include "h02_app\Motor_ctrlInit.h"
-#include "h02_app\f_funcCode.h"
 #include "h02_app\speed_set.h"
 #include "h03_user\isr.h"
 #include "h03_user\chip_init.h"
 #include "h03_user\hardware_config.h"
 #include "h03_user\customer_interface.h"
-#include "h03_user\rc_can_ctrl.h"
-#include "h03_user\rc_can_protocol.h"
-#include "h03_user\rc_can_xmc.h"
-#include "h03_user/usb_debug.h"
+#include "PrmUsbVcom.h"
+#include "PrmControl.h"
+#include "PrmStore.h"
+#include "h02_app/motor_SetRunMode.h"
 
 //#include "h03_user\tse_calibration.h"
 #include "h02_app\position_set.h"
@@ -86,7 +85,6 @@ volatile uint8_t classb_error; // for debug watch
 /* Local variable definitions ('static')                                      */
 /******************************************************************************/
 static uint8_t Systick1msFlag = 0; // systick 1ms timer cycle flag
-static uint8_t RcCan1msMainFlag = 0; /* run CAN and motor bridge outside SysTick ISR */
 static uint8_t Systick100msCnt = 0; // systick 100ms timer cycle flag
 static uint8_t WDT_TimerFlag = 0; // watch dog timer cycle flag
 static uint8_t s_u8EcatEepromDirty = 0U;
@@ -113,7 +111,7 @@ static void EcatEeprom_Store(void);
 *******************************************************************************/
 void SysTickTimer_Handler(void *args) //systick timer interrupt
 {
-	USB_Debug_Tick1ms();
+	PrmUsbVcomTick1ms();
 	Systick1msFlag = 1;  // generate 1ms timer flag
 	Timer_Trigger();     // call timer 1ms and 5ms trigger function
 }
@@ -201,7 +199,9 @@ static void EcatEeprom_Store(void)
 
 void CAN_node_IRQHandler(void)
 {
-    RC_CAN_XMC_IRQHandler();
+    /* DAVE 仍生成此中断入口；CAN 应用停用期间关闭中断。 */
+    NVIC_DisableIRQ(INTERRUPT_CAN.node);
+    NVIC_ClearPendingIRQ(INTERRUPT_CAN.node);
 }
 
 int main(void) // XMC4800-2048   
@@ -209,6 +209,8 @@ int main(void) // XMC4800-2048
   DAVE_STATUS_t status;
 
   status = DAVE_Init();           /* Initialization of DAVE APPs  */
+  NVIC_DisableIRQ(INTERRUPT_CAN.node);
+  NVIC_ClearPendingIRQ(INTERRUPT_CAN.node);
 
   /* 覆盖DAVE同步擦Flash回调，避免TwinCAT连续烧写时因阻塞而重试超限。 */
   pAPPL_EEPROM_Write = EcatEeprom_WriteRam;
@@ -231,7 +233,6 @@ int main(void) // XMC4800-2048
   }
 
   __disable_irq();
-  RC_CAN_XMC_Init(g_rc_can_node_address);
 
   XMC_GPIO_SetOutputLevel(XMC_GPIO_PORT0,15U,XMC_GPIO_OUTPUT_LEVEL_LOW);
   //XMC_MATH_Enable();    //clock enable
@@ -246,7 +247,14 @@ int main(void) // XMC4800-2048
   TorqueSensor_Init();
   XMC_VADC_GROUP_BackgroundEnableArbitrationSlot(VADC2_GROUP_PTR);  // DAVE生成漏掉: BackgroundDisable后未重新Enable
   /* 在全部默认初始化完成后、开放控制中断前恢复持久参数。 */
-  (void)Fc_LoadValuesFromEeprom();
+  /* 保留现有电机校准加载；普通参数只从独立记录恢复，不触碰校准区域。 */
+  (void)PrmStoreInitialize(NULL);
+  if (PrmStoreGetState() == PRM_STORE_FAULT &&
+      PrmStoreGetError() == PRM_STORE_ERROR_RESTORE)
+  {
+    /* 整组恢复失败时不自动交给外部控制源；存储状态仍可通过 USB 读取。 */
+    ControlAuthority0x5000 = MOTOR_CONTROL_AUTHORITY_NONE;
+  }
   INTERRUPT_Enable(&INTERRUPT_M0_Ctrl); //enable PWM interrupt
   #if(MOTOR0_TRAP_EN == TRUE)   
   	INTERRUPT_Enable(&INTERRUPT_M0_Trap); //enable Trap interrupt
@@ -291,7 +299,9 @@ int main(void) // XMC4800-2048
 
   while(1U)
   {
-        USB_Debug_Task();
+        PrmUsbVcomTask();
+        PrmStoreTask();
+        SscLegacySnapshot_Update();
 
     CiA402_HandleControlAuthorityChange();
     MainLoop();
@@ -332,7 +342,6 @@ int main(void) // XMC4800-2048
 	if(Systick1msFlag == 1) 
 	{
 		Systick1msFlag = 0;
-		RcCan1msMainFlag = 1;
 		
 		/* class B clcok 1ms counter */
 		#if defined (__ICCARM__)
@@ -364,14 +373,6 @@ int main(void) // XMC4800-2048
 	/* 1ms systick timer event for low priority foc function */
 	Timer0_Event();
 	TorqueSensor_FlashTask();
-	if(RcCan1msMainFlag != 0u)
-	{
-		RcCan1msMainFlag = 0u;
-		/* 先处理 CAN 收发及参数写入，再执行 CAN 电机控制状态任务。 */
-		RC_CAN_XMC_1msTask();
-		CiA402_HandleControlAuthorityChange();
-		RC_CAN_ControlTask1ms();
-	}
 	
 	/* user set speed command variable: Motor0_stcRunPar.i32CmdSpdRpm */
   

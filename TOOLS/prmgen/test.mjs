@@ -404,7 +404,7 @@ export async function runTests(){
     const m=buildModel(f);assert.equal(errors(m).length,0);
     assert.equal(m.entries.find(e=>e.isString).eepromIndex,0);
     assert.equal(m.entries.find(e=>e.index===0x2017).eepromIndex,null);
-    const out=(await render(m))['PrmTbl.c'];assert(out.includes('FC_EEPROM_INDEX_NONE'));
+    const out=(await render(m))['PrmTbl.c'];assert(out.includes('PRM_EEPROM_INDEX_NONE'));
     assert.match(out,/\.eepromIndex\s*=\s*0\s*,/);
   });
   test('B/S and ESI Backup mismatch is rejected',()=>{

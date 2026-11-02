@@ -5,7 +5,7 @@ $testOut=Join-Path $testRoot 'outputs\ssc_migration_stage1\simulator'
 New-Item -ItemType Directory -Path $testOut -Force | Out-Null
 $testArm=Join-Path $IarRoot 'arm\bin'
 $testArgs=@('--cpu','Cortex-M4','--fpu','VFPv4_sp','--endian','little','--debug','-e','-DXMC4800_E196x2048')
-foreach($include in @('','SSC\Src','SSC\Generated','User','User\Parameter','TOOLS\prmgen\output\generated','Libraries\XMCLib\inc','Libraries\CMSIS\Include','Libraries\CMSIS\Infineon\XMC4800_series\Include','Dave\Generated','Libraries')) {
+foreach($include in @('','SSC\Src','SSC\Generated','User','User\Parameter','Libraries\XMCLib\inc','Libraries\CMSIS\Include','Libraries\CMSIS\Infineon\XMC4800_series\Include','Dave\Generated','Libraries')) {
     $testArgs+=@('-I',(Join-Path $testRoot $include))
 }
 $testObj=Join-Path $testOut 'test_dictionary.o'

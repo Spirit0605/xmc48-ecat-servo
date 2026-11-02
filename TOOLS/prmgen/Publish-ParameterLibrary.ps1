@@ -1,21 +1,24 @@
 param(
     [string]$HostRoot = 'E:\zhuomian\xmc48_ws\gitclone\union_drive_tool',
-    [string]$NodePath = ''
+    [string]$NodePath = '',
+    [string]$EsiPath = ''
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+$libraryProjectRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $libraryHostRoot = [IO.Path]::GetFullPath($HostRoot)
 if (-not (Test-Path -LiteralPath (Join-Path $libraryHostRoot 'main_motor_tool_V2.py'))) {
     throw 'HostRoot must be the union_drive_tool project directory.'
 }
 
 # 先重新生成并执行版本冻结检查；失败时不触碰上位机已有的包。
-$generatorOptions = @{Mode='Generate'}
+$generatorOptions = @{Mode='Generate'; ProjectRoot=$libraryProjectRoot}
 if ($NodePath) { $generatorOptions.NodePath = $NodePath }
+if ($EsiPath) { $generatorOptions.EsiPath = $EsiPath }
 & (Join-Path $PSScriptRoot 'Run-PrmGen.ps1') @generatorOptions
 if ($LASTEXITCODE -ne 0) { throw 'Parameter generation failed; host package was not updated.' }
 
-$libraryGenerated = Join-Path $PSScriptRoot 'output\generated'
+$libraryGenerated = Join-Path $libraryProjectRoot 'User\Parameter'
 $libraryManifest = Get-Content -LiteralPath (Join-Path $libraryGenerated 'manifest.json') -Raw | ConvertFrom-Json
 $libraryIdentity = '{0:x8}-{1:x8}' -f [uint32]$libraryManifest.vendor_id, [uint32]$libraryManifest.product_code
 $libraryVersion = [string]$libraryManifest.parameter_version
