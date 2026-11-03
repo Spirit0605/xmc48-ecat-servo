@@ -2161,6 +2161,9 @@
             <name>$PROJ_DIR$\User\Parameter\PrmUsb.c</name>
         </file>
         <file>
+            <name>$PROJ_DIR$\User\Parameter\PrmMonitor.c</name>
+        </file>
+        <file>
             <name>$PROJ_DIR$\User\Parameter\PrmUsbVcom.c</name>
         </file>
         <file>

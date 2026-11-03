@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <string.h>
+#include <math.h>
 #include "cia402appl.h"
 #include "objdef.h"
 #include "coeappl.h"
@@ -11,6 +12,8 @@
 #include "PrmStore.h"
 #include "PrmControl.h"
 #include "h02_app/motor_ctrl.h"
+#include "h02_app/motor_Ecat2Ctrl.h"
+#include "PrmMonitor.h"
 
 static unsigned checks, failures;
 #define CHECK(expression) do { ++checks; if (!(expression)) { \
@@ -156,7 +159,7 @@ static void serviceTests(void)
 
     begin(PRM_USB_COMMAND_INFO);
     CHECK(dispatch() == PRM_USB_OK);
-    CHECK(get16(response.Payload + 1) == 0x0003); /* No EEPROM capability. */
+    CHECK(get16(response.Payload + 1) == 0x0013); /* No EEPROM capability. */
     CHECK(response.Payload[3] == 18);
     entries = 0;
     offset = 4;
@@ -258,6 +261,143 @@ static void serviceTests(void)
     begin(0x7F);
     CHECK(dispatch() == PRM_USB_UNSUPPORTED);
     CHECK(PrmUsbHandle(NULL, &response) == 0);
+}
+
+static uint32_t monitorGet32(const uint8_t *Data)
+{
+    return (uint32_t)Data[0] | ((uint32_t)Data[1] << 8) |
+           ((uint32_t)Data[2] << 16) | ((uint32_t)Data[3] << 24);
+}
+
+static void monitorTests(void)
+{
+    stc_motor_Run_t SavedRun = Motor0_stcRunPar;
+    stc_ProtectIpm_t SavedBoard = Motor0_stcProtectIpmTemp, SavedTemp = Motor0_stcProtectMotorTemp;
+    stc_TorqueSensor_t SavedSensor = TorqueSensor;
+    TCiA402Axis SavedAxis = LocalAxes[0];
+    INT32 SavedPosition = Motor0_stcAngleSensor.i32MechAngleValue;
+    INT32 SavedTarget = Motor0_stcPosSet.i32PosAngleTargetValue;
+    INT32 SavedPositionMode = Motor0_stcPosSet.i32PosCtrlEn;
+    INT32 SavedIq = CV0_stcLimit.i32Q8_Iqf, SavedCurrent = CV0_stcLimit.i32Q8_IsUse;
+    INT32 SavedZero = Motor0_i32MechZeroOffsetQ19, SavedOdTarget = TargetPosition0x607A;
+    UINT8 SavedZeroValid = Motor0_u8MechZeroValid, SavedAl = nAlStatus;
+    UINT16 SavedWord = Statusword0x6041, SavedControl = ControlWord0x6040;
+    UINT16 SavedAuthority = ControlAuthority0x5000;
+    INT8 SavedMode = ModesOfOperationDisplay0x6061;
+    RUN_MOTOR_TYPE_ENUM SavedRunMode = Set_RunMode;
+    UINT8 SavedBrake = Motor0_u8EthercatBrakeControl;
+    UINT32 Sequence, Timestamp;
+    UINT16 Length, Byte, State;
+    static const UINT16 Words[] = {0, 0x40, 0x21, 0x23, 0x27, 7, 15, 8};
+    memset(&Motor0_stcRunPar, 0, sizeof(Motor0_stcRunPar));
+    Motor0_stcRunPar.i32Q0_Vbus = 22;
+    Motor0_stcProtectIpmTemp.i32TempAdLpf = 2000;
+    Motor0_stcProtectIpmTemp.i16Temperature = 34;
+    Motor0_stcProtectMotorTemp.i32TempAdLpf = 2000;
+    Motor0_stcProtectMotorTemp.i16Temperature = 28;
+    TorqueSensor.u8Valid = 0;
+    CV0_stcLimit.i32Q8_Iqf = CV0_stcLimit.i32Q8_IsUse = 0;
+    Motor0_stcAngleSensor.i32MechAngleValue = 44448;
+    Motor0_stcPosSet.i32PosCtrlEn = 0;
+    Motor0_i32MechZeroOffsetQ19 = 0; Motor0_u8MechZeroValid = 1;
+    TargetPosition0x607A = 44448;
+    Statusword0x6041 = 0x40; ControlWord0x6040 = 0;
+    ModesOfOperationDisplay0x6061 = 0; Set_RunMode = RUN_MODE;
+    ControlAuthority0x5000 = 2; Motor0_u8EthercatBrakeControl = 1; nAlStatus = STATE_OP;
+    PrmMonitorTick1ms();
+    begin(PRM_USB_COMMAND_MONITOR);
+    CHECK(dispatch() == PRM_USB_OK && response.Length == 72U);
+    CHECK(response.Payload[1] == 1U && get16(response.Payload + 2U) == 0U);
+    CHECK(response.Payload[16] == 8U && response.Payload[17] == 1U);
+    CHECK(response.Payload[20] == 2U && get16(response.Payload + 26U) == 0x40U);
+    CHECK(get16(response.Payload + 32U) == 220U && get16(response.Payload + 34U) == 340U);
+    CHECK(monitorGet32(response.Payload + 48U) == 44448U && monitorGet32(response.Payload + 64U) == 0U);
+    CHECK((monitorGet32(response.Payload + 12U) & (1UL << 15)) != 0U && get16(response.Payload + 38U) == 0U);
+#if (BK_HARDWRAD_ENABLE == 0U)
+    CHECK((monitorGet32(response.Payload + 12U) & (1UL << 7)) == 0U && response.Payload[23] == 0U);
+#endif
+    CHECK(response.Payload[31] == 0U && get16(response.Payload + 42U) == 0U);
+    CHECK(memcmp(&SavedAxis, &LocalAxes[0], sizeof(SavedAxis)) == 0 && Statusword0x6041 == 0x40U);
+    Length = PrmUsbProtocolEncode(&response, wire, sizeof(wire));
+    CHECK(Length == 81U && get16(wire + 4U) == 36U);
+    CHECK(PrmUsbProtocolCrc(wire + 2U, 77U) == get16(wire + 79U));
+    printf("USB_MONITOR_RESPONSE_HEX=");
+    for (Byte = 0; Byte < Length; ++Byte) printf("%02X", wire[Byte]);
+    printf("\n");
+    Sequence = monitorGet32(response.Payload + 4U); Timestamp = monitorGet32(response.Payload + 8U);
+    CHECK(PrmMonitorRead(NULL, 72U) == 0U);
+    memset(decoded.Payload, 0xA5, 72U);
+    CHECK(PrmMonitorRead(decoded.Payload, 71U) == 0U && decoded.Payload[0] == 0xA5U);
+    PrmMonitorTick1ms(); PrmMonitorTick1ms();
+    CHECK(dispatch() == PRM_USB_OK && monitorGet32(response.Payload + 4U) == Sequence + 1U);
+    CHECK(monitorGet32(response.Payload + 8U) == Timestamp + 2U);
+    for (State = 0; State < 8U; ++State)
+    {
+        Statusword0x6041 = Words[State];
+        CHECK(dispatch() == PRM_USB_OK && response.Payload[17] == State);
+    }
+    Statusword0x6041 = 0x006FU;
+    CHECK(dispatch() == PRM_USB_OK && response.Payload[17] == 255U);
+    Motor0_stcProtectMotorTemp.i32TempAdLpf = 0;
+    CHECK(dispatch() == PRM_USB_OK && (monitorGet32(response.Payload + 12U) & (1UL << 14)) == 0U);
+    Motor0_stcProtectMotorTemp.i32TempAdLpf = 2000;
+    Motor0_stcProtectMotorTemp.i16Temperature = -12;
+    CHECK(dispatch() == PRM_USB_OK && (INT16)get16(response.Payload + 36U) == -120);
+#if (TorqueSensorEnable == 1U)
+    TorqueSensor.u8Valid = 1; TorqueSensor.fTorqueNm = -15.3f;
+    CHECK(dispatch() == PRM_USB_OK && (INT16)get16(response.Payload + 40U) == -153 && response.Payload[30] == 2U);
+    TorqueSensor.fTorqueNm = 4000.0f;
+    CHECK(dispatch() == PRM_USB_OK && (get16(response.Payload + 2U) & 1U) != 0U);
+    CHECK((monitorGet32(response.Payload + 12U) & (1UL << 16)) != 0U && (INT16)get16(response.Payload + 40U) == 32767);
+    TorqueSensor.fTorqueNm = -4000.0f;
+    CHECK(dispatch() == PRM_USB_OK && (get16(response.Payload + 2U) & 1U) != 0U);
+    CHECK((monitorGet32(response.Payload + 12U) & (1UL << 16)) != 0U && (INT16)get16(response.Payload + 40U) == -32768);
+    TorqueSensor.fTorqueNm = NAN;
+    CHECK(dispatch() == PRM_USB_OK && (monitorGet32(response.Payload + 12U) & (1UL << 16)) == 0U);
+    CHECK(response.Payload[30] == 0U && get16(response.Payload + 40U) == 0U);
+    TorqueSensor.fTorqueNm = INFINITY;
+    CHECK(dispatch() == PRM_USB_OK && (monitorGet32(response.Payload + 12U) & (1UL << 16)) == 0U);
+    CHECK(response.Payload[30] == 0U && get16(response.Payload + 40U) == 0U);
+    TorqueSensor.u8Valid = 0;
+#endif
+    Motor0_stcRunPar.i32Q0_Vbus = 7000;
+    CHECK(dispatch() == PRM_USB_OK && (monitorGet32(response.Payload + 12U) & (1UL << 12)) != 0U);
+    CHECK(get16(response.Payload + 32U) == 65535U && (get16(response.Payload + 2U) & 1U) != 0U);
+    Motor0_stcRunPar.i32Q0_Vbus = -1;
+    CHECK(dispatch() == PRM_USB_OK && (monitorGet32(response.Payload + 12U) & (1UL << 12)) != 0U);
+    CHECK(get16(response.Payload + 32U) == 0U && (get16(response.Payload + 2U) & 1U) != 0U);
+    Motor0_stcRunPar.i32Q0_Vbus = 22;
+    Motor0_stcRunPar.i32SpdRpmLpf = INT32_MAX;
+    CHECK(dispatch() == PRM_USB_OK && (monitorGet32(response.Payload + 12U) & (1UL << 17)) != 0U);
+    CHECK((INT32)monitorGet32(response.Payload + 44U) == INT32_MAX);
+    Motor0_stcRunPar.i32SpdRpmLpf = INT32_MIN;
+    CHECK(dispatch() == PRM_USB_OK && (monitorGet32(response.Payload + 12U) & (1UL << 17)) != 0U);
+    CHECK((INT32)monitorGet32(response.Payload + 44U) == INT32_MIN);
+    Motor0_stcAngleSensor.i32MechAngleValue = INT32_MIN;
+    Motor0_stcPosSet.i32PosCtrlEn = 1;
+    Motor0_stcPosSet.i32PosAngleTargetValue = INT32_MAX;
+    CHECK(dispatch() == PRM_USB_OK && (monitorGet32(response.Payload + 12U) & (1UL << 22)) != 0U);
+    CHECK((INT32)monitorGet32(response.Payload + 64U) == INT32_MAX);
+    Motor0_stcAngleSensor.i32MechAngleValue = INT32_MAX;
+    Motor0_stcPosSet.i32PosAngleTargetValue = INT32_MIN;
+    CHECK(dispatch() == PRM_USB_OK && (monitorGet32(response.Payload + 12U) & (1UL << 22)) != 0U);
+    CHECK((INT32)monitorGet32(response.Payload + 64U) == INT32_MIN);
+    request.Length = 2U;
+    CHECK(dispatch() == PRM_USB_INVALID_LENGTH && response.Length == 1U);
+    begin(PRM_USB_COMMAND_MONITOR); request.Axis = 0U;
+    CHECK(PrmUsbHandle(&request, &response) == 0U);
+    request.Axis = 2U;
+    CHECK(PrmUsbHandle(&request, &response) == 0U);
+    request.Axis = PRM_USB_AXIS_ADDRESS; request.Module = 2U;
+    CHECK(dispatch() == PRM_USB_UNSUPPORTED);
+    Motor0_stcRunPar = SavedRun; Motor0_stcProtectIpmTemp = SavedBoard; Motor0_stcProtectMotorTemp = SavedTemp;
+    TorqueSensor = SavedSensor; Motor0_stcAngleSensor.i32MechAngleValue = SavedPosition;
+    Motor0_stcPosSet.i32PosAngleTargetValue = SavedTarget; Motor0_stcPosSet.i32PosCtrlEn = SavedPositionMode;
+    CV0_stcLimit.i32Q8_Iqf = SavedIq; CV0_stcLimit.i32Q8_IsUse = SavedCurrent;
+    Motor0_i32MechZeroOffsetQ19 = SavedZero; Motor0_u8MechZeroValid = SavedZeroValid;
+    TargetPosition0x607A = SavedOdTarget; Statusword0x6041 = SavedWord; ControlWord0x6040 = SavedControl;
+    ControlAuthority0x5000 = SavedAuthority; ModesOfOperationDisplay0x6061 = SavedMode;
+    Set_RunMode = SavedRunMode; Motor0_u8EthercatBrakeControl = SavedBrake; nAlStatus = SavedAl;
 }
 
 /* 仿真介质有独立的缓存和掉电数据，失败注入不访问板上 Flash。 */
@@ -437,7 +577,7 @@ static void storeTests(void)
     if (!pol || !kp || !velocity || !minimum || !maximum || !authority) return;
     testEmptyStore();
     begin(PRM_USB_COMMAND_INFO);
-    CHECK(dispatch() == PRM_USB_OK && get16(response.Payload + 1) == 0x000B);
+    CHECK(dispatch() == PRM_USB_OK && get16(response.Payload + 1) == 0x001B);
     {
         UINT16 WireLength, Byte;
         WireLength = PrmUsbProtocolEncode(&response, wire, sizeof(wire));
@@ -541,7 +681,7 @@ static void storeTests(void)
         CHECK(!PrmStoreIsReady() && PrmStoreGetState() == PRM_STORE_FAULT &&
               PrmStoreGetError() == (Fault <= 2U ? PRM_STORE_ERROR_WRITE : PRM_STORE_ERROR_VERIFY));
         begin(PRM_USB_COMMAND_INFO);
-        CHECK(dispatch() == PRM_USB_OK && get16(response.Payload + 1) == 0x0003);
+        CHECK(dispatch() == PRM_USB_OK && get16(response.Payload + 1) == 0x0013);
         testPowerCycle();
         CHECK(PrmStoreInitialize(&testBackend) == PRM_ACCESS_OK);
         CHECK(Polarity0x607E == (Fault == 4U ? 0x80U : 0x40U));
@@ -780,7 +920,7 @@ static void stateMachineTests(void)
     CHECK(testControlWord(0U) == PRM_USB_OK);
     CHECK(testControlWord(Start) == PRM_USB_UNSUPPORTED && PrmStoreGetStatus() == SavedStatus);
     begin(PRM_USB_COMMAND_INFO);
-    CHECK(dispatch() == PRM_USB_OK && get16(response.Payload + 1U) == 3U);
+    CHECK(dispatch() == PRM_USB_OK && get16(response.Payload + 1U) == 0x0013U);
 
     /* CoE 通过已注册的 PrmSscWrite 入口使用同一控制字和任务，不直接写 Flash。 */
     {
@@ -809,6 +949,7 @@ int main(void)
     nAlStatus = STATE_PREOP;
     protocolTests();
     serviceTests();
+    monitorTests();
     storeTests();
     stateMachineTests();
     printf("USB_PRM_TESTS checks=%u failures=%u\n", checks, failures);

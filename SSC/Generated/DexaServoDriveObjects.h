@@ -727,7 +727,7 @@ TOBJ2000;
 */
 PROTO TOBJ2000 FirmwareInformation0x2000
 #if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
-={9,"v2.0.1","v1.0.0","v1.0.0","v1.0.0","v1.0.0","v1.0.0","v1.0.0","v1.0.0","v1.0.0"}
+={9,"v2.0.3","v1.0.0","v1.0.0","v1.0.0","v1.0.0","v1.0.0","v1.0.0","v1.0.0","v1.0.0"}
 #endif
 ;
 /** @}*/
@@ -1348,7 +1348,7 @@ PROTO INT32 SpeedLoopOutput0x2025;
 /**
 * \brief Entry description
 */
-OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x2030 = { DEFTYPE_INTEGER32 , 0x20 , ACCESS_READWRITE };
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x2030 = { DEFTYPE_INTEGER32 , 0x20 , ACCESS_READWRITE | OBJACCESS_BACKUP };
 /**
 * \brief Object name
 */
@@ -1358,7 +1358,11 @@ OBJCONST UCHAR OBJMEM aName0x2030[] = "Speed Loop Kp\000\377";
 /**
 * \brief Object variable
 */
-PROTO INT32 SpeedLoopKp0x2030;
+PROTO INT32 SpeedLoopKp0x2030
+#if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
+= 0x00000666
+#endif
+;
 /** @}*/
 
 
@@ -1375,7 +1379,7 @@ PROTO INT32 SpeedLoopKp0x2030;
 /**
 * \brief Entry description
 */
-OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x2031 = { DEFTYPE_INTEGER32 , 0x20 , ACCESS_READWRITE };
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x2031 = { DEFTYPE_INTEGER32 , 0x20 , ACCESS_READWRITE | OBJACCESS_BACKUP };
 /**
 * \brief Object name
 */
@@ -1385,7 +1389,11 @@ OBJCONST UCHAR OBJMEM aName0x2031[] = "Speed Loop Ki\000\377";
 /**
 * \brief Object variable
 */
-PROTO INT32 SpeedLoopKi0x2031;
+PROTO INT32 SpeedLoopKi0x2031
+#if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
+= 0x00000001
+#endif
+;
 /** @}*/
 
 
@@ -1402,7 +1410,7 @@ PROTO INT32 SpeedLoopKi0x2031;
 /**
 * \brief Entry description
 */
-OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x2032 = { DEFTYPE_INTEGER32 , 0x20 , ACCESS_READWRITE };
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x2032 = { DEFTYPE_INTEGER32 , 0x20 , ACCESS_READWRITE | OBJACCESS_BACKUP };
 /**
 * \brief Object name
 */
@@ -1429,7 +1437,7 @@ PROTO INT32 SpeedLoopKpStartup0x2032;
 /**
 * \brief Entry description
 */
-OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x2033 = { DEFTYPE_INTEGER32 , 0x20 , ACCESS_READWRITE };
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x2033 = { DEFTYPE_INTEGER32 , 0x20 , ACCESS_READWRITE | OBJACCESS_BACKUP };
 /**
 * \brief Object name
 */
@@ -1456,7 +1464,7 @@ PROTO INT32 SpeedLoopKiStartup0x2033;
 /**
 * \brief Entry description
 */
-OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x2034 = { DEFTYPE_INTEGER32 , 0x20 , ACCESS_READWRITE };
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x2034 = { DEFTYPE_INTEGER32 , 0x20 , ACCESS_READWRITE | OBJACCESS_BACKUP };
 /**
 * \brief Object name
 */
@@ -1483,7 +1491,7 @@ PROTO INT32 PositionLoopKp0x2034;
 /**
 * \brief Entry description
 */
-OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x2035 = { DEFTYPE_INTEGER32 , 0x20 , ACCESS_READWRITE };
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x2035 = { DEFTYPE_INTEGER32 , 0x20 , ACCESS_READWRITE | OBJACCESS_BACKUP };
 /**
 * \brief Object name
 */
@@ -1510,7 +1518,7 @@ PROTO INT32 PositionLoopKi0x2035;
 /**
 * \brief Entry description
 */
-OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x2036 = { DEFTYPE_INTEGER32 , 0x20 , ACCESS_READWRITE };
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x2036 = { DEFTYPE_INTEGER32 , 0x20 , ACCESS_READWRITE | OBJACCESS_BACKUP };
 /**
 * \brief Object name
 */
@@ -1537,7 +1545,7 @@ PROTO INT32 PositionLoopKp20x2036;
 /**
 * \brief Entry description
 */
-OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x2037 = { DEFTYPE_INTEGER32 , 0x20 , ACCESS_READWRITE };
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x2037 = { DEFTYPE_INTEGER32 , 0x20 , ACCESS_READWRITE | OBJACCESS_BACKUP };
 /**
 * \brief Object name
 */
@@ -1564,7 +1572,7 @@ PROTO INT32 PositionLoopKi20x2037;
 /**
 * \brief Entry description
 */
-OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x2038 = { DEFTYPE_INTEGER32 , 0x20 , ACCESS_READWRITE };
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x2038 = { DEFTYPE_INTEGER32 , 0x20 , ACCESS_READWRITE | OBJACCESS_BACKUP };
 /**
 * \brief Object name
 */
@@ -1746,7 +1754,7 @@ OBJCONST UCHAR OBJMEM aName0x5002[] = "CAN Control Timeout\000\377";
 */
 PROTO UINT16 CANControlTimeout0x5002
 #if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
-= 0x0500
+= 0x03E8
 #endif
 ;
 /** @}*/
@@ -1829,11 +1837,7 @@ OBJCONST UCHAR OBJMEM aName0x5005[] = "CAN Feedback Period\000\377";
 /**
 * \brief Object variable
 */
-PROTO UINT16 CANFeedbackPeriod0x5005
-#if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
-= 0x0200
-#endif
-;
+PROTO UINT16 CANFeedbackPeriod0x5005;
 /** @}*/
 
 
@@ -1995,7 +1999,11 @@ OBJCONST UCHAR OBJMEM aName0x5100[] = "Trial Mode\000\377";
 /**
 * \brief Object variable
 */
-PROTO UINT16 TrialMode0x5100;
+PROTO UINT16 TrialMode0x5100
+#if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
+= 0x03E8
+#endif
+;
 /** @}*/
 
 
@@ -2022,7 +2030,11 @@ OBJCONST UCHAR OBJMEM aName0x5101[] = "Trial Control Command\000\377";
 /**
 * \brief Object variable
 */
-PROTO UINT16 TrialControlCommand0x5101;
+PROTO UINT16 TrialControlCommand0x5101
+#if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
+= 0x03E8
+#endif
+;
 /** @}*/
 
 
@@ -2049,7 +2061,11 @@ OBJCONST UCHAR OBJMEM aName0x5102[] = "Trial Jog Direction\000\377";
 /**
 * \brief Object variable
 */
-PROTO INT16 TrialJogDirection0x5102;
+PROTO INT16 TrialJogDirection0x5102
+#if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
+= 0x03E8
+#endif
+;
 /** @}*/
 
 
@@ -2076,7 +2092,11 @@ OBJCONST UCHAR OBJMEM aName0x5103[] = "Trial Heartbeat\000\377";
 /**
 * \brief Object variable
 */
-PROTO UINT16 TrialHeartbeat0x5103;
+PROTO UINT16 TrialHeartbeat0x5103
+#if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
+= 0x03E8
+#endif
+;
 /** @}*/
 
 
@@ -2105,7 +2125,7 @@ OBJCONST UCHAR OBJMEM aName0x5105[] = "Trial Jog Target Speed\000\377";
 */
 PROTO UINT16 TrialJogTargetSpeed0x5105
 #if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
-= 0x01F4
+= 0x03E8
 #endif
 ;
 /** @}*/
@@ -2124,7 +2144,7 @@ PROTO UINT16 TrialJogTargetSpeed0x5105
 /**
 * \brief Entry description
 */
-OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x5106 = { DEFTYPE_UNSIGNED16 , 0x10 , ACCESS_READWRITE };
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x5106 = { DEFTYPE_UNSIGNED16 , 0x10 , ACCESS_READWRITE | OBJACCESS_BACKUP };
 /**
 * \brief Object name
 */
@@ -2136,7 +2156,7 @@ OBJCONST UCHAR OBJMEM aName0x5106[] = "Trial Jog Acceleration Time\000\377";
 */
 PROTO UINT16 TrialJogAccelerationTime0x5106
 #if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
-= 0x01F4
+= 0x03E8
 #endif
 ;
 /** @}*/
@@ -2155,7 +2175,7 @@ PROTO UINT16 TrialJogAccelerationTime0x5106
 /**
 * \brief Entry description
 */
-OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x5107 = { DEFTYPE_UNSIGNED16 , 0x10 , ACCESS_READWRITE };
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x5107 = { DEFTYPE_UNSIGNED16 , 0x10 , ACCESS_READWRITE | OBJACCESS_BACKUP };
 /**
 * \brief Object name
 */
@@ -2167,7 +2187,7 @@ OBJCONST UCHAR OBJMEM aName0x5107[] = "Trial Jog Deceleration Time\000\377";
 */
 PROTO UINT16 TrialJogDecelerationTime0x5107
 #if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
-= 0x01F4
+= 0x03E8
 #endif
 ;
 /** @}*/
@@ -2198,7 +2218,7 @@ OBJCONST UCHAR OBJMEM aName0x5108[] = "Trial Jog Max Speed\000\377";
 */
 PROTO UINT16 TrialJogMaxSpeed0x5108
 #if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
-= 0x01F4
+= 0x03E8
 #endif
 ;
 /** @}*/
@@ -2229,7 +2249,7 @@ OBJCONST UCHAR OBJMEM aName0x5109[] = "Trial Ptp Speed\000\377";
 */
 PROTO UINT16 TrialPtpSpeed0x5109
 #if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
-= 0x01F4
+= 0x03E8
 #endif
 ;
 /** @}*/
@@ -2248,7 +2268,7 @@ PROTO UINT16 TrialPtpSpeed0x5109
 /**
 * \brief Entry description
 */
-OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x510A = { DEFTYPE_UNSIGNED16 , 0x10 , ACCESS_READWRITE };
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x510A = { DEFTYPE_UNSIGNED16 , 0x10 , ACCESS_READWRITE | OBJACCESS_BACKUP };
 /**
 * \brief Object name
 */
@@ -2260,7 +2280,7 @@ OBJCONST UCHAR OBJMEM aName0x510A[] = "Trial Ptp Acceleration Time\000\377";
 */
 PROTO UINT16 TrialPtpAccelerationTime0x510A
 #if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
-= 0x01F4
+= 0x03E8
 #endif
 ;
 /** @}*/
@@ -2279,7 +2299,7 @@ PROTO UINT16 TrialPtpAccelerationTime0x510A
 /**
 * \brief Entry description
 */
-OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x510B = { DEFTYPE_UNSIGNED16 , 0x10 , ACCESS_READWRITE };
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x510B = { DEFTYPE_UNSIGNED16 , 0x10 , ACCESS_READWRITE | OBJACCESS_BACKUP };
 /**
 * \brief Object name
 */
@@ -2291,7 +2311,7 @@ OBJCONST UCHAR OBJMEM aName0x510B[] = "Trial Ptp Deceleration Time\000\377";
 */
 PROTO UINT16 TrialPtpDecelerationTime0x510B
 #if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
-= 0x01F4
+= 0x03E8
 #endif
 ;
 /** @}*/
@@ -2310,7 +2330,7 @@ PROTO UINT16 TrialPtpDecelerationTime0x510B
 /**
 * \brief Entry description
 */
-OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x510C = { DEFTYPE_UNSIGNED16 , 0x10 , ACCESS_READWRITE };
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x510C = { DEFTYPE_UNSIGNED16 , 0x10 , ACCESS_READWRITE | OBJACCESS_BACKUP };
 /**
 * \brief Object name
 */
@@ -2322,7 +2342,7 @@ OBJCONST UCHAR OBJMEM aName0x510C[] = "Trial In Position Wait Time\000\377";
 */
 PROTO UINT16 TrialInPositionWaitTime0x510C
 #if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
-= 0x01F4
+= 0x03E8
 #endif
 ;
 /** @}*/
@@ -2341,7 +2361,7 @@ PROTO UINT16 TrialInPositionWaitTime0x510C
 /**
 * \brief Entry description
 */
-OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x510D = { DEFTYPE_INTEGER32 , 0x20 , ACCESS_READWRITE };
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x510D = { DEFTYPE_INTEGER32 , 0x20 , ACCESS_READWRITE | OBJACCESS_BACKUP };
 /**
 * \brief Object name
 */
@@ -2351,7 +2371,11 @@ OBJCONST UCHAR OBJMEM aName0x510D[] = "Trial Position Target1\000\377";
 /**
 * \brief Object variable
 */
-PROTO INT32 TrialPositionTarget10x510D;
+PROTO INT32 TrialPositionTarget10x510D
+#if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
+= 0x000003E8
+#endif
+;
 /** @}*/
 
 
@@ -2368,7 +2392,7 @@ PROTO INT32 TrialPositionTarget10x510D;
 /**
 * \brief Entry description
 */
-OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x510E = { DEFTYPE_INTEGER32 , 0x20 , ACCESS_READWRITE };
+OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x510E = { DEFTYPE_INTEGER32 , 0x20 , ACCESS_READWRITE | OBJACCESS_BACKUP };
 /**
 * \brief Object name
 */
@@ -2380,7 +2404,7 @@ OBJCONST UCHAR OBJMEM aName0x510E[] = "Trial Position Target2\000\377";
 */
 PROTO INT32 TrialPositionTarget20x510E
 #if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
-= 0x00000CE4
+= 0x000003E8
 #endif
 ;
 /** @}*/
@@ -2411,7 +2435,7 @@ OBJCONST UCHAR OBJMEM aName0x510F[] = "Trial Cycle Count\000\377";
 */
 PROTO UINT16 TrialCycleCount0x510F
 #if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
-= 0x0001
+= 0x03E8
 #endif
 ;
 /** @}*/
@@ -2442,7 +2466,7 @@ OBJCONST UCHAR OBJMEM aName0x5110[] = "Trial Ptp Task Type\000\377";
 */
 PROTO UINT16 TrialPtpTaskType0x5110
 #if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
-= 0x0000
+= 0x03E8
 #endif
 ;
 /** @}*/
@@ -2473,7 +2497,7 @@ OBJCONST UCHAR OBJMEM aName0x5111[] = "Trial Position Window\000\377";
 */
 PROTO UINT32 TrialPositionWindow0x5111
 #if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
-= 0x000001F4
+= 0x000003E8
 #endif
 ;
 /** @}*/
@@ -2504,7 +2528,7 @@ OBJCONST UCHAR OBJMEM aName0x5112[] = "Trial In Position Stable Time\000\377";
 */
 PROTO UINT16 TrialInPositionStableTime0x5112
 #if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
-= 0x01F4
+= 0x03E8
 #endif
 ;
 /** @}*/
@@ -2535,7 +2559,7 @@ OBJCONST UCHAR OBJMEM aName0x5113[] = "Trial Velocity Window\000\377";
 */
 PROTO UINT16 TrialVelocityWindow0x5113
 #if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
-= 0x0001
+= 0x03E8
 #endif
 ;
 /** @}*/
@@ -2564,7 +2588,11 @@ OBJCONST UCHAR OBJMEM aName0x5114[] = "Trial Status\000\377";
 /**
 * \brief Object variable
 */
-PROTO UINT16 TrialStatus0x5114;
+PROTO UINT16 TrialStatus0x5114
+#if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
+= 0x03E8
+#endif
+;
 /** @}*/
 
 
@@ -2591,7 +2619,11 @@ OBJCONST UCHAR OBJMEM aName0x5115[] = "Trial Actual Enable\000\377";
 /**
 * \brief Object variable
 */
-PROTO UINT16 TrialActualEnable0x5115;
+PROTO UINT16 TrialActualEnable0x5115
+#if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
+= 0x03E8
+#endif
+;
 /** @}*/
 
 
@@ -2618,7 +2650,11 @@ OBJCONST UCHAR OBJMEM aName0x5116[] = "Trial Current Target\000\377";
 /**
 * \brief Object variable
 */
-PROTO UINT16 TrialCurrentTarget0x5116;
+PROTO UINT16 TrialCurrentTarget0x5116
+#if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
+= 0x03E8
+#endif
+;
 /** @}*/
 
 
@@ -2645,7 +2681,11 @@ OBJCONST UCHAR OBJMEM aName0x5117[] = "Trial Remaining Cycles\000\377";
 /**
 * \brief Object variable
 */
-PROTO UINT16 TrialRemainingCycles0x5117;
+PROTO UINT16 TrialRemainingCycles0x5117
+#if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
+= 0x03E8
+#endif
+;
 /** @}*/
 
 
@@ -2672,7 +2712,11 @@ OBJCONST UCHAR OBJMEM aName0x5118[] = "Trial Error\000\377";
 /**
 * \brief Object variable
 */
-PROTO UINT16 TrialError0x5118;
+PROTO UINT16 TrialError0x5118
+#if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
+= 0x03E8
+#endif
+;
 /** @}*/
 
 
@@ -2699,7 +2743,11 @@ OBJCONST UCHAR OBJMEM aName0x5119[] = "Trial Encoder Calibration Mode\000\377";
 /**
 * \brief Object variable
 */
-PROTO UINT16 TrialEncoderCalibrationMode0x5119;
+PROTO UINT16 TrialEncoderCalibrationMode0x5119
+#if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
+= 0x03E8
+#endif
+;
 /** @}*/
 
 
@@ -2728,7 +2776,7 @@ OBJCONST UCHAR OBJMEM aName0x511A[] = "Trial Encoder Spi Enable\000\377";
 */
 PROTO UINT16 TrialEncoderSpiEnable0x511A
 #if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
-= 0x0001
+= 0x03E8
 #endif
 ;
 /** @}*/
@@ -2759,7 +2807,7 @@ OBJCONST UCHAR OBJMEM aName0x511B[] = "Trial Vf Ud\000\377";
 */
 PROTO INT32 TrialVfUd0x511B
 #if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
-= 0x000004B0
+= 0x000003E8
 #endif
 ;
 /** @}*/
@@ -2790,7 +2838,7 @@ OBJCONST UCHAR OBJMEM aName0x511C[] = "Trial Vf Frequency\000\377";
 */
 PROTO REAL32 TrialVfFrequency0x511C
 #if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
-= 1.121039E-44
+= 1.401298E-42
 #endif
 ;
 /** @}*/
@@ -2821,7 +2869,7 @@ OBJCONST UCHAR OBJMEM aName0x511D[] = "Trial Vf Uq\000\377";
 */
 PROTO INT32 TrialVfUq0x511D
 #if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
-= 0x00000000
+= 0x000003E8
 #endif
 ;
 /** @}*/
@@ -2852,7 +2900,7 @@ OBJCONST UCHAR OBJMEM aName0x511E[] = "Trial Vf Command\000\377";
 */
 PROTO UINT16 TrialVfCommand0x511E
 #if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
-= 0x0000
+= 0x03E8
 #endif
 ;
 /** @}*/
@@ -2883,7 +2931,7 @@ OBJCONST UCHAR OBJMEM aName0x511F[] = "CAN Trial Vf Actual\000\377";
 */
 PROTO UINT16 CANTrialVfActual0x511F
 #if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
-= 0x0000
+= 0x03E8
 #endif
 ;
 /** @}*/
@@ -3672,7 +3720,7 @@ TOBJ607D;
 */
 PROTO TOBJ607D SoftwarePositionLimit0x607D
 #if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
-={2,0x0000029A,0x0000029A}
+={2,0x88CA6C00,0x77359400}
 #endif
 ;
 /** @}*/

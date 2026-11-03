@@ -5,6 +5,7 @@
  ****************************************************************************/
 #include "PrmUsbVcom.h"
 #include "PrmUsb.h"
+#include "PrmMonitor.h"
 #include <DAVE.h>
 
 #define PRM_USB_RX_BUDGET 32U
@@ -45,6 +46,7 @@ static void prmUsbVcomTransmit(void)
 void PrmUsbVcomTick1ms(void)
 {
     ++PrmUsbMilliseconds;
+    PrmMonitorTick1ms();
 }
 
 void PrmUsbVcomTask(void)

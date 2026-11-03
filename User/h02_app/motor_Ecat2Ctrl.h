@@ -64,6 +64,9 @@ void Motor_CheckPositionLimit(void); /* 1ms保护任务：实际越界锁存故�
 /* 协议count/s或count/s²转电机rpm或rpm/s，保留小数。 */
 double Motor_OutputRateToMotor(uint32_t output_rate);
 int32_t Motor_GetOutputVelocity(void); /* 末端count/s，使用滤波Q8 Hz反馈。 */
+/* 只读取反馈，不推进CiA402、保护或转矩控制状态。Source: 1估算、2传感器。 */
+int32_t Motor_ReadMonitorPosition(void);
+void Motor_ReadMonitorTorque(float *TorqueNm, uint8_t *Source);
 
 /* EtherCAT CST、CAN转矩和MIT共用的转矩控制入口。 */
 void Motor_ApplyTorqueControl(int32_t iq_target, int32_t iq_max,

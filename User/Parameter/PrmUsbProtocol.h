@@ -17,6 +17,8 @@
 #define PRM_USB_COMMAND_INFO       0x01U
 #define PRM_USB_COMMAND_READ       0x10U
 #define PRM_USB_COMMAND_WRITE      0x11U
+#define PRM_USB_COMMAND_MONITOR    0x20U
+#define PRM_USB_CAPABILITY_MONITOR 0x0010U /* 固定72字节模组监控V1。 */
 #define PRM_USB_CAPABILITIES       0x0003U /* 基础能力：bit0 读取，bit1 写 RAM。 */
 #define PRM_USB_CAPABILITY_SAVE    0x0008U /* 存储后端就绪时，由 INFO 动态加入 bit3。 */
 #define PRM_USB_MAX_VALUE_BYTES      249U

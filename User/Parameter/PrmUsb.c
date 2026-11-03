@@ -7,6 +7,7 @@
 #include "PrmDeviceInfo.h"
 #include "PrmControl.h"
 #include "PrmStore.h"
+#include "PrmMonitor.h"
 #include "cia402appl.h"          /* 已核对等价原生读取的ModeRead */
 #include "objdef.h"                 /* 原生 DEFTYPE 到 USB Type 的边界转换 */
 #include <string.h>
@@ -151,7 +152,7 @@ static PRM_USB_STATUS prmUsbBuildInfo(PRM_USB_FRAME *pResponse)
     /*----------------------- 建立成功响应前缀 -------------------*/
     pResponse->Length = PRM_USB_INFO_PREFIX_BYTES;
     pResponse->Payload[0] = PRM_USB_OK;
-    prmUsbWrite16(pResponse->Payload + 1U, (UINT16)(PRM_USB_CAPABILITIES |
+    prmUsbWrite16(pResponse->Payload + 1U, (UINT16)(PRM_USB_CAPABILITIES | PRM_USB_CAPABILITY_MONITOR |
         (PrmStoreIsReady() ? PRM_USB_CAPABILITY_SAVE : 0U)));
     pResponse->Payload[3] = 0U;
 
@@ -505,6 +506,16 @@ uint8_t PrmUsbHandle(const PRM_USB_FRAME *pRequest, PRM_USB_FRAME *pResponse)
             break;
         case PRM_USB_COMMAND_WRITE:
             Result = prmUsbWriteParameter(pRequest, pResponse);
+            break;
+        case PRM_USB_COMMAND_MONITOR:
+            if (pRequest->Length != 0U) Result = PRM_USB_INVALID_LENGTH;
+            else if (PrmMonitorRead(pResponse->Payload, sizeof(pResponse->Payload)) == 0U)
+                Result = PRM_USB_INTERNAL_ERROR;
+            else
+            {
+                pResponse->Length = PRM_MONITOR_BYTES;
+                Result = PRM_USB_OK;
+            }
             break;
         default:
             Result = PRM_USB_UNSUPPORTED;

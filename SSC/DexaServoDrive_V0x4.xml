@@ -2258,7 +2258,7 @@
 									<SubItem>
 										<Name>Firmware Info 1</Name>
 										<Info>
-											<DefaultData>76322E302E31</DefaultData>
+											<DefaultData>76322E302E33</DefaultData>
 										</Info>
 									</SubItem>
 									<SubItem>
@@ -2523,8 +2523,12 @@
 								<Name>Speed Loop Kp</Name>
 								<Type>DINT</Type>
 								<BitSize>32</BitSize>
+								<Info>
+									<DefaultData>66060000</DefaultData>
+								</Info>
 								<Flags>
 									<Access>rw</Access>
+									<Backup>1</Backup>
 								</Flags>
 							</Object>
 							<Object>
@@ -2532,8 +2536,12 @@
 								<Name>Speed Loop Ki</Name>
 								<Type>DINT</Type>
 								<BitSize>32</BitSize>
+								<Info>
+									<DefaultData>01000000</DefaultData>
+								</Info>
 								<Flags>
 									<Access>rw</Access>
+									<Backup>1</Backup>
 								</Flags>
 							</Object>
 							<Object>
@@ -2543,6 +2551,7 @@
 								<BitSize>32</BitSize>
 								<Flags>
 									<Access>rw</Access>
+									<Backup>1</Backup>
 								</Flags>
 							</Object>
 							<Object>
@@ -2552,6 +2561,7 @@
 								<BitSize>32</BitSize>
 								<Flags>
 									<Access>rw</Access>
+									<Backup>1</Backup>
 								</Flags>
 							</Object>
 							<Object>
@@ -2561,6 +2571,7 @@
 								<BitSize>32</BitSize>
 								<Flags>
 									<Access>rw</Access>
+									<Backup>1</Backup>
 								</Flags>
 							</Object>
 							<Object>
@@ -2570,6 +2581,7 @@
 								<BitSize>32</BitSize>
 								<Flags>
 									<Access>rw</Access>
+									<Backup>1</Backup>
 								</Flags>
 							</Object>
 							<Object>
@@ -2579,6 +2591,7 @@
 								<BitSize>32</BitSize>
 								<Flags>
 									<Access>rw</Access>
+									<Backup>1</Backup>
 								</Flags>
 							</Object>
 							<Object>
@@ -2588,6 +2601,7 @@
 								<BitSize>32</BitSize>
 								<Flags>
 									<Access>rw</Access>
+									<Backup>1</Backup>
 								</Flags>
 							</Object>
 							<Object>
@@ -2597,6 +2611,7 @@
 								<BitSize>32</BitSize>
 								<Flags>
 									<Access>rw</Access>
+									<Backup>1</Backup>
 								</Flags>
 							</Object>
 							<Object>
@@ -2629,7 +2644,7 @@
 							<Object>
 								<Index>#x5000</Index>
 								<Name>Control Authority</Name>
-								<Comment>设备控制权；兼容原A2-00</Comment>
+								<Comment>设备控制权，能对电机进行使能运行的权限：0，通信无控制权；1：CAN上位机控制；2：Ethercat控制；3：USB上位机控制</Comment>
 								<Type>UINT</Type>
 								<BitSize>16</BitSize>
 								<Info>
@@ -2643,10 +2658,12 @@
 							<Object>
 								<Index>#x5001</Index>
 								<Name>CAN Node Address</Name>
-								<Comment>CAN Node 地址；兼容原A2-01</Comment>
+								<Comment>CAN Node 地址；范围 1~0xFD</Comment>
 								<Type>UINT</Type>
 								<BitSize>16</BitSize>
 								<Info>
+									<MinData>0100</MinData>
+									<MaxData>FD00</MaxData>
 									<DefaultData>0100</DefaultData>
 								</Info>
 								<Flags>
@@ -2657,11 +2674,11 @@
 							<Object>
 								<Index>#x5002</Index>
 								<Name>CAN Control Timeout</Name>
-								<Comment>CAN 通信控制超时时间；兼容原A2-02</Comment>
+								<Comment>CAN 通信控制超时时间</Comment>
 								<Type>UINT</Type>
 								<BitSize>16</BitSize>
 								<Info>
-									<DefaultData>0005</DefaultData>
+									<DefaultData>E803</DefaultData>
 								</Info>
 								<Flags>
 									<Access>rw</Access>
@@ -2694,9 +2711,6 @@
 								<Comment>CAN 状态反馈周期；兼容原A2-05</Comment>
 								<Type>UINT</Type>
 								<BitSize>16</BitSize>
-								<Info>
-									<DefaultData>0002</DefaultData>
-								</Info>
 								<Flags>
 									<Access>rw</Access>
 									<Backup>1</Backup>
@@ -2758,6 +2772,9 @@
 								<Comment>试运行模式；兼容原T0-00</Comment>
 								<Type>UINT</Type>
 								<BitSize>16</BitSize>
+								<Info>
+									<DefaultData>E803</DefaultData>
+								</Info>
 								<Flags>
 									<Access>rw</Access>
 								</Flags>
@@ -2768,6 +2785,9 @@
 								<Comment>控制命令；兼容原T0-01</Comment>
 								<Type>UINT</Type>
 								<BitSize>16</BitSize>
+								<Info>
+									<DefaultData>E803</DefaultData>
+								</Info>
 								<Flags>
 									<Access>rw</Access>
 								</Flags>
@@ -2778,6 +2798,9 @@
 								<Comment>点动方向；兼容原T0-02</Comment>
 								<Type>INT</Type>
 								<BitSize>16</BitSize>
+								<Info>
+									<DefaultData>E803</DefaultData>
+								</Info>
 								<Flags>
 									<Access>rw</Access>
 								</Flags>
@@ -2788,6 +2811,9 @@
 								<Comment>控制心跳；兼容原T0-03</Comment>
 								<Type>UINT</Type>
 								<BitSize>16</BitSize>
+								<Info>
+									<DefaultData>E803</DefaultData>
+								</Info>
 								<Flags>
 									<Access>rw</Access>
 								</Flags>
@@ -2799,7 +2825,7 @@
 								<Type>UINT</Type>
 								<BitSize>16</BitSize>
 								<Info>
-									<DefaultData>F401</DefaultData>
+									<DefaultData>E803</DefaultData>
 								</Info>
 								<Flags>
 									<Access>rw</Access>
@@ -2812,10 +2838,11 @@
 								<Type>UINT</Type>
 								<BitSize>16</BitSize>
 								<Info>
-									<DefaultData>F401</DefaultData>
+									<DefaultData>E803</DefaultData>
 								</Info>
 								<Flags>
 									<Access>rw</Access>
+									<Backup>1</Backup>
 								</Flags>
 							</Object>
 							<Object>
@@ -2825,10 +2852,11 @@
 								<Type>UINT</Type>
 								<BitSize>16</BitSize>
 								<Info>
-									<DefaultData>F401</DefaultData>
+									<DefaultData>E803</DefaultData>
 								</Info>
 								<Flags>
 									<Access>rw</Access>
+									<Backup>1</Backup>
 								</Flags>
 							</Object>
 							<Object>
@@ -2838,7 +2866,7 @@
 								<Type>UINT</Type>
 								<BitSize>16</BitSize>
 								<Info>
-									<DefaultData>F401</DefaultData>
+									<DefaultData>E803</DefaultData>
 								</Info>
 								<Flags>
 									<Access>rw</Access>
@@ -2851,7 +2879,7 @@
 								<Type>UINT</Type>
 								<BitSize>16</BitSize>
 								<Info>
-									<DefaultData>F401</DefaultData>
+									<DefaultData>E803</DefaultData>
 								</Info>
 								<Flags>
 									<Access>rw</Access>
@@ -2864,10 +2892,11 @@
 								<Type>UINT</Type>
 								<BitSize>16</BitSize>
 								<Info>
-									<DefaultData>F401</DefaultData>
+									<DefaultData>E803</DefaultData>
 								</Info>
 								<Flags>
 									<Access>rw</Access>
+									<Backup>1</Backup>
 								</Flags>
 							</Object>
 							<Object>
@@ -2877,10 +2906,11 @@
 								<Type>UINT</Type>
 								<BitSize>16</BitSize>
 								<Info>
-									<DefaultData>F401</DefaultData>
+									<DefaultData>E803</DefaultData>
 								</Info>
 								<Flags>
 									<Access>rw</Access>
+									<Backup>1</Backup>
 								</Flags>
 							</Object>
 							<Object>
@@ -2890,10 +2920,11 @@
 								<Type>UINT</Type>
 								<BitSize>16</BitSize>
 								<Info>
-									<DefaultData>F401</DefaultData>
+									<DefaultData>E803</DefaultData>
 								</Info>
 								<Flags>
 									<Access>rw</Access>
+									<Backup>1</Backup>
 								</Flags>
 							</Object>
 							<Object>
@@ -2902,8 +2933,12 @@
 								<Comment>绝对位置目标 1；兼容原T0-13</Comment>
 								<Type>DINT</Type>
 								<BitSize>32</BitSize>
+								<Info>
+									<DefaultData>E8030000</DefaultData>
+								</Info>
 								<Flags>
 									<Access>rw</Access>
+									<Backup>1</Backup>
 								</Flags>
 							</Object>
 							<Object>
@@ -2913,10 +2948,11 @@
 								<Type>DINT</Type>
 								<BitSize>32</BitSize>
 								<Info>
-									<DefaultData>E40C0000</DefaultData>
+									<DefaultData>E8030000</DefaultData>
 								</Info>
 								<Flags>
 									<Access>rw</Access>
+									<Backup>1</Backup>
 								</Flags>
 							</Object>
 							<Object>
@@ -2926,7 +2962,7 @@
 								<Type>UINT</Type>
 								<BitSize>16</BitSize>
 								<Info>
-									<DefaultData>0100</DefaultData>
+									<DefaultData>E803</DefaultData>
 								</Info>
 								<Flags>
 									<Access>rw</Access>
@@ -2939,7 +2975,7 @@
 								<Type>UINT</Type>
 								<BitSize>16</BitSize>
 								<Info>
-									<DefaultData>0000</DefaultData>
+									<DefaultData>E803</DefaultData>
 								</Info>
 								<Flags>
 									<Access>rw</Access>
@@ -2952,7 +2988,7 @@
 								<Type>UDINT</Type>
 								<BitSize>32</BitSize>
 								<Info>
-									<DefaultData>F4010000</DefaultData>
+									<DefaultData>E8030000</DefaultData>
 								</Info>
 								<Flags>
 									<Access>rw</Access>
@@ -2965,7 +3001,7 @@
 								<Type>UINT</Type>
 								<BitSize>16</BitSize>
 								<Info>
-									<DefaultData>F401</DefaultData>
+									<DefaultData>E803</DefaultData>
 								</Info>
 								<Flags>
 									<Access>rw</Access>
@@ -2978,7 +3014,7 @@
 								<Type>UINT</Type>
 								<BitSize>16</BitSize>
 								<Info>
-									<DefaultData>0100</DefaultData>
+									<DefaultData>E803</DefaultData>
 								</Info>
 								<Flags>
 									<Access>rw</Access>
@@ -2990,6 +3026,9 @@
 								<Comment>试运行状态；兼容原T0-20</Comment>
 								<Type>UINT</Type>
 								<BitSize>16</BitSize>
+								<Info>
+									<DefaultData>E803</DefaultData>
+								</Info>
 								<Flags>
 									<Access>ro</Access>
 								</Flags>
@@ -3000,6 +3039,9 @@
 								<Comment>实际使能；兼容原T0-21</Comment>
 								<Type>UINT</Type>
 								<BitSize>16</BitSize>
+								<Info>
+									<DefaultData>E803</DefaultData>
+								</Info>
 								<Flags>
 									<Access>ro</Access>
 								</Flags>
@@ -3010,6 +3052,9 @@
 								<Comment>当前目标编号；兼容原T0-22</Comment>
 								<Type>UINT</Type>
 								<BitSize>16</BitSize>
+								<Info>
+									<DefaultData>E803</DefaultData>
+								</Info>
 								<Flags>
 									<Access>ro</Access>
 								</Flags>
@@ -3020,6 +3065,9 @@
 								<Comment>剩余循环次数；兼容原T0-23</Comment>
 								<Type>UINT</Type>
 								<BitSize>16</BitSize>
+								<Info>
+									<DefaultData>E803</DefaultData>
+								</Info>
 								<Flags>
 									<Access>ro</Access>
 								</Flags>
@@ -3030,6 +3078,9 @@
 								<Comment>试运行错误；兼容原T0-24</Comment>
 								<Type>UINT</Type>
 								<BitSize>16</BitSize>
+								<Info>
+									<DefaultData>E803</DefaultData>
+								</Info>
 								<Flags>
 									<Access>ro</Access>
 								</Flags>
@@ -3040,6 +3091,9 @@
 								<Comment>编码器校准模式；兼容原T0-25</Comment>
 								<Type>UINT</Type>
 								<BitSize>16</BitSize>
+								<Info>
+									<DefaultData>E803</DefaultData>
+								</Info>
 								<Flags>
 									<Access>rw</Access>
 								</Flags>
@@ -3051,7 +3105,7 @@
 								<Type>UINT</Type>
 								<BitSize>16</BitSize>
 								<Info>
-									<DefaultData>0100</DefaultData>
+									<DefaultData>E803</DefaultData>
 								</Info>
 								<Flags>
 									<Access>rw</Access>
@@ -3064,7 +3118,7 @@
 								<Type>DINT</Type>
 								<BitSize>32</BitSize>
 								<Info>
-									<DefaultData>B0040000</DefaultData>
+									<DefaultData>E8030000</DefaultData>
 								</Info>
 								<Flags>
 									<Access>rw</Access>
@@ -3077,7 +3131,7 @@
 								<Type>REAL</Type>
 								<BitSize>32</BitSize>
 								<Info>
-									<DefaultData>08000000</DefaultData>
+									<DefaultData>E8030000</DefaultData>
 								</Info>
 								<Flags>
 									<Access>rw</Access>
@@ -3090,7 +3144,7 @@
 								<Type>DINT</Type>
 								<BitSize>32</BitSize>
 								<Info>
-									<DefaultData>00000000</DefaultData>
+									<DefaultData>E8030000</DefaultData>
 								</Info>
 								<Flags>
 									<Access>rw</Access>
@@ -3103,7 +3157,7 @@
 								<Type>UINT</Type>
 								<BitSize>16</BitSize>
 								<Info>
-									<DefaultData>0000</DefaultData>
+									<DefaultData>E803</DefaultData>
 								</Info>
 								<Flags>
 									<Access>rw</Access>
@@ -3116,7 +3170,7 @@
 								<Type>UINT</Type>
 								<BitSize>16</BitSize>
 								<Info>
-									<DefaultData>0000</DefaultData>
+									<DefaultData>E803</DefaultData>
 								</Info>
 								<Flags>
 									<Access>ro</Access>
@@ -3449,17 +3503,13 @@ Recommended if csp or csv is supported</Comment>
 									<SubItem>
 										<Name>Min position limit</Name>
 										<Info>
-											<MinData>44FEFFFF</MinData>
-											<MaxData>E8030000</MaxData>
-											<DefaultData>9A020000</DefaultData>
+											<DefaultData>006CCA88</DefaultData>
 										</Info>
 									</SubItem>
 									<SubItem>
 										<Name>Max position limit</Name>
 										<Info>
-											<MinData>44FEFFFF</MinData>
-											<MaxData>E8030000</MaxData>
-											<DefaultData>9A020000</DefaultData>
+											<DefaultData>00943577</DefaultData>
 										</Info>
 									</SubItem>
 								</Info>

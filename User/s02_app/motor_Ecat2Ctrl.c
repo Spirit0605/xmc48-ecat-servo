@@ -86,6 +86,26 @@ int32_t Motor0_i32Q8TorqueSensorCorrectionIq = 0;
 static uint8_t s_u8TorqueSensorOverRange = 0U;
 #endif
 
+int32_t Motor_ReadMonitorPosition(void)
+{
+    return CiA402_RawPositionToUser(Motor_GetPosition());
+}
+
+void Motor_ReadMonitorTorque(float *TorqueNm, uint8_t *Source)
+{
+    if (TorqueNm == NULL || Source == NULL) return;
+#if (TorqueSensorEnable == 1U)
+    if (TorqueSensor.u8Valid != 0U && s_u8TorqueSensorOverRange == 0U)
+    {
+        *TorqueNm = TorqueSensor.fTorqueNm;
+        *Source = 2U;
+        return;
+    }
+#endif
+    *TorqueNm = (float)Motor_GetTorque() / 256.0f;
+    *Source = 1U;
+}
+
 static void CiA402_ResetTorqueSensorControl(void)
 {
     Motor0_u8TorqueSensorControlActive = 0U;

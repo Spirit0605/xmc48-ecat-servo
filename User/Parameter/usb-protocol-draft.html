@@ -28,9 +28,10 @@
     <a href="#explorer">11　交互报文与位图</a><a href="#verification">12　依据与验证</a>
     <a href="#roadmap">13　后续扩展与待确认项</a>
     <a href="#write-conditions">速查　写入与保存条件</a><a href="#write-flow">速查　代码流程与错误定位</a>
+    <a href="#monitor-snapshot-v1">速查　模组状态反馈长帧 V1</a>
     <a href="#status6-details">速查　Status=6 具体代码条件</a><a href="#store-state-machine">速查　保存控制字与状态字</a>
   </nav>
-  <p class="small">工程草案：2026-11-02-r6<br>适用参数库：v2.0.1<br>本页可离线打开，不连接串口。</p>
+  <p class="small">工程草案：2026-11-03-r8<br>适用参数库：v2.0.1<br>本页可离线打开，不连接串口。</p>
   <button class="print" type="button" id="print-document">打印 / 保存 PDF</button>
 </aside>
 <main>
@@ -38,7 +39,7 @@
   <div class="eyebrow">01 / CURRENT PROJECT DESIGN</div>
   <h1>USB 协议功能设计草案</h1>
   <p class="lead">以当前 XMC4800 工程的 C 代码和上位机实现为依据，说明设备如何被识别、参数如何按 Prm 编号读写，以及哪些功能尚未接入。本文不把参考工程的实现当成本工程功能。</p>
-  <div class="tags"><span class="tag ok">当前实现：INFO / 参数读写 / 保存控制字与状态机</span><span class="tag wait">待接入：USB 试运行 / 恢复默认 / 状态快照；Flash 板上验证待完成</span><span class="tag">离线文档 · 无串口操作</span></div>
+  <div class="tags"><span class="tag ok">当前实现：INFO / 参数读写 / 保存状态机 / V1状态反馈</span><span class="tag wait">待接入：USB 试运行 / 恢复默认；USB与Flash板上验证待完成</span><span class="tag">离线文档 · 无串口操作</span></div>
   <div class="metrics"><div class="metric"><strong id="metric-count">139</strong><span>参数定义，编号 0..138</span></div><div class="metric"><strong>000B / 0003</strong><span>保存就绪 / 不可用时的能力位</span></div><div class="metric"><strong>3 条</strong><span>已实现命令：01 / 10 / 11</span></div><div class="metric"><strong>Axis 1</strong><span>当前单轴 USB 逻辑地址</span></div></div>
   <div class="note"><strong>使用前先看：</strong><a href="#write-conditions">逐项写入与保存条件</a>、<a href="#write-flow">代码流程与错误定位</a>。保存不再要求退出 EtherCAT OP；停机检查仍然存在。</div>
   <div class="note"><strong>先区分四件事：</strong>报文命令决定“做什么”；ParamNo 决定“哪个参数”；参数库属性决定“类型、范围等定义”；固件业务检查决定“本次能否执行”。<code>rw</code>、<code>backup=true</code> 或能力位为 1，都不表示所有参数已实现写入或保存。</div>
@@ -48,7 +49,7 @@
     <tr><td><code>0x10</code> 连续读取</td><td><span class="tag ok">已实现</span></td><td>按 ParamNo + Count 读取；一帧返回全部结果，超长或任一项失败则整批报错。</td></tr>
     <tr><td><code>0x11 / Operation=0</code></td><td><span class="tag ok">已开放普通配置</span></td><td>普通配置停机写 RAM 并读回；0x500A 是控制字，可受理后台保存任务；动作、实时目标及未接入模块继续拒绝。</td></tr>
     <tr><td><code>0x11 / Operation=1</code></td><td><span class="tag ok">已接入软件</span></td><td>后端就绪、参数标记 backup 且满足停机条件后保存；不限制 EtherCAT AL 状态，OP 本身不会拒绝保存。</td></tr>
-    <tr><td><code>0x12</code> 恢复默认、<code>0x20</code> 状态快照</td><td><span class="tag wait">未接入</span></td><td>正确单播到本轴和参数模块时返回 8，不规定未来成功载荷。</td></tr>
+    <tr><td><code>0x12</code> 恢复默认</td><td><span class="tag wait">未接入</span></td><td>正确单播返回8。</td></tr><tr><td><code>0x20</code> 状态快照</td><td><span class="tag wait">软件已接入</span></td><td>成功Payload固定72字节，完整帧81字节，见<a href="#monitor-snapshot-v1">V1定义</a>。</td></tr>
     <tr><td><code>0x13</code> 独立保存</td><td><span class="tag no">不再使用</span></td><td>不是 0x11 的别名；当前返回 8。</td></tr>
     <tr><td>USB 使能、JOG、PTP、校准、运动心跳</td><td><span class="tag wait">后续设计</span></td><td>本阶段没有可供调用的 USB 运动命令，也没有 USB 失联自动停车会话。</td></tr>
   </tbody></table></div>
@@ -164,16 +165,49 @@ for (每个输入字节 byte) {
   <div class="note warn"><strong>0x11 是参数写入，不是运动动作完成通知。</strong>普通配置 Operation=0 的 Status=0 表示 RAM 写入与读回成功；控制字 0x500A 的 Operation=0 只表示命令操作成功受理，需读 0x5009 判断执行结果；Operation=1 还表示本次存储提交与驱动缓存核对成功。两者均不代表电机使能、到位或校准完成。</div>
 </section>
 
+<section class="paper" id="monitor-snapshot-v1">
+  <div class="section-no">固定长帧 / MODULE MONITOR V1</div>
+  <h2>0x20 · 模组状态反馈帧 V1</h2>
+  <p><strong>固件采集编码与上位机自动监控已接入，已通过编译及模拟验证；板上USB与测量值验证尚未进行。</strong>成功数据区固定72字节，LengthWords=36（0x0024），完整应用帧81字节。监控帧按固定偏移解析，不携带Prm编号，不改变现有参数库及参数读写协议。</p>
+  <pre>请求：AA AA | Axis | 01 | 00 00 | 20 | CRC_L CRC_H
+成功：AB AB | Axis | 01 | 24 00 | 20 | 72字节状态数据 | CRC_L CRC_H
+Axis=1请求示例：AA AA 01 01 00 00 20 19 E4</pre>
+  <p>请求数据区为空，只允许已识别轴的单播。广播请求保持静默。多字节字段小端，有符号整数使用二进制补码；沿用CRC16/MODBUS，覆盖Axis至数据区末尾，CRC低字节先发。72字节无需Padding。错误继续使用现有的单字节Status加零补齐短帧，不能把错误短帧当成快照。</p>
+  <p>INFO bit4置1表示支持本格式。FormatVersion=1；主机校验完整帧CRC、轴、模块、命令、成功长度、版本、保留位及保留字节后才更新界面。USB端点可分包、串口可分次读取；必须按LengthWords收齐一帧，不能将一次read当作整帧。</p>
+  <div class="scroll"><table><thead><tr><th>Payload偏移</th><th>字段</th><th>类型</th><th>含义 / 换算</th><th>ValidMask</th></tr></thead><tbody><tr><td>0</td><td><code>Status</code></td><td>U8</td><td>成功为0</td><td>—</td></tr><tr><td>1</td><td><code>FormatVersion</code></td><td>U8</td><td>固定为1</td><td>—</td></tr><tr><td>2..3</td><td><code>Flags</code></td><td>U16</td><td>bit0=本帧存在字段按编码边界限幅；其余位为0</td><td>—</td></tr><tr><td>4..7</td><td><code>SampleSequence</code></td><td>U32</td><td>采样批次序号，自然回绕</td><td>—</td></tr><tr><td>8..11</td><td><code>SampleTimeMs</code></td><td>U32</td><td>设备单调毫秒计数，自然回绕</td><td>—</td></tr><tr><td>12..15</td><td><code>ValidMask</code></td><td>U32</td><td>bit0..23为下表字段有效位，bit24..31为0</td><td>—</td></tr><tr><td>16</td><td><code>ECATstatus</code></td><td>U8</td><td>nAlStatus原始值，保留AL错误标志</td><td>bit0</td></tr><tr><td>17</td><td><code>DriveState</code></td><td>U8</td><td>CiA402状态枚举</td><td>bit1</td></tr><tr><td>18</td><td><code>Set_RunMode</code></td><td>U8</td><td>0运行/待机、1零位校准、2停机</td><td>bit2</td></tr><tr><td>19</td><td><code>MotorState</code></td><td>U8</td><td>0停止、1运行、2初始化、3停止中</td><td>bit3</td></tr><tr><td>20</td><td><code>controlAuthority</code></td><td>U8</td><td>0无、1 CAN、2 EtherCAT；3预留USB</td><td>bit4</td></tr><tr><td>21</td><td><code>ModesOfOperationDisplay</code></td><td>S8</td><td>0x6061原始值，未知模式显示数值</td><td>bit5</td></tr><tr><td>22</td><td><code>BrakeRequest</code></td><td>U8</td><td>0请求锁紧、1自动管理</td><td>bit6</td></tr><tr><td>23</td><td><code>BrakeState</code></td><td>U8</td><td>0未知、1已锁紧、2已释放、3过渡中</td><td>bit7</td></tr><tr><td>24..25</td><td><code>Controlword</code></td><td>U16</td><td>0x6040完整控制字</td><td>bit8</td></tr><tr><td>26..27</td><td><code>Statusword</code></td><td>U16</td><td>0x6041完整状态字</td><td>bit9</td></tr><tr><td>28..29</td><td><code>ErrorCode</code></td><td>U16</td><td>0x603F驱动故障码</td><td>bit10</td></tr><tr><td>30</td><td><code>TorqueSource</code></td><td>U8</td><td>0无有效来源、1电流估算、2转矩传感器</td><td>bit11</td></tr><tr><td>31</td><td><code>Reserved1</code></td><td>U8</td><td>填0</td><td>—</td></tr><tr><td>32..33</td><td><code>BUSV</code></td><td>U16</td><td>原始值 × 0.1 V</td><td>bit12</td></tr><tr><td>34..35</td><td><code>BoardTemperature</code></td><td>S16</td><td>原始值 × 0.1 ℃；无偏移</td><td>bit13</td></tr><tr><td>36..37</td><td><code>MotorTemperature</code></td><td>S16</td><td>原始值 × 0.1 ℃；无偏移</td><td>bit14</td></tr><tr><td>38..39</td><td><code>MotorCurrent</code></td><td>S16</td><td>原始值 × 0.1 A，电流有效值，正常为非负</td><td>bit15</td></tr><tr><td>40..41</td><td><code>Torque</code></td><td>S16</td><td>原始值 × 0.1 N·m，输出端转矩</td><td>bit16</td></tr><tr><td>42..43</td><td><code>Reserved2</code></td><td>U16</td><td>填0</td><td>—</td></tr><tr><td>44..47</td><td><code>MotorSpeed</code></td><td>S32</td><td>原始值 × 0.1 rpm，电机端转速</td><td>bit17</td></tr><tr><td>48..51</td><td><code>Position</code></td><td>S32</td><td>与0x6064相同的用户机械零点坐标</td><td>bit18</td></tr><tr><td>52..55</td><td><code>Velocity</code></td><td>S32</td><td>与0x606C相同的位置单位/s</td><td>bit19</td></tr><tr><td>56..59</td><td><code>TargetPosition</code></td><td>S32</td><td>0x607A用户目标位置</td><td>bit20</td></tr><tr><td>60..63</td><td><code>DemandPosition</code></td><td>S32</td><td>0x6062控制器需求位置</td><td>bit21</td></tr><tr><td>64..67</td><td><code>FollowingError</code></td><td>S32</td><td>DemandPosition - Position；位置单位</td><td>bit22</td></tr><tr><td>68..71</td><td><code>MotorFaultBits</code></td><td>U32</td><td>Motor0_stcRunPar.u32ErrorType原始故障位图</td><td>bit23</td></tr></tbody></table></div>
+  <h3>枚举与状态来源</h3>
+  <p>ECATstatus低四位：1 INIT、2 PREOP、3 BOOT、4 SAFEOP、8 OP；bit4为AL错误标志。ModesOfOperationDisplay保留S8：0未选择、1 PP、2 VL、3 PV、4转矩、6回零、8 CSP、9 CSV、10 CST；其他值不擅自映射。controlAuthority=3仅预留，不表示当前固件已开放USB控制权。</p>
+  <div class="scroll"><table><thead><tr><th>DriveState</th><th>状态</th><th>Statusword &amp; 0x006F</th></tr></thead><tbody><tr><td>0</td><td>Not Ready to Switch On</td><td>0000</td></tr><tr><td>1</td><td>Switch On Disabled</td><td>0040</td></tr><tr><td>2</td><td>Ready to Switch On</td><td>0021</td></tr><tr><td>3</td><td>Switched On</td><td>0023</td></tr><tr><td>4</td><td>Operation Enabled</td><td>0027</td></tr><tr><td>5</td><td>Quick Stop Active</td><td>0007</td></tr><tr><td>6</td><td>Fault Reaction Active</td><td>000F</td></tr><tr><td>7</td><td>Fault</td><td>0008</td></tr><tr><td>255</td><td>无法识别</td><td>其他</td></tr></tbody></table></div>
+  <p>抱闸请求与实际状态分别传输；“自动管理”不等于已经松闸。转矩优先使用有效传感器反馈，否则使用原有电流估算，并用TorqueSource标注来源。MotorCurrent为电流有效值，不是带方向的Iq。0x6077/0x6078仍保持额定值千分比含义，不能直接复制后标成N·m或A。</p>
+  <h3>完整构造报文</h3>
+  <p>以下为停止状态构造示例，非实机数据。可在交互区选择“V1固定长帧”，点击任意字节查看字段、有效位和换算。</p>
+  <pre>AB AB 01 01 24 00 20 00 01 00 00 01 00 00 00 3A E2 01 00 FF FF FF 00 08 01 00 00 02 00 01 01 00 00 40 00 00 00 01 00 DC 00 54 01 18 01 00 00 00 00 00 00 00 00 00 00 A0 AD 00 00 00 00 00 00 A0 AD 00 00 A0 AD 00 00 00 00 00 00 00 00 00 00 3D 07</pre>
+  <h3>有效性与数值边界</h3>
+  <ul><li>ValidMask对应位为1才可显示。合法零值必须显示0；位为0时原始字节不作测量值使用，界面显示“—”。未就绪、无有效来源或无法提供的字段清有效位。</li><li>有限数值换算超出目的字段范围时，低于下界反馈下界、高于上界反馈上界，保留该字段有效位，并置Flags.bit0提示本帧存在限幅；不得截断或回绕。NaN、无穷大仍表示无有效测量，清有效位。例：7000 V乘10为70000，U16限幅为65535，Data[32..33]=FF FF、ValidMask.bit12=1、Flags.bit0=1，上位机显示6553.5 V并提示限幅。有限输入按最近整数舍入，半值远离零。温度不采用−50偏移；从整数℃转换到0.1℃只改变编码单位，不增加传感器精度。</li><li>FollowingError使用宽整数计算DemandPosition−Position，再按S32上下界限幅，保留有效位。所有数值只用于反馈，不回写对象字典或控制配置。</li><li>同一SampleSequence表示一组监控采集，不宣称所有FOC变量同一CPU时刻取得。主循环只读采集，禁止借读取推进运动、故障计时、使能、复位或控制权，也不新增中断屏蔽操作。</li></ul>
+  <h3>当前代码的有效位依据与只读调用链</h3>
+  <pre>PrmUsbVcomTask → PrmUsbHandle(0x20) → PrmMonitorRead
+  → Motor_ReadMonitorPosition / Motor_ReadMonitorTorque
+  → 固定72字节编码 → 原VCOM分包发送
+上位机I/O线程 → decode_monitor_reply → MonitorModel → 底栏与监控面板</pre>
+  <p><a href="PrmMonitor.c">PrmMonitor.c</a>直接读取运行变量，不调用CiA402_RealMotionFeedBack、ManufacturerObj_Update、参数写入或保护判定。SampleTimeMs由现有PrmUsbVcomTick1ms调用PrmMonitorTick1ms更新时间；不改变中断状态。</p>
+  <div class="scroll"><table><thead><tr><th>字段 / 有效位</th><th>具体代码条件或来源</th></tr></thead><tbody><tr><td>板温 / bit13</td><td><code>0 &lt; Motor0_stcProtectIpmTemp.i32TempAdLpf &lt; 4095</code>。读取i16Temperature，乘10；ADC未建立或处于端点时无效。</td></tr><tr><td>电机温度 / bit14</td><td><code>0 &lt; Motor0_stcProtectMotorTemp.i32TempAdLpf &lt; 4095</code>。这是现有结构没有独立温度有效位时使用的保守条件，不代表已经验证传感器精度。</td></tr><tr><td>抱闸实际状态 / bit7</td><td><code>BK_HARDWRAD_ENABLE != 0U</code>才报告管理器状态；当前配置为0，字段填0、有效位清零。软件反馈不等于额外增加了机械检测传感器。</td></tr><tr><td>转矩 / bit16</td><td>复用有效传感器与过范围退出判断；否则用原有Iq转矩估算。NaN或无穷大不转整数、清有效位；有限转矩超范围时反馈−32768或32767，保留有效位并置Flags.bit0，显示−3276.8或3276.7 N·m。</td></tr><tr><td>位置 / bit18</td><td>Motor_ReadMonitorPosition使用现有机械零点坐标转换，不回写0x6064。</td></tr><tr><td>需求位置 / bit21</td><td>位置控制时读取当前规划目标并转换用户坐标；其他模式使用本批实际位置，保持与现有0x6062反馈口径一致。</td></tr><tr><td>跟随误差 / bit22</td><td>本批需求位置减本批实际位置，int64中间值超出S32范围时反馈S32上下界，保留bit22并置Flags.bit0。</td></tr></tbody></table></div>
+  <p>设备返回非零Status时，仅停止该轴监控并保留参数服务；重新发现或重连可重新尝试。格式错误、请求超时或采样序号重复/倒退则断开会话。序号接受条件为<code>0 &lt; (new-old) mod 2^32 &lt; 0x80000000</code>，允许自然回绕。参数操作造成监控延后时，过期标志仍按实际接收时间显示，不把旧值当成新反馈。</p>
+  <h3>连接与刷新时序</h3>
+  <pre>连接 → INFO确认bit4 → 立即请求0x20 → 每100 ms请求一次
+     → 收齐并校验 → 解码固定布局 → 同时更新底栏和监控面板</pre>
+  <p>参数请求优先，监控与参数收发共享同一串口且最多一个未完成请求。设备不支持bit4时不发送0x20，参数管理仍可用。超过500 ms未收到有效反馈标记过期；切换轴或断线清空旧值。SampleSequence和SampleTimeMs均允许U32自然回绕；重连后重新建立基线。状态请求不自动产生任何运动。CAN后续复用同一逻辑数据区，分片传输另行定义。</p>
+</section>
+
 <section class="paper" id="identity">
   <div class="section-no">06 / IDENTITY</div><h2>设备信息、能力位与版本匹配</h2>
-  <div class="scroll"><table class="tight"><thead><tr><th>Capabilities 位</th><th>功能</th><th>当前值</th></tr></thead><tbody><tr><td>bit0</td><td>0x10 读取参数</td><td>1</td></tr><tr><td>bit1</td><td>0x11 / Operation=0 写 RAM</td><td>1</td></tr><tr><td>bit2</td><td>0x12 恢复默认</td><td>0</td></tr><tr><td>bit3</td><td>0x11 / Operation=1 保存</td><td>后端就绪为 1，否则 0</td></tr><tr><td>bit4</td><td>0x20 状态快照</td><td>0</td></tr><tr><td>bit5..15</td><td>未定义</td><td>0；当前主机拒绝未知置位。</td></tr></tbody></table></div>
+  <div class="scroll"><table class="tight"><thead><tr><th>Capabilities 位</th><th>功能</th><th>当前值</th></tr></thead><tbody><tr><td>bit0</td><td>0x10 读取参数</td><td>1</td></tr><tr><td>bit1</td><td>0x11 / Operation=0 写 RAM</td><td>1</td></tr><tr><td>bit2</td><td>0x12 恢复默认</td><td>0</td></tr><tr><td>bit3</td><td>0x11 / Operation=1 保存</td><td>后端就绪为 1，否则 0</td></tr><tr><td>bit4</td><td>0x20 状态快照 V1</td><td>1；只读反馈，不要求保存后端就绪</td></tr><tr><td>bit5..15</td><td>未定义</td><td>0；当前主机拒绝未知置位。</td></tr></tbody></table></div>
   <h3>INFO 返回目录：当前 18 条</h3>
   <p>包含 <code>1008:00</code>、<code>1009:00</code>、<code>100A:00</code>、<code>1018:00..04</code>、<code>2000:00..09</code>。RECORD 的 SI00 在 C 结构体中可能是 UINT16，但按对象字典声明只发送 U8 计数。SI00 不属于 Prm 普通参数编号，因此 18 条 INFO 不等于 18 个 Prm 参数。</p>
   <div class="scroll" id="info-catalog"></div>
   <p class="small">上表取自当前工程已有的 C-SPY INFO 日志。Firmware Info 2..9 保留原名，不能擅自解释为算法、引导程序或 FPGA 版本。当前源码示例中的 1018:04=0 也不能当作每板唯一标识。</p>
   <h3>主机应按以下顺序选库</h3>
   <ol><li>解析 INFO，检查 Status、能力保留位、EntryCount、每项边界、重复地址、Type / DataLength、SI00 声明和最终 Padding。</li><li>确认必需对象完整：三个 STRING 标量、1018 至少四个 U32 子项、2000 至少九个 STRING 子项。不能靠条目位置猜字段。</li><li>用 <code>1018:01 厂商号 + 1018:02 产品代码 + 2000:01 参数库版本</code> 精确查找发布包。</li><li>验证 <code>parameters.json</code> 的 SHA256、编号连续性和类型等定义，并确认 <code>100A:00</code> 在 manifest 的 firmware_versions 中。</li><li>检查对应命令能力；只有匹配成功才允许发送参数编号请求。缺库时仍可查看 INFO 和导入参数库，不使用“最新版”代替缺失版本。</li></ol>
-  <div class="scroll"><table><thead><tr><th>版本或编号</th><th>当前值 / 来源</th><th>不能混用为</th></tr></thead><tbody><tr><td>参数库版本</td><td><code>v2.0.1</code>，2000:01</td><td>固件软件版本、产品修订号。</td></tr><tr><td>固件软件版本</td><td><code>1.0.5</code>，100A:00</td><td>ParamNo 定义版本。</td></tr><tr><td>产品修订号</td><td>INFO 中 1018:03 的 U32 值；当前仿真为 3</td><td>ESI 文件名或软件版本字符串。</td></tr><tr><td>JSON schema_version</td><td>当前为 1</td><td>参数库版本或报文版本字节。</td></tr><tr><td>文档修订号</td><td>2026-11-02-r6</td><td>需要写入设备的版本值。</td></tr></tbody></table></div>
+  <div class="scroll"><table><thead><tr><th>版本或编号</th><th>当前值 / 来源</th><th>不能混用为</th></tr></thead><tbody><tr><td>参数库版本</td><td><code>v2.0.1</code>，2000:01</td><td>固件软件版本、产品修订号。</td></tr><tr><td>固件软件版本</td><td><code>1.0.5</code>，100A:00</td><td>ParamNo 定义版本。</td></tr><tr><td>产品修订号</td><td>INFO 中 1018:03 的 U32 值；当前仿真为 3</td><td>ESI 文件名或软件版本字符串。</td></tr><tr><td>JSON schema_version</td><td>当前为 1</td><td>参数库版本或报文版本字节。</td></tr><tr><td>文档修订号</td><td>2026-11-03-r8</td><td>需要写入设备的版本值。</td></tr></tbody></table></div>
   <p>当前 C-SPY 返回的产品修订号为 3，而工程 ESI 文件名为 <code>DexaServoDrive_V0x4.xml</code>。本文保留实际读数，不按文件名篡改 INFO；发布时应核对对象字典、ESI 与设备身份是否一致。</p>
 </section>
 
@@ -346,7 +380,7 @@ return 0U;
 
 <section class="paper" id="explorer">
   <div class="section-no">11 / FRAME EXPLORER</div><h2>交互报文、字节位图与 CRC 检查</h2>
-  <p>选择示例后，点击请求或响应中的字段查看含义。除 INFO 引用真实固件仿真帧外，其余成功数值为构造示例；包含故意非法的报文，不能直接作为正常发送模板。本页没有串口访问代码。</p>
+  <p>选择示例后，点击请求或响应中的字段查看含义。除 INFO 引用真实固件仿真帧外，其余成功数值为构造示例；0x20包含构造示例和一组实际C-SPY编码输出；均不代表实机测量；包含故意非法的报文，不能直接作为正常发送模板。本页没有串口访问代码。</p>
   <div class="toolbar"><label>功能<select id="upe-function" aria-label="协议功能"></select></label><label class="grow">示例<select id="upe-example-select" aria-label="报文示例"></select></label><label>显示范围<select id="upe-range" aria-label="位图显示范围"><option value="full">完整帧</option><option value="payload">只看数据区（保留完整帧偏移）</option></select></label></div>
   <div class="note" id="upe-example-description" aria-live="polite"></div>
   <div class="legend"><span><i class="swatch head-bg"></i>公共头</span><span><i class="swatch data-bg"></i>业务数据</span><span><i class="swatch pad-bg"></i>补齐字节</span><span><i class="swatch crc-bg"></i>CRC</span><span>Byte 从完整帧 0 开始，Bit7 为最高位。</span></div>
@@ -373,7 +407,7 @@ return 0U;
 $env:PRM_FIRMWARE_TEST_LOG = '&lt;固件根目录&gt;\outputs\usb_prm_tests\results.log'
 .\.venv\Scripts\python.exe tests/test_prm_usb_workflow.py -v
 .\.venv\Scripts\python.exe tests/test_usb_port_discovery.py -v</code></pre>
-  <p class="small">本次 USB C-SPY 仿真通过 4922 项检查。历史记录另有对象字典及公共参数服务 449 项、USB 主页面 7 项、自动识别 9 项，本次未重跑这些独立套件。本页还内置 38 组示例自检，可在浏览器控制台调用 UsbProtocolDraft.testAllExamples()。这些记录不等于每条构造示例都已发到实机，更不等于 Flash、掉电或电机运行验证完成。</p>
+  <p class="small">本次IAR构建0错误，23条警告位于已有SSC及类型转换等代码。C-SPY 4974项、上位机监控13项及参数流程7项全部通过；监控包含固件实际编码帧交叉解码。对象字典449项、自动识别9项等其他历史套件本次未重跑。本页内置 42 组示例自检，可在浏览器控制台调用 UsbProtocolDraft.testAllExamples()。V1快照示例覆盖完整81字节，含换算、无效值和保留位校验；文档自检与板上验证分别记录。这些记录不等于每条构造示例都已发到实机，更不等于 Flash、掉电或电机运行验证完成。</p>
 </section>
 
 <section class="paper" id="roadmap">
@@ -382,7 +416,7 @@ $env:PRM_FIRMWARE_TEST_LOG = '&lt;固件根目录&gt;\outputs\usb_prm_tests\resu
   <div class="scroll"><table><thead><tr><th>扩展</th><th>需要确认的设计与验证项</th><th>当前进度与后续工作</th></tr></thead><tbody>
     <tr><td>通用参数保存</td><td>Flash / EEPROM 与 SII、FoE 的区域归属；持久化镜像版本、CRC、原子提交、断电恢复、磨损；候选镜像关联条件；保存是否影响控制中断。</td><td>Operation=1、双记录、CRC 和启动恢复已接入；bit3 随后端就绪状态变化。仍需板上掉电、Flash 耗时与中断影响验证。当前只合并目标参数，未实现记录迁移或格式化命令。</td></tr>
     <tr><td>恢复默认</td><td>单参数还是整组；只改 RAM 还是保存；范围、业务关联、失败回滚和只读项处理。</td><td>确定 0x12 请求 / 成功格式、接入公共服务和测试后，才置 bit2。</td></tr>
-    <tr><td>一致状态快照</td><td>采样点、时间戳、数据宽度、单位、小数位、轴和控制来源、故障字段；避免读取途中混合多个时刻。</td><td>审核 0x20 的字段布局后才置 bit4。当前不沿用参考工程的 17 字节状态块，也不约定主动推送。</td></tr>
+    <tr><td>一致状态快照</td><td>采样点、时间戳、数据宽度、单位、小数位、轴和控制来源、故障字段；避免读取途中混合多个时刻。</td><td>0x20 V1已定义为72字节Payload、81字节完整帧，见本页固定长帧章节。当前软件已置bit4=1；仍由主机请求，不主动推送。</td></tr>
     <tr><td>USB 试运行 / 校准</td><td>控制权和连接身份、请求编号、接受 / 执行 / 完成结果、取消、心跳超时、停止 / 失能 / 抱闸、切换源交接，以及 JOG / PTP 单位和计数定义。</td><td>命令号尚未分配；采用独立任务与通用电机接口。参数写入成功不能替代实际使能或到位反馈。</td></tr>
     <tr><td>会话与库版本令牌</td><td>是否增加 Sequence / SessionId / 参数版本令牌；迟到响应、重复写入和错误帧如何关联；如何显式协商新旧布局。</td><td>涉及线格式变化时明确升级，不能按载荷长度猜版本，也不能悄悄占用已有字段。</td></tr>
     <tr><td>多轴与多设备</td><td>每板唯一序列号、同 VID/PID 的定向选择；多轴路由、发现结束条件和串行化；重复 Axis 的报错规则。</td><td>当前只有协议范围与主机收集逻辑，不承诺固件多轴汇聚。</td></tr>
@@ -396,7 +430,7 @@ $env:PRM_FIRMWARE_TEST_LOG = '&lt;固件根目录&gt;\outputs\usb_prm_tests\resu
 <script type="application/json" id="upe-spec">
 {
   "definition_format": "usb-parameter-protocol-description/3",
-  "revision": "2026-11-02-r6",
+  "revision": "2026-11-03-r9",
   "wire_layout_label": "0.5.0",
   "protocol_family": "usb-od-v2",
   "scope": "当前 XMC4800 工程的已实现 USB 行为与后续设计边界；不是参考工程的实现说明。",
@@ -413,7 +447,7 @@ $env:PRM_FIRMWARE_TEST_LOG = '&lt;固件根目录&gt;\outputs\usb_prm_tests\resu
     "crc_init": 65535,
     "crc_poly": 40961
   },
-  "capabilities": 11,
+  "capabilities": 27,
   "library": {
     "generated_by": "Generated by prmgen",
     "schema_version": 1,
@@ -3375,7 +3409,7 @@ $env:PRM_FIRMWARE_TEST_LOG = '&lt;固件根目录&gt;\outputs\usb_prm_tests\resu
     }
   ],
   "info_logical_length": 206,
-  "info_wire_hex": "AB AB 01 01 67 00 01 00 0B 00 12 08 10 00 08 0E 00 44 65 78 61 53 65 72 76 6F 44 72 69 76 65 09 10 00 08 03 00 31 2E 30 0A 10 00 08 05 00 31 2E 30 2E 35 18 10 00 06 01 00 04 18 10 01 03 04 00 55 15 00 00 18 10 02 03 04 00 00 48 00 00 18 10 03 03 04 00 03 00 00 00 18 10 04 03 04 00 00 00 00 00 00 20 00 06 01 00 09 00 20 01 08 06 00 76 32 2E 30 2E 31 00 20 02 08 06 00 76 31 2E 30 2E 30 00 20 03 08 06 00 76 31 2E 30 2E 30 00 20 04 08 06 00 76 31 2E 30 2E 30 00 20 05 08 06 00 76 31 2E 30 2E 30 00 20 06 08 06 00 76 31 2E 30 2E 30 00 20 07 08 06 00 76 31 2E 30 2E 30 00 20 08 08 06 00 76 31 2E 30 2E 30 00 20 09 08 06 00 76 31 2E 30 2E 30 0D 63",
+  "info_wire_hex": "AB AB 01 01 67 00 01 00 1B 00 12 08 10 00 08 0E 00 44 65 78 61 53 65 72 76 6F 44 72 69 76 65 09 10 00 08 03 00 31 2E 30 0A 10 00 08 05 00 31 2E 30 2E 35 18 10 00 06 01 00 04 18 10 01 03 04 00 55 15 00 00 18 10 02 03 04 00 00 48 00 00 18 10 03 03 04 00 03 00 00 00 18 10 04 03 04 00 00 00 00 00 00 20 00 06 01 00 09 00 20 01 08 06 00 76 32 2E 30 2E 31 00 20 02 08 06 00 76 31 2E 30 2E 30 00 20 03 08 06 00 76 31 2E 30 2E 30 00 20 04 08 06 00 76 31 2E 30 2E 30 00 20 05 08 06 00 76 31 2E 30 2E 30 00 20 06 08 06 00 76 31 2E 30 2E 30 00 20 07 08 06 00 76 31 2E 30 2E 30 00 20 08 08 06 00 76 31 2E 30 2E 30 00 20 09 08 06 00 76 31 2E 30 2E 30 44 2D",
   "examples": [
     {
       "id": "info_unicast",
@@ -3384,7 +3418,7 @@ $env:PRM_FIRMWARE_TEST_LOG = '&lt;固件根目录&gt;\outputs\usb_prm_tests\resu
       "axis": 1,
       "module": 1,
       "request_hex": "AA AA 01 01 00 00 01 D9 FC",
-      "response_hex": "AB AB 01 01 67 00 01 00 0B 00 12 08 10 00 08 0E 00 44 65 78 61 53 65 72 76 6F 44 72 69 76 65 09 10 00 08 03 00 31 2E 30 0A 10 00 08 05 00 31 2E 30 2E 35 18 10 00 06 01 00 04 18 10 01 03 04 00 55 15 00 00 18 10 02 03 04 00 00 48 00 00 18 10 03 03 04 00 03 00 00 00 18 10 04 03 04 00 00 00 00 00 00 20 00 06 01 00 09 00 20 01 08 06 00 76 32 2E 30 2E 31 00 20 02 08 06 00 76 31 2E 30 2E 30 00 20 03 08 06 00 76 31 2E 30 2E 30 00 20 04 08 06 00 76 31 2E 30 2E 30 00 20 05 08 06 00 76 31 2E 30 2E 30 00 20 06 08 06 00 76 31 2E 30 2E 30 00 20 07 08 06 00 76 31 2E 30 2E 30 00 20 08 08 06 00 76 31 2E 30 2E 30 00 20 09 08 06 00 76 31 2E 30 2E 30 0D 63",
+      "response_hex": "AB AB 01 01 67 00 01 00 1B 00 12 08 10 00 08 0E 00 44 65 78 61 53 65 72 76 6F 44 72 69 76 65 09 10 00 08 03 00 31 2E 30 0A 10 00 08 05 00 31 2E 30 2E 35 18 10 00 06 01 00 04 18 10 01 03 04 00 55 15 00 00 18 10 02 03 04 00 00 48 00 00 18 10 03 03 04 00 03 00 00 00 18 10 04 03 04 00 00 00 00 00 00 20 00 06 01 00 09 00 20 01 08 06 00 76 32 2E 30 2E 31 00 20 02 08 06 00 76 31 2E 30 2E 30 00 20 03 08 06 00 76 31 2E 30 2E 30 00 20 04 08 06 00 76 31 2E 30 2E 30 00 20 05 08 06 00 76 31 2E 30 2E 30 00 20 06 08 06 00 76 31 2E 30 2E 30 00 20 07 08 06 00 76 31 2E 30 2E 30 00 20 08 08 06 00 76 31 2E 30 2E 30 00 20 09 08 06 00 76 31 2E 30 2E 30 44 2D",
       "request_logical_length": 0,
       "response_logical_length": 206,
       "expected_status": 0,
@@ -3399,7 +3433,7 @@ $env:PRM_FIRMWARE_TEST_LOG = '&lt;固件根目录&gt;\outputs\usb_prm_tests\resu
       "axis": 0,
       "module": 1,
       "request_hex": "AA AA 00 01 00 00 01 E4 3C",
-      "response_hex": "AB AB 01 01 67 00 01 00 0B 00 12 08 10 00 08 0E 00 44 65 78 61 53 65 72 76 6F 44 72 69 76 65 09 10 00 08 03 00 31 2E 30 0A 10 00 08 05 00 31 2E 30 2E 35 18 10 00 06 01 00 04 18 10 01 03 04 00 55 15 00 00 18 10 02 03 04 00 00 48 00 00 18 10 03 03 04 00 03 00 00 00 18 10 04 03 04 00 00 00 00 00 00 20 00 06 01 00 09 00 20 01 08 06 00 76 32 2E 30 2E 31 00 20 02 08 06 00 76 31 2E 30 2E 30 00 20 03 08 06 00 76 31 2E 30 2E 30 00 20 04 08 06 00 76 31 2E 30 2E 30 00 20 05 08 06 00 76 31 2E 30 2E 30 00 20 06 08 06 00 76 31 2E 30 2E 30 00 20 07 08 06 00 76 31 2E 30 2E 30 00 20 08 08 06 00 76 31 2E 30 2E 30 00 20 09 08 06 00 76 31 2E 30 2E 30 0D 63",
+      "response_hex": "AB AB 01 01 67 00 01 00 1B 00 12 08 10 00 08 0E 00 44 65 78 61 53 65 72 76 6F 44 72 69 76 65 09 10 00 08 03 00 31 2E 30 0A 10 00 08 05 00 31 2E 30 2E 35 18 10 00 06 01 00 04 18 10 01 03 04 00 55 15 00 00 18 10 02 03 04 00 00 48 00 00 18 10 03 03 04 00 03 00 00 00 18 10 04 03 04 00 00 00 00 00 00 20 00 06 01 00 09 00 20 01 08 06 00 76 32 2E 30 2E 31 00 20 02 08 06 00 76 31 2E 30 2E 30 00 20 03 08 06 00 76 31 2E 30 2E 30 00 20 04 08 06 00 76 31 2E 30 2E 30 00 20 05 08 06 00 76 31 2E 30 2E 30 00 20 06 08 06 00 76 31 2E 30 2E 30 00 20 07 08 06 00 76 31 2E 30 2E 30 00 20 08 08 06 00 76 31 2E 30 2E 30 00 20 09 08 06 00 76 31 2E 30 2E 30 44 2D",
       "request_logical_length": 0,
       "response_logical_length": 206,
       "expected_status": 0,
@@ -3724,7 +3758,7 @@ $env:PRM_FIRMWARE_TEST_LOG = '&lt;固件根目录&gt;\outputs\usb_prm_tests\resu
     },
     {
       "id": "status_unsupported",
-      "title": "状态快照命令尚未接入 · Status=8",
+      "title": "旧固件不支持状态反馈 · Status=8",
       "command": 32,
       "axis": 1,
       "module": 1,
@@ -3735,7 +3769,7 @@ $env:PRM_FIRMWARE_TEST_LOG = '&lt;固件根目录&gt;\outputs\usb_prm_tests\resu
       "expected_status": 8,
       "origin": "constructed",
       "intentional_error": null,
-      "note": "当前固件没有对应 switch 分支，单播请求返回 8。本例不规定未来成功载荷；不得把参考工程布局当成当前功能。"
+      "note": "兼容旧固件的构造示例：INFO bit4=0时正常主机不发送0x20。当前新实现置bit4=1并提供V1成功帧。"
     },
     {
       "id": "wrong_module",
@@ -3849,13 +3883,13 @@ $env:PRM_FIRMWARE_TEST_LOG = '&lt;固件根目录&gt;\outputs\usb_prm_tests\resu
       "axis": 1,
       "module": 1,
       "request_hex": "AA AA 01 01 00 00 01 D9 FC",
-      "response_hex": "AB AB 01 01 67 00 01 00 03 00 12 08 10 00 08 0E 00 44 65 78 61 53 65 72 76 6F 44 72 69 76 65 09 10 00 08 03 00 31 2E 30 0A 10 00 08 05 00 31 2E 30 2E 35 18 10 00 06 01 00 04 18 10 01 03 04 00 55 15 00 00 18 10 02 03 04 00 00 48 00 00 18 10 03 03 04 00 03 00 00 00 18 10 04 03 04 00 00 00 00 00 00 20 00 06 01 00 09 00 20 01 08 06 00 76 32 2E 30 2E 31 00 20 02 08 06 00 76 31 2E 30 2E 30 00 20 03 08 06 00 76 31 2E 30 2E 30 00 20 04 08 06 00 76 31 2E 30 2E 30 00 20 05 08 06 00 76 31 2E 30 2E 30 00 20 06 08 06 00 76 31 2E 30 2E 30 00 20 07 08 06 00 76 31 2E 30 2E 30 00 20 08 08 06 00 76 31 2E 30 2E 30 00 20 09 08 06 00 76 31 2E 30 2E 30 28 E4",
+      "response_hex": "AB AB 01 01 67 00 01 00 13 00 12 08 10 00 08 0E 00 44 65 78 61 53 65 72 76 6F 44 72 69 76 65 09 10 00 08 03 00 31 2E 30 0A 10 00 08 05 00 31 2E 30 2E 35 18 10 00 06 01 00 04 18 10 01 03 04 00 55 15 00 00 18 10 02 03 04 00 00 48 00 00 18 10 03 03 04 00 03 00 00 00 18 10 04 03 04 00 00 00 00 00 00 20 00 06 01 00 09 00 20 01 08 06 00 76 32 2E 30 2E 31 00 20 02 08 06 00 76 31 2E 30 2E 30 00 20 03 08 06 00 76 31 2E 30 2E 30 00 20 04 08 06 00 76 31 2E 30 2E 30 00 20 05 08 06 00 76 31 2E 30 2E 30 00 20 06 08 06 00 76 31 2E 30 2E 30 00 20 07 08 06 00 76 31 2E 30 2E 30 00 20 08 08 06 00 76 31 2E 30 2E 30 00 20 09 08 06 00 76 31 2E 30 2E 30 61 AA",
       "request_logical_length": 0,
       "response_logical_length": 206,
       "expected_status": 0,
       "origin": "cspy",
       "intentional_error": null,
-      "note": "取自本次 C-SPY USB_INFO_RESPONSE_HEX；存储尚未初始化或不可用时，读取和普通 RAM 写入仍开放。"
+      "note": "取自本次C-SPY；存储后端未就绪时，读取、RAM写入和V1监控仍可用，INFO为0x0013。"
     },
     {
       "id": "save_window_time_op",
@@ -3946,6 +3980,66 @@ $env:PRM_FIRMWARE_TEST_LOG = '&lt;固件根目录&gt;\outputs\usb_prm_tests\resu
       "origin": "constructed",
       "intentional_error": null,
       "note": "state=7，bit4=1，error=5；对应 bAxisFunctionEnabled != FALSE。"
+    },
+    {
+      "id": "snapshot_v1",
+      "title": "V1固定长帧 · 完整构造反馈",
+      "command": 32,
+      "axis": 1,
+      "module": 1,
+      "request_hex": "AA AA 01 01 00 00 20 19 E4",
+      "response_hex": "AB AB 01 01 24 00 20 00 01 00 00 01 00 00 00 3A E2 01 00 FF FF FF 00 08 01 00 00 02 00 01 01 00 00 40 00 00 00 01 00 DC 00 54 01 18 01 00 00 00 00 00 00 00 00 00 00 A0 AD 00 00 00 00 00 00 A0 AD 00 00 A0 AD 00 00 00 00 00 00 00 00 00 00 3D 07",
+      "request_logical_length": 0,
+      "response_logical_length": 72,
+      "expected_status": 0,
+      "origin": "constructed",
+      "intentional_error": null,
+      "note": "协议构造示例，非实机数据。22.0 V、板温34.0 ℃、电机温度28.0 ℃、位置44448，停止且禁止使能；ValidMask低24位均有效。"
+    },
+    {
+      "id": "snapshot_v1_partial",
+      "title": "V1固定长帧 · 电机温度无效",
+      "command": 32,
+      "axis": 1,
+      "module": 1,
+      "request_hex": "AA AA 01 01 00 00 20 19 E4",
+      "response_hex": "AB AB 01 01 24 00 20 00 01 00 00 01 00 00 00 3A E2 01 00 FF BF FF 00 08 01 00 00 02 00 01 01 00 00 40 00 00 00 01 00 DC 00 54 01 00 00 00 00 00 00 00 00 00 00 00 00 A0 AD 00 00 00 00 00 00 A0 AD 00 00 A0 AD 00 00 00 00 00 00 00 00 00 00 12 E1",
+      "request_logical_length": 0,
+      "response_logical_length": 72,
+      "expected_status": 0,
+      "origin": "constructed",
+      "intentional_error": null,
+      "note": "构造示例：ValidMask.bit14=0。MotorTemperature字节虽为0，界面必须显示“—”，不能显示0.0 ℃。其他有效零值仍应显示0。"
+    },
+    {
+      "id": "snapshot_v1_overflow",
+      "title": "V1固定长帧 · 转矩上界限幅",
+      "command": 32,
+      "axis": 1,
+      "module": 1,
+      "request_hex": "AA AA 01 01 00 00 20 19 E4",
+      "response_hex": "AB AB 01 01 24 00 20 00 01 01 00 01 00 00 00 3A E2 01 00 FF FF FF 00 08 01 00 00 02 00 01 01 00 00 40 00 00 00 01 00 DC 00 54 01 18 01 00 00 FF 7F 00 00 00 00 00 00 A0 AD 00 00 00 00 00 00 A0 AD 00 00 A0 AD 00 00 00 00 00 00 00 00 00 00 6D DF",
+      "request_logical_length": 0,
+      "response_logical_length": 72,
+      "expected_status": 0,
+      "origin": "constructed",
+      "intentional_error": null,
+      "note": "构造示例：采集转矩4000 N·m，乘10后超过S16上界。Torque编码为32767、ValidMask.bit16=1、Flags.bit0=1；界面显示3276.7 N·m并提示限幅。有限负转矩低于下界时编码为−32768，显示−3276.8 N·m。"
+    },
+    {
+      "id": "snapshot_firmware_cspy",
+      "title": "V1固定长帧 · 实际C-SPY编码输出",
+      "command": 32,
+      "axis": 1,
+      "module": 1,
+      "request_hex": "AA AA 01 01 00 00 20 19 E4",
+      "response_hex": "AB AB 01 01 24 00 20 00 01 00 00 01 00 00 00 01 00 00 00 7F FF FF 00 08 01 00 00 02 00 01 00 00 00 40 00 00 00 01 00 DC 00 54 01 18 01 00 00 00 00 00 00 00 00 00 00 A0 AD 00 00 00 00 00 00 A0 AD 00 00 A0 AD 00 00 00 00 00 00 00 00 00 00 94 10",
+      "request_logical_length": 0,
+      "response_logical_length": 72,
+      "expected_status": 0,
+      "origin": "cspy",
+      "intentional_error": null,
+      "note": "取自outputs/usb_prm_tests/results.log的USB_MONITOR_RESPONSE_HEX。C-SPY使用设置的测试变量，非实机测量；当前无抱闸硬件，ValidMask.bit7=0，其余测试字段有效。此帧已由上位机解码测试交叉校验。"
     }
   ],
   "sources": [
@@ -3953,7 +4047,7 @@ $env:PRM_FIRMWARE_TEST_LOG = '&lt;固件根目录&gt;\outputs\usb_prm_tests\resu
       "path": "User/Parameter/PrmUsbProtocol.h",
       "href": "PrmUsbProtocol.h",
       "role": "帧上限、类型、命令和状态码",
-      "sha256": "536ffd0b635df7ba1d8a6cb08f1b0e083a1d301abff065633c2d2c419b6f2836"
+      "sha256": "c776a617022b6e25fc1499dfef8ed44b086a5ef40f6eb2ed41a54b9700ad8671"
     },
     {
       "path": "User/Parameter/PrmUsbProtocol.c",
@@ -3965,19 +4059,19 @@ $env:PRM_FIRMWARE_TEST_LOG = '&lt;固件根目录&gt;\outputs\usb_prm_tests\resu
       "path": "User/Parameter/PrmUsbVcom.c",
       "href": "PrmUsbVcom.c",
       "role": "32 字节接收预算、64 字节端点发送",
-      "sha256": "64d820cca8f34a769eeabee539a06083163f171dd614789b7f8a730d0d4767f0"
+      "sha256": "efcdffa9334f301536cda52fc81530792d6d4b244568c058f192f8a9d9a280db"
     },
     {
       "path": "User/Parameter/PrmUsb.c",
       "href": "PrmUsb.c",
       "role": "命令载荷和检查顺序",
-      "sha256": "cf627e003f650db953389b70842b89ca82af3e46a40197e467539b6b2890e643"
+      "sha256": "87f655e1b2257414391f533df71c2f3ab0b9bd38b480f8809e6deb925c6cd0b5"
     },
     {
       "path": "User/Parameter/PrmControl.c",
       "href": "PrmControl.c",
       "role": "当前业务写入限制",
-      "sha256": "babe2956df83069119c7abbe1f571e71c15239b59650cdaf3ea4f5d4fc179bac"
+      "sha256": "4a652ec0b70f2d5e7f7a802f8e59dce5c3ff18fb1fe0ccb1f86d8192f54d97a7"
     },
     {
       "path": "User/Parameter/PrmAccess.c",
@@ -4031,7 +4125,67 @@ $env:PRM_FIRMWARE_TEST_LOG = '&lt;固件根目录&gt;\outputs\usb_prm_tests\resu
       "path": "TOOLS/usb-prm-tests/test_usb_prm.c",
       "href": "../../TOOLS/usb-prm-tests/test_usb_prm.c",
       "role": "控制字、USB、CoE 和存储故障仿真检查",
-      "sha256": "da51976a020ffca7dfe276b02fcc54278ec1eee0cb94dac84fea131f9f9ded28"
+      "sha256": "6084341067cdecb73b0265afabd41d2aaeffb2d9a063337841f4b5d021422741"
+    },
+    {
+      "path": "User/Parameter/PrmMonitor.c",
+      "href": "PrmMonitor.c",
+      "role": "监控只读采集、换算、有效位和固定小端编码",
+      "sha256": "0180e53748c543ea6f57a9095ab918af5eb847f4997f4cc29998e5e7141194a9"
+    },
+    {
+      "path": "User/Parameter/PrmMonitor.h",
+      "href": "PrmMonitor.h",
+      "role": "V1长度、版本和采集接口",
+      "sha256": "95f3380a7777ddfab94ec054bf0a7315718fa50f54f30bdecf82ff2c953f5946"
+    },
+    {
+      "path": "User/h02_app/motor_Ecat2Ctrl.h",
+      "href": "../h02_app/motor_Ecat2Ctrl.h",
+      "role": "只读位置与转矩接口",
+      "sha256": "b80faa244b3c4996560d4533d2dbe41ce29b22951c79c3ed89e5a081c9bcbbef"
+    },
+    {
+      "path": "E:/zhuomian/xmc48_ws/gitclone/union_drive_tool/usb_od_protocol.py",
+      "href": "../../../../../gitclone/union_drive_tool/usb_od_protocol.py",
+      "role": "V1固定字段、保留位与有效性解析",
+      "sha256": "958647c7497a8995199d7931d47cdcb73bb83f13a8ae533a8de5bb9ea860a252"
+    },
+    {
+      "path": "E:/zhuomian/xmc48_ws/gitclone/union_drive_tool/usb_debug_transport.py",
+      "href": "../../../../../gitclone/union_drive_tool/usb_debug_transport.py",
+      "role": "单请求收发、超时与采样序号检查",
+      "sha256": "08c29deb6614b9ca462dd7661d869a5b52c126c9fee1b9f4a4224d5f366d9b51"
+    },
+    {
+      "path": "E:/zhuomian/xmc48_ws/gitclone/union_drive_tool/usb_parameter_client.py",
+      "href": "../../../../../gitclone/union_drive_tool/usb_parameter_client.py",
+      "role": "100 ms监控与参数操作优先调度",
+      "sha256": "468402dfd5dc3f1cf66e3640b3308c5f8eb5a08c660039d49e40448de0f22395"
+    },
+    {
+      "path": "E:/zhuomian/xmc48_ws/gitclone/union_drive_tool/usb_parameter_window.py",
+      "href": "../../../../../gitclone/union_drive_tool/usb_parameter_window.py",
+      "role": "反馈接入底栏和面板",
+      "sha256": "91650ff4dfd7af8ebf021078a593f34c4f7b7d0449520a6cf75d14d7b7613b09"
+    },
+    {
+      "path": "E:/zhuomian/xmc48_ws/gitclone/union_drive_tool/usb_monitor_page.py",
+      "href": "../../../../../gitclone/union_drive_tool/usb_monitor_page.py",
+      "role": "显示、过期、切轴和断线处理",
+      "sha256": "d0d10a670899100b07d3e5a24f9f3ae589362610a616e21744b1bc934e90f617"
+    },
+    {
+      "path": "E:/zhuomian/xmc48_ws/gitclone/union_drive_tool/tests/test_usb_monitor.py",
+      "href": "../../../../../gitclone/union_drive_tool/tests/test_usb_monitor.py",
+      "role": "监控解析、实际C-SPY帧和Qt联动测试",
+      "sha256": "20375bcfd35346697a5c1b1176b84312ccb946660a30147d58f56a3b744b6f05"
+    },
+    {
+      "path": "E:/zhuomian/xmc48_ws/gitclone/union_drive_tool/tests/test_prm_usb_workflow.py",
+      "href": "../../../../../gitclone/union_drive_tool/tests/test_prm_usb_workflow.py",
+      "role": "原有参数管理回归",
+      "sha256": "ef25cb25510c5791f2e950494abb8c4951424c18c1a48c596d75349824a71d96"
     }
   ],
   "writable_indexes": [
@@ -4074,10 +4228,10 @@ $env:PRM_FIRMWARE_TEST_LOG = '&lt;固件根目录&gt;\outputs\usb_prm_tests\resu
   ],
   "evidence": {
     "info_log": "outputs/usb_prm_tests/results.log",
-    "info_log_sha256": "6d9f825baf74565b4ad99fb70e8a92ecd074cd79e6de1ee428eedb0aa6a4da8b",
-    "note": "本次 C-SPY 通过 4922 项检查，含 USB / CoE 控制字入口、边沿和确认、状态推进、目标快照、提交前复查、故障锁存、旧 Operation=1 应答及模拟重启恢复。使用模拟 EEPROM，不是实机 Flash / 掉电 / 同步时序证据。"
+    "info_log_sha256": "8af84740d6e42afebad019897b5669bee4661c07e108a5154af9bebd1c35f640",
+    "note": "本次IAR增量构建通过，C-SPY 4986项0失败。上位机监控15项、参数流程7项通过。参数流程首次直接运行因固定v2.0.1与当前固件v2.0.3不一致失败；按场景在测试内存中选择已有库后通过，未修改旧测试文件。包含实际81字节C-SPY帧交叉解码和上下界限幅显示检查。模拟介质与模拟串口，未进行板上USB、传感器精度或通信时序验证。"
   },
-  "base_capabilities": 3,
+  "base_capabilities": 19,
   "save_capability": 8,
   "write_policy": {
     "stopped_required": true,
@@ -4420,6 +4574,334 @@ $env:PRM_FIRMWARE_TEST_LOG = '&lt;固件根目录&gt;\outputs\usb_prm_tests\resu
     "flash_format_unchanged": true,
     "interrupt_control": false,
     "al_state_restriction": false
+  },
+  "monitor_snapshot": {
+    "implementation": "implemented_software_verified",
+    "command": 32,
+    "version": 1,
+    "payload_bytes": 72,
+    "frame_bytes": 81,
+    "capability_bit": 4,
+    "period_ms": 100,
+    "stale_ms": 500,
+    "valid_mask": 16777215,
+    "flags_mask": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "name": "Status",
+        "type": "U8",
+        "meaning": "成功为0",
+        "valid_bit": null
+      },
+      {
+        "offset": 1,
+        "name": "FormatVersion",
+        "type": "U8",
+        "meaning": "固定为1",
+        "valid_bit": null
+      },
+      {
+        "offset": 2,
+        "name": "Flags",
+        "type": "U16",
+        "meaning": "bit0=本帧存在字段按编码边界限幅；其余位为0",
+        "valid_bit": null
+      },
+      {
+        "offset": 4,
+        "name": "SampleSequence",
+        "type": "U32",
+        "meaning": "采样批次序号，自然回绕",
+        "valid_bit": null
+      },
+      {
+        "offset": 8,
+        "name": "SampleTimeMs",
+        "type": "U32",
+        "meaning": "设备单调毫秒计数，自然回绕",
+        "valid_bit": null,
+        "display_scale": 1,
+        "unit": "ms"
+      },
+      {
+        "offset": 12,
+        "name": "ValidMask",
+        "type": "U32",
+        "meaning": "bit0..23为下表字段有效位，bit24..31为0",
+        "valid_bit": null
+      },
+      {
+        "offset": 16,
+        "name": "ECATstatus",
+        "type": "U8",
+        "meaning": "nAlStatus原始值，保留AL错误标志",
+        "valid_bit": 0
+      },
+      {
+        "offset": 17,
+        "name": "DriveState",
+        "type": "U8",
+        "meaning": "CiA402状态枚举",
+        "valid_bit": 1
+      },
+      {
+        "offset": 18,
+        "name": "Set_RunMode",
+        "type": "U8",
+        "meaning": "0运行/待机、1零位校准、2停机",
+        "valid_bit": 2
+      },
+      {
+        "offset": 19,
+        "name": "MotorState",
+        "type": "U8",
+        "meaning": "0停止、1运行、2初始化、3停止中",
+        "valid_bit": 3
+      },
+      {
+        "offset": 20,
+        "name": "controlAuthority",
+        "type": "U8",
+        "meaning": "0无、1 CAN、2 EtherCAT；3预留USB",
+        "valid_bit": 4
+      },
+      {
+        "offset": 21,
+        "name": "ModesOfOperationDisplay",
+        "type": "S8",
+        "meaning": "0x6061原始值，未知模式显示数值",
+        "valid_bit": 5
+      },
+      {
+        "offset": 22,
+        "name": "BrakeRequest",
+        "type": "U8",
+        "meaning": "0请求锁紧、1自动管理",
+        "valid_bit": 6
+      },
+      {
+        "offset": 23,
+        "name": "BrakeState",
+        "type": "U8",
+        "meaning": "0未知、1已锁紧、2已释放、3过渡中",
+        "valid_bit": 7
+      },
+      {
+        "offset": 24,
+        "name": "Controlword",
+        "type": "U16",
+        "meaning": "0x6040完整控制字",
+        "valid_bit": 8
+      },
+      {
+        "offset": 26,
+        "name": "Statusword",
+        "type": "U16",
+        "meaning": "0x6041完整状态字",
+        "valid_bit": 9
+      },
+      {
+        "offset": 28,
+        "name": "ErrorCode",
+        "type": "U16",
+        "meaning": "0x603F驱动故障码",
+        "valid_bit": 10
+      },
+      {
+        "offset": 30,
+        "name": "TorqueSource",
+        "type": "U8",
+        "meaning": "0无有效来源、1电流估算、2转矩传感器",
+        "valid_bit": 11
+      },
+      {
+        "offset": 31,
+        "name": "Reserved1",
+        "type": "U8",
+        "meaning": "填0",
+        "valid_bit": null
+      },
+      {
+        "offset": 32,
+        "name": "BUSV",
+        "type": "U16",
+        "meaning": "原始值 × 0.1 V",
+        "valid_bit": 12,
+        "display_scale": 0.1,
+        "unit": "V"
+      },
+      {
+        "offset": 34,
+        "name": "BoardTemperature",
+        "type": "S16",
+        "meaning": "原始值 × 0.1 ℃；无偏移",
+        "valid_bit": 13,
+        "display_scale": 0.1,
+        "unit": "℃"
+      },
+      {
+        "offset": 36,
+        "name": "MotorTemperature",
+        "type": "S16",
+        "meaning": "原始值 × 0.1 ℃；无偏移",
+        "valid_bit": 14,
+        "display_scale": 0.1,
+        "unit": "℃"
+      },
+      {
+        "offset": 38,
+        "name": "MotorCurrent",
+        "type": "S16",
+        "meaning": "原始值 × 0.1 A，电流有效值，正常为非负",
+        "valid_bit": 15,
+        "display_scale": 0.1,
+        "unit": "A"
+      },
+      {
+        "offset": 40,
+        "name": "Torque",
+        "type": "S16",
+        "meaning": "原始值 × 0.1 N·m，输出端转矩",
+        "valid_bit": 16,
+        "display_scale": 0.1,
+        "unit": "N·m"
+      },
+      {
+        "offset": 42,
+        "name": "Reserved2",
+        "type": "U16",
+        "meaning": "填0",
+        "valid_bit": null
+      },
+      {
+        "offset": 44,
+        "name": "MotorSpeed",
+        "type": "S32",
+        "meaning": "原始值 × 0.1 rpm，电机端转速",
+        "valid_bit": 17,
+        "display_scale": 0.1,
+        "unit": "rpm"
+      },
+      {
+        "offset": 48,
+        "name": "Position",
+        "type": "S32",
+        "meaning": "与0x6064相同的用户机械零点坐标",
+        "valid_bit": 18,
+        "display_scale": 1,
+        "unit": "位置单位"
+      },
+      {
+        "offset": 52,
+        "name": "Velocity",
+        "type": "S32",
+        "meaning": "与0x606C相同的位置单位/s",
+        "valid_bit": 19,
+        "display_scale": 1,
+        "unit": "位置单位/s"
+      },
+      {
+        "offset": 56,
+        "name": "TargetPosition",
+        "type": "S32",
+        "meaning": "0x607A用户目标位置",
+        "valid_bit": 20,
+        "display_scale": 1,
+        "unit": "位置单位"
+      },
+      {
+        "offset": 60,
+        "name": "DemandPosition",
+        "type": "S32",
+        "meaning": "0x6062控制器需求位置",
+        "valid_bit": 21,
+        "display_scale": 1,
+        "unit": "位置单位"
+      },
+      {
+        "offset": 64,
+        "name": "FollowingError",
+        "type": "S32",
+        "meaning": "DemandPosition - Position；位置单位",
+        "valid_bit": 22,
+        "display_scale": 1,
+        "unit": "位置单位"
+      },
+      {
+        "offset": 68,
+        "name": "MotorFaultBits",
+        "type": "U32",
+        "meaning": "Motor0_stcRunPar.u32ErrorType原始故障位图",
+        "valid_bit": 23
+      }
+    ],
+    "enums": {
+      "DriveState": {
+        "0": "未准备好",
+        "1": "禁止使能",
+        "2": "准备就绪",
+        "3": "已上电",
+        "4": "运行使能",
+        "5": "快速停机",
+        "6": "故障反应",
+        "7": "故障",
+        "255": "无法识别"
+      },
+      "Set_RunMode": {
+        "0": "运行/待机",
+        "1": "零位校准",
+        "2": "停机"
+      },
+      "MotorState": {
+        "0": "停止",
+        "1": "运行",
+        "2": "初始化",
+        "3": "停止中"
+      },
+      "controlAuthority": {
+        "0": "无",
+        "1": "CAN",
+        "2": "EtherCAT",
+        "3": "预留USB"
+      },
+      "BrakeRequest": {
+        "0": "请求锁紧",
+        "1": "自动管理"
+      },
+      "BrakeState": {
+        "0": "未知",
+        "1": "已锁紧",
+        "2": "已释放",
+        "3": "过渡中"
+      },
+      "TorqueSource": {
+        "0": "无有效来源",
+        "1": "电流估算",
+        "2": "转矩传感器"
+      },
+      "ModesOfOperationDisplay": {
+        "0": "未选择",
+        "1": "PP",
+        "2": "VL",
+        "3": "PV",
+        "4": "转矩",
+        "6": "回零",
+        "8": "CSP",
+        "9": "CSV",
+        "10": "CST"
+      }
+    },
+    "validation": {
+      "iar_build_errors": 0,
+      "iar_build_warnings": 23,
+      "cspy_checks": 4986,
+      "cspy_failures": 0,
+      "host_monitor_tests": 15,
+      "host_parameter_tests": 7,
+      "hardware_verified": false,
+      "host_parameter_fixture": "离线默认场景v2.0.1，当前固件INFO场景在测试内存中选用已有v2.0.3；未修改旧测试文件"
+    }
   }
 }
 </script>
@@ -4469,6 +4951,14 @@ $env:PRM_FIRMWARE_TEST_LOG = '&lt;固件根目录&gt;\outputs\usb_prm_tests\resu
     if (received!==calculated) issues.push('CRC 不符：应为 '+wire([calculated&255,calculated>>>8])+'。');
     return {ok:issues.length===0,issues,direction,words,size,calculated,received};
   }
+  function validateSnapshotFrame(a) {
+    if (a.length!==81 || u16(a,4)!==36 || a[6]!==0x20 || a[7]!==0) throw Error('V1快照成功帧必须为81字节、LengthWords=36、Command=0x20、Status=0。');
+    if (a[8]!==1) throw Error('不支持的快照格式版本。');
+    const view=new DataView(Uint8Array.from(a).buffer);
+    if ((view.getUint16(9,true)&~1)!==0 || (view.getUint32(19,true)&0xFF000000)!==0) throw Error('快照Flags或ValidMask保留位必须为0。');
+    if (a[38]!==0 || a[49]!==0 || a[50]!==0) throw Error('快照保留字节必须为0。');
+    return true;
+  }
   function validateExample(e) {
     const tx=parseHex(e.request_hex), t=inspectFrame(tx), rx=e.response_hex===null?null:parseHex(e.response_hex);
     if (e.intentional_error==='crc') {
@@ -4487,6 +4977,10 @@ $env:PRM_FIRMWARE_TEST_LOG = '&lt;固件根目录&gt;\outputs\usb_prm_tests\resu
     if (rx.length!==9+e.response_logical_length+(e.response_logical_length%2)) throw Error(e.id+'：响应业务长度不符。');
     if (e.response_logical_length%2 && rx[7+e.response_logical_length]!==0) throw Error(e.id+'：响应 Padding 不是 00。');
     if (rx[7]!==0 && e.response_logical_length!==1) throw Error(e.id+'：错误只能带一个 Status 字节。');
+    if (rx[7]===0 && e.command===0x20) {
+      if (tx.length!==9 || e.request_logical_length!==0) throw Error(e.id+'：快照请求必须为空。');
+      validateSnapshotFrame(rx);
+    }
     if (rx[7]===0 && (e.command===0x10 || e.command===0x11)) {
       const no=u16(tx,e.command===0x10?7:8);
       if (u16(rx,8)!==no) throw Error(e.id+'：ParamNo 没有正确回显。');
@@ -4507,7 +5001,7 @@ $env:PRM_FIRMWARE_TEST_LOG = '&lt;固件根目录&gt;\outputs\usb_prm_tests\resu
     if (crc16(Array.from('123456789',c=>c.charCodeAt(0)))!==0x4B37) throw Error('CRC 自检失败。');
     return spec.examples.length;
   }
-  globalThis.UsbProtocolDraft={spec,parseHex,crc16,inspectFrame,validateExample,testAllExamples};
+  globalThis.UsbProtocolDraft={spec,parseHex,crc16,inspectFrame,validateExample,testAllExamples,validateSnapshotFrame};
   if (typeof document==='undefined') return;
 
   const $ = id => document.getElementById(id);
@@ -4517,7 +5011,7 @@ $env:PRM_FIRMWARE_TEST_LOG = '&lt;固件根目录&gt;\outputs\usb_prm_tests\resu
   }
   const commands = [
     [1,'0x01 · 设备信息 / 发现'],[0x10,'0x10 · 连续读取'],[0x11,'0x11 · 参数写入'],
-    [0x12,'0x12 · 未实现：恢复默认'],[0x13,'0x13 · 不使用：独立保存'],[0x20,'0x20 · 未实现：状态快照']
+    [0x12,'0x12 · 未实现：恢复默认'],[0x13,'0x13 · 不使用：独立保存'],[0x20,'0x20 · 状态快照 V1']
   ];
   const state={command:0x10, example:'read_version', range:'full', selected:null};
   const current = () => spec.examples.find(e=>e.id===state.example);
@@ -4547,7 +5041,7 @@ $env:PRM_FIRMWARE_TEST_LOG = '&lt;固件根目录&gt;\outputs\usb_prm_tests\resu
     } else {
       add(7,1,'Status','0 为成功；非 0 时错误业务区到此结束，不再带 ParamNo 或值。');
       if (a[7]===0 && e.command===1) {
-        add(8,2,'Capabilities','bit0 读取，bit1 RAM 写入，bit3 后端就绪时开放保存；其余能力未开放。');
+        add(8,2,'Capabilities','bit0读取，bit1 RAM写入，bit3保存后端就绪，bit4固定V1状态反馈；bit2未开放。');
         add(10,1,'EntryCount','INFO 条目总数；不是普通参数数量。当前 18 条。');
         let cursor=11;
         for (let i=0;i<a[10] && cursor+6<=a.length-2;i++) {
@@ -4560,6 +5054,13 @@ $env:PRM_FIRMWARE_TEST_LOG = '&lt;固件根目录&gt;\outputs\usb_prm_tests\resu
           add(cursor+4,2,address+' · DataLength','本条 Data 的字节数；与下一条之间不补齐。');
           add(cursor+6,len,address+' · '+(p?.name || 'Data'),'当前 INFO 日志中的实际编码值；'+(p?.name || '对象数据')+'。','payload',type);
           cursor+=6+len;
+        }
+      } else if (a[7]===0 && e.command===0x20) {
+        for (const field of spec.monitor_snapshot.fields) {
+          if (field.name==='Status') continue;
+          const type=Object.keys(types).find(key=>types[key][0]===field.type), size=types[type]?.[1];
+          add(7+field.offset,size,field.name,field.meaning+(field.valid_bit===null?'':'；ValidMask.bit'+field.valid_bit),'payload',Number(type));
+          if (out.length) out[out.length-1].monitor=field;
         }
       } else if (a[7]===0 && (e.command===0x10 || e.command===0x11)) {
         const no=u16(a,8), count=e.command===0x10?a[10]:1;
@@ -4587,12 +5088,24 @@ $env:PRM_FIRMWARE_TEST_LOG = '&lt;固件根目录&gt;\outputs\usb_prm_tests\resu
       const def=types[f.type];
       if (!def || def[1]!==f.length) return '类型 / 长度不符合定义';
       const read={1:()=>data.getUint16(0,true),2:()=>data.getInt16(0,true),3:()=>data.getUint32(0,true),4:()=>data.getInt32(0,true),5:()=>data.getFloat32(0,true),6:()=>data.getUint8(0),7:()=>data.getInt8(0)};
-      return def[0]+' = '+read[f.type]();
+      const value=read[f.type]();
+      if (f.monitor) {
+        const field=f.monitor, view=new DataView(Uint8Array.from(a).buffer);
+        if (field.valid_bit!==null && !((view.getUint32(19,true)>>>field.valid_bit)&1)) return def[0]+' = '+value+'；有效位为0，界面显示“—”。';
+        if (['Flags','ValidMask','Controlword','Statusword','ErrorCode','MotorFaultBits'].includes(field.name)) return def[0]+' = 0x'+value.toString(16).toUpperCase().padStart(f.length*2,'0');
+        const name=spec.monitor_snapshot.enums[field.name]?.[String(value)];
+        if (name) return def[0]+' = '+value+' · '+name;
+        if (field.display_scale!==undefined) {
+          const scaled=value*field.display_scale;
+          return def[0]+' = '+value+' → '+(field.display_scale===0.1?scaled.toFixed(1):String(scaled))+' '+field.unit;
+        }
+      }
+      return def[0]+' = '+value;
     }
     if (f.name==='Status') return bytes[0]+' · '+(statuses[bytes[0]]?.[0] || '未知状态');
     if (f.name==='LengthWords') return u16(bytes,0)+' word = '+(2*u16(bytes,0))+' 个数据区字节';
     if (f.name==='CRC16') return '0x'+u16(bytes,0).toString(16).toUpperCase().padStart(4,'0')+'（字节 '+wire(bytes)+'）';
-    if (f.name==='Capabilities') return '0x'+u16(bytes,0).toString(16).toUpperCase().padStart(4,'0')+(u16(bytes,0)&8?' · 读取 / RAM 写入 / 保存':' · 读取 / RAM 写入；存储未就绪');
+    if (f.name==='Capabilities') return '0x'+u16(bytes,0).toString(16).toUpperCase().padStart(4,'0')+(u16(bytes,0)&8?' · 读取 / RAM 写入 / 保存':' · 读取 / RAM 写入；存储未就绪')+(u16(bytes,0)&16?' / V1状态反馈':'');
     if (f.name==='WriteOperation') return bytes[0]===0?'0 · 普通写入 / 控制字命令':bytes[0]===1?'1 · 写 RAM 并请求保存':bytes[0]+' · 保留位非法';
     if (f.name==='ParamNo') {
       const no=u16(bytes,0),p=spec.parameters[no];
@@ -4649,7 +5162,7 @@ $env:PRM_FIRMWARE_TEST_LOG = '&lt;固件根目录&gt;\outputs\usb_prm_tests\resu
       validateExample(e);
       $('upe-example-check').className='check '+(e.intentional_error==='crc'?'bad':'ok');
       $('upe-example-check').textContent=e.intentional_error==='crc'?'本例故意破坏 CRC，符合“丢帧且无响应”的预期。':
-        '示例长度、头部和 CRC 校验通过。'+(rx===null?'按规则没有响应。':e.expected_status===0?'成功数据类型 / 长度符合当前参数库。':'预期 Status='+e.expected_status+'（'+statuses[e.expected_status][0]+'）。')+' 这不是实机发送记录。';
+        '示例长度、头部和 CRC 校验通过。'+(rx===null?'按规则没有响应。':e.expected_status===0?(e.command===0x20?'成功布局符合V1固定长帧定义。':'成功数据类型 / 长度符合当前参数库。'):'预期 Status='+e.expected_status+'（'+statuses[e.expected_status][0]+'）。')+' 这不是实机发送记录。';
     } catch(err) {$('upe-example-check').className='check bad';$('upe-example-check').textContent=err.message;}
     $('copy-feedback').textContent='';
   }
