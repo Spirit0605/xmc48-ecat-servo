@@ -51,9 +51,20 @@ typedef void                (*func_ptr_arg1_t)(uint8_t);
 /* Global pre-processor symbols/macros ('#define')                            */
 /******************************************************************************/
 #define MCU_IDCHIP 0x0090C000
-#define MOTOR_TYPE  2   // 1：75 Nm，2：30 Nm
-#define BK_HARDWRAD_ENABLE 0U  // 0：无抱闸硬件，1：有抱闸硬件
-#define TorqueSensorEnable 0U  // 0：不使用力矩传感器，1：使用力矩传感器
+#define MOTOR_TYPE_75NM  1
+#define MOTOR_TYPE_30NM  2
+#define MOTOR_TYPE_28NM  3
+#define MOTOR_TYPE_45NM  4
+#define MOTOR_TYPE  MOTOR_TYPE_28NM   // 1：75 Nm，2：30 Nm，3：28 Nm，4：45 Nm
+
+/* 28/45 Nm暂用30 Nm控制及保护初值，仅采样电阻和额定转矩标签独立设置。 */
+#if (MOTOR_TYPE != MOTOR_TYPE_75NM) && (MOTOR_TYPE != MOTOR_TYPE_30NM) && \
+    (MOTOR_TYPE != MOTOR_TYPE_28NM) && (MOTOR_TYPE != MOTOR_TYPE_45NM)
+#error Unsupported MOTOR_TYPE
+#endif
+
+#define BK_HARDWRAD_ENABLE 1U  // 0：无抱闸硬件，1：有抱闸硬件
+#define TorqueSensorEnable 1U  // 0：不使用力矩传感器，1：使用力矩传感器
 /** basic motor type *****************************************/
 #define MOTOR_FAN           0x00
 #define MOTOR_BLDC          0x01

@@ -45,7 +45,6 @@ extern stc_spdSet_t Motor0_stcSpdSet;
 /* Global function prototypes ('extern', definition in C source)             */
 /*****************************************************************************/
 extern void Motor0_SpdSetCmd(void);
-extern void DemoRun(void);
 
 #endif 
 /* [] END OF FILE */

@@ -31,6 +31,7 @@
 #include "h03_user\isr.h"
 
 #include "h02_app\motor_SetRunMode.h"
+#include "h02_app\BrakeControl.h"
 #include "h02_app\motor_Ecat2Ctrl.h"
 
 /*****************************************************************************/
@@ -124,7 +125,7 @@ void Timer0_Event(void)
 	                Motor0_stcPidQ12_IqReg.i32_Out, &Motor0_stcIdqRef.i32Q8_Xd,
 	                Motor0_stcRunPar.u8RunningStage, Motor0_stcRunPar.i32SpdRpmLpf);*/
 			}
-	        Motor0_SpdReg1ms();
+	        Motor0_SpeedTask1ms();
 			Motor0_SpeedRpmLpf();
 		}
 		Motor0_StopTimerDec();
@@ -173,7 +174,6 @@ void Timer0_Event(void)
 		Protect_IpmTemperature0(Adc_i16RsltOfAdc[ADC_GRP_BOARD_TEMP_NUM][ADC_CH_BOARD_TEMP], &Motor0_stcProtectIpmTemp);
 		Protect_MotorTemperature0(Adc_i16RsltOfAdc[ADC_GRP_MOTOR_TEMP_NUM][ADC_CH_MOTOR_TEMP], &Motor0_stcProtectMotorTemp);
 
-		DemoRun();
 
 	}
 }

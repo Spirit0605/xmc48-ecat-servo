@@ -19,6 +19,7 @@
 #include "h03_user\customer_interface.h"
 #include "h03_user\hardware_config.h"
 #include "h02_app\motor_ctrlInit.h"
+#include "h02_app\motor_ctrl.h"
 #include "h02_app\adc_sample.h"
 #include "h02_app\limitation.h"
 #include "h02_app\Motor_startup.h"
@@ -26,6 +27,7 @@
 #include "h02_app\angle_sensor.h"
 #include "h02_app\position_set.h"
 #include "h02_app\motor_SetRunMode.h"
+#include "h02_app\BrakeControl.h"
 #include "E_EEPROM_XMC4/e_eeprom_xmc4.h"
 
 #define MOTOR_MECH_ZERO_EEPROM_OFFSET  0x804U
@@ -75,10 +77,10 @@ stc_motor_Run_t    Motor0_stcRunPar;
 stc_soft_timers_t  Motor0_stcSoftTimer;
 
 //speed loop PI cycle
-stc_spdLoop_t      Motor0_SpdLoopCtrl;
+stc_ctrlLoopDivider_t Motor0_SpdLoopCtrl;
 stc_SpdFedBack_t   Motor0_stcSpdFedBack;
 
-stc_spdLoop_t      Motor0_PosLoopCtrl;
+stc_ctrlLoopDivider_t Motor0_PosLoopCtrl;
 
 //speed hz/rpm filter 
 stc_SpdHzRpmLpfPar_t Motor0_stcSpdLpfPar;
@@ -488,11 +490,11 @@ void Motor0_PidInit(void)
     Motor0_stcPidQ15_SpdReg.i32_E0Max = Q8(200); //10hz
     Motor0_stcPidQ15_SpdReg.i32_E0Min = Q8(-200); //-10hz
 
-	Motor0_SpdLoopCtrl.LoopCnt = 0;
-	Motor0_SpdLoopCtrl.LoopCyl = ui_M0_u8SpdPiCycleMs;
+	Motor0_SpdLoopCtrl.u8IsrCnt = 0;
+	Motor0_SpdLoopCtrl.u8IsrDiv = ui_M0_u8SpdPiIsrDiv;
 	
-	Motor0_PosLoopCtrl.LoopCnt = 0;
-	Motor0_PosLoopCtrl.LoopCyl = ui_M0_u8PosPiCycleMs;
+	Motor0_PosLoopCtrl.u8IsrCnt = 0;
+	Motor0_PosLoopCtrl.u8IsrDiv = ui_M0_u8PosPiIsrDiv;
 
 	Motor0_stcPidQ15_PosReg.i32QN_Kp = Q15(ui_M0_f32PosKp);
     Motor0_stcPidQ15_PosReg.i32QN_Ki = Q15(ui_M0_f32PosKi);
@@ -637,32 +639,17 @@ void Motor0_SVMInit(void)
 *******************************************************************************/
 void Motor0_DeadTimeCompensateInit(int32_t sample_freq)
 {
-	/* 死区补偿初始化：
-	 * - u16PwmDeadTime 为硬件设置死区 + 器件开关延迟
-	 * - 通过当前采样频率计算补偿时间常数
-	 */
 	stc_DtComp_cfg_t stc_DtCfg;
-	
-	stc_DtCfg.u8ShuntNumber = 2;//SHUNT_M0_NUM;
-	stc_DtCfg.u8CompTimeRiseTs = sample_freq/1000/2; //0.5ms
-	stc_DtCfg.u16PwmDeadTime = Motor0_stcSvmGen.i16DeadTime + Q0(ui_M0_f32DtTonoffDelayUs*PWM_FREQUENCY_Mhz);
-	if(ui_M0_f32DtCompMaxCurrentA == 0) 
-	{
-		stc_DtCfg.i32Q8_DtMaxRatio = Q8(ui_M0_f32DtMaxRatio);
-		stc_DtCfg.i32Q8_DtMinRatio = Q8(ui_M0_f32DtMaxRatio);
-	}
-	else
-	{
-		stc_DtCfg.i32Q8_CurrentRatio = Q8(1.0f/ui_M0_f32DtCompMaxCurrentA);
-		stc_DtCfg.i32Q8_DtMaxRatio = Q8(ui_M0_f32DtMaxRatio);
-		stc_DtCfg.i32Q8_DtMinRatio = Q8(ui_M0_f32DtMinRatio);
-	}
-	stc_DtCfg.i32Q15_DtLpfKts = Q15((2.0f*PI*ui_M0_f32DtFiterCutFreqRatio/sample_freq)/ \
-									(1.0f+2.0f*PI*ui_M0_f32DtFiterCutFreqRatio/sample_freq));
-	stc_DtCfg.i32Q12_DtInitLpf = (stc_DtCfg.i32Q15_DtLpfKts*Q8(ui_M0_f32DtFiterCutFreqMin))>>11;
-	stc_DtCfg.i32Q12_DtMaxLpf = (stc_DtCfg.i32Q15_DtLpfKts*Q8(ui_M0_f32DtFiterCutFreqMax))>>11;
-	stc_DtCfg.i32Q12_DtMinLpf = stc_DtCfg.i32Q12_DtInitLpf;
-	Deadtime_Init(stc_DtCfg, &Motor0_stcDeadTimeComp);	
+
+	/* 中心对齐计数器往返一次才是完整PWM周期，避免补偿幅值放大两倍。 */
+	stc_DtCfg.u32PwmPeriodTicks = (Motor0_stcSvmGen.i16Cycle > 0) ?
+		(uint32_t)Motor0_stcSvmGen.i16Cycle * 2U : 0U;
+	stc_DtCfg.u32UpdateFreqHz = (sample_freq > 0) ? (uint32_t)sample_freq : 0U;
+	stc_DtCfg.f32EffectiveDeadTimeTicks = (float)Motor0_stcSvmGen.i16DeadTime +
+		ui_M0_f32DtTonoffDelayUs * PWM_FREQUENCY_Mhz;
+	stc_DtCfg.f32CompRatio = ui_M0_f32DtMaxRatio;
+	stc_DtCfg.f32CurrentWindowA = ui_M0_f32DtCompMaxCurrentA;
+	DeadtimeComp_Init(&stc_DtCfg, &Motor0_stcDeadTimeComp);
 }
 
 
@@ -815,6 +802,7 @@ void Motor0_AngleSensorInit(void)
 	int32_t rounds = Motor0_stcAngleSensor.i32PosRound;
 	int32_t single_turn = Motor0_stcAngleSensor.i32PosAngleValue;
 	AngleSensor_Init(&Motor0_stcAngleFactor,&Motor0_stcAngleSensor, Angle_stcCfg);
+	Motor0_SpeedEstimateInit();
 	Motor0_stcAngleSensor.i32MechAngleValue = position;
 	Motor0_stcAngleSensor.i32PosRound = rounds;
 	Motor0_stcAngleSensor.i32PosAngleValue = single_turn;

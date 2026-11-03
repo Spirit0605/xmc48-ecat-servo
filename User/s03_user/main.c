@@ -376,7 +376,6 @@ int main(void) // XMC4800-2048
 	
 	/* user set speed command variable: Motor0_stcRunPar.i32CmdSpdRpm */
   
-    Motor0_PosSetCmd();
     Motor0_SpdSetCmd(); // 
 
 	/* motor start and stop state machine */

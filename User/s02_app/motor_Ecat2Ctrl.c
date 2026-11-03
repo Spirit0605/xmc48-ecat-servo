@@ -1,4 +1,5 @@
 #include "h02_app\motor_Ecat2Ctrl.h"
+#include "h02_app\BrakeControl.h"
 #include "h02_app\motor_ctrl.h"
 #include "SSC\Src\cia402appl.h"
 #include "SSC\Src\union402appl.h"
@@ -21,32 +22,21 @@
 #define CST_TORQUE_SENSOR_EXIT_NM               (60.0f)
 #define CST_TORQUE_SENSOR_REENTER_NM            (55.0f)
 
-uint8_t g_u8PpTargetReached = 0;  // PP到位, motor_SetRunMode置位
-extern uint16_t g_u16FaultRecoveryCnt;  // 全局故障恢复计数, 定义在protect.c
-
-/* CiA402 internal-limit state shared by the command and feedback paths. */
-static uint8_t s_u8PositionLimitActive = 0;
-static uint8_t s_u8CstSpeedLimitActive = 0;
-static int32_t s_i32EffectivePositionTarget = 0;
-static uint64_t s_u64FollowingErrorElapsedUs = 0;
-static uint8_t s_u8FollowingErrorActive = 0;
-
+/* ==================== 内部类型 ==================== */
 typedef struct
 {
-    uint64_t elapsed_us;
-    uint32_t window;
-    uint16_t time_ms;
-    int16_t mode;
+    uint64_t elapsed_us; // 连续满足窗口的时间，us
+    uint32_t window;     // 上次使用的到位窗口
+    uint16_t time_ms;    // 上次使用的确认时间，ms
+    int16_t mode;        // 上次使用的运动模式
 } CiA402_PositionWindowState_t;
 
-static CiA402_PositionWindowState_t s_stPositionWindow;
-
 typedef struct
 {
-    int32_t target_position;
+    int32_t target_position; // 用户坐标中的目标位置
     double profile_velocity; /* 缓存小数电机rpm，避免低速取整及重复换算。 */
-    double profile_acceleration;
-    double profile_deceleration;
+    double profile_acceleration; // 电机rpm/s
+    double profile_deceleration; // 电机rpm/s
     uint8_t internal_limit_active;
 } CiA402_PpCommand_t;
 
@@ -57,16 +47,38 @@ typedef struct
     int32_t last_accepted_target;
     uint8_t initialized;
     uint8_t target_accepted; /* 本次使能已接收PP目标，不能用运动结束标志代替。 */
-    uint8_t previous_new_set_point;
-    uint8_t set_point_acknowledge;
+    uint8_t previous_new_set_point; // 上次6040 bit4，用于检测上升沿
+    uint8_t set_point_acknowledge; // PP目标接收应答，状态字bit12
     uint8_t motion_active;
-    uint8_t pending_valid;
+    uint8_t pending_valid; // 存在待执行PP目标
 } CiA402_PpState_t;
 
-static CiA402_PpState_t s_stPpState;
+/* ==================== 状态与诊断变量 ==================== */
+uint8_t g_u8PpTargetReached = 0;                  // PP轨迹到位标志
+extern uint16_t g_u16FaultRecoveryCnt;            // protect.c中的故障重试计数
+UINT32 errorType;                                // 当前映射的最低位故障，供调试观察
+UINT16 cia402ErrorCode = 0x0000;                  // 最近一次映射的CiA402故障码
 
-/* EtherCAT uses the user mechanical-zero coordinate.  Motor control and the
- * encoder keep using the raw coordinate, so conversion stays at this boundary. */
+static uint8_t s_u8PositionLimitActive = 0;       // 位置指令触及软件限位
+static uint8_t s_u8CstSpeedLimitActive = 0;       // CST速度限幅生效
+static int32_t s_i32EffectivePositionTarget = 0;  // 限位后的有效位置目标，用户坐标
+static uint64_t s_u64FollowingErrorElapsedUs = 0; // 跟随误差连续超时累计，us
+static uint8_t s_u8FollowingErrorActive = 0;      // 当前误差超出6065窗口
+static CiA402_PositionWindowState_t s_stPositionWindow; // 到位窗口连续确认状态
+static CiA402_PpState_t s_stPpState;              // PP目标握手、运行与待执行指令
+static uint8_t s_u8CstSpeedRegActive = 0;         // CST已接管速度调节
+static int8_t s_i8CstSpeedRegDirection = 0;       // CST限速方向
+static uint8_t brake_hold_active = 0U;           // 上周期等待抱闸释放，用于退出保持
+static uint8_t operation_enabled_last = 0U;      // 上周期402使能，用于无扰接管
+
+uint8_t Motor0_u8TorqueSensorControlActive = 0U;  // 力传辅助修正生效
+int32_t Motor0_i32Q8TorqueSensorCorrectionIq = 0; // 力传附加电流，Q8 A
+#if (TorqueSensorEnable == 1U)
+static uint8_t s_u8TorqueSensorOverRange = 0U;    // 力传超量程滞回状态
+#endif
+
+/* ==================== 机械零点坐标换算 ==================== */
+/* EtherCAT使用用户零点，内部控制仍使用编码器原始坐标。 */
 static int32_t CiA402_RawPositionToUser(int32_t raw_position)
 {
     return Motor0_MechZeroRawToUser(raw_position);
@@ -76,15 +88,6 @@ static int32_t CiA402_UserPositionToRaw(int32_t user_position)
 {
     return Motor0_MechZeroUserToRaw(user_position);
 }
-
-static uint8_t s_u8CstSpeedRegActive = 0;
-static int8_t s_i8CstSpeedRegDirection = 0;
-
-uint8_t Motor0_u8TorqueSensorControlActive = 0U;
-int32_t Motor0_i32Q8TorqueSensorCorrectionIq = 0;
-#if (TorqueSensorEnable == 1U)
-static uint8_t s_u8TorqueSensorOverRange = 0U;
-#endif
 
 int32_t Motor_ReadMonitorPosition(void)
 {
@@ -106,6 +109,7 @@ void Motor_ReadMonitorTorque(float *TorqueNm, uint8_t *Source)
     *Source = 1U;
 }
 
+/* ==================== CST力传修正与限速复位 ==================== */
 static void CiA402_ResetTorqueSensorControl(void)
 {
     Motor0_u8TorqueSensorControlActive = 0U;
@@ -193,6 +197,8 @@ static void CiA402_ResetCstSpeedGovernor(void)
         Motor0_ResetSpeedPidState();
 }
 
+/* ==================== 位置限位与单位换算 ==================== */
+/* 钳位到607D范围，并记录限位状态。 */
 static int32_t CiA402_LimitPositionTarget(TCiA402Axis *axis,
                                           int32_t target,
                                           uint8_t *limit_active)
@@ -297,6 +303,8 @@ static float CiA402_TargetVelocityToMotor(TCiA402Axis *axis, int32_t output_coun
     return (float)motor_rpm;
 }
 
+/* ==================== PP目标握手与轨迹 ==================== */
+/* 综合6081、最大转速及位置环限速，得到有效轮廓速度。 */
 static double CiA402_PpLimitVelocity(TCiA402Axis *axis,
                                        uint32_t requested_velocity,
                                        uint8_t *limit_active)
@@ -508,6 +516,7 @@ static void CiA402_PpControl(TCiA402Axis *axis)
                        axis->u32CycleTime);
 }
 
+/* ==================== CST速度保护与目标下发 ==================== */
 static uint8_t Motor_TorqueSpeedHoldRequired(uint32_t max_speed, int32_t iq_target)
 {
     int32_t speed_rpm = (int32_t)(((int64_t)Motor0_stcRunPar.i32Q8_EstimWmHzf * 60) >> 8);
@@ -606,6 +615,8 @@ void Motor_ApplyTorqueControl(int32_t iq_target, int32_t iq_max,
  \brief this functions provides an simple feedback functionality
 *////////////////////////////////////////////////////////////////////////////////////////
 /* 清速度PI，并让速度斜坡从当前实际转速无扰接管。 */
+/* ==================== EtherCAT运动仲裁与模式分发 ==================== */
+/* 从当前反馈转速建立新的速度目标，清除旧PI状态。 */
 static void CiA402_ResetSpeedEntryState(void)
 {
     int32_t speed_hz_q8 = Motor0_stcRunPar.i32Q8_EstimWmHzf;
@@ -628,11 +639,82 @@ uint8_t CiA402_IsMotionMode(int16_t mode)
             (mode == CYCLIC_SYNC_TORQUE_MODE)) ? 1U : 0U;
 }
 
-void CiA402_RealMotionControl(TCiA402Axis *axis)
+/* 将6071/6072/60B2额定转矩千分比换为Q8 Iq，再执行CST控制。 */
+static void CiA402_ApplyCstCommand(TCiA402Axis *axis)
 {
-    static uint8_t brake_hold_active = 0U;
-    static uint8_t operation_enabled_last = 0U;
-    static int32_t brake_hold_position = 0;
+    int32_t Iq_offset;
+    /* CiA402 per-mille → Iq Q8: ‰ × RatedTorque / 1000 / Iq2Torque */;
+    int32_t RatedTorqueQ8 = Q8(ui_M0_f32RatedTorqueNm);
+    int32_t torque_factor_q16 = (int32_t)(Iq2Torque_Factor * 65536.0f + 0.5f);
+    int32_t Iq_target = (int32_t)(((int64_t)TargetTorqueValue0x6071 * RatedTorqueQ8 * 65536LL) /
+                                  ((int64_t)1000 * torque_factor_q16));
+    int32_t Iq_max = (int32_t)(((int64_t)MaxTorque0x6072 * RatedTorqueQ8 * 65536LL) /
+                               ((int64_t)1000 * torque_factor_q16));
+    /* 0x60B2与0x6071单位相同，均为额定转矩的千分比；
+       保留主站给出的正负号，并换算为Q8 Iq后再叠加。 */
+    Iq_offset = (int32_t)(((int64_t)TorqueOffset0x60B2 * RatedTorqueQ8 * 65536LL) /
+                          ((int64_t)1000 * torque_factor_q16));
+    Iq_target += Iq_offset;
+
+    Motor_ApplyTorqueControl(Iq_target, Iq_max,
+                             MaxMotorSpeed0x6080);
+}
+
+/* 检查功率级与抱闸条件，按当前模式下发目标；不满足时停机。 */
+static void CiA402_ApplyMotionCommand(TCiA402Axis *axis)
+{
+    if (axis->bAxisFunctionEnabled&&
+        axis->bLowLevelPowerApplied &&
+        axis->bHighLevelPowerApplied &&
+        !axis->bBrakeApplied&&
+        Motor0_stcRunPar.u8Status <= MOTOR_RUNNING )
+    {
+        switch(ModesOfOperationDisplay0x6061)
+        {
+
+        case PROFILE_POSITION_MODE:
+            CiA402_PpControl(axis);
+            break;
+
+        case PROFILE_VELOCITY_MODE:
+             Motor_SetPvTarget(CiA402_TargetVelocityToMotor(axis, TargetVelocity0x60FF),
+                 Motor_OutputRateToMotor(ProfileAcceleration0x6083),
+                 Motor_OutputRateToMotor(ProfileDeceleration0x6084));
+            break;
+
+        case CYCLIC_SYNC_POSITION_MODE:
+        {
+            int32_t target = CiA402_ClampPositionTarget(axis, TargetPosition0x607A);
+            Motor_SetCspTarget(CiA402_UserPositionToRaw(target),
+                               MaxMotorSpeed0x6080);
+            break;
+        }
+
+        case CYCLIC_SYNC_VELOCITY_MODE:
+            Motor_SetCsvTarget(CiA402_TargetVelocityToMotor(axis, TargetVelocity0x60FF));
+            break;
+
+        case CYCLIC_SYNC_TORQUE_MODE:
+        {
+            CiA402_ApplyCstCommand(axis);
+            break;
+        }
+
+        default:
+            Motor_CommandStop();
+            break;
+        }
+    }
+    else
+    {
+        CiA402_ResetCstSpeedGovernor();
+        Motor_CommandStop();
+    }
+}
+
+/* 控制权、使能、校准和抱闸仲裁；返回1时本周期不下发运动目标。 */
+static uint8_t CiA402_PrepareMotionControl(TCiA402Axis *axis)
+{
     uint8_t ethercat_control_allowed =
         (ControlAuthority0x5000 == MOTOR_CONTROL_AUTHORITY_ETHERCAT) ? 1U : 0U;
     uint8_t motion_mode_valid = CiA402_IsMotionMode(ModesOfOperation0x6060);
@@ -652,7 +734,7 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
         brake_hold_active = 0U;
         operation_enabled_last = 0U;
         CiA402_PpReset();
-        return;
+        return 1U;
     }
 
     /* Controlword仍为15时，SDO合闸也必须让出运动控制，直到明确写1恢复。 */
@@ -669,7 +751,7 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
         Motor0_SetCstSpeedIqLimit(0U, 0);
         if (Motor_BrakeNeedsTorqueHold() == 0U)
             Motor_CommandStop();
-        return;
+        return 1U;
     }
 
     if (axis->i16State != STATE_OPERATION_ENABLED)
@@ -691,7 +773,7 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
         CiA402_ResetSpeedEntryState();
         if (Motor_BrakeNeedsTorqueHold() == 0U)
             Motor_CommandStop();
-        return;
+        return 1U;
     }
 
     /*
@@ -701,7 +783,7 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
     {
         brake_hold_active = 0U;
         CiA402_ResetCstSpeedGovernor();
-        return;
+        return 1U;
     }
 
     /* 合闸期间由抱闸管理器完成减速和位置保持，DC周期不得改写其目标。 */
@@ -710,24 +792,15 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
     {
         brake_hold_active = 0U;
         CiA402_ResetCstSpeedGovernor();
-        return;
+        return 1U;
     }
 
     if (Motor_BrakeIsMotionAllowed() == 0U)
     {
-        /*
-         * 松闸前只锁存一次当前位置并建立位置保持，不能持续跟随反馈更新目标，
-         * 否则负载带动关节移动时位置环不会产生恢复力矩。
-         */
-        if (brake_hold_active == 0U)
-        {
-            brake_hold_position = Motor0_stcAngleSensor.i32MechAngleValue;
-            brake_hold_active = 1U;
-        }
-        Motor_SetCspTarget(brake_hold_position,
-                           (uint32_t)Motor0_stcPidQ15_PosReg.i32_OutMax);
+        /* 保持目标和减速过程由抱闸管理器接管。 */
+        brake_hold_active = 1U;
         CiA402_ResetCstSpeedGovernor();
-        return;
+        return 1U;
     }
 
     if (brake_hold_active != 0U)
@@ -740,12 +813,16 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
         CiA402_ResetSpeedEntryState();
         brake_hold_active = 0U;
     }
+    return 0U;
+}
 
-    
+/* 切换模式前等待停机；完成后更新6061并重置目标和控制状态。 */
+static uint8_t CiA402_UpdateMotionMode(TCiA402Axis *axis)
+{
     if (ModesOfOperationDisplay0x6061 != ModesOfOperation0x6060)
     {
         /* 这里就是 0x6060 模式切换后，只执行一次的地方 */
-       
+
         /* 做模式切换初始化、清目标、复位控制器等 */
         if( Motor_CommandStop())//停机完成
         {
@@ -754,105 +831,35 @@ void CiA402_RealMotionControl(TCiA402Axis *axis)
             ModesOfOperationDisplay0x6061 = ModesOfOperation0x6060;
             TargetPosition0x607A = PositionActualValue0x6064;
             /* 不覆盖0x60FF；下一周期由速度斜坡从零速接管主站目标。 */
-            return;
+            return 1U;
         }
         else
         {
             /*停机还没有完成，保持旧的模式，等待停机完成后再切换到新的模式*/
             ModesOfOperationDisplay0x6061 = ModesOfOperationDisplay0x6061;
              /*clear "Drive follows the command value" flag if the target values from the master overwritten by the local application*/
-             return ;//不执行后续的控制代码，在停机模式下等待
+             return 1U;//不执行后续的控制代码，在停机模式下等待
         }
     }
+    return 0U;
+}
+
+/* 运动入口：仲裁、模式切换，再分发本周期目标。 */
+void CiA402_RealMotionControl(TCiA402Axis *axis)
+{
+    if (CiA402_PrepareMotionControl(axis) != 0U)
+        return;
+
+    if (CiA402_UpdateMotionMode(axis) != 0U)
+        return;
 
     if (ModesOfOperationDisplay0x6061 != CYCLIC_SYNC_TORQUE_MODE)
         CiA402_ResetCstSpeedGovernor();
     if (ModesOfOperationDisplay0x6061 != PROFILE_POSITION_MODE)
         CiA402_PpReset();
 
-    //需改成切换模式时先停机复位初始化后再传回当前模式，目前直接传回设置的模式
-
-    int32_t Iq_offset;
-    //还没有抱闸，先放着
-    // Motor_SetBrake(axis->bBrakeApplied);
-    // Motor_SetPowerStage(axis->bHighLevelPowerApplied);
-
-    if (axis->bAxisFunctionEnabled&&    
-        axis->bLowLevelPowerApplied &&
-        axis->bHighLevelPowerApplied &&
-        !axis->bBrakeApplied&&
-        Motor0_stcRunPar.u8Status <= MOTOR_RUNNING )
-    {        
-        switch(ModesOfOperationDisplay0x6061)
-        {        
-//        case NO_MODE:
-//          Motor_CommandStop();
-//            break;
-
-        case PROFILE_POSITION_MODE:
-            CiA402_PpControl(axis);
-            break;
-
-        // case VELOCITY_MODE:
-        //     Motor_SetVlTarget(TargetVelocity0x60FF);
-        //     break;    
-
-        case PROFILE_VELOCITY_MODE:
-             Motor_SetPvTarget(CiA402_TargetVelocityToMotor(axis, TargetVelocity0x60FF),
-                 Motor_OutputRateToMotor(ProfileAcceleration0x6083),
-                 Motor_OutputRateToMotor(ProfileDeceleration0x6084));
-            break;
-
-        // case PROFILE_TORQUE_MODE:
-        //     Motor_SetTqTarget(TargetTorqueValue0x6071);
-        //     break;        
-            
-        case CYCLIC_SYNC_POSITION_MODE:
-        {
-            int32_t target = CiA402_ClampPositionTarget(axis, TargetPosition0x607A);
-            Motor_SetCspTarget(CiA402_UserPositionToRaw(target),
-                               MaxMotorSpeed0x6080);
-            break;
-        }
-
-        case CYCLIC_SYNC_VELOCITY_MODE:
-            Motor_SetCsvTarget(CiA402_TargetVelocityToMotor(axis, TargetVelocity0x60FF));
-            break;
-
-        case CYCLIC_SYNC_TORQUE_MODE:
-        {
-           /* CiA402 per-mille → Iq Q8: ‰ × RatedTorque / 1000 / Iq2Torque */;
-           int32_t RatedTorqueQ8 = Q8(ui_M0_f32RatedTorqueNm);
-           int32_t torque_factor_q16 = (int32_t)(Iq2Torque_Factor * 65536.0f + 0.5f);
-           int32_t Iq_target = (int32_t)(((int64_t)TargetTorqueValue0x6071 * RatedTorqueQ8 * 65536LL) /
-                                         ((int64_t)1000 * torque_factor_q16));
-           int32_t Iq_max = (int32_t)(((int64_t)MaxTorque0x6072 * RatedTorqueQ8 * 65536LL) /
-                                      ((int64_t)1000 * torque_factor_q16));
-           /* 0x60B2与0x6071单位相同，均为额定转矩的千分比；
-              保留主站给出的正负号，并换算为Q8 Iq后再叠加。 */
-           Iq_offset = (int32_t)(((int64_t)TorqueOffset0x60B2 * RatedTorqueQ8 * 65536LL) /
-                                 ((int64_t)1000 * torque_factor_q16));
-           Iq_target += Iq_offset;
-
-           Motor_ApplyTorqueControl(Iq_target, Iq_max,
-                                    MaxMotorSpeed0x6080);
-            break;
-        }
-
-        default:
-            Motor_CommandStop();
-            break;
-        }
-    }
-    else
-    {
-        CiA402_ResetCstSpeedGovernor();
-        Motor_CommandStop();
-    }
-
-
+    CiA402_ApplyMotionCommand(axis);
 }
-
 
 uint8_t Motor_IsTargetReached(void)
 {
@@ -861,7 +868,7 @@ uint8_t Motor_IsTargetReached(void)
     return 1;
 }
 
-
+/* ==================== 实际值、跟随误差与状态反馈 ==================== */
 static INT16 CiA402_CurrentActualPermille(void)
 {
     /* Phase RMS in Q8 / rated Iq peak (75/30 Nm selected at motor init). */
@@ -934,7 +941,8 @@ static void CiA402_UpdatePositionReached(TCiA402Axis *axis)
         Statusword0x6041 &= ~STATUSWORD_TARGET_REACHED;
 }
 
-void CiA402_RealMotionFeedBack(TCiA402Axis *axis)
+/* 更新实际位置、速度、转矩和电流对象。 */
+static void CiA402_UpdateActualValues(TCiA402Axis *axis)
 {
     PositionActualValue0x6064 = CiA402_RawPositionToUser(Motor_GetPosition());
     PositionActualInternalValue0x6063 = PositionActualValue0x6064;
@@ -958,15 +966,11 @@ void CiA402_RealMotionFeedBack(TCiA402Axis *axis)
                     Q0(ui_M0_f32RatedTorqueNm));
     }
     CurrentActualValue0x6078 = CiA402_CurrentActualPermille();
+}
 
-    /* 0x6062 is the demand actually presented to the position controller.
-       PP uses its virtual trajectory target here; CSP uses the clamped target. */
-    if (Motor0_stcPosSet.i32PosCtrlEn == 1)
-        PositionDemandValue0x6062 =
-            CiA402_RawPositionToUser(Motor0_stcPosSet.i32PosAngleTargetValue);
-    else
-        PositionDemandValue0x6062 = PositionActualValue0x6064;
-
+/* 按6065窗口及6066连续超时时间监控位置跟随误差。 */
+static void CiA402_UpdateFollowingError(TCiA402Axis *axis)
+{
     /* 0x6065/0x6066: position error must exceed the window continuously.
        u32CycleTime is in us; 0x6066 is in ms. Zero disables supervision. */
     if (axis->i16State == STATE_OPERATION_ENABLED &&
@@ -1008,10 +1012,11 @@ void CiA402_RealMotionFeedBack(TCiA402Axis *axis)
         if ((Motor0_stcRunPar.u32ErrorType & ERROR_FOLLOWING) == 0U)
             s_u64FollowingErrorElapsedUs = 0;
     }
-  
-    /* 同步更新厂商自定义诊断对象 */
-    ManufacturerObj_Update();
+}
 
+/* 故障上升沿计数，上报CiA402故障并维护603F。 */
+static void CiA402_UpdateFaultFeedback(TCiA402Axis *axis)
+{
     /* QXZ.030079: 0x2016 Fault Count 计数 —— 新故障上升沿 sFaultCount++ (每周期检测) */
     {
         static UINT8 sPrevHasFault = 0;
@@ -1033,7 +1038,11 @@ void CiA402_RealMotionFeedBack(TCiA402Axis *axis)
         /* QXZ.030079: 退出CiA402故障状态后才清零0x603F。 */
         ErrorCode0x603F = 0;
     }
+}
 
+/* 更新内部限幅bit11、PP应答bit12和跟随误差bit13。 */
+static void CiA402_UpdateMotionStatusBits(TCiA402Axis *axis)
+{
     /* Any active internal limitation shall set StatusWord bit11. */
     if ((Motor0_stcRunPar.u32ErrorType & ERROR_POSITION_LIMIT) != 0U ||
         Motor0_stcProtectIpmTemp.cTempWarn ||
@@ -1065,54 +1074,33 @@ void CiA402_RealMotionFeedBack(TCiA402Axis *axis)
         Statusword0x6041 |= STATUSWORD_OP_MODE_SPECIFIC_13;
     else
         Statusword0x6041 &= ~STATUSWORD_OP_MODE_SPECIFIC_13;
-
-    CiA402_UpdatePositionReached(axis);
-    
 }
 
-// typedef struct OBJ_STRUCT_PACKED_START
-// {
-//     TOBJ1600 sRxPDOMap0; /**< \brief csv/csp RxPDO (0x1600)*/
-//     TOBJ1601 sRxPDOMap1; /**< \brief csp RxPDO (0x1601)*/
-//     TOBJ1602 sRxPDOMap2; /**< \brief csv RxPDO (0x1602)*/
-//     TOBJ1A00 sTxPDOMap0; /**< \brief csv/csp TxPDO (0x1A00)*/
-//     TOBJ1A01 sTxPDOMap1; /**< \brief csp TxPDO (0x1A01)*/
-//     TOBJ1A02 sTxPDOMap2; /**< \brief csv TxPDO (0x1A02)*/
+/* 反馈入口：实际值、跟随误差、诊断、故障和状态字。 */
+void CiA402_RealMotionFeedBack(TCiA402Axis *axis)
+{
+    CiA402_UpdateActualValues(axis);
+    /* 6062反馈实际送入位置环的目标：PP轨迹点或CSP限位后目标。 */
+    if (Motor0_stcPosSet.i32PosCtrlEn == 1)
+        PositionDemandValue0x6062 =
+            CiA402_RawPositionToUser(Motor0_stcPosSet.i32PosAngleTargetValue);
+    else
+        PositionDemandValue0x6062 = PositionActualValue0x6064;
 
-//     UINT16 objErrorCode; /**< \brief Error Code (0x603F)*/
-//     UINT16 objControlWord; /**< \brief Control Word (0x6040)*/
-//     UINT16 objStatusWord; /**< \brief Status Word (0x6041)*/
-//     INT16 objQuickStopOptionCode; /**< \brief Quick Stop Option Code (0x605A)*/
-//     INT16 objShutdownOptionCode; /**< \brief Shutdown Option Code (0x605B)*/
-//     INT16 objDisableOperationOptionCode; /**< \brief Disable Operation Option Code (0x605C)*/
-//     INT16 objFaultReactionCode; /**< \brief Fault Reaction Code (0x605E)*/
-//     INT16 objModesOfOperation; /**< \brief Modes of Operation (0x6060)*/
-//     INT16 objModesOfOperationDisplay; /**< \brief Mode of Operation Display (0x6061)*/
-//     INT32 objPositionActualValue; /**< \brief Position Actual Value (0x6064)*/
-//     INT32 objVelocityActualValue; /**< \brief Actual Velocity Value (0x606C)*/
-//     INT16 objTargetTorqueValue; /**< \brief Target Torque Value (0x6071)*/
-//     UINT16 objMaxTorque;            /**< \brief Max Torque (0x6072)*/
-//     INT16 objTorqueActualValue; /**< \brief Torque Actual Value (0x6077)*/
-//     INT16 objCurrentActualValue; /**< \brief Current Actual Value (0x6078)*/
-//     INT32 objTargetPosition; /**< \brief Target Position (0x607A)*/
-//     TOBJ607D objSoftwarePositionLimit; /**< \brief Software Position limit (0x607D)*/
-//     UINT32 objProfileVelocity;      /**< \brief Profile Velocity (0x6081)*/
-//     UINT32 objProfileAcceleration;      /**< \brief Profile Acceleration (0x6083)*/
-//     UINT32 objProfileDeceleration;      /**< \brief Profile Deceleration (0x6084)*/
-//     UINT32 objQuickStopDeclaration; /**< \brief Quick Stop Declaration (0x6085)*/
-//     INT8   objHomingMethod;         /**< \brief Homing Method (0x6098)*/
-//     INT16  objTorqueOffset;         /**< \brief Torque Offset (0x60B2)*/
-//     TOBJ60C2 objInterpolationTimePeriod; /**< \brief Interpolation Time Period (0x60C2)*/
-//     INT32 objTargetVelocity; /**< \brief Target Velocity (0x60FF)*/
-//     UINT32 objSupportedDriveModes; /**< \brief Supported Drive Modes (0x6502)*/
-// }OBJ_STRUCT_PACKED_END
-// CiA402Objects;
+    CiA402_UpdateFollowingError(axis);
+    /* 同步更新厂商自定义诊断对象 */
+    ManufacturerObj_Update();
 
+    CiA402_UpdateFaultFeedback(axis);
+    CiA402_UpdateMotionStatusBits(axis);
+    CiA402_UpdatePositionReached(axis);
 
-//基于EtherCat CIA402协议的参数返回对应故障码，具体映射关系需要根据实际错误类型进行定义
-UINT32 errorType  ;//放在外面方便观察
-UINT16 cia402ErrorCode = 0x0000; //默认无错误
-UINT16 Motor_MapFaultToCia402(){
+}
+
+/* ==================== 故障码映射 ==================== */
+/* 保留现有故障优先级及重试次数判定。 */
+UINT16 Motor_MapFaultToCia402(void)
+{
   errorType = Motor0_stcRunPar.u32ErrorType;
   errorType = errorType & (~errorType + 1);   /* 提取最右侧第一个置位的bit */
 

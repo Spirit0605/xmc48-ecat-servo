@@ -91,13 +91,13 @@ extern float ui_M0_f32spdKi_pos;
 extern int32_t ui_M0_i32Q8SpdLow;
 extern int32_t ui_M0_i32Q8SpdHigh;
 
-extern uint8_t ui_M0_u8SpdPiCycleMs;
+extern uint8_t ui_M0_u8SpdPiIsrDiv;
 extern float ui_M0_f32SpdFfK;
 
 extern int32_t ui_M0_i32PosPIStartPoint;
 extern int32_t ui_M0_i32PosPISwitchPoint;
 extern int32_t ui_M0_i32PosPISwitchPoint2;
-extern uint8_t ui_M0_u8PosPiCycleMs;
+extern uint8_t ui_M0_u8PosPiIsrDiv;
 
 extern float ui_M0_f32PosKi;
 extern float ui_M0_f32PosKp;
@@ -215,11 +215,7 @@ extern int32_t ui_M0_i32AngleCurveSinMathKp;
 extern uint8_t ui_M0_u8DtCompEn;
 extern float   ui_M0_f32DtCompMaxCurrentA;
 extern float   ui_M0_f32DtMaxRatio;
-extern float   ui_M0_f32DtMinRatio;
 extern float   ui_M0_f32DtTonoffDelayUs;
-extern float   ui_M0_f32DtFiterCutFreqRatio;
-extern float   ui_M0_f32DtFiterCutFreqMin;
-extern float   ui_M0_f32DtFiterCutFreqMax;
 
 /*******************************************************************************
  * Motor Stop process parameters 
