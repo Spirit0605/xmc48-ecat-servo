@@ -4,6 +4,7 @@
 #include "PrmMonitor.h"
 #include "cia402appl.h"
 #include "ecatslv.h"
+#include "h02_app/BrakeControl.h"
 #include "h02_app/motor_Ecat2Ctrl.h"
 #include "h02_app/motor_ctrlInit.h"
 #include <math.h>

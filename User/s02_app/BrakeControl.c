@@ -1,5 +1,6 @@
 /* 抱闸管理：请求仲裁、开关闸时序和位置保持。 */
 #include "h02_app\BrakeControl.h"
+#include "SSC/Src/cia402appl.h"
 #include "h03_user\hardware_config.h"
 #include "h03_user\chip_init.h"
 #include "h02_app\motor_SetRunMode.h"
@@ -287,7 +288,7 @@ void Motor_BrakeManager1ms(void)
   else if (Motor0_u8EthercatBrakeActive != 0U)
     release_request = Motor0_u8EthercatBrakeRelease;
   else
-    release_request = ((sBrakeCtrl != 0U) || (g_u8BkCtrl != 0U)) ? 1U : 0U;
+    release_request = ((BrakeControl0x2013 != 0U) || (g_u8BkCtrl != 0U)) ? 1U : 0U;
 
   /* Fault has priority over calibration, speed confirmation and all delays.
    * This commands engagement immediately; mechanical closure still takes time. */

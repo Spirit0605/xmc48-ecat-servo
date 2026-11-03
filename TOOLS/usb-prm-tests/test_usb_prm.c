@@ -11,6 +11,7 @@
 #include "PrmSsc.h"
 #include "PrmStore.h"
 #include "PrmControl.h"
+#include "h02_app/BrakeControl.h"
 #include "h02_app/motor_ctrl.h"
 #include "h02_app/motor_Ecat2Ctrl.h"
 #include "PrmMonitor.h"
