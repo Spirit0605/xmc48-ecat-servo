@@ -6,12 +6,13 @@
  *
  * 参数直接使用当前对象字典，不另建参数副本，不增加通用读写或反馈包装层。
  * 已接入PrmControl、主循环1ms事件及IAR工程。
- * CiA402使能/失能、抱闸、PP用户坐标换算和联合到位条件尚待接入。
- * 本阶段拒绝ENABLE、START及非零方向，不开放历史直接启动路径。
+ * 使能/失能经过CiA402本地周期；运动沿用历史PV/PP接口。
+ * 抱闸时序由现有管理器执行，任务只在轴和抱闸运动许可成立后下发目标。
  */
 #include "PrmTrial.h"
 #include "h02_app/motor_SetRunMode.h"
 #include "h02_app/Motor_ctrlInit.h"
+#include "h02_app/BrakeControl.h"
 #include "SSC/Src/cia402appl.h"
 #include <string.h>
 
@@ -31,17 +32,18 @@ typedef struct
 {
     uint8_t active;          /* 1：START 已接受，任务尚未完成。 */
     uint8_t returnToP1;      /* 1：当前 P1 是从 P2 返回的循环终点。 */
-    uint16_t waitElapsedMs;  /* Motor_PpTargetReached1() 后的等待计时。 */
+    uint16_t stableElapsedMs; /* 位置、速度同时满足窗口的连续时间。 */
+    uint16_t waitElapsedMs;   /* 稳定到位后的停留时间。 */
 } PRM_TRIAL_PTP_CONTEXT_T;
 
-static PRM_TRIAL_PTP_CONTEXT_T s_trialPtp = {0U, 0U, 0U};
+static PRM_TRIAL_PTP_CONTEXT_T s_trialPtp = {0U, 0U, 0U, 0U};
 
 /* 试运行心跳监控的内部状态。 */
 typedef enum
 {
     PRM_TRIAL_HEARTBEAT_STOPPED = 0U, /* 未监控：试运行尚未使能或监控已复位。 */
     PRM_TRIAL_HEARTBEAT_MONITORING,   /* 监控中：按 1 ms 周期累计通信租期。 */
-    PRM_TRIAL_HEARTBEAT_TIMED_OUT     /* 已超时：锁存错误并持续保持 PV 零速。 */
+    PRM_TRIAL_HEARTBEAT_TIMED_OUT     /* 超时事件：锁存错误并开始受控失能。 */
 } PRM_TRIAL_HEARTBEAT_STATE_E;
 
 /* 传递给心跳状态机的触发事件。 */
@@ -58,11 +60,12 @@ static uint8_t PrmTrial_HeartbeatStateMachine1ms(
     PRM_TRIAL_HEARTBEAT_EVENT_E event);
 static void PrmTrial_ResetPtpTask(void);
 static void PrmTrial_StartPtpTask(void);
+static uint32_t PrmTrial_PtpRampTimeToRpmPerSecond(uint16_t timeMs);
 
 static uint8_t PrmTrial_HasControlAuthority(void)
 {
-    return ((ControlAuthority0x5000 == (uint16_t)PRM_TRIAL_AUTHORITY_CAN) ||
-            (ControlAuthority0x5000 == (uint16_t)PRM_TRIAL_AUTHORITY_USB)) ? 1U : 0U;
+    /* CAN收发尚未接入；本轮只开放具有本地CiA402周期的USB来源。 */
+    return (ControlAuthority0x5000 == MOTOR_CONTROL_AUTHORITY_USB) ? 1U : 0U;
 }
 
 static uint8_t PrmTrial_IsSupportedMode(void)
@@ -73,16 +76,28 @@ static uint8_t PrmTrial_IsSupportedMode(void)
 
 static uint8_t PrmTrial_ParametersReady(void)
 {
-    if (TrialMode0x5100 == (uint16_t)PRM_TRIAL_MODE_JOG)
+    int32_t p1 = TrialPositionTarget10x510D;
+    int32_t p2 = TrialPositionTarget20x510E;
+    if (MaxMotorSpeed0x6080 == 0U) return 0U;
+    if (TrialMode0x5100 == PRM_TRIAL_MODE_JOG)
     {
-        /* 这些值同时是换算除数或速度限幅，必须在请求使能前有效。 */
         return ((TrialJogMaxSpeed0x5108 > 0U) &&
                 (TrialJogAccelerationTime0x5106 > 0U) &&
                 (TrialJogDecelerationTime0x5107 > 0U)) ? 1U : 0U;
     }
-
-    /* PP 底层接口要求速度、加速度和减速度均非零。 */
+    if (TrialMode0x5100 != PRM_TRIAL_MODE_PTP) return 0U;
+    /* P1/P2与6064使用同一用户坐标；越界或零点换算会饱和时拒绝启动。 */
+    if (p1 < SoftwarePositionLimit0x607D.MinPositionLimit ||
+        p1 > SoftwarePositionLimit0x607D.MaxPositionLimit ||
+        Motor0_MechZeroRawToUser(Motor0_MechZeroUserToRaw(p1)) != p1)
+        return 0U;
+    if (TrialPtpTaskType0x5110 == 1U &&
+        (p2 < SoftwarePositionLimit0x607D.MinPositionLimit ||
+         p2 > SoftwarePositionLimit0x607D.MaxPositionLimit ||
+         Motor0_MechZeroRawToUser(Motor0_MechZeroUserToRaw(p2)) != p2))
+        return 0U;
     return ((TrialPtpSpeed0x5109 > 0U) &&
+            (TrialPtpSpeed0x5109 <= MaxMotorSpeed0x6080) &&
             (TrialPtpAccelerationTime0x510A > 0U) &&
             (TrialPtpDecelerationTime0x510B > 0U) &&
             (TrialPtpTaskType0x5110 <= 1U)) ? 1U : 0U;
@@ -90,9 +105,16 @@ static uint8_t PrmTrial_ParametersReady(void)
 
 static uint8_t PrmTrial_IsMotorEnabled(void)
 {
-    /* 沿用历史的底层判据；接CiA402时还需加入轴使能和抱闸运动许可。 */
-    return ((Motor0_stcRunPar.u8Status == MOTOR_RUNNING) &&
+    return ((LocalAxes[0].i16State == STATE_OPERATION_ENABLED) &&
+            (LocalAxes[0].bAxisFunctionEnabled != FALSE) &&
+            (LocalAxes[0].bLowLevelPowerApplied != FALSE) &&
+            (LocalAxes[0].bHighLevelPowerApplied != FALSE) &&
+            (LocalAxes[0].bBrakeApplied == FALSE) &&
+            (Motor_BrakeIsMotionAllowed() != 0U) &&
+            (Motor0_stcRunPar.u8Status == MOTOR_RUNNING) &&
             (Motor0_stcRunPar.u8ControlDoingFlag != 0U) &&
+            (Motor0_stcRunPar.u8StartupCompleteFlag != 0U) &&
+            (Set_RunMode == RUN_MODE) && (sElecCalib == 0U) &&
             (Motor0_stcRunPar.u32ErrorType == 0U)) ? 1U : 0U;
 }
 
@@ -111,6 +133,7 @@ static uint16_t PrmTrial_LimitJogSpeed(void)
     {
         speed = TrialJogMaxSpeed0x5108;
     }
+    if (speed > MaxMotorSpeed0x6080) speed = (uint16_t)MaxMotorSpeed0x6080;
     return speed;
 }
 
@@ -138,18 +161,37 @@ static void PrmTrial_SetPvTarget(int32_t targetSpeedRpm)
         TrialJogAccelerationTime0x5106);
     int32_t deceleration = PrmTrial_RampTimeToRpmPerSecond(
         TrialJogDecelerationTime0x5107);
+    if (TrialMode0x5100 == PRM_TRIAL_MODE_PTP)
+    {
+        acceleration = (int32_t)PrmTrial_PtpRampTimeToRpmPerSecond(TrialPtpAccelerationTime0x510A);
+        deceleration = (int32_t)PrmTrial_PtpRampTimeToRpmPerSecond(TrialPtpDecelerationTime0x510B);
+    }
+    /* 开关闸交接时，抱闸管理器独占目标；这里不能覆盖它的位置保持。 */
+    if (LocalAxes[0].i16State != STATE_OPERATION_ENABLED ||
+        LocalAxes[0].bAxisFunctionEnabled == FALSE ||
+        LocalAxes[0].bLowLevelPowerApplied == FALSE ||
+        LocalAxes[0].bHighLevelPowerApplied == FALSE || LocalAxes[0].bBrakeApplied != FALSE ||
+        Motor_BrakeIsMotionAllowed() == 0U || Set_RunMode != RUN_MODE || sElecCalib != 0U)
+        return;
     Motor_SetPvTarget(targetSpeedRpm, acceleration, deceleration);
 }
 
 static void PrmTrial_UpdateFeedback(void)
 {
-    TrialActualEnable0x5115 = (uint16_t)PrmTrial_IsMotorEnabled();
+    /* 真实使能完成才置1；失能交接期间保持原值，全部完成后才清0。
+     * 上位机据此等待退出，不能在电机仍承载时提前改写5000。 */
+    if (s_trialDisablePending == 0U)
+        TrialActualEnable0x5115 = (uint16_t)PrmTrial_IsMotorEnabled();
     TrialStatus0x5114 = (uint16_t)s_trialCtrlState;
 }
 
 static void PrmTrial_StartDisable(void)
 {
-    /* DISABLE：持续调用到底层确认MOTOR_STOP；控制权丢失由统一入口处理。 */
+    /* 正常失能先保持402使能减速；故障或已停稳时才立即撤销6040。
+     * 随后由现有抱闸管理器完成位置承载和合闸。 */
+    ControlWord0x6040 = (Motor0_stcRunPar.u32ErrorType == 0U &&
+        LocalAxes[0].i16State == STATE_OPERATION_ENABLED && PrmTrial_IsStopped() == 0U) ?
+        CONTROLWORD_COMMAND_ENABLEOPERATION : 0U;
     s_trialDisablePending = 1U;
     (void)PrmTrial_HeartbeatStateMachine1ms(PRM_TRIAL_HEARTBEAT_EVENT_RESET);
     s_trialRunningDirection = (int16_t)PRM_TRIAL_JOG_DIRECTION_STOP;
@@ -187,12 +229,31 @@ PRM_ACCESS_STATUS PrmTrial_CheckWrite(uint16_t Index, const void *Value, uint16_
         return raw <= 1U ? PRM_ACCESS_OK : PRM_ACCESS_RANGE;
     case 0x5101:
         if (raw > PRM_TRIAL_COMMAND_STOP) return PRM_ACCESS_RANGE;
-        if (raw == PRM_TRIAL_COMMAND_ENABLE || raw == PRM_TRIAL_COMMAND_START)
-            return PRM_ACCESS_UNSUPPORTED;
+        if (raw == PRM_TRIAL_COMMAND_ENABLE &&
+            (s_trialDisablePending != 0U || s_trialCtrlState == PRM_TRIAL_STATUS_ENABLING ||
+             LocalAxes[0].bAxisFunctionEnabled != FALSE ||
+             LocalAxes[0].u16PendingOptionCode != 0U ||
+             LocalAxes[0].i16State == STATE_FAULT ||
+             LocalAxes[0].i16State == STATE_FAULT_REACTION_ACTIVE ||
+             Motor0_stcRunPar.u32ErrorType != 0U ||
+             Motor0_stcRunPar.u8Status != MOTOR_STOP ||
+             Motor_BrakeIsEngaged() == 0U || sElecCalib != 0U ||
+             Set_RunMode == ZERO_ALIGN_MODE))
+            return PRM_ACCESS_STATE;
+        if (raw == PRM_TRIAL_COMMAND_START &&
+            (TrialMode0x5100 != PRM_TRIAL_MODE_PTP ||
+             PrmTrial_IsMotorEnabled() == 0U || s_trialDisablePending != 0U ||
+             s_trialCtrlState == PRM_TRIAL_STATUS_STOPPING))
+            return PRM_ACCESS_STATE;
         return PRM_ACCESS_OK;
     case 0x5102:
         if ((int16_t)raw < -1 || (int16_t)raw > 1) return PRM_ACCESS_RANGE;
-        return raw == 0U ? PRM_ACCESS_OK : PRM_ACCESS_UNSUPPORTED;
+        if (raw != 0U && (TrialMode0x5100 != PRM_TRIAL_MODE_JOG ||
+            PrmTrial_IsMotorEnabled() == 0U || s_trialDisablePending != 0U ||
+            (s_trialCtrlState != PRM_TRIAL_STATUS_WAIT_MOTION &&
+             s_trialCtrlState != PRM_TRIAL_STATUS_JOG_RUNNING)))
+            return PRM_ACCESS_STATE;
+        return PRM_ACCESS_OK;
     default: /* 0x5103：每次成功写入都通知心跳，不比较数值。 */
         return PRM_ACCESS_OK;
     }
@@ -207,12 +268,11 @@ void PrmTrial_ControlCommand(void)
         return;
     }
 
-    /* 周期入口也检查，防止直接改RAM绕过尚未接入的运动功能限制。 */
+    /* 周期入口也检查，直接改RAM不能绕过命令和运行条件。 */
     if (PrmTrial_CheckWrite(0x5101U, &TrialControlCommand0x5101,
                             sizeof(TrialControlCommand0x5101)) != PRM_ACCESS_OK)
     {
-        TrialError0x5118 = command == PRM_TRIAL_COMMAND_ENABLE || command == PRM_TRIAL_COMMAND_START ?
-            PRM_TRIAL_ERROR_NOT_IMPLEMENTED : PRM_TRIAL_ERROR_COMMAND_INVALID;
+        TrialError0x5118 = PRM_TRIAL_ERROR_COMMAND_INVALID;
         TrialControlCommand0x5101 = PRM_TRIAL_COMMAND_NONE;
         return;
     }
@@ -244,20 +304,25 @@ void PrmTrial_ControlCommand(void)
         }
         else
         {
-            /*
-             * CiA402待接入①：这里保留历史的PV零速启动。
-             * 后续应改为请求6040的6->7->15并等待实际状态，不在此直接置使能位。
-             * 历史底层执行
-             * MOTOR_STOP -> MOTOR_INIT -> Motor0_Start()；实际使能只能反馈，
-             * 不能在此直接置 1。
-             */
+            /* 命令只建立请求；每1ms按轴状态推进6->7->15，不伪造使能反馈。 */
+            Motor_ResetControlCommandState();
+            Set_RunMode = RUN_MODE;
+            Motor0_stcRunPar.u8StopFlag = 0U;
+            ModesOfOperation0x6060 = (TrialMode0x5100 == PRM_TRIAL_MODE_JOG) ?
+                PROFILE_VELOCITY_MODE : PROFILE_POSITION_MODE;
+            ModesOfOperationDisplay0x6061 = ModesOfOperation0x6060;
+            TargetPosition0x607A = Motor0_MechZeroRawToUser(
+                Motor0_stcAngleSensor.i32MechAngleValue);
+            TargetVelocity0x60FF = 0;
+            ControlWord0x6040 = CONTROLWORD_COMMAND_SHUTDOWN;
+            TrialJogDirection0x5102 = 0;
+            s_trialRunningDirection = 0;
             TrialError0x5118 = (uint16_t)PRM_TRIAL_ERROR_NONE;
             s_trialDisablePending = 0U;
             s_trialEnableElapsedMs = 0U;
             (void)PrmTrial_HeartbeatStateMachine1ms(
                 PRM_TRIAL_HEARTBEAT_EVENT_RESET);
             PrmTrial_ResetPtpTask();
-            PrmTrial_SetPvTarget(0);
             s_trialCtrlState = PRM_TRIAL_STATUS_ENABLING;
         }
         break;
@@ -285,9 +350,9 @@ void PrmTrial_ControlCommand(void)
         {
             PrmTrial_StopKeepEnabled();
         }
-        else
+        else if (s_trialCtrlState == PRM_TRIAL_STATUS_ENABLING)
         {
-            s_trialCtrlState = PRM_TRIAL_STATUS_WAIT_ENABLE;
+            PrmTrial_StartDisable(); /* 未完成使能时STOP也必须取消6040请求。 */
         }
         break;
 
@@ -305,6 +370,7 @@ static void PrmTrial_ResetPtpTask(void)
 {
     s_trialPtp.active = 0U;
     s_trialPtp.returnToP1 = 0U;
+    s_trialPtp.stableElapsedMs = 0U;
     s_trialPtp.waitElapsedMs = 0U;
     TrialCurrentTarget0x5116 = 0U;
     TrialRemainingCycles0x5117 = 0U;
@@ -331,10 +397,10 @@ static int32_t PrmTrial_GetPtpTargetPosition(void)
 
 static void PrmTrial_StartPtpTask(void)
 {
-    /* 沿用历史方式：0x5111会覆盖共享的0x6067位置窗口。 */
-    SubIndex0000x6067 = TrialPositionWindow0x5111;
+    /* 到位窗口由本任务判断，不改写EtherCAT的6067/6068配置。 */
     s_trialPtp.active = 1U;
     s_trialPtp.returnToP1 = 0U;
+    s_trialPtp.stableElapsedMs = 0U;
     s_trialPtp.waitElapsedMs = 0U;
     TrialCurrentTarget0x5116 = 1U;
     TrialRemainingCycles0x5117 = TrialCycleCount0x510F;
@@ -361,10 +427,10 @@ void PrmTrial_NotifyHeartbeatWrite(void)
  * @brief 试运行心跳状态机，每 1 ms 或发生控制事件时调用。
  *
  * RESET 停止监控并清零计时；ENABLE_CONFIRMED 在真实使能成功后开始监控；
- * TICK 检查 0x5103 写入事件并累计租期。超时后状态锁存，立即把 PV 目标
- * 速度设为 0 并持续保持零速，重新收到 ENABLE 才解除锁存。
+ * TICK检查5103写入事件并累计租期。超时触发与DISABLE相同的合闸失能流程；
+ * 错误码5保留至下一次有效命令，不因迟到心跳自动恢复运行。
  *
- * @return 0U 表示未超时，1U 表示已进入并保持超时状态。
+ * @return 0U表示未超时，1U表示本周期已触发失能退出。
  */
 static uint8_t PrmTrial_HeartbeatStateMachine1ms(
     PRM_TRIAL_HEARTBEAT_EVENT_E event)
@@ -415,13 +481,7 @@ static uint8_t PrmTrial_HeartbeatStateMachine1ms(
 
     if (s_trialHeartbeatState == PRM_TRIAL_HEARTBEAT_TIMED_OUT)
     {
-        /* 超时第一时间将 PV 目标速度设为 0，之后每周期继续保持零速。 */
-        PrmTrial_ResetPtpTask();
-        PrmTrial_SetPvTarget(0);
-        s_trialCtrlState = PRM_TRIAL_STATUS_STOPPING;
-
-        /* TODO：在此接入 试运行专用的抱闸关闭请求。 */
-        /* TODO：确认零速/抱闸闭合后，在此接入真实伺服失能请求。 */
+        PrmTrial_StartDisable();
         return 1U;
     }
 
@@ -483,9 +543,14 @@ static void PrmTrial_RunPtp(void)
 {
     uint32_t acceleration;
     uint32_t deceleration;
+    int32_t target;
+    int64_t error;
 
     if (s_trialPtp.active == 0U)
     {
+        /* 未START或任务结束时保持最后目标，不继续推进旧轨迹。 */
+        Motor_SetCspTarget(Motor0_MechZeroUserToRaw(TargetPosition0x607A),
+                           (uint32_t)TrialPtpSpeed0x5109);
         s_trialCtrlState = PRM_TRIAL_STATUS_WAIT_MOTION;
         return;
     }
@@ -495,30 +560,34 @@ static void PrmTrial_RunPtp(void)
     deceleration = PrmTrial_PtpRampTimeToRpmPerSecond(
         TrialPtpDecelerationTime0x510B);
 
-    /* 0x5111 是实时参数，运行期间的改写也同步到 CiA402 0x6067。 */
-    SubIndex0000x6067 = TrialPositionWindow0x5111;
-
-    /* CiA402待接入②：保留历史PP直接调用，每1ms推进一次。
-     * 当前P1/P2是用户坐标，历史接口接收原始编码器坐标；接入时需统一零点换算。
-     * 0x5112稳定时间和0x5113速度窗口的联合到位检查也在此补齐。
-     */
-    Motor_SetPpTarget1(PrmTrial_GetPtpTargetPosition(),
-                       (uint32_t)TrialPtpSpeed0x5109,
-                       acceleration,
-                       deceleration);
+    target = PrmTrial_GetPtpTargetPosition();
+    TargetPosition0x607A = target;
+    Motor_SetPpTarget1(Motor0_MechZeroUserToRaw(target),
+                       (uint32_t)TrialPtpSpeed0x5109, acceleration, deceleration);
     s_trialCtrlState = PRM_TRIAL_STATUS_PTP_RUNNING;
 
-    if (Motor_PpTargetReached1() == 0U)
+    error = (int64_t)target - Motor0_MechZeroRawToUser(
+        Motor0_stcAngleSensor.i32MechAngleValue);
+    if (error < 0) error = -error;
+    if ((uint64_t)error > (uint64_t)TrialPositionWindow0x5111 ||
+        PrmTrial_IsStopped() == 0U)
     {
+        s_trialPtp.stableElapsedMs = 0U;
         s_trialPtp.waitElapsedMs = 0U;
         return;
     }
-
-    if ((TrialInPositionWaitTime0x510C != 0U) &&
-        (++s_trialPtp.waitElapsedMs < TrialInPositionWaitTime0x510C))
+    /* 连续稳定5112毫秒后，再等待510C毫秒；中途离开窗口，两段计时都重来。 */
+    if (s_trialPtp.stableElapsedMs < TrialInPositionStableTime0x5112)
     {
+        ++s_trialPtp.stableElapsedMs;
+        if (s_trialPtp.stableElapsedMs < TrialInPositionStableTime0x5112) return;
+    }
+    if (s_trialPtp.waitElapsedMs < TrialInPositionWaitTime0x510C)
+    {
+        ++s_trialPtp.waitElapsedMs;
         return;
     }
+    s_trialPtp.stableElapsedMs = 0U;
     s_trialPtp.waitElapsedMs = 0U;
 
     if (TrialPtpTaskType0x5110 == 0U)
@@ -578,6 +647,7 @@ void PrmTrial_Initialize(void)
     TrialJogDirection0x5102 = PRM_TRIAL_JOG_DIRECTION_STOP;
     TrialHeartbeat0x5103 = 0U;
     TrialError0x5118 = PRM_TRIAL_ERROR_NONE;
+    TrialActualEnable0x5115 = 0U;
     PrmTrial_UpdateFeedback();
 }
 
@@ -605,14 +675,17 @@ void PrmTrial_ControlTask1ms(void)
     if (Motor0_stcRunPar.u32ErrorType != 0U)
     {
         TrialError0x5118 = (uint16_t)PRM_TRIAL_ERROR_MOTOR_FAULT;
-        PrmTrial_StartDisable();
-        (void)Motor_CommandStop();
+        if (s_trialDisablePending == 0U && s_trialCtrlState != PRM_TRIAL_STATUS_FAULT)
+            PrmTrial_StartDisable();
         s_trialCtrlState = PRM_TRIAL_STATUS_FAULT;
-        PrmTrial_UpdateFeedback();
-        return;
+        if (s_trialDisablePending == 0U)
+        {
+            PrmTrial_UpdateFeedback();
+            return;
+        }
     }
 
-    if (PrmTrial_IsSupportedMode() == 0U)
+    if (PrmTrial_IsSupportedMode() == 0U && s_trialDisablePending == 0U)
     {
         /* 模式0是待机；不把它解释成底层停机命令。 */
         s_trialDisablePending = 0U;
@@ -642,15 +715,36 @@ void PrmTrial_ControlTask1ms(void)
         TrialError0x5118 = (uint16_t)PRM_TRIAL_ERROR_NONE;
         s_trialCtrlState = PRM_TRIAL_STATUS_WAIT_ENABLE;
     }
-    PrmTrial_ControlCommand();
+    if (s_trialDisablePending == 0U)
+        PrmTrial_ControlCommand();
+    else
+        TrialControlCommand0x5101 = PRM_TRIAL_COMMAND_NONE;
 
     if (s_trialDisablePending != 0U)
     {
-        /* CiA402待接入③：此处换成受控停止、抱闸交接、6040失能及实际完成确认。 */
-        if (Motor_CommandStop() != 0U)
+        if (Motor0_stcRunPar.u32ErrorType == 0U &&
+            LocalAxes[0].i16State == STATE_OPERATION_ENABLED &&
+            Motor_BrakeIsMotionAllowed() != 0U && PrmTrial_IsStopped() == 0U)
+        {
+            /* 无抱闸的电机也必须先按斜坡停稳，不能直接自由停机。 */
+            ControlWord0x6040 = CONTROLWORD_COMMAND_ENABLEOPERATION;
+            PrmTrial_SetPvTarget(0);
+            PrmTrial_UpdateFeedback();
+            return;
+        }
+        ControlWord0x6040 = 0U;
+        /* 不抢占抱闸承载；无抱闸时上述查询直接返回已完成。 */
+        if (LocalAxes[0].bAxisFunctionEnabled == FALSE &&
+            Motor_BrakeIsEngaged() != 0U && Motor_BrakeNeedsTorqueHold() == 0U)
+            (void)Motor_CommandStop();
+        if (LocalAxes[0].bAxisFunctionEnabled == FALSE &&
+            LocalAxes[0].u16PendingOptionCode == 0U &&
+            Motor0_stcRunPar.u8Status == MOTOR_STOP &&
+            Motor_BrakeIsEngaged() != 0U && Motor_BrakeNeedsTorqueHold() == 0U)
         {
             s_trialDisablePending = 0U;
-            s_trialCtrlState = PRM_TRIAL_STATUS_WAIT_ENABLE;
+            s_trialCtrlState = (Motor0_stcRunPar.u32ErrorType != 0U) ?
+                PRM_TRIAL_STATUS_FAULT : PRM_TRIAL_STATUS_WAIT_ENABLE;
         }
         PrmTrial_UpdateFeedback();
         return;
@@ -658,9 +752,30 @@ void PrmTrial_ControlTask1ms(void)
 
     if (s_trialCtrlState == PRM_TRIAL_STATUS_ENABLING)
     {
+        /* 每次只请求下一步，轴状态由紧随其后的本地CiA402周期更新。 */
+        switch (LocalAxes[0].i16State)
+        {
+        case STATE_NOT_READY_TO_SWITCH_ON:
+        case STATE_SWITCH_ON_DISABLED:
+            ControlWord0x6040 = CONTROLWORD_COMMAND_SHUTDOWN;
+            break;
+        case STATE_READY_TO_SWITCH_ON:
+            ControlWord0x6040 = CONTROLWORD_COMMAND_SWITCHON;
+            break;
+        case STATE_SWITCHED_ON:
+        case STATE_OPERATION_ENABLED:
+            ControlWord0x6040 = CONTROLWORD_COMMAND_ENABLEOPERATION;
+            break;
+        default:
+            PrmTrial_StartDisable();
+            break;
+        }
+        PrmTrial_SetPvTarget(0); /* 抱闸释放后才允许零速控制启动功率级。 */
         if (PrmTrial_IsMotorEnabled() != 0U)
         {
             s_trialEnableElapsedMs = 0U;
+            TargetPosition0x607A = Motor0_MechZeroRawToUser(
+                Motor0_stcAngleSensor.i32MechAngleValue);
             /* 真实使能成立后，通知心跳状态机开始监视 0x5103 写事件。 */
             (void)PrmTrial_HeartbeatStateMachine1ms(
                 PRM_TRIAL_HEARTBEAT_EVENT_ENABLE_CONFIRMED);
@@ -690,7 +805,18 @@ void PrmTrial_ControlTask1ms(void)
     {
         if (PrmTrial_IsMotorEnabled() != 0U)
         {
-            if (TrialMode0x5100 == (uint16_t)PRM_TRIAL_MODE_JOG)
+            if (s_trialCtrlState == PRM_TRIAL_STATUS_STOPPING)
+            {
+                PrmTrial_SetPvTarget(0);
+                if (PrmTrial_IsStopped() != 0U)
+                {
+                    TargetPosition0x607A = Motor0_MechZeroRawToUser(
+                        Motor0_stcAngleSensor.i32MechAngleValue);
+                    s_trialRunningDirection = 0;
+                    s_trialCtrlState = PRM_TRIAL_STATUS_WAIT_MOTION;
+                }
+            }
+            else if (TrialMode0x5100 == (uint16_t)PRM_TRIAL_MODE_JOG)
             {
                 PrmTrial_RunJog();
             }
@@ -701,7 +827,7 @@ void PrmTrial_ControlTask1ms(void)
         }
         else
         {
-            s_trialCtrlState = PRM_TRIAL_STATUS_WAIT_ENABLE;
+            PrmTrial_StartDisable(); /* 轴或抱闸运动许可丢失，不保留旧方向等待恢复。 */
         }
     }
 

@@ -152,6 +152,7 @@ V4.00 APPL 6: The main function was split in MainInit and MainLoop
 /*ECATCHANGE_START(V5.13) CIA402 3*/
 /*ECATCHANGE_END(V5.13) CIA402 3*/
 #include "cia402appl.h"
+#include "h02_app/motor_SetRunMode.h"
 
 #include "../Generated/eeprom.h"
 
@@ -932,7 +933,9 @@ void MainLoop(void)
        /*ECATCHANGE_START(V5.13) CIA402 4*/
        /*decouple CIA402 state machine from ESM*/
        /*ECATCHANGE_END(V5.13) CIA402 4*/
-        CiA402_StateMachine();
+        /* USB轴只由主循环1ms本地入口推进，不能在这里重复调用。 */
+        if (ControlAuthority0x5000 != MOTOR_CONTROL_AUTHORITY_USB)
+            CiA402_StateMachine();
 
     if (pAPPL_MainLoop != NULL)
     {

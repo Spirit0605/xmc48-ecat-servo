@@ -1,6 +1,6 @@
 /*
  * 历史试运行流程的类型和入口，对应PrmTrial.c。
- * 已接入参数服务和主循环；运动执行仍待接入CiA402本地周期。
+ * 已接入参数服务和主循环；USB运动执行经过CiA402本地周期与现有抱闸管理器。
  */
 #ifndef PRM_TRIAL_H
 #define PRM_TRIAL_H
@@ -68,10 +68,10 @@ typedef enum
     PRM_TRIAL_ERROR_MOTOR_FAULT = 6U,
     PRM_TRIAL_ERROR_ENABLE_TIMEOUT = 7U,
     PRM_TRIAL_ERROR_PARAMETER = 8U,
-    PRM_TRIAL_ERROR_NOT_IMPLEMENTED = 9U /* 运动执行尚未接入 */
+    PRM_TRIAL_ERROR_NOT_IMPLEMENTED = 9U /* 保留旧错误编号，本地运动已接入。 */
 } PRM_TRIAL_ERROR_E;
 
-/* 参数服务先检查类型/范围，再调用此函数检查试运行枚举与功能是否已接入。
+/* 参数服务先检查类型/范围，再调用此函数检查试运行枚举和运行状态。
  * 来源和停机检查由PrmControl负责；失败时不修改参数或任务。
  */
 PRM_ACCESS_STATUS PrmTrial_CheckWrite(uint16_t Index, const void *Value, uint16_t Length);
@@ -88,7 +88,8 @@ void PrmTrial_ControlCommand(void);
 void PrmTrial_NotifyHeartbeatWrite(void);
 
 /* 主循环在现有1ms事件中调用，不在USB收帧回调或控制中断中运行。
- * 本阶段拒绝ENABLE、START和非零方向，保留历史执行代码供后续接CiA402。
+ * 随后由主循环调用CiA402_LocalControlCycle()，统一更新轴状态、抱闸请求和反馈。
+ * 5115在真实使能完成后置1，失能交接期间保持，直至轴/电机/抱闸全部退出才清0。
  */
 void PrmTrial_ControlTask1ms(void);
 

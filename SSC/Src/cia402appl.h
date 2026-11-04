@@ -366,6 +366,8 @@ TCiA402Axis, *pTCiA402Axis;
 extern TCiA402Axis LocalAxes[MAX_AXES];
 extern void APPL_Application(void);
 extern void CiA402_HandleControlAuthorityChange(void);
+/* 主循环1ms调用；USB持有控制权时推进本地轴，不依赖EtherCAT OP/DC。 */
+extern void CiA402_LocalControlCycle(void);
 
 extern void   APPL_AckErrorInd(UINT16 stateTrans);
 extern UINT16 APPL_StartMailboxHandler(void);

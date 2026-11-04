@@ -344,7 +344,8 @@ int main(void) // XMC4800-2048
 	if(Systick1msFlag == 1) 
 	{
 		Systick1msFlag = 0;
-		PrmTrial_ControlTask1ms(); /* 参数写入先完成；任务仅在主循环每1ms推进。 */
+		PrmTrial_ControlTask1ms(); /* 先消费命令、下发目标，再更新CiA402轴状态。 */
+		CiA402_LocalControlCycle();
 		
 		/* class B clcok 1ms counter */
 		#if defined (__ICCARM__)
