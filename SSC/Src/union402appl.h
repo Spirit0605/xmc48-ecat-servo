@@ -38,8 +38,4 @@
 #define sZeroPointOffset ZeroPointOffset0x2010
 #define sBrakeCtrl BrakeControl0x2013
 
-/* These legacy CAN diagnostics have no entry in the imported OD. */
-extern UINT32 sSelfCheckResult;
-extern UINT8 sSelfCheckProgress;
-extern UINT32 sSelfCheckDetail;
 #endif

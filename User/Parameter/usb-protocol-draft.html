@@ -28,7 +28,7 @@
     <a href="#explorer">11　交互报文与位图</a><a href="#verification">12　依据与验证</a>
     <a href="#roadmap">13　后续扩展与待确认项</a>
     <a href="#write-conditions">速查　写入与保存条件</a><a href="#write-flow">速查　代码流程与错误定位</a>
-    <a href="#monitor-snapshot-v1">速查　模组状态反馈长帧 V1</a><a href="#trial-control">速查　USB试运行实际控制</a>
+    <a href="#monitor-snapshot-v1">速查　模组状态反馈长帧 V1</a><a href="#trial-control">速查　USB试运行实际控制</a><a href="#can-prm-v3">速查　CAN V3接入与边界</a>
     <a href="#status6-details">速查　Status=6 具体代码条件</a><a href="#store-state-machine">速查　保存控制字与状态字</a>
   </nav>
   <p class="small">工程草案：2026-11-03-r8<br>适用参数库：v2.0.1<br>本页可离线打开，不连接串口。</p>
@@ -39,8 +39,8 @@
   <div class="eyebrow">01 / CURRENT PROJECT DESIGN</div>
   <h1>USB 协议功能设计草案</h1>
   <p class="lead">以当前 XMC4800 工程的 C 代码和上位机实现为依据，说明设备如何被识别、参数如何按 Prm 编号读写，以及哪些功能尚未接入。本文不把参考工程的实现当成本工程功能。</p>
-  <div class="tags"><span class="tag ok">当前实现：INFO / 参数读写 / 保存状态机 / V1状态反馈 / USB试运行</span><span class="tag wait">待接入：CAN / 恢复默认；USB运动与Flash板上验证待完成</span><span class="tag">离线文档 · 无串口操作</span></div>
-  <div class="metrics"><div class="metric"><strong id="metric-count">139</strong><span>参数定义，编号 0..138</span></div><div class="metric"><strong>000B / 0003</strong><span>保存就绪 / 不可用时的能力位</span></div><div class="metric"><strong>3 条</strong><span>已实现命令：01 / 10 / 11</span></div><div class="metric"><strong>Axis 1</strong><span>当前单轴 USB 逻辑地址</span></div></div>
+  <div class="tags"><span class="tag ok">当前实现：INFO / 参数读写 / 保存状态机 / V1状态反馈 / CAN和USB试运行</span><span class="tag wait">待接入：恢复默认；USB/CAN运动与Flash板上验证待完成</span><span class="tag">离线文档 · 无串口操作</span></div>
+  <div class="metrics"><div class="metric"><strong id="metric-count">139</strong><span>参数定义，编号 0..138</span></div><div class="metric"><strong>001B / 0013</strong><span>保存就绪 / 不可用时的能力位</span></div><div class="metric"><strong>4 条</strong><span>已实现命令：01 / 10 / 11 / 20</span></div><div class="metric"><strong>Axis 1</strong><span>当前单轴 USB 逻辑地址</span></div></div>
   <div class="note"><strong>使用前先看：</strong><a href="#write-conditions">逐项写入与保存条件</a>、<a href="#write-flow">代码流程与错误定位</a>。保存不再要求退出 EtherCAT OP；停机检查仍然存在。</div>
   <div class="note"><strong>先区分四件事：</strong>报文命令决定“做什么”；ParamNo 决定“哪个参数”；参数库属性决定“类型、范围等定义”；固件业务检查决定“本次能否执行”。<code>rw</code>、<code>backup=true</code> 或能力位为 1，都不表示所有参数已实现写入或保存。</div>
   <div class="scroll"><table><thead><tr><th>功能</th><th>当前工程状态</th><th>实际行为</th></tr></thead><tbody>
@@ -84,7 +84,7 @@ Excel / 配套 ESI → prmgen ─┬→ PrmTbl.c、PrmNumbers.gen.h 等固件定
     <tr><td><code>PrmStore.c</code></td><td>构造目标参数的候选记录、提交 EEPROM、检查 CRC 与版本；失败时关闭保存能力。</td><td>主循环 PrmStoreTask()；Operation=1 同步推进同一任务；启动时恢复。</td></tr>
     <tr><td><code>PrmTbl.c</code></td><td>当前版本的 ParamNo、对象地址、类型、属性和 RAM 地址回调。</td><td>按编号查表；不承担帧解析。</td></tr>
   </tbody></table></div>
-  <p>USB 参数访问不以 EtherCAT AL 状态作为通信开关；具体停机等条件由公共参数服务决定。固件的忙标志只能防回调重复进入，不能代替中断或多任务互斥。后续 CAN 也直接使用 Prm 参数编号，不恢复已删除的旧 Group/Grade 转换表。</p>
+  <p>USB 参数访问不以 EtherCAT AL 状态作为通信开关；具体停机等条件由公共参数服务决定。固件的忙标志只能防回调重复进入，不能代替中断或多任务互斥。CAN V3已接入相同Prm编号和公共服务，不恢复旧Group/Grade转换表。</p>
 </section>
 
 <section class="paper" id="connection">
@@ -105,7 +105,7 @@ Excel / 配套 ESI → prmgen ─┬→ PrmTbl.c、PrmNumbers.gen.h 等固件定
     <li>VID/PID 沿用 DAVE 示例，可能与其他设备重复，因此自动模式还须验证 INFO 产品身份。它不是密码学认证。</li>
     <li>请求 Axis=0 只用于 <code>Module=1 / Command=1</code> 发现；响应必须填写实际轴号。当前固件只有一个轴，没有多轴汇聚或总线仲裁实现。</li>
     <li>主机保留 1000 ms 的发现收集窗口，按实际 Axis 收集完整 INFO。窗口不是轴总数或完成标记；同一窗口的重复轴信息不重复加入。</li>
-    <li>默认 USB 参数入口使用 <code>allow_legacy=False</code>，未收到新 INFO 时不改发旧功能码握手；旧 CAN 窗口属于单独保留入口。</li>
+    <li>默认 USB 参数入口使用 <code>allow_legacy=False</code>，未收到新 INFO 时不改发旧功能码握手；USB/CAN使用同一主窗口、参数页和试运行页；CAN不发送旧功能码握手。</li>
   </ul>
   <p class="small">Windows 的 COM 号和友好名称由枚举、驱动等因素决定，可能与产品字符串显示不同。当前自动识别不用显示名称做匹配，也没有自动重连功能。</p>
 </section>
@@ -174,7 +174,7 @@ for (每个输入字节 byte) {
 Axis=1请求示例：AA AA 01 01 00 00 20 19 E4</pre>
   <p>请求数据区为空，只允许已识别轴的单播。广播请求保持静默。多字节字段小端，有符号整数使用二进制补码；沿用CRC16/MODBUS，覆盖Axis至数据区末尾，CRC低字节先发。72字节无需Padding。错误继续使用现有的单字节Status加零补齐短帧，不能把错误短帧当成快照。</p>
   <p>INFO bit4置1表示支持本格式。FormatVersion=1；主机校验完整帧CRC、轴、模块、命令、成功长度、版本、保留位及保留字节后才更新界面。USB端点可分包、串口可分次读取；必须按LengthWords收齐一帧，不能将一次read当作整帧。</p>
-  <div class="scroll"><table><thead><tr><th>Payload偏移</th><th>字段</th><th>类型</th><th>含义 / 换算</th><th>ValidMask</th></tr></thead><tbody><tr><td>0</td><td><code>Status</code></td><td>U8</td><td>成功为0</td><td>—</td></tr><tr><td>1</td><td><code>FormatVersion</code></td><td>U8</td><td>固定为1</td><td>—</td></tr><tr><td>2..3</td><td><code>Flags</code></td><td>U16</td><td>bit0=本帧存在字段按编码边界限幅；其余位为0</td><td>—</td></tr><tr><td>4..7</td><td><code>SampleSequence</code></td><td>U32</td><td>采样批次序号，自然回绕</td><td>—</td></tr><tr><td>8..11</td><td><code>SampleTimeMs</code></td><td>U32</td><td>设备单调毫秒计数，自然回绕</td><td>—</td></tr><tr><td>12..15</td><td><code>ValidMask</code></td><td>U32</td><td>bit0..23为下表字段有效位，bit24..31为0</td><td>—</td></tr><tr><td>16</td><td><code>ECATstatus</code></td><td>U8</td><td>nAlStatus原始值，保留AL错误标志</td><td>bit0</td></tr><tr><td>17</td><td><code>DriveState</code></td><td>U8</td><td>CiA402状态枚举</td><td>bit1</td></tr><tr><td>18</td><td><code>Set_RunMode</code></td><td>U8</td><td>0运行/待机、1零位校准、2停机</td><td>bit2</td></tr><tr><td>19</td><td><code>MotorState</code></td><td>U8</td><td>0停止、1运行、2初始化、3停止中</td><td>bit3</td></tr><tr><td>20</td><td><code>controlAuthority</code></td><td>U8</td><td>0无、1 CAN（未接入）、2 EtherCAT、3 USB</td><td>bit4</td></tr><tr><td>21</td><td><code>ModesOfOperationDisplay</code></td><td>S8</td><td>0x6061原始值，未知模式显示数值</td><td>bit5</td></tr><tr><td>22</td><td><code>BrakeRequest</code></td><td>U8</td><td>0请求锁紧、1自动管理</td><td>bit6</td></tr><tr><td>23</td><td><code>BrakeState</code></td><td>U8</td><td>0未知、1已锁紧、2已释放、3过渡中</td><td>bit7</td></tr><tr><td>24..25</td><td><code>Controlword</code></td><td>U16</td><td>0x6040完整控制字</td><td>bit8</td></tr><tr><td>26..27</td><td><code>Statusword</code></td><td>U16</td><td>0x6041完整状态字</td><td>bit9</td></tr><tr><td>28..29</td><td><code>ErrorCode</code></td><td>U16</td><td>0x603F驱动故障码</td><td>bit10</td></tr><tr><td>30</td><td><code>TorqueSource</code></td><td>U8</td><td>0无有效来源、1电流估算、2转矩传感器</td><td>bit11</td></tr><tr><td>31</td><td><code>Reserved1</code></td><td>U8</td><td>填0</td><td>—</td></tr><tr><td>32..33</td><td><code>BUSV</code></td><td>U16</td><td>原始值 × 0.1 V</td><td>bit12</td></tr><tr><td>34..35</td><td><code>BoardTemperature</code></td><td>S16</td><td>原始值 × 0.1 ℃；无偏移</td><td>bit13</td></tr><tr><td>36..37</td><td><code>MotorTemperature</code></td><td>S16</td><td>原始值 × 0.1 ℃；无偏移</td><td>bit14</td></tr><tr><td>38..39</td><td><code>MotorCurrent</code></td><td>S16</td><td>原始值 × 0.1 A，电流有效值，正常为非负</td><td>bit15</td></tr><tr><td>40..41</td><td><code>Torque</code></td><td>S16</td><td>原始值 × 0.1 N·m，输出端转矩</td><td>bit16</td></tr><tr><td>42..43</td><td><code>Reserved2</code></td><td>U16</td><td>填0</td><td>—</td></tr><tr><td>44..47</td><td><code>MotorSpeed</code></td><td>S32</td><td>原始值 × 0.1 rpm，电机端转速</td><td>bit17</td></tr><tr><td>48..51</td><td><code>Position</code></td><td>S32</td><td>与0x6064相同的用户机械零点坐标</td><td>bit18</td></tr><tr><td>52..55</td><td><code>Velocity</code></td><td>S32</td><td>与0x606C相同的位置单位/s</td><td>bit19</td></tr><tr><td>56..59</td><td><code>TargetPosition</code></td><td>S32</td><td>0x607A用户目标位置</td><td>bit20</td></tr><tr><td>60..63</td><td><code>DemandPosition</code></td><td>S32</td><td>0x6062控制器需求位置</td><td>bit21</td></tr><tr><td>64..67</td><td><code>FollowingError</code></td><td>S32</td><td>DemandPosition - Position；位置单位</td><td>bit22</td></tr><tr><td>68..71</td><td><code>MotorFaultBits</code></td><td>U32</td><td>Motor0_stcRunPar.u32ErrorType原始故障位图</td><td>bit23</td></tr></tbody></table></div>
+  <div class="scroll"><table><thead><tr><th>Payload偏移</th><th>字段</th><th>类型</th><th>含义 / 换算</th><th>ValidMask</th></tr></thead><tbody><tr><td>0</td><td><code>Status</code></td><td>U8</td><td>成功为0</td><td>—</td></tr><tr><td>1</td><td><code>FormatVersion</code></td><td>U8</td><td>固定为1</td><td>—</td></tr><tr><td>2..3</td><td><code>Flags</code></td><td>U16</td><td>bit0=本帧存在字段按编码边界限幅；其余位为0</td><td>—</td></tr><tr><td>4..7</td><td><code>SampleSequence</code></td><td>U32</td><td>采样批次序号，自然回绕</td><td>—</td></tr><tr><td>8..11</td><td><code>SampleTimeMs</code></td><td>U32</td><td>设备单调毫秒计数，自然回绕</td><td>—</td></tr><tr><td>12..15</td><td><code>ValidMask</code></td><td>U32</td><td>bit0..23为下表字段有效位，bit24..31为0</td><td>—</td></tr><tr><td>16</td><td><code>ECATstatus</code></td><td>U8</td><td>nAlStatus原始值，保留AL错误标志</td><td>bit0</td></tr><tr><td>17</td><td><code>DriveState</code></td><td>U8</td><td>CiA402状态枚举</td><td>bit1</td></tr><tr><td>18</td><td><code>Set_RunMode</code></td><td>U8</td><td>0运行/待机、1零位校准、2停机</td><td>bit2</td></tr><tr><td>19</td><td><code>MotorState</code></td><td>U8</td><td>0停止、1运行、2初始化、3停止中</td><td>bit3</td></tr><tr><td>20</td><td><code>controlAuthority</code></td><td>U8</td><td>0无、1 CAN、2 EtherCAT、3 USB</td><td>bit4</td></tr><tr><td>21</td><td><code>ModesOfOperationDisplay</code></td><td>S8</td><td>0x6061原始值，未知模式显示数值</td><td>bit5</td></tr><tr><td>22</td><td><code>BrakeRequest</code></td><td>U8</td><td>0请求锁紧、1自动管理</td><td>bit6</td></tr><tr><td>23</td><td><code>BrakeState</code></td><td>U8</td><td>0未知、1已锁紧、2已释放、3过渡中</td><td>bit7</td></tr><tr><td>24..25</td><td><code>Controlword</code></td><td>U16</td><td>0x6040完整控制字</td><td>bit8</td></tr><tr><td>26..27</td><td><code>Statusword</code></td><td>U16</td><td>0x6041完整状态字</td><td>bit9</td></tr><tr><td>28..29</td><td><code>ErrorCode</code></td><td>U16</td><td>0x603F驱动故障码</td><td>bit10</td></tr><tr><td>30</td><td><code>TorqueSource</code></td><td>U8</td><td>0无有效来源、1电流估算、2转矩传感器</td><td>bit11</td></tr><tr><td>31</td><td><code>Reserved1</code></td><td>U8</td><td>填0</td><td>—</td></tr><tr><td>32..33</td><td><code>BUSV</code></td><td>U16</td><td>原始值 × 0.1 V</td><td>bit12</td></tr><tr><td>34..35</td><td><code>BoardTemperature</code></td><td>S16</td><td>原始值 × 0.1 ℃；无偏移</td><td>bit13</td></tr><tr><td>36..37</td><td><code>MotorTemperature</code></td><td>S16</td><td>原始值 × 0.1 ℃；无偏移</td><td>bit14</td></tr><tr><td>38..39</td><td><code>MotorCurrent</code></td><td>S16</td><td>原始值 × 0.1 A，电流有效值，正常为非负</td><td>bit15</td></tr><tr><td>40..41</td><td><code>Torque</code></td><td>S16</td><td>原始值 × 0.1 N·m，输出端转矩</td><td>bit16</td></tr><tr><td>42..43</td><td><code>Reserved2</code></td><td>U16</td><td>填0</td><td>—</td></tr><tr><td>44..47</td><td><code>MotorSpeed</code></td><td>S32</td><td>原始值 × 0.1 rpm，电机端转速</td><td>bit17</td></tr><tr><td>48..51</td><td><code>Position</code></td><td>S32</td><td>与0x6064相同的用户机械零点坐标</td><td>bit18</td></tr><tr><td>52..55</td><td><code>Velocity</code></td><td>S32</td><td>与0x606C相同的位置单位/s</td><td>bit19</td></tr><tr><td>56..59</td><td><code>TargetPosition</code></td><td>S32</td><td>0x607A用户目标位置</td><td>bit20</td></tr><tr><td>60..63</td><td><code>DemandPosition</code></td><td>S32</td><td>0x6062控制器需求位置</td><td>bit21</td></tr><tr><td>64..67</td><td><code>FollowingError</code></td><td>S32</td><td>DemandPosition - Position；位置单位</td><td>bit22</td></tr><tr><td>68..71</td><td><code>MotorFaultBits</code></td><td>U32</td><td>Motor0_stcRunPar.u32ErrorType原始故障位图</td><td>bit23</td></tr></tbody></table></div>
   <h3>枚举与状态来源</h3>
   <p>ECATstatus低四位：1 INIT、2 PREOP、3 BOOT、4 SAFEOP、8 OP；bit4为AL错误标志。ModesOfOperationDisplay保留S8：0未选择、1 PP、2 VL、3 PV、4转矩、6回零、8 CSP、9 CSV、10 CST；其他值不擅自映射。controlAuthority=3仅预留，不表示当前固件已开放USB控制权。</p>
   <div class="scroll"><table><thead><tr><th>DriveState</th><th>状态</th><th>Statusword &amp; 0x006F</th></tr></thead><tbody><tr><td>0</td><td>Not Ready to Switch On</td><td>0000</td></tr><tr><td>1</td><td>Switch On Disabled</td><td>0040</td></tr><tr><td>2</td><td>Ready to Switch On</td><td>0021</td></tr><tr><td>3</td><td>Switched On</td><td>0023</td></tr><tr><td>4</td><td>Operation Enabled</td><td>0027</td></tr><tr><td>5</td><td>Quick Stop Active</td><td>0007</td></tr><tr><td>6</td><td>Fault Reaction Active</td><td>000F</td></tr><tr><td>7</td><td>Fault</td><td>0008</td></tr><tr><td>255</td><td>无法识别</td><td>其他</td></tr></tbody></table></div>
@@ -195,7 +195,7 @@ Axis=1请求示例：AA AA 01 01 00 00 20 19 E4</pre>
   <h3>连接与刷新时序</h3>
   <pre>连接 → INFO确认bit4 → 立即请求0x20 → 每100 ms请求一次
      → 收齐并校验 → 解码固定布局 → 同时更新底栏和监控面板</pre>
-  <p>参数请求优先，监控与参数收发共享同一串口且最多一个未完成请求。设备不支持bit4时不发送0x20，参数管理仍可用。超过500 ms未收到有效反馈标记过期；切换轴或断线清空旧值。SampleSequence和SampleTimeMs均允许U32自然回绕；重连后重新建立基线。状态请求不自动产生任何运动。CAN后续复用同一逻辑数据区，分片传输另行定义。</p>
+  <p>参数请求优先，监控与参数收发共享同一串口且最多一个未完成请求。设备不支持bit4时不发送0x20，参数管理仍可用。超过500 ms未收到有效反馈标记过期；切换轴或断线清空旧值。SampleSequence和SampleTimeMs均允许U32自然回绕；重连后重新建立基线。状态请求不自动产生任何运动。CAN V3已复用同一72字节逻辑数据，18片收齐后才更新界面，见CAN接入章节。</p>
 </section>
 
 <section class="paper" id="identity">
@@ -214,7 +214,7 @@ Axis=1请求示例：AA AA 01 01 00 00 20 19 E4</pre>
 <section class="paper" id="library">
   <div class="section-no">07 / PARAMETER LIBRARY</div><h2>Prm 参数编号与完整目录</h2>
   <p>ParamNo 是当前参数库内从 0 开始的连续编号，与 PrmTbl 下标一致。它不是对象索引、子索引、旧功能码、数组下标或 EEPROM 偏移。例如本库 <code>0x607E:00 → ParamNo=122 → 7A 00</code>；不能把 <code>7E 60</code> 当作这个参数的编号。</p>
-  <p>同一参数库版本的编号和定义应保持冻结；换库版本后编号可以重新分配。当前 <code>0x607D:01</code> 的编号为 120，参考工程的编号 73 不适用于本工程。后续 CAN 直接复用 Prm 编号，但 USB 帧格式不能直接套到 CAN 报文。</p>
+  <p>同一参数库版本的编号和定义应保持冻结；换库版本后编号可以重新分配。当前 <code>0x607D:01</code> 的编号为 120，参考工程的编号 73 不适用于本工程。CAN V3直接使用Prm编号；其CAN分片封装与USB字节帧分别定义。</p>
   <div class="scroll" id="library-summary"></div>
   <div class="toolbar"><label class="grow">查找参数<input id="library-search" type="search" placeholder="输入 ParamNo、0x607E、名称或符号" autocomplete="off"></label><label>显示范围<select id="library-filter"><option value="all">全部定义</option><option value="open">当前开放写入</option><option value="readonly">只读参数</option><option value="unwired">标为 rw 但业务未开放</option><option value="backup">backup=true（不代表已保存）</option></select></label><span class="small" id="library-count" aria-live="polite"></span></div>
   <div class="scroll library-scroll" id="parameter-catalog"></div>
@@ -224,7 +224,7 @@ Axis=1请求示例：AA AA 01 01 00 00 20 19 E4</pre>
 <section class="paper" id="access">
   <div class="section-no">08 / ACCESS RULES</div><h2>普通配置写入、保存与启动恢复</h2>
   <p id="write-policy-count">当前开放 38 个普通参数停机写 RAM，其中 16 个可请求保存；另开放0x500A控制字及USB试运行专用入口。试运行对象即使backup=true也不开放保存。普通配置按Prm属性开放RAM写入；其中 backup=true 且业务已开放的项可以保存。19 个 backup 定义中仍有 CAN 专用项未开放，不代表 19 项均可保存。</p>
-  <div class="scroll"><table><thead><tr><th>类别</th><th>当前行为</th><th>条件与边界</th></tr></thead><tbody><tr><td>普通配置，例如 Kp、位置窗口、规划速度、限位</td><td>写对象字典 RAM 并读回，不再只允许两个对象。</td><td>要求 MOTOR_STOP、轴未使能、没有待执行 CiA402 动作和抱闸承载任务；保留类型、范围、只读等检查。</td></tr><tr><td>0x5000 控制来源</td><td>RAM允许0/2/3；1返回8，大于3返回4。</td><td>3为USB，仅本次上电有效；保存3返回8，持久记录仍只支持0/2。切换来源要求停机。</td></tr><tr><td>0x607D:01/02 两端限位</td><td>最小值不得大于最大值。</td><td>RAM 关联条件与候选保存记录分别检查，不能依赖另一项尚未保存的 RAM 修改。</td></tr><tr><td>动作 / 运行输出 / 实时给定</td><td>继续返回不支持。</td><td>2010、2013、2018、2024、2025、2040、2050、6040、6060、6071、607A、60FF、605A..605E。</td></tr><tr><td>USB试运行5100..5118</td><td>配置、命令、方向、心跳已接入，只写RAM。</td><td>Source必须为USB并等于5000；5114..5118只读。见<a href="#trial-control">具体条件</a>。</td></tr><tr><td>未接入的CAN与预留项</td><td>继续返回不支持。</td><td>5001、5002、5004、5005、500B、5119..511F。</td></tr></tbody></table></div>
+  <div class="scroll"><table><thead><tr><th>类别</th><th>当前行为</th><th>条件与边界</th></tr></thead><tbody><tr><td>普通配置，例如 Kp、位置窗口、规划速度、限位</td><td>写对象字典 RAM 并读回，不再只允许两个对象。</td><td>要求 MOTOR_STOP、轴未使能、没有待执行 CiA402 动作和抱闸承载任务；保留类型、范围、只读等检查。</td></tr><tr><td>0x5000 控制来源</td><td>RAM允许0/1/2/3，大于3返回4。</td><td>1为CAN、3为USB，均可用于本次上电；持久记录仍只支持0/2。保存3返回8，保存1因候选记录不支持而返回6。切换来源要求停机。</td></tr><tr><td>0x607D:01/02 两端限位</td><td>最小值不得大于最大值。</td><td>RAM 关联条件与候选保存记录分别检查，不能依赖另一项尚未保存的 RAM 修改。</td></tr><tr><td>动作 / 运行输出 / 实时给定</td><td>继续返回不支持。</td><td>2010、2013、2018、2024、2025、2040、2050、6040、6060、6071、607A、60FF、605A..605E。</td></tr><tr><td>USB试运行5100..5118</td><td>配置、命令、方向、心跳已接入，只写RAM。</td><td>Source必须为CAN或USB并等于5000；5114..5118只读。见<a href="#trial-control">具体条件</a>。</td></tr><tr><td>未接入的CAN与预留项</td><td>继续返回不支持。</td><td>5001、5002、5004、5005、500B、5119..511F。</td></tr></tbody></table></div>
   <h3 id="write-conditions">写 RAM 与保存：逐项执行条件</h3>
   <p><strong>当前规则：普通配置只写 RAM 和写入并保存都要求停机；0x500A 的保存触发检查目标快照及停机条件，拉低触发位和确认结果不要求停机。保存不限制 EtherCAT AL 状态。</strong>下面列出的是实际代码条件，不是仅依据参数库的 WritableStop 标记。</p>
   <div class="scroll"><table><thead><tr><th>实际检查项</th><th>通过条件</th><th>适用操作</th><th>未通过的 USB Status</th></tr></thead><tbody>
@@ -380,7 +380,7 @@ return 0U;
 
 <section class="paper" id="trial-control">
   <div class="section-no">10A / USB TRIAL CONTROL</div><h2>USB试运行：实际控制与代码判据</h2>
-  <p><a href="PrmTrial.c">PrmTrial.c</a>保留历史函数顺序：参数检查 → 命令处理 → PTP初始化 → 心跳 → JOG → PTP → 1ms任务。只开放USB实际控制；CAN后续使用相同Prm编号接入。USB请求仍用0x11，不直接开放写6040/6060/607A/60FF。</p>
+  <p><a href="PrmTrial.c">PrmTrial.c</a>保留历史函数顺序：参数检查 → 命令处理 → PTP初始化 → 心跳 → JOG → PTP → 1ms任务。CAN/USB已接入同一个试运行任务，控制来源分别为1和3。USB请求仍用0x11，不直接开放写6040/6060/607A/60FF。</p>
   <pre>0x11 / Operation=0 / ParamNo（由匹配的Prm库查询，不能直接填对象索引）
  → PrmControlWriteFromByNo(Source=USB)
  → PrmControlWriteTrial：只读、类型、范围、来源、业务条件
@@ -391,11 +391,11 @@ return 0U;
  运动目标沿用Motor_SetPvTarget / Motor_SetPpTarget1</pre>
   <h3>参数写入与反馈</h3>
   <div class="scroll"><table><thead><tr><th>对象</th><th>含义</th><th>具体规则</th></tr></thead><tbody>
-  <tr><td>5000</td><td>控制权</td><td>显式写3选择USB；连接不自动接管。RAM允许0/2/3，切换来源要求公共停机条件；保存3返回8。CAN=1仍未开放。</td></tr>
+  <tr><td>5000</td><td>控制权</td><td>显式写1选择CAN、写3选择USB；连接不自动接管。切换来源要求公共停机条件；当前持久记录仅支持0/2。</td></tr>
   <tr><td>5100</td><td>模式</td><td>0待机、1 JOG、2 PTP；其他值Status=4。模式与5105..5113配置要求PrmControlIsStopped(&amp;LocalAxes[0])成立。</td></tr>
   <tr><td>5101</td><td>一次命令</td><td>0无、1 APPLY、2 ENABLE、3 DISABLE、4 START、5 STOP。由1ms任务消费后清0。Status=0只表示受理和读回，动作结果看5114..5118。</td></tr>
   <tr><td>5102</td><td>JOG方向，S16</td><td>−1反转、0停车、1正转。非零方向要求模式JOG、真实使能成立、s_trialDisablePending==0，状态为WAIT_MOTION或JOG_RUNNING；否则Status=6。0可撤销方向。</td></tr>
-  <tr><td>5103</td><td>心跳，U16</td><td>每次成功写入计为一次事件，同值写入也刷新；读取不刷新。试运行写入均要求Source与5000一致；当前实际使用USB=3。</td></tr>
+  <tr><td>5103</td><td>心跳，U16</td><td>每次成功写入计为一次事件，同值写入也刷新；读取不刷新。试运行写入均要求Source与5000一致；CAN=1、USB=3均由接收适配层传入真实来源，不从数据包伪造。</td></tr>
   <tr><td>5105..5108</td><td>JOG速度、加减速时间、最大速度</td><td>电机端rpm、ms。rpm/s=5108×1000/时间，最小1；目标按5108与6080限幅。</td></tr>
   <tr><td>5109..5113</td><td>PTP配置</td><td>速度rpm、加减速ms、到位停留ms、P1/P2用户坐标、次数、任务类型、位置窗口、稳定ms、速度窗口rpm。rpm/s=5109×1000/时间，最小1。</td></tr>
   <tr><td>5114..5118</td><td>只读反馈</td><td>任务状态、实际使能完成标志、当前P1/P2、剩余完整往返次数、任务错误。写入返回5。</td></tr>
@@ -445,8 +445,34 @@ DISABLE(3) / 实际使能后1000周期无心跳
  → 不强行建立故障闭环减速，不自动清故障或重新使能</pre>
   <p>主机设定只写一轮配置、APPLY和一次反馈核对，随后释放通信通道；点击使能后才开始约100ms心跳。固件在真实使能完成后才监控心跳，迟到心跳不会取消失能。主循环1ms标志在阻塞时会合并，因此1000/3000为任务周期数，实际耗时仍需板上测量。</p>
   <h3>周期与EtherCAT归属</h3>
-  <p>USB=3：MainLoop原入口不重复推进CiA402，ESC/DC的APPL_Application退出，RxPDO不写本地对象，EtherCAT输出停止不撤销USB轴。CiA402_LocalControlCycle固定1000us，复用原状态机、过渡、抱闸和反馈；目标由PrmTrial历史PV/PP路径给出。EtherCAT=2继续原DC控制路径。USB不要求EtherCAT OP/DC。</p>
+  <p>CAN=1或USB=3：MainLoop原入口不重复推进CiA402，ESC/DC的APPL_Application退出，RxPDO不写本地对象，EtherCAT输出停止不撤销CAN/USB轴。CiA402_LocalControlCycle固定1000us，复用原状态机、过渡、抱闸和反馈；目标由PrmTrial历史PV/PP路径给出。EtherCAT=2继续原DC控制路径。CAN/USB本地控制不要求EtherCAT OP/DC。</p>
   <div class="note">未新增参数编号、串口命令、控制中断或中断屏蔽。编译通过不能代替板上运动验收：使能、正反转、PTP零点与次数、STOP、失能、拔线停车及有/无抱闸均需实测。</div>
+</section>
+
+<section class="paper" id="can-prm-v3">
+  <div class="section-no">10B / CAN PRM V3</div><h2>CAN与USB共用参数、试运行和监控</h2>
+  <p>线上定义见<a href="../../TOOLS/CANProtocol/can-tools-V3.sym">can-tools-V3.sym</a>。CAN不是把USB字节帧塞进8字节报文，而是把V3解码后交给同一个Prm服务。固件不保留旧group/grade转换，上位机不使用旧FuncCode页面或另一份参数库。</p>
+  <pre>固件：DAVE_Init → PrmStore恢复 → PrmCanInitialize
+ CAN_node_IRQHandler → PrmCanReceiveIrq：读取MO34、校验目标、入队
+ 主循环PrmCanTask：参数服务 → 参数优先应答；INFO/监控采集后逐片发送
+ SysTick的PrmCanTick1ms仅更新时间；不在CAN中断运行参数回调、电机或保存任务
+
+上位机：同一DriveToolWindow选择CAN → PCAN通道与波特率
+ → CAN后台线程发送带PRM/03标识的扫描 → 按源地址重组完整INFO
+ → 检查V3格式、18项信息、厂商/产品/参数库版本/固件
+ → 匹配并校验同一套manifest/parameters.json
+ → 现有参数管理、监控、TrialRunSession</pre>
+  <div class="scroll"><table><thead><tr><th>范围</th><th>当前实现</th></tr></thead><tbody>
+  <tr><td>硬件</td><td>沿用DAVE的1Mbit/s、P1.12/P1.13；初始化时将MO34接收和MO32发送配置为29位扩展帧。未修改DAVE生成文件。CAN节点地址在初始化时读取5001；当前字典默认1，SYM中的05只是示例。</td></tr>
+  <tr><td>参数</td><td>1820DD00请求，182100DD回应；ParamNo为U16小端、Offset为字符串字节偏移；数字仅1/2/4字节，补零。CAN适配层校验OD权限、类型、宽度和RAM地址，再调用PrmControl。STRING分片只读，写入返回8。</td></tr>
+  <tr><td>INFO</td><td>单播1822DD00请求、182300DD分片回应。逻辑数据为格式号3加现有USB INFO业务载荷；在知道Prm编号之前完成设备和库版本识别。</td></tr>
+  <tr><td>监控</td><td>1824DD00请求、1C2500DD回应；每片4字节逻辑数据。72字节固定18片，严格核对节点、服务、请求序号、总长和分片顺序，缺片/乱序/重复丢弃整批。参数请求到达时后台可以放弃当前监控，优先服务参数、心跳和停止。</td></tr>
+  <tr><td>试运行</td><td>CAN=1、USB=3，共用PrmTrial和CiA402_LocalControlCycle。Source由适配层固定传入；非当前控制源写5100..5113返回6。接管、配置、命令、方向、心跳及实际反馈流程与前一节相同。</td></tr>
+  <tr><td>保存</td><td>Save位只对完整数值写入有效，复用现有PrmControlWriteAndSaveByNo。仍需参数可保存、停机及候选记录检查。试运行不保存；当前持久控制来源只接受0/2，没有在本轮修改EEPROM格式。</td></tr>
+  <tr><td>诊断</td><td>旧ssc_legacy_compat.c已删除，5003由CAN主循环统计本节点实际入队并处理的V3请求，不再被兼容层清零。5010/5011在main.c的通信处理前同步，不在读取接口里修改状态。队满时丢弃，不覆盖旧写请求。CAN错误由PCAN收发结果提示；板端总线关闭恢复和队列容量仍需真实总线验证。</td></tr>
+  </tbody></table></div>
+  <p>扫描/INFO窗口1000ms，普通参数500ms、保存5000ms、监控整批500ms。参数帧没有线上事务号，超时后结束会话，不自动重发写入；监控超时只丢弃整批，由现有页面标记过期。PCAN操作只在一个工作线程内执行，界面不直接读写驱动。</p>
+  <p>验证使用内存PCAN端口与真实CAN客户端、真实统一窗口；不加载PCAN驱动、不操作硬件。编译、模拟收发通过不等于真实CAN终端、电气接线、总线错误恢复或电机动作已验收。</p>
 </section>
 
 <section class="paper" id="explorer">
@@ -488,10 +514,10 @@ $env:PRM_FIRMWARE_TEST_LOG = '&lt;固件根目录&gt;\outputs\usb_prm_tests\resu
     <tr><td>通用参数保存</td><td>Flash / EEPROM 与 SII、FoE 的区域归属；持久化镜像版本、CRC、原子提交、断电恢复、磨损；候选镜像关联条件；保存是否影响控制中断。</td><td>Operation=1、双记录、CRC 和启动恢复已接入；bit3 随后端就绪状态变化。仍需板上掉电、Flash 耗时与中断影响验证。当前只合并目标参数，未实现记录迁移或格式化命令。</td></tr>
     <tr><td>恢复默认</td><td>单参数还是整组；只改 RAM 还是保存；范围、业务关联、失败回滚和只读项处理。</td><td>确定 0x12 请求 / 成功格式、接入公共服务和测试后，才置 bit2。</td></tr>
     <tr><td>一致状态快照</td><td>采样点、时间戳、数据宽度、单位、小数位、轴和控制来源、故障字段；避免读取途中混合多个时刻。</td><td>0x20 V1已定义为72字节Payload、81字节完整帧，见本页固定长帧章节。当前软件已置bit4=1；仍由主机请求，不主动推送。</td></tr>
-    <tr><td>USB 试运行 / 校准</td><td>控制权和连接身份、请求编号、接受 / 执行 / 完成结果、取消、心跳超时、停止 / 失能 / 抱闸、切换源交接，以及 JOG / PTP 单位和计数定义。</td><td>USB试运行通过现有0x11与5100..5118接入CiA402、PV/PP和抱闸，无新命令号；校准与CAN未接入。实际运动、坐标、次数和退出仍需板上验收。</td></tr>
+    <tr><td>USB 试运行 / 校准</td><td>控制权和连接身份、请求编号、接受 / 执行 / 完成结果、取消、心跳超时、停止 / 失能 / 抱闸、切换源交接，以及 JOG / PTP 单位和计数定义。</td><td>USB试运行通过现有0x11与5100..5118接入CiA402、PV/PP和抱闸，无新命令号；USB校准仍未接入；CAN V3已接入同一试运行任务。实际运动、坐标、次数和退出仍需板上验收。</td></tr>
     <tr><td>会话与库版本令牌</td><td>是否增加 Sequence / SessionId / 参数版本令牌；迟到响应、重复写入和错误帧如何关联；如何显式协商新旧布局。</td><td>涉及线格式变化时明确升级，不能按载荷长度猜版本，也不能悄悄占用已有字段。</td></tr>
     <tr><td>多轴与多设备</td><td>每板唯一序列号、同 VID/PID 的定向选择；多轴路由、发现结束条件和串行化；重复 Axis 的报错规则。</td><td>当前只有协议范围与主机收集逻辑，不承诺固件多轴汇聚。</td></tr>
-    <tr><td>后续 CAN 接入</td><td>CAN 自己的帧长度、分包、请求关联与身份 / 库版本识别。</td><td>使用同一套 Prm 编号和公共参数服务，不恢复旧 Group/Grade，不将本 USB 字节帧直接塞入 CAN。</td></tr>
+    <tr><td>CAN V3接入与板上验证</td><td>CAN 自己的帧长度、分包、请求关联与身份 / 库版本识别。</td><td>固件和上位机已按can-tools-V3.sym接入。当前DAVE为1Mbit/s，节点地址上电读取5001；需验证实际PCAN链路、总线拥塞和电机执行。</td></tr>
   </tbody></table></div>
   <h3>本工程仍需核对</h3>
   <ul><li>INFO 里的产品修订号 3 与当前 ESI 的修订配置应统一核对；不要用重命名文件来替代身份修正。</li><li>Firmware Info 2..9 的实际业务含义尚未定义；当前只保证如实读取字典字符串。</li><li>普通配置已开放对象字典 RAM 写入；增益等参数到真实控制变量的生效回调仍需逐项接入，不能把 RAM 读回成功当作电机控制已生效。</li><li>普通配置要求停机；试运行命令、方向、心跳使用专用准入。USB本地周期不依赖EtherCAT OP/DC，RxPDO不能覆盖本地命令；见试运行章节。</li><li>实机 USB / Flash / 控制周期证据应与软件仿真分开记录；不把能打开端口当作已经完成硬件功能验收。</li></ul>
@@ -3618,19 +3644,19 @@ $env:PRM_FIRMWARE_TEST_LOG = '&lt;固件根目录&gt;\outputs\usb_prm_tests\resu
       "note": "0x5000=2 表示 EtherCAT。USB 连接不会自动切换控制来源；这里只展示显式参数写入。"
     },
     {
-      "id": "write_disabled_can",
-      "title": "拒绝切换到已停用 CAN · Status=8",
+      "id": "write_can_authority",
+      "title": "切换到CAN控制权 · ParamNo=55",
       "command": 17,
       "axis": 1,
       "module": 1,
       "request_hex": "AA AA 01 01 04 00 11 00 37 00 01 02 00 01 00 52 E2",
-      "response_hex": "AB AB 01 01 01 00 11 08 00 60 14",
+      "response_hex": "AB AB 01 01 04 00 11 00 37 00 01 02 00 01 00 50 A2",
       "request_logical_length": 8,
-      "response_logical_length": 1,
-      "expected_status": 8,
+      "response_logical_length": 8,
+      "expected_status": 0,
       "origin": "constructed",
       "intentional_error": null,
-      "note": "0x5000=1 仍表示 CAN，没有改名为 USB。当前 CAN 停用，参数服务在修改 RAM 前拒绝该值。"
+      "note": "0x5000=1表示CAN；满足公共停机条件后允许写RAM，不自动使能。CAN与USB试运行使用相同Prm编号，实际来源由适配层传入。"
     },
     {
       "id": "write_kp",
@@ -4753,7 +4779,7 @@ $env:PRM_FIRMWARE_TEST_LOG = '&lt;固件根目录&gt;\outputs\usb_prm_tests\resu
         "offset": 20,
         "name": "controlAuthority",
         "type": "U8",
-        "meaning": "0无、1 CAN（未接入）、2 EtherCAT、3 USB",
+        "meaning": "0无、1 CAN、2 EtherCAT、3 USB",
         "valid_bit": 4
       },
       {
@@ -5259,7 +5285,7 @@ $env:PRM_FIRMWARE_TEST_LOG = '&lt;固件根目录&gt;\outputs\usb_prm_tests\resu
   function writeState(p) {
     if (p.read_only) return '只读';
     if (p.index==='0x500A') return '控制字：提交快照保存 / 确认结果';
-    if (p.index==='0x5000') return 'RAM允许0/2/3；USB=3不保存，CAN=1未开放';
+    if (p.index==='0x5000') return 'RAM允许0/1/2/3；控制来源1/3当前不支持持久记录';
     const index=parseInt(p.index.slice(2),16);
     if (spec.writable_indexes.includes(p.index) && index>=0x5100 && index<=0x5113)
       return index===0x5101?'试运行命令；结果看5114..5118':index===0x5102?'JOG方向：非零须真实使能':index===0x5103?'心跳：写入刷新，读取不刷新':'试运行配置：停机写RAM，不保存';

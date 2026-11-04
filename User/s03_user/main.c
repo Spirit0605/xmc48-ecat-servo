@@ -45,6 +45,7 @@
 #include "PrmUsbVcom.h"
 #include "PrmControl.h"
 #include "PrmTrial.h"
+#include "PrmCan.h"
 #include "PrmStore.h"
 #include "h02_app/motor_SetRunMode.h"
 
@@ -113,6 +114,7 @@ static void EcatEeprom_Store(void);
 void SysTickTimer_Handler(void *args) //systick timer interrupt
 {
 	PrmUsbVcomTick1ms();
+	PrmCanTick1ms();
 	Systick1msFlag = 1;  // generate 1ms timer flag
 	Timer_Trigger();     // call timer 1ms and 5ms trigger function
 }
@@ -200,9 +202,7 @@ static void EcatEeprom_Store(void)
 
 void CAN_node_IRQHandler(void)
 {
-    /* DAVE 仍生成此中断入口；CAN 应用停用期间关闭中断。 */
-    NVIC_DisableIRQ(INTERRUPT_CAN.node);
-    NVIC_ClearPendingIRQ(INTERRUPT_CAN.node);
+    PrmCanReceiveIrq(); /* 只收帧入队，参数与运动任务在主循环执行。 */
 }
 
 int main(void) // XMC4800-2048   
@@ -257,6 +257,7 @@ int main(void) // XMC4800-2048
     ControlAuthority0x5000 = MOTOR_CONTROL_AUTHORITY_NONE;
   }
   PrmTrial_Initialize(); /* 清除动作请求，配置参数保留恢复后的字典值。 */
+  PrmCanInitialize(); /* 参数恢复后读取节点地址，按V3配置扩展帧。 */
   INTERRUPT_Enable(&INTERRUPT_M0_Ctrl); //enable PWM interrupt
   #if(MOTOR0_TRAP_EN == TRUE)   
   	INTERRUPT_Enable(&INTERRUPT_M0_Trap); //enable Trap interrupt
@@ -301,9 +302,12 @@ int main(void) // XMC4800-2048
 
   while(1U)
   {
+        /* 通信读取之前同步电机校准状态，不在参数读取函数中推进状态。 */
+        ElectricalAlignmentState0x5010 = Motor0_u8ElecAlignState;
+        ElectricalAngleOffset0x5011 = ui_M0_i32AngleSenOffsetAngleCW;
         PrmUsbVcomTask();
+        PrmCanTask();
         PrmStoreTask();
-        SscLegacySnapshot_Update();
 
     CiA402_HandleControlAuthorityChange();
     MainLoop();

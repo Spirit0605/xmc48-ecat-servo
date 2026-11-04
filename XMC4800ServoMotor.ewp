@@ -2148,6 +2148,8 @@
         <file>
             <name>$PROJ_DIR$\User\Parameter\PrmTrial.c</name>
         </file>
+        <file><name>$PROJ_DIR$\User\Parameter\PrmCanProtocol.c</name></file>
+        <file><name>$PROJ_DIR$\User\Parameter\PrmCan.c</name></file>
         <file>
             <name>$PROJ_DIR$\User\Parameter\PrmStore.c</name>
         </file>
@@ -2177,9 +2179,6 @@
         </file>
         <file>
             <name>$PROJ_DIR$\SSC\Src\ssc_dictionary.c</name>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\SSC\Src\ssc_legacy_compat.c</name>
         </file>
     </group>
     <group>

@@ -1,0 +1,191 @@
+FormatVersion=5.0 // Do not edit this line!
+Title="Dexa CAN Prm V3"
+
+// CAN Prm V3；本文件协议格式号为3，与参数库v2.0.3、固件版本分别管理。
+// 所有物理报文：29位扩展帧、DLC=8；所有多字节数值均为小端。
+// 节点地址1..253，主机地址00，FF为广播，FE保留。下面单播示例节点为05。
+// 请求ID = 请求基址 | (节点地址 << 8) | 主机地址。
+// 响应ID = 响应基址 | (主机地址 << 8) | 节点地址。
+// 本协议不附加USB帧头、字数或CRC字段；不使用旧group/grade功能码和旧编号对照表。
+//
+// 参数帧 ID基址：请求18200000h，响应18210000h。
+// INFO帧 ID基址：请求18220000h，响应18230000h。
+// 监控帧 ID基址：请求18240000h，响应1C250000h（监控采用较低优先级）。
+// 原1C20FEFEh / 1C21FEFEh压缩反馈不属于V3，不再作为当前页面的反馈来源。
+//
+// 【参数请求：RC_Parameter】
+// Byte0..1：ParamNo，U16小端，等于当前版本PrmTbl下标。
+// Byte2：Offset。数值必须为0；STRING读取为0、4、8...字节偏移。
+// Byte3：bit0..3=DataType；bit4..5=Operation；bit6=Save；bit7=0。
+// Byte4..7：原始值。读请求全部为0；写请求按真实长度编码，剩余字节为0。
+// Operation=0读取：DataType=0、Save=0；Operation=1写入：DataType必须匹配Prm定义。
+// Operation=2/3保留，返回Status=8；Save只能在Operation=1时置1，否则Status=2。
+// Type=0仅用于读取请求和错误响应；Type=5保留，不开放浮点参数读写。
+// 当前支持U8/S8/U16/S16/U32/S32读写和STRING分片读取；STRING写入返回8。
+// STRING偏移须4字节对齐且小于定义长度，否则返回4；长度以配套参数库为准。
+// 短整数（包括负S8/S16）只占低1/2字节，高字节补0，不做符号扩展。
+//
+// 【参数响应：FB_Parameter】
+// Byte0..1、Byte2分别回显ParamNo与Offset。
+// Byte3：低4位=实际类型，高4位=Status。
+// 成功：Byte4..7为读取值或实际写后读回值；末片/短整数未用字节补0。
+// 失败：Type=0，Byte4..7=0；仍回显ParamNo和Offset。
+// 写入成功只表示参数服务完成；5101命令的实际执行结果读取5114..5118。
+// Save=1使用与USB相同的保存服务；试运行参数当前不保存，返回8。
+// 不因参数的backup标志自行旁路停机、只读、类型或业务检查。
+// 每节点只允许一个未完成参数请求，核对来源、ParamNo、Offset、Type后关联应答。
+// 主机期限：扫描/INFO 1000ms；参数读取/写RAM 500ms；写入并保存5000ms；监控整批500ms。
+// 从请求实际提交给CAN驱动后计时，不自动重发写入；监控超时丢弃整批并标记过期。
+// 参数响应没有线上事务号，不能保证分辨超时后的同编号迟到响应；超时结束会话、
+// 清接收队列并重新识别，不自动重发写入，也不能把本地UI token当作线上事务号。
+//
+// 【INFO请求：RC_Info；扫描请求：Scan_PrM】
+// RC_Info：Byte0=RequestSeq，Byte1=3，Byte2..7=0；按地址单播，不依赖Prm编号。
+// Scan_PrM：广播1820FF00h，Byte0..3=50 52 4D 03，Byte4=RequestSeq，Byte5..7=0。
+// 旧全零扫描请求不属于V3；扫描不触发参数写入或电机动作。
+// 设备以自己的源地址返回FB_Info分片，RequestSeq回显扫描Byte4或INFO请求Byte0。
+// 扫描多节点时按源地址分别重组；地址重复不能作为两台可独立选择的设备。
+//
+// 【INFO逻辑数据，不是单个8字节CAN帧】
+// Byte0=ProtocolVersion=3；其后为当前USB INFO的业务Payload（不含USB头和CRC）。
+// 成功布局：Byte1=Status=0；Byte2..3=Capabilities U16；Byte4=EntryCount；
+// Byte5起逐条：Index U16、SubIndex U8、Type U8、DataLength U16、Data[DataLength]。
+// 所有整数小端，STRING为固定长度ASCII、不追加NUL；当前与USB相同的18条信息。
+// 内容包含1008/1009/100A、1018身份、2000参数库版本与其他固件信息。
+// 失败逻辑数据仅2字节：03 Status；成功逻辑数据最长257字节。
+// Capabilities：bit0读、bit1写RAM、bit2恢复默认（当前0）、bit3保存就绪、bit4监控。
+// 其余能力位保留为0；格式号3不代表参数库编号布局固定。
+// 上位机从CAN源地址获得节点地址，再按厂商/产品/参数库版本/固件匹配本地库；
+// 本地manifest的SHA256用于校验库文件。匹配成功前禁止按Prm编号写入。
+// 不写死“ParamNo=12就是版本”，因为Prm编号只在配套版本内有意义。
+//
+// 【监控请求：RC_Monitor】
+// Byte0=RequestSeq，Byte1=3，Byte2..7=0。设备每次仅返回一批，不永久主动推送。
+// 成功逻辑数据直接复用PrmMonitorRead()的72字节V1快照，不另加USB头和CRC。
+// 失败逻辑数据仅1字节Status（非0）；成功为Status=0、FormatVersion=1。
+// 建议主机周期请求；参数操作优先，不能持续排队挤占命令与心跳。
+//
+// 【INFO与监控共用物理分片格式】
+// Byte0=RequestSeq（8位，原样回显）；Byte1=FragmentNo（从0递增）；
+// Byte2..3=TotalLength（完整逻辑数据长度，小端）；Byte4..7=本片最多4字节。
+// INFO使用182300DDh；监控使用1C2500DDh；DD为节点地址，目标主机为00。
+// FragmentCount=(TotalLength+3)/4；第n片对应逻辑字节4*n..4*n+3。
+// 最后不足4字节补0，接收方按TotalLength截取并核对补0。
+// 按源地址、服务ID、RequestSeq、TotalLength重组；长度必须符合该服务上限。
+// 分片须按0..FragmentCount-1顺序到达；重复、缺片、乱序、长度变化或超时整批丢弃。
+// 不混入上批数据，不逐片刷新页面；72字节监控固定18片，INFO最多65片。
+// RequestSeq按U8回绕，不能复用尚未结束的请求号；超时请求不以原号自动重发。
+//
+// 【72字节监控逻辑布局：偏移均为整批中的字节偏移】
+// 0 Status U8；1 FormatVersion U8=1；2..3 Flags U16（bit0=数值限幅）；
+// 4..7 SampleSequence U32；8..11 SampleTimeMs U32；12..15 ValidMask U32。
+// 16 ECATstatus U8（完整AL值）；17 DriveState U8；18 Set_RunMode U8；19 MotorState U8；
+// 20 ControlAuthority U8（0无、1CAN、2EtherCAT、3USB）；21 ModesOfOperationDisplay S8；
+// 22 BrakeRequest U8；23 BrakeState U8；24..25 Controlword U16；26..27 Statusword U16；
+// 28..29 ErrorCode U16；30 TorqueSource U8；31 Reserved1=0；
+// 32..33 BusVoltage U16*0.1V；34..35 BoardTemperature S16*0.1degC；
+// 36..37 MotorTemperature S16*0.1degC；38..39 MotorCurrent S16*0.1A；
+// 40..41 Torque S16*0.1Nm；42..43 Reserved2=0；44..47 MotorSpeed S32*0.1rpm；
+// 48..51 Position S32（同6064用户坐标）；52..55 Velocity S32（同606C count/s）；
+// 56..59 TargetPosition S32；60..63 DemandPosition S32；64..67 FollowingError S32；
+// 68..71 MotorFaultBits U32。ValidMask bit0..23的对应关系与USB V1保持相同。
+// ValidMask=0的字段显示无效；有限数值超编码范围时限幅、保留有效位并置Flags.bit0。
+// DriveState：0未就绪、1禁止上电、2准备就绪、3已上电、4已使能、5快停、6故障反应、7故障。
+// DriveState=255表示未知状态；BrakeState：0未知、1锁紧、2释放、3过渡。
+// 抱闸反馈是现有软件时序状态，不新增机械反馈。
+//
+// 【试运行：USB与CAN复用同一Prm编号和任务，不恢复旧Ctrl独立命令】
+// 5000=1选择CAN，5000=3选择USB；接收适配层固定传真实Source，不能由数据伪造来源。
+// 5100模式：0待机、1JOG、2PTP。
+// 5101命令：0无、1APPLY、2ENABLE、3DISABLE、4START、5STOP；由1ms任务取走后清0。
+// 5102方向S16：-1反转、0停车、1正转；5103心跳U16，每次成功写入都记录事件。
+// 5105..5113为JOG/PTP配置；5114..5118为状态、实际使能、目标、剩余往返和错误。
+// 试运行只写RAM，真实使能后才监控心跳；方向/START不能绕过CiA402与抱闸运动许可。
+// STOP减速并保持使能；DISABLE/心跳超时减速、合闸、失能，不因迟到心跳自动恢复。
+//
+// 【v2.0.3参数库示例；其他版本必须重新按对象查Prm编号】
+// 5000:00 -> ParamNo=55；5100:00 -> 66；5101:00 -> 67；5102:00 -> 68；5103:00 -> 69。
+// 节点05写CAN控制权1：ID18200500h，37 00 00 11 01 00 00 00。
+// 节点05写JOG模式1：ID18200500h，42 00 00 11 01 00 00 00。
+// 写成功应答：ID18210005h，42 00 00 01 01 00 00 00。
+// 读取模式：ID18200500h，42 00 00 00 00 00 00 00。
+// 写JOG方向-1（需已使能）：ID18200500h，44 00 00 12 FF FF 00 00。
+// 单播INFO（Seq=7）：ID18220500h，07 03 00 00 00 00 00 00。
+// 请求监控（Seq=8）：ID18240500h，08 03 00 00 00 00 00 00。
+// 监控第0片响应头：08 00 48 00；后4字节为快照逻辑字节0..3。
+//
+// 本文件定义上线目标；创建SYM不等于固件、PCAN驱动和上位机适配已完成。
+// 物理分片在SYM内显示，下位机/上位机重组后才解释完整INFO和监控字段。
+
+{ENUMS}
+enum PrmDataType(0="NONE", 1="U16", 2="S16", 3="U32", 4="S32", 5="RESERVED_F32", 6="U8", 7="S8", 8="STRING")
+enum PrmOperation(0="Read", 1="Write", 2="Reserved", 3="Reserved")
+enum PrmSave(0="RAM", 1="WriteAndSave")
+enum PrmStatus(0="OK", 1="INVALID_PARAM_NO", 2="INVALID_FORMAT_OR_OPERATION", 3="TYPE_MISMATCH", 4="OUT_OF_RANGE", 5="READ_ONLY", 6="CONDITION_NOT_MET", 7="SAVE_FAILED", 8="UNSUPPORTED", 9="BUSY", 10="INTERNAL_ERROR")
+enum ProtocolFormat(3="CAN_PRM_V3")
+
+{SENDRECEIVE}
+
+[Scan_PrM]
+ID=1820FF00h
+Type=J1939PG
+DLC=8
+Var=PrmMagic unsigned 0,32 -h // 填034D5250h，对应线上50 52 4D 03
+Var=RequestSeq unsigned 32,8
+Var=Reserved unsigned 40,24 // 固定0
+
+[RC_Parameter]
+ID=18200500h
+Type=J1939PG
+DLC=8
+Var=ParamNo unsigned 0,16 // PrmTbl下标，小端，不是对象索引
+Var=Offset unsigned 16,8
+Var=DataType unsigned 24,4 /e:PrmDataType
+Var=Operation unsigned 28,2 /e:PrmOperation
+Var=Save unsigned 30,1 /e:PrmSave
+Var=Reserved unsigned 31,1 // 固定0
+Var=RawData unsigned 32,32 -h
+
+[FB_Parameter]
+ID=18210005h
+Type=J1939PG
+DLC=8
+Var=ParamNo unsigned 0,16
+Var=Offset unsigned 16,8
+Var=DataType unsigned 24,4 /e:PrmDataType
+Var=Status unsigned 28,4 /e:PrmStatus
+Var=RawData unsigned 32,32 -h
+
+[RC_Info]
+ID=18220500h
+Type=J1939PG
+DLC=8
+Var=RequestSeq unsigned 0,8
+Var=ProtocolVersion unsigned 8,8 /e:ProtocolFormat // 固定3
+Var=Reserved unsigned 16,48 // 固定0
+
+[FB_Info_Fragment]
+ID=18230005h
+Type=J1939PG
+DLC=8
+Var=RequestSeq unsigned 0,8
+Var=FragmentNo unsigned 8,8
+Var=TotalLength unsigned 16,16 // 逻辑长度2..257，须符合INFO结构
+Var=FragmentData unsigned 32,32 -h
+
+[RC_Monitor]
+ID=18240500h
+Type=J1939PG
+DLC=8
+Var=RequestSeq unsigned 0,8
+Var=ProtocolVersion unsigned 8,8 /e:ProtocolFormat // 固定3
+Var=Reserved unsigned 16,48 // 固定0
+
+[FB_Monitor_Fragment]
+ID=1C250005h
+Type=J1939PG
+DLC=8
+Var=RequestSeq unsigned 0,8
+Var=FragmentNo unsigned 8,8
+Var=TotalLength unsigned 16,16 // 成功72、失败1；成功固定18片
+Var=FragmentData unsigned 32,32 -h

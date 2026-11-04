@@ -64,8 +64,8 @@ static uint32_t PrmTrial_PtpRampTimeToRpmPerSecond(uint16_t timeMs);
 
 static uint8_t PrmTrial_HasControlAuthority(void)
 {
-    /* CAN收发尚未接入；本轮只开放具有本地CiA402周期的USB来源。 */
-    return (ControlAuthority0x5000 == MOTOR_CONTROL_AUTHORITY_USB) ? 1U : 0U;
+    return (ControlAuthority0x5000 == MOTOR_CONTROL_AUTHORITY_USB ||
+            ControlAuthority0x5000 == MOTOR_CONTROL_AUTHORITY_CAN) ? 1U : 0U;
 }
 
 static uint8_t PrmTrial_IsSupportedMode(void)

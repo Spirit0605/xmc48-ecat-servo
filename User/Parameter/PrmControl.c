@@ -46,11 +46,7 @@ static PRM_ACCESS_STATUS PrmControlValidate(const PRM_ATTR_T *Attribute, const v
     switch (Attribute->Index)
     {
     case 0x5000:
-        /* 0x5000 的 1 表示 CAN 控制；CAN 已停用，因此拒绝切换到这个值。 */
-        if (UnsignedValue == MOTOR_CONTROL_AUTHORITY_CAN)
-        {
-            return PRM_ACCESS_UNSUPPORTED;
-        }
+        /* 0无、1CAN、2EtherCAT、3USB；来源切换仍需通过停机检查。 */
         return UnsignedValue <= PRM_TRIAL_AUTHORITY_USB ? PRM_ACCESS_OK : PRM_ACCESS_RANGE;
     case 0x607D:
         /* 修改一端限位时，RAM 中的另一端也必须仍然构成有效区间。 */
@@ -86,7 +82,8 @@ static BOOL PrmControlHasWriter(UINT16 Index)
     /*
      * 普通配置按 PrmTbl 属性开放 RAM 写入，不再限制为两个对象。
      * 下面这些对象是动作请求、实时目标、状态机选项、运行输出，或属于
-     * 尚未接入的 CAN/试运行模块；不能将修改它们的 RAM 当作动作已执行。
+     * 尚未开放的CAN配置写入；试运行则通过下面的专用入口处理，
+     * 不能把修改运行对象的RAM当作动作已经执行。
      */
     if ((Index >= 0x5100U && Index <= 0x511FU) ||
         (Index >= 0x605AU && Index <= 0x605EU))
@@ -215,7 +212,6 @@ static PRM_ACCESS_STATUS PrmControlAccess(UINT16 Number, void *Value, UINT16 Len
     PrmControlBusy = TRUE;
     if (!Write)
     {
-        SscLegacySnapshot_Update();
         Result = PrmAccessRead(&Access, Value, Length);
     }
     else if (Access.Attribute->Index >= 0x5100U && Access.Attribute->Index <= 0x511FU)

@@ -240,6 +240,13 @@ static void CiA402_StopAxesOnOutputLoss(void)
     }
 }
 
+/* 本地轴由主循环1ms推进，EtherCAT轴由原SSC/DC路径推进。 */
+BOOL CiA402_IsLocalControlSource(void)
+{
+    return (ControlAuthority0x5000 == MOTOR_CONTROL_AUTHORITY_CAN ||
+            ControlAuthority0x5000 == MOTOR_CONTROL_AUTHORITY_USB) ? TRUE : FALSE;
+}
+
 void CiA402_HandleControlAuthorityChange(void)
 {
     static UINT16 previous_authority = 0xFFFFU;
@@ -374,8 +381,8 @@ void CiA402_StateMachine(void)
         {
         case STATE_NOT_READY_TO_SWITCH_ON:
             StatusWord |= (STATUSWORD_STATE_NOTREADYTOSWITCHON);
-            /* 本地USB轴不以EtherCAT OP作为启动条件。 */
-            if(nAlStatus == STATE_OP || ControlAuthority0x5000 == MOTOR_CONTROL_AUTHORITY_USB)
+            /* 本地CAN/USB轴不以EtherCAT OP作为启动条件。 */
+            if(nAlStatus == STATE_OP || CiA402_IsLocalControlSource())
             {
                 // Automatic transition -> Communication shall be activated
                 pCiA402Axis->i16State = STATE_SWITCH_ON_DISABLED; // Transition 1
@@ -900,16 +907,16 @@ void CiA402_Application(TCiA402Axis *pCiA402Axis)
         }
         break;
     }
-    /* USB与EtherCAT复用同一个抱闸管理器；目标分别由各自周期维护。 */
+    /* CAN/USB与EtherCAT复用同一个抱闸管理器；目标分别由各自周期维护。 */
     drive_control_allowed =
         (ControlAuthority0x5000 == MOTOR_CONTROL_AUTHORITY_ETHERCAT ||
-         ControlAuthority0x5000 == MOTOR_CONTROL_AUTHORITY_USB) ? 1U : 0U;
+         CiA402_IsLocalControlSource()) ? 1U : 0U;
     /* 抱闸请求由周期状态机维护，不依赖DC运动控制继续运行。 */
     Motor_BrakeSetEthercatRequest(drive_control_allowed,
         ((pCiA402Axis->bBrakeApplied == FALSE) &&
          (CiA402_IsMotionMode(ModesOfOperation0x6060) != 0U)) ? 1U : 0U);
 
-    /* USB的PV/PP目标由PrmTrial下发，不能被EtherCAT目标再次覆盖。 */
+    /* CAN/USB的PV/PP目标由PrmTrial下发，不能被EtherCAT目标再次覆盖。 */
     if(ControlAuthority0x5000 == MOTOR_CONTROL_AUTHORITY_ETHERCAT && bDcSyncActive
         && (pCiA402Axis->u32CycleTime != 0)
         && ((SupportedDriveModes0x6502 >> (ModesOfOperation0x6060 - 1)) & 0x1)) //Mode of Operation (0x6060) - 1 specifies the Bit within Supported Drive Modes (0x6502)
@@ -1250,14 +1257,14 @@ UINT16 APPL_StartInputHandler(UINT16 *pIntMask)
 
     LocalAxes[0].bAxisIsActive = TRUE;
     /* Fixed CSP/CSV PDOs do not carry 0x6060. The combined PDO carries it. */
-    if (ControlAuthority0x5000 != MOTOR_CONTROL_AUTHORITY_USB && sRxPDOassign.u16SubIndex0 == 1)
+    if (!CiA402_IsLocalControlSource() && sRxPDOassign.u16SubIndex0 == 1)
     {
         if (sRxPDOassign.aEntries[0] == 0x1601)
             ModesOfOperation0x6060 = CYCLIC_SYNC_POSITION_MODE;
         else if (sRxPDOassign.aEntries[0] == 0x1602)
             ModesOfOperation0x6060 = CYCLIC_SYNC_VELOCITY_MODE;
     }
-    if (ControlAuthority0x5000 == MOTOR_CONTROL_AUTHORITY_USB)
+    if (CiA402_IsLocalControlSource())
         return ALSTATUSCODE_NOERROR; /* 本地周期保持1000us，不读取DC周期。 */
     LocalAxes[0].u32CycleTime = 0;
     if (bDcSyncActive)
@@ -1284,7 +1291,7 @@ UINT16 APPL_StopInputHandler(void)
     InputEntryCount = 0;
     OutputEntryCount = 0;
     InputByteSize = 0;
-    if (ControlAuthority0x5000 != MOTOR_CONTROL_AUTHORITY_USB)
+    if (!CiA402_IsLocalControlSource())
         LocalAxes[0].u32CycleTime = 0;
     return ALSTATUSCODE_NOERROR;
 }
@@ -1320,8 +1327,8 @@ UINT16 APPL_StartOutputHandler(void)
 
 UINT16 APPL_StopOutputHandler(void)
 {
-    if (ControlAuthority0x5000 == MOTOR_CONTROL_AUTHORITY_USB)
-        return ALSTATUSCODE_NOERROR; /* EtherCAT输出停止不撤销USB轴或抱闸请求。 */
+    if (CiA402_IsLocalControlSource())
+        return ALSTATUSCODE_NOERROR; /* EtherCAT输出停止不撤销CAN/USB轴或抱闸请求。 */
     /* OP输出停止时立即撤销松闸请求，不能等待DC周期再次运行。 */
     Motor_BrakeSetEthercatRequest(
         (ControlAuthority0x5000 == MOTOR_CONTROL_AUTHORITY_ETHERCAT) ? 1U : 0U, 0U);
@@ -1437,8 +1444,8 @@ void APPL_OutputMapping(UINT16 *pData)
 {
     UINT8 *pBytes = (UINT8 *)pData;
     UINT16 i;
-    if (ControlAuthority0x5000 == MOTOR_CONTROL_AUTHORITY_USB)
-        return; /* USB持有控制权时丢弃RxPDO，TxPDO反馈仍可读取。 */
+    if (CiA402_IsLocalControlSource())
+        return; /* CAN/USB持有控制权时丢弃RxPDO，TxPDO反馈仍可读取。 */
     for (i = 0; i < OutputEntryCount; i++)
     {
         if (OutputEntries[i].pObject != NULL)
@@ -1450,7 +1457,7 @@ void APPL_OutputMapping(UINT16 *pData)
 /* 仅复用原状态机、过渡处理、抱闸和反馈；本地目标留在PrmTrial中。 */
 void CiA402_LocalControlCycle(void)
 {
-    if (ControlAuthority0x5000 != MOTOR_CONTROL_AUTHORITY_USB)
+    if (!CiA402_IsLocalControlSource())
         return;
     LocalAxes[0].u32CycleTime = 1000U;
     CiA402_StateMachine();
@@ -1461,8 +1468,8 @@ void CiA402_LocalControlCycle(void)
 void APPL_Application(void)
 {
     UINT16 i;
-    if (ControlAuthority0x5000 == MOTOR_CONTROL_AUTHORITY_USB)
-        return; /* USB只走上面的1ms入口，ESC/DC中断不操作本地轴。 */
+    if (CiA402_IsLocalControlSource())
+        return; /* CAN/USB只走上面的1ms入口，ESC/DC中断不操作本地轴。 */
 
     for(i = 0; i < MAX_AXES;i++)
     {

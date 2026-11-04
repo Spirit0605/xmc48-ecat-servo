@@ -366,7 +366,8 @@ TCiA402Axis, *pTCiA402Axis;
 extern TCiA402Axis LocalAxes[MAX_AXES];
 extern void APPL_Application(void);
 extern void CiA402_HandleControlAuthorityChange(void);
-/* 主循环1ms调用；USB持有控制权时推进本地轴，不依赖EtherCAT OP/DC。 */
+extern BOOL CiA402_IsLocalControlSource(void);
+/* 主循环1ms调用；CAN/USB持有控制权时推进本地轴，不依赖EtherCAT OP/DC。 */
 extern void CiA402_LocalControlCycle(void);
 
 extern void   APPL_AckErrorInd(UINT16 stateTrans);
@@ -387,7 +388,6 @@ extern void CiA402_StateMachine(void);
 
 /** @}*/
 
-void SscLegacySnapshot_Update(void);
 UINT16 CiA402_Init(void);
 void CiA402_DeallocateAxis(void);
 UINT8 Write0x2010(UINT16,UINT8,UINT32,UINT16 MBXMEM *,UINT8);

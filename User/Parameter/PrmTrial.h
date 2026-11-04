@@ -1,6 +1,6 @@
 /*
  * 历史试运行流程的类型和入口，对应PrmTrial.c。
- * 已接入参数服务和主循环；USB运动执行经过CiA402本地周期与现有抱闸管理器。
+ * 已接入参数服务和主循环；CAN/USB运动执行经过CiA402本地周期与现有抱闸管理器。
  */
 #ifndef PRM_TRIAL_H
 #define PRM_TRIAL_H
@@ -8,7 +8,7 @@
 #include <stdint.h>
 #include "PrmAccess.h"
 
-/* 0x5000来源值；CAN仍未开放，USB=3本阶段只允许写RAM。 */
+/* 0x5000来源值；CAN=1、USB=3均为本地控制来源；试运行只写RAM。 */
 typedef enum
 {
     PRM_TRIAL_AUTHORITY_CAN = 1U,
