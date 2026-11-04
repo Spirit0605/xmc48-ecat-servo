@@ -4,11 +4,11 @@
   "protocol_family": "usb-od-v2",
   "vendor_id": 5461,
   "product_code": 18432,
-  "parameter_version": "v2.0.1",
+  "parameter_version": "v2.0.3",
   "firmware_versions": [
     "1.0.5"
   ],
   "parameter_count": 139,
   "parameters_file": "parameters.json",
-  "parameters_sha256": "f3d15e1939aa158daac1077465016df5208ca2462930e8ecc119e0f43b2f0e92"
+  "parameters_sha256": "312469fd829d14b57b0fd7bd1bf1267f81e9293628d24ae214aa15ed2eb0d08f"
 }

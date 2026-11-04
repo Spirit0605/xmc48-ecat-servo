@@ -2001,7 +2001,7 @@ OBJCONST UCHAR OBJMEM aName0x5100[] = "Trial Mode\000\377";
 */
 PROTO UINT16 TrialMode0x5100
 #if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
-= 0x03E8
+= 0x03E9
 #endif
 ;
 /** @}*/
@@ -2032,7 +2032,7 @@ OBJCONST UCHAR OBJMEM aName0x5101[] = "Trial Control Command\000\377";
 */
 PROTO UINT16 TrialControlCommand0x5101
 #if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
-= 0x03E8
+= 0x03E9
 #endif
 ;
 /** @}*/

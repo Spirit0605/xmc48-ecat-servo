@@ -16,7 +16,7 @@
     "excluded": 128,
     "invalid": 0,
     "errors": 0,
-    "warnings": 145
+    "warnings": 144
   },
   "diagnostics": [
     {
@@ -325,14 +325,14 @@
       "code": "DEFAULTS_APPLIED",
       "key": "0x2030:00",
       "row": 151,
-      "message": "Min: type minimum; Max: type maximum; Default: 0 (unspecified); Reboot: 0; WRITABLE_STOP: 0"
+      "message": "Min: type minimum; Max: type maximum; Reboot: 0; WRITABLE_STOP: 0"
     },
     {
       "severity": "warning",
       "code": "DEFAULTS_APPLIED",
       "key": "0x2031:00",
       "row": 152,
-      "message": "Min: type minimum; Max: type maximum; Default: 0 (unspecified); Reboot: 0; WRITABLE_STOP: 0"
+      "message": "Min: type minimum; Max: type maximum; Reboot: 0; WRITABLE_STOP: 0"
     },
     {
       "severity": "warning",
@@ -414,13 +414,6 @@
     {
       "severity": "warning",
       "code": "DEFAULTS_APPLIED",
-      "key": "0x5001:00",
-      "row": 170,
-      "message": "Min: type minimum; Max: type maximum"
-    },
-    {
-      "severity": "warning",
-      "code": "DEFAULTS_APPLIED",
       "key": "0x5002:00",
       "row": 171,
       "message": "Min: type minimum; Max: type maximum"
@@ -444,7 +437,7 @@
       "code": "DEFAULTS_APPLIED",
       "key": "0x5005:00",
       "row": 174,
-      "message": "Min: type minimum; Max: type maximum"
+      "message": "Min: type minimum; Max: type maximum; Default: 0 (unspecified)"
     },
     {
       "severity": "warning",
@@ -486,28 +479,28 @@
       "code": "DEFAULTS_APPLIED",
       "key": "0x5100:00",
       "row": 180,
-      "message": "Min: type minimum; Max: type maximum; Default: 0 (unspecified)"
+      "message": "Min: type minimum; Max: type maximum"
     },
     {
       "severity": "warning",
       "code": "DEFAULTS_APPLIED",
       "key": "0x5101:00",
       "row": 181,
-      "message": "Min: type minimum; Max: type maximum; Default: 0 (unspecified)"
+      "message": "Min: type minimum; Max: type maximum"
     },
     {
       "severity": "warning",
       "code": "DEFAULTS_APPLIED",
       "key": "0x5102:00",
       "row": 182,
-      "message": "Min: type minimum; Max: type maximum; Default: 0 (unspecified)"
+      "message": "Min: type minimum; Max: type maximum"
     },
     {
       "severity": "warning",
       "code": "DEFAULTS_APPLIED",
       "key": "0x5103:00",
       "row": 183,
-      "message": "Min: type minimum; Max: type maximum; Default: 0 (unspecified)"
+      "message": "Min: type minimum; Max: type maximum"
     },
     {
       "severity": "warning",
@@ -570,7 +563,7 @@
       "code": "DEFAULTS_APPLIED",
       "key": "0x510D:00",
       "row": 192,
-      "message": "Min: type minimum; Max: type maximum; Default: 0 (unspecified)"
+      "message": "Min: type minimum; Max: type maximum"
     },
     {
       "severity": "warning",
@@ -619,42 +612,42 @@
       "code": "DEFAULTS_APPLIED",
       "key": "0x5114:00",
       "row": 199,
-      "message": "Min: type minimum; Max: type maximum; Default: 0 (unspecified)"
+      "message": "Min: type minimum; Max: type maximum"
     },
     {
       "severity": "warning",
       "code": "DEFAULTS_APPLIED",
       "key": "0x5115:00",
       "row": 200,
-      "message": "Min: type minimum; Max: type maximum; Default: 0 (unspecified)"
+      "message": "Min: type minimum; Max: type maximum"
     },
     {
       "severity": "warning",
       "code": "DEFAULTS_APPLIED",
       "key": "0x5116:00",
       "row": 201,
-      "message": "Min: type minimum; Max: type maximum; Default: 0 (unspecified)"
+      "message": "Min: type minimum; Max: type maximum"
     },
     {
       "severity": "warning",
       "code": "DEFAULTS_APPLIED",
       "key": "0x5117:00",
       "row": 202,
-      "message": "Min: type minimum; Max: type maximum; Default: 0 (unspecified)"
+      "message": "Min: type minimum; Max: type maximum"
     },
     {
       "severity": "warning",
       "code": "DEFAULTS_APPLIED",
       "key": "0x5118:00",
       "row": 203,
-      "message": "Min: type minimum; Max: type maximum; Default: 0 (unspecified)"
+      "message": "Min: type minimum; Max: type maximum"
     },
     {
       "severity": "warning",
       "code": "DEFAULTS_APPLIED",
       "key": "0x5119:00",
       "row": 204,
-      "message": "Min: type minimum; Max: type maximum; Default: 0 (unspecified)"
+      "message": "Min: type minimum; Max: type maximum"
     },
     {
       "severity": "warning",
@@ -899,14 +892,14 @@
       "code": "DEFAULTS_APPLIED",
       "key": "0x607D:01",
       "row": 266,
-      "message": "Reboot: 0; WRITABLE_STOP: 0"
+      "message": "Min: type minimum; Max: type maximum; Reboot: 0; WRITABLE_STOP: 0"
     },
     {
       "severity": "warning",
       "code": "DEFAULTS_APPLIED",
       "key": "0x607D:02",
       "row": 267,
-      "message": "Reboot: 0; WRITABLE_STOP: 0"
+      "message": "Min: type minimum; Max: type maximum; Reboot: 0; WRITABLE_STOP: 0"
     },
     {
       "severity": "warning",
@@ -3382,7 +3375,7 @@
       "min": "0",
       "max": "0",
       "default": null,
-      "defaultHex": "76322e302e31",
+      "defaultHex": "76322e302e33",
       "dataLength": 6,
       "backup": false,
       "eepromIndex": null,
@@ -4201,14 +4194,13 @@
       "unit": null,
       "min": "-2147483648",
       "max": "2147483647",
-      "default": "0",
+      "default": "1638",
       "dataLength": 4,
-      "backup": false,
-      "eepromIndex": null,
+      "backup": true,
+      "eepromIndex": 0,
       "fallbacks": [
         "Min: type minimum",
         "Max: type maximum",
-        "Default: 0 (unspecified)",
         "Reboot: 0",
         "WRITABLE_STOP: 0"
       ],
@@ -4228,14 +4220,13 @@
       "unit": null,
       "min": "-2147483648",
       "max": "2147483647",
-      "default": "0",
+      "default": "1",
       "dataLength": 4,
-      "backup": false,
-      "eepromIndex": null,
+      "backup": true,
+      "eepromIndex": 1,
       "fallbacks": [
         "Min: type minimum",
         "Max: type maximum",
-        "Default: 0 (unspecified)",
         "Reboot: 0",
         "WRITABLE_STOP: 0"
       ],
@@ -4257,8 +4248,8 @@
       "max": "2147483647",
       "default": "0",
       "dataLength": 4,
-      "backup": false,
-      "eepromIndex": null,
+      "backup": true,
+      "eepromIndex": 2,
       "fallbacks": [
         "Min: type minimum",
         "Max: type maximum",
@@ -4284,8 +4275,8 @@
       "max": "2147483647",
       "default": "0",
       "dataLength": 4,
-      "backup": false,
-      "eepromIndex": null,
+      "backup": true,
+      "eepromIndex": 3,
       "fallbacks": [
         "Min: type minimum",
         "Max: type maximum",
@@ -4311,8 +4302,8 @@
       "max": "2147483647",
       "default": "0",
       "dataLength": 4,
-      "backup": false,
-      "eepromIndex": null,
+      "backup": true,
+      "eepromIndex": 4,
       "fallbacks": [
         "Min: type minimum",
         "Max: type maximum",
@@ -4338,8 +4329,8 @@
       "max": "2147483647",
       "default": "0",
       "dataLength": 4,
-      "backup": false,
-      "eepromIndex": null,
+      "backup": true,
+      "eepromIndex": 5,
       "fallbacks": [
         "Min: type minimum",
         "Max: type maximum",
@@ -4365,8 +4356,8 @@
       "max": "2147483647",
       "default": "0",
       "dataLength": 4,
-      "backup": false,
-      "eepromIndex": null,
+      "backup": true,
+      "eepromIndex": 6,
       "fallbacks": [
         "Min: type minimum",
         "Max: type maximum",
@@ -4392,8 +4383,8 @@
       "max": "2147483647",
       "default": "0",
       "dataLength": 4,
-      "backup": false,
-      "eepromIndex": null,
+      "backup": true,
+      "eepromIndex": 7,
       "fallbacks": [
         "Min: type minimum",
         "Max: type maximum",
@@ -4419,8 +4410,8 @@
       "max": "2147483647",
       "default": "0",
       "dataLength": 4,
-      "backup": false,
-      "eepromIndex": null,
+      "backup": true,
+      "eepromIndex": 8,
       "fallbacks": [
         "Min: type minimum",
         "Max: type maximum",
@@ -4528,13 +4519,13 @@
       "default": "2",
       "dataLength": 2,
       "backup": true,
-      "eepromIndex": 0,
+      "eepromIndex": 9,
       "fallbacks": [
         "Min: type minimum",
         "Max: type maximum"
       ],
       "reboot": false,
-      "writableStop": false
+      "writableStop": true
     },
     {
       "key": "0x5001:00",
@@ -4547,16 +4538,13 @@
       "paramNo": 56,
       "ram": "&CANNodeAddress0x5001",
       "unit": null,
-      "min": "0",
-      "max": "65535",
+      "min": "1",
+      "max": "253",
       "default": "1",
       "dataLength": 2,
       "backup": true,
-      "eepromIndex": 1,
-      "fallbacks": [
-        "Min: type minimum",
-        "Max: type maximum"
-      ],
+      "eepromIndex": 10,
+      "fallbacks": [],
       "reboot": false,
       "writableStop": true
     },
@@ -4577,10 +4565,10 @@
       },
       "min": "0",
       "max": "65535",
-      "default": "1280",
+      "default": "1000",
       "dataLength": 2,
       "backup": true,
-      "eepromIndex": 2,
+      "eepromIndex": 11,
       "fallbacks": [
         "Min: type minimum",
         "Max: type maximum"
@@ -4655,13 +4643,14 @@
       },
       "min": "0",
       "max": "65535",
-      "default": "512",
+      "default": "0",
       "dataLength": 2,
       "backup": true,
-      "eepromIndex": 3,
+      "eepromIndex": 12,
       "fallbacks": [
         "Min: type minimum",
-        "Max: type maximum"
+        "Max: type maximum",
+        "Default: 0 (unspecified)"
       ],
       "reboot": false,
       "writableStop": false
@@ -4804,14 +4793,13 @@
       "unit": null,
       "min": "0",
       "max": "65535",
-      "default": "0",
+      "default": "1001",
       "dataLength": 2,
       "backup": false,
       "eepromIndex": null,
       "fallbacks": [
         "Min: type minimum",
-        "Max: type maximum",
-        "Default: 0 (unspecified)"
+        "Max: type maximum"
       ],
       "reboot": false,
       "writableStop": false
@@ -4829,14 +4817,13 @@
       "unit": null,
       "min": "0",
       "max": "65535",
-      "default": "0",
+      "default": "1001",
       "dataLength": 2,
       "backup": false,
       "eepromIndex": null,
       "fallbacks": [
         "Min: type minimum",
-        "Max: type maximum",
-        "Default: 0 (unspecified)"
+        "Max: type maximum"
       ],
       "reboot": false,
       "writableStop": false
@@ -4854,14 +4841,13 @@
       "unit": null,
       "min": "-32768",
       "max": "32767",
-      "default": "0",
+      "default": "1000",
       "dataLength": 2,
       "backup": false,
       "eepromIndex": null,
       "fallbacks": [
         "Min: type minimum",
-        "Max: type maximum",
-        "Default: 0 (unspecified)"
+        "Max: type maximum"
       ],
       "reboot": false,
       "writableStop": false
@@ -4879,14 +4865,13 @@
       "unit": null,
       "min": "0",
       "max": "65535",
-      "default": "0",
+      "default": "1000",
       "dataLength": 2,
       "backup": false,
       "eepromIndex": null,
       "fallbacks": [
         "Min: type minimum",
-        "Max: type maximum",
-        "Default: 0 (unspecified)"
+        "Max: type maximum"
       ],
       "reboot": false,
       "writableStop": false
@@ -4908,7 +4893,7 @@
       },
       "min": "0",
       "max": "65535",
-      "default": "500",
+      "default": "1000",
       "dataLength": 2,
       "backup": false,
       "eepromIndex": null,
@@ -4936,10 +4921,10 @@
       },
       "min": "0",
       "max": "65535",
-      "default": "500",
+      "default": "1000",
       "dataLength": 2,
-      "backup": false,
-      "eepromIndex": null,
+      "backup": true,
+      "eepromIndex": 13,
       "fallbacks": [
         "Min: type minimum",
         "Max: type maximum"
@@ -4964,10 +4949,10 @@
       },
       "min": "0",
       "max": "65535",
-      "default": "500",
+      "default": "1000",
       "dataLength": 2,
-      "backup": false,
-      "eepromIndex": null,
+      "backup": true,
+      "eepromIndex": 14,
       "fallbacks": [
         "Min: type minimum",
         "Max: type maximum"
@@ -4992,7 +4977,7 @@
       },
       "min": "0",
       "max": "65535",
-      "default": "500",
+      "default": "1000",
       "dataLength": 2,
       "backup": false,
       "eepromIndex": null,
@@ -5020,7 +5005,7 @@
       },
       "min": "0",
       "max": "65535",
-      "default": "500",
+      "default": "1000",
       "dataLength": 2,
       "backup": false,
       "eepromIndex": null,
@@ -5048,10 +5033,10 @@
       },
       "min": "0",
       "max": "65535",
-      "default": "500",
+      "default": "1000",
       "dataLength": 2,
-      "backup": false,
-      "eepromIndex": null,
+      "backup": true,
+      "eepromIndex": 15,
       "fallbacks": [
         "Min: type minimum",
         "Max: type maximum"
@@ -5076,10 +5061,10 @@
       },
       "min": "0",
       "max": "65535",
-      "default": "500",
+      "default": "1000",
       "dataLength": 2,
-      "backup": false,
-      "eepromIndex": null,
+      "backup": true,
+      "eepromIndex": 16,
       "fallbacks": [
         "Min: type minimum",
         "Max: type maximum"
@@ -5104,10 +5089,10 @@
       },
       "min": "0",
       "max": "65535",
-      "default": "500",
+      "default": "1000",
       "dataLength": 2,
-      "backup": false,
-      "eepromIndex": null,
+      "backup": true,
+      "eepromIndex": 17,
       "fallbacks": [
         "Min: type minimum",
         "Max: type maximum"
@@ -5132,14 +5117,13 @@
       },
       "min": "-2147483648",
       "max": "2147483647",
-      "default": "0",
+      "default": "1000",
       "dataLength": 4,
-      "backup": false,
-      "eepromIndex": null,
+      "backup": true,
+      "eepromIndex": 18,
       "fallbacks": [
         "Min: type minimum",
-        "Max: type maximum",
-        "Default: 0 (unspecified)"
+        "Max: type maximum"
       ],
       "reboot": false,
       "writableStop": false
@@ -5161,10 +5145,10 @@
       },
       "min": "-2147483648",
       "max": "2147483647",
-      "default": "3300",
+      "default": "1000",
       "dataLength": 4,
-      "backup": false,
-      "eepromIndex": null,
+      "backup": true,
+      "eepromIndex": 19,
       "fallbacks": [
         "Min: type minimum",
         "Max: type maximum"
@@ -5185,7 +5169,7 @@
       "unit": null,
       "min": "0",
       "max": "65535",
-      "default": "1",
+      "default": "1000",
       "dataLength": 2,
       "backup": false,
       "eepromIndex": null,
@@ -5209,7 +5193,7 @@
       "unit": null,
       "min": "0",
       "max": "65535",
-      "default": "0",
+      "default": "1000",
       "dataLength": 2,
       "backup": false,
       "eepromIndex": null,
@@ -5237,7 +5221,7 @@
       },
       "min": "0",
       "max": "4294967295",
-      "default": "500",
+      "default": "1000",
       "dataLength": 4,
       "backup": false,
       "eepromIndex": null,
@@ -5265,7 +5249,7 @@
       },
       "min": "0",
       "max": "65535",
-      "default": "500",
+      "default": "1000",
       "dataLength": 2,
       "backup": false,
       "eepromIndex": null,
@@ -5293,7 +5277,7 @@
       },
       "min": "0",
       "max": "65535",
-      "default": "1",
+      "default": "1000",
       "dataLength": 2,
       "backup": false,
       "eepromIndex": null,
@@ -5317,14 +5301,13 @@
       "unit": null,
       "min": "0",
       "max": "65535",
-      "default": "0",
+      "default": "1000",
       "dataLength": 2,
       "backup": false,
       "eepromIndex": null,
       "fallbacks": [
         "Min: type minimum",
-        "Max: type maximum",
-        "Default: 0 (unspecified)"
+        "Max: type maximum"
       ],
       "reboot": false,
       "writableStop": false
@@ -5342,14 +5325,13 @@
       "unit": null,
       "min": "0",
       "max": "65535",
-      "default": "0",
+      "default": "1000",
       "dataLength": 2,
       "backup": false,
       "eepromIndex": null,
       "fallbacks": [
         "Min: type minimum",
-        "Max: type maximum",
-        "Default: 0 (unspecified)"
+        "Max: type maximum"
       ],
       "reboot": false,
       "writableStop": false
@@ -5367,14 +5349,13 @@
       "unit": null,
       "min": "0",
       "max": "65535",
-      "default": "0",
+      "default": "1000",
       "dataLength": 2,
       "backup": false,
       "eepromIndex": null,
       "fallbacks": [
         "Min: type minimum",
-        "Max: type maximum",
-        "Default: 0 (unspecified)"
+        "Max: type maximum"
       ],
       "reboot": false,
       "writableStop": false
@@ -5392,14 +5373,13 @@
       "unit": null,
       "min": "0",
       "max": "65535",
-      "default": "0",
+      "default": "1000",
       "dataLength": 2,
       "backup": false,
       "eepromIndex": null,
       "fallbacks": [
         "Min: type minimum",
-        "Max: type maximum",
-        "Default: 0 (unspecified)"
+        "Max: type maximum"
       ],
       "reboot": false,
       "writableStop": false
@@ -5417,14 +5397,13 @@
       "unit": null,
       "min": "0",
       "max": "65535",
-      "default": "0",
+      "default": "1000",
       "dataLength": 2,
       "backup": false,
       "eepromIndex": null,
       "fallbacks": [
         "Min: type minimum",
-        "Max: type maximum",
-        "Default: 0 (unspecified)"
+        "Max: type maximum"
       ],
       "reboot": false,
       "writableStop": false
@@ -5442,14 +5421,13 @@
       "unit": null,
       "min": "0",
       "max": "65535",
-      "default": "0",
+      "default": "1000",
       "dataLength": 2,
       "backup": false,
       "eepromIndex": null,
       "fallbacks": [
         "Min: type minimum",
-        "Max: type maximum",
-        "Default: 0 (unspecified)"
+        "Max: type maximum"
       ],
       "reboot": false,
       "writableStop": false
@@ -5467,7 +5445,7 @@
       "unit": null,
       "min": "0",
       "max": "65535",
-      "default": "1",
+      "default": "1000",
       "dataLength": 2,
       "backup": false,
       "eepromIndex": null,
@@ -5491,7 +5469,7 @@
       "unit": null,
       "min": "-2147483648",
       "max": "2147483647",
-      "default": "1200",
+      "default": "1000",
       "dataLength": 4,
       "backup": false,
       "eepromIndex": null,
@@ -5532,7 +5510,7 @@
       "unit": null,
       "min": "-2147483648",
       "max": "2147483647",
-      "default": "0",
+      "default": "1000",
       "dataLength": 4,
       "backup": false,
       "eepromIndex": null,
@@ -5556,7 +5534,7 @@
       "unit": null,
       "min": "0",
       "max": "65535",
-      "default": "0",
+      "default": "1000",
       "dataLength": 2,
       "backup": false,
       "eepromIndex": null,
@@ -5580,7 +5558,7 @@
       "unit": null,
       "min": "0",
       "max": "65535",
-      "default": "0",
+      "default": "1000",
       "dataLength": 2,
       "backup": false,
       "eepromIndex": null,
@@ -6040,7 +6018,7 @@
       "default": "2560",
       "dataLength": 2,
       "backup": true,
-      "eepromIndex": 4,
+      "eepromIndex": 20,
       "fallbacks": [
         "Min: type minimum",
         "Max: type maximum",
@@ -6227,7 +6205,7 @@
       "default": "0",
       "dataLength": 4,
       "backup": true,
-      "eepromIndex": 5,
+      "eepromIndex": 21,
       "fallbacks": [
         "Min: type minimum",
         "Max: type maximum",
@@ -6265,13 +6243,15 @@
       "paramNo": 120,
       "ram": "&SoftwarePositionLimit0x607D.MinPositionLimit",
       "unit": null,
-      "min": "-444",
-      "max": "1000",
-      "default": "666",
+      "min": "-2147483648",
+      "max": "2147483647",
+      "default": "-2000000000",
       "dataLength": 4,
       "backup": true,
-      "eepromIndex": 6,
+      "eepromIndex": 22,
       "fallbacks": [
+        "Min: type minimum",
+        "Max: type maximum",
         "Reboot: 0",
         "WRITABLE_STOP: 0"
       ],
@@ -6289,13 +6269,15 @@
       "paramNo": 121,
       "ram": "&SoftwarePositionLimit0x607D.MaxPositionLimit",
       "unit": null,
-      "min": "-444",
-      "max": "1000",
-      "default": "666",
+      "min": "-2147483648",
+      "max": "2147483647",
+      "default": "2000000000",
       "dataLength": 4,
       "backup": true,
-      "eepromIndex": 7,
+      "eepromIndex": 23,
       "fallbacks": [
+        "Min: type minimum",
+        "Max: type maximum",
         "Reboot: 0",
         "WRITABLE_STOP: 0"
       ],
@@ -6318,7 +6300,7 @@
       "default": "0",
       "dataLength": 1,
       "backup": true,
-      "eepromIndex": 8,
+      "eepromIndex": 24,
       "fallbacks": [
         "Min: type minimum",
         "Max: type maximum",
@@ -6348,7 +6330,7 @@
       "default": "7882313",
       "dataLength": 4,
       "backup": true,
-      "eepromIndex": 9,
+      "eepromIndex": 25,
       "fallbacks": [
         "Min: type minimum",
         "Max: type maximum",
@@ -6374,7 +6356,7 @@
       "default": "13056",
       "dataLength": 4,
       "backup": true,
-      "eepromIndex": 10,
+      "eepromIndex": 26,
       "fallbacks": [
         "Min: type minimum",
         "Max: type maximum",
@@ -6400,7 +6382,7 @@
       "default": "341145",
       "dataLength": 4,
       "backup": true,
-      "eepromIndex": 11,
+      "eepromIndex": 27,
       "fallbacks": [
         "Min: type minimum",
         "Max: type maximum",
@@ -6426,7 +6408,7 @@
       "default": "275355477",
       "dataLength": 4,
       "backup": true,
-      "eepromIndex": 12,
+      "eepromIndex": 28,
       "fallbacks": [
         "Min: type minimum",
         "Max: type maximum",
@@ -6452,7 +6434,7 @@
       "default": "275355477",
       "dataLength": 4,
       "backup": true,
-      "eepromIndex": 13,
+      "eepromIndex": 29,
       "fallbacks": [
         "Min: type minimum",
         "Max: type maximum",
@@ -6504,7 +6486,7 @@
       "default": "0",
       "dataLength": 1,
       "backup": true,
-      "eepromIndex": 14,
+      "eepromIndex": 30,
       "fallbacks": [
         "Min: type minimum",
         "Max: type maximum",
@@ -6547,7 +6529,7 @@
       "default": "0",
       "dataLength": 4,
       "backup": true,
-      "eepromIndex": 15,
+      "eepromIndex": 31,
       "fallbacks": [
         "Min: type minimum",
         "Max: type maximum",
@@ -6573,7 +6555,7 @@
       "default": "0",
       "dataLength": 4,
       "backup": true,
-      "eepromIndex": 16,
+      "eepromIndex": 32,
       "fallbacks": [
         "Min: type minimum",
         "Max: type maximum",
@@ -6599,7 +6581,7 @@
       "default": "0",
       "dataLength": 4,
       "backup": true,
-      "eepromIndex": 17,
+      "eepromIndex": 33,
       "fallbacks": [
         "Min: type minimum",
         "Max: type maximum",
@@ -6625,7 +6607,7 @@
       "default": "0",
       "dataLength": 2,
       "backup": true,
-      "eepromIndex": 18,
+      "eepromIndex": 34,
       "fallbacks": [
         "Min: type minimum",
         "Max: type maximum",

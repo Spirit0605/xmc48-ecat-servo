@@ -4,7 +4,7 @@
   "protocol_family": "usb-od-v2",
   "vendor_id": 5461,
   "product_code": 18432,
-  "parameter_version": "v2.0.1",
+  "parameter_version": "v2.0.3",
   "parameter_count": 139,
   "parameters": [
     {
@@ -883,9 +883,9 @@
       "decimals": 0,
       "lower_limit": -2147483648,
       "upper_limit": 2147483647,
-      "default_value": 0,
-      "backup": false,
-      "eeprom_index": null
+      "default_value": 1638,
+      "backup": true,
+      "eeprom_index": 0
     },
     {
       "number": 44,
@@ -903,9 +903,9 @@
       "decimals": 0,
       "lower_limit": -2147483648,
       "upper_limit": 2147483647,
-      "default_value": 0,
-      "backup": false,
-      "eeprom_index": null
+      "default_value": 1,
+      "backup": true,
+      "eeprom_index": 1
     },
     {
       "number": 45,
@@ -924,8 +924,8 @@
       "lower_limit": -2147483648,
       "upper_limit": 2147483647,
       "default_value": 0,
-      "backup": false,
-      "eeprom_index": null
+      "backup": true,
+      "eeprom_index": 2
     },
     {
       "number": 46,
@@ -944,8 +944,8 @@
       "lower_limit": -2147483648,
       "upper_limit": 2147483647,
       "default_value": 0,
-      "backup": false,
-      "eeprom_index": null
+      "backup": true,
+      "eeprom_index": 3
     },
     {
       "number": 47,
@@ -964,8 +964,8 @@
       "lower_limit": -2147483648,
       "upper_limit": 2147483647,
       "default_value": 0,
-      "backup": false,
-      "eeprom_index": null
+      "backup": true,
+      "eeprom_index": 4
     },
     {
       "number": 48,
@@ -984,8 +984,8 @@
       "lower_limit": -2147483648,
       "upper_limit": 2147483647,
       "default_value": 0,
-      "backup": false,
-      "eeprom_index": null
+      "backup": true,
+      "eeprom_index": 5
     },
     {
       "number": 49,
@@ -1004,8 +1004,8 @@
       "lower_limit": -2147483648,
       "upper_limit": 2147483647,
       "default_value": 0,
-      "backup": false,
-      "eeprom_index": null
+      "backup": true,
+      "eeprom_index": 6
     },
     {
       "number": 50,
@@ -1024,8 +1024,8 @@
       "lower_limit": -2147483648,
       "upper_limit": 2147483647,
       "default_value": 0,
-      "backup": false,
-      "eeprom_index": null
+      "backup": true,
+      "eeprom_index": 7
     },
     {
       "number": 51,
@@ -1044,8 +1044,8 @@
       "lower_limit": -2147483648,
       "upper_limit": 2147483647,
       "default_value": 0,
-      "backup": false,
-      "eeprom_index": null
+      "backup": true,
+      "eeprom_index": 8
     },
     {
       "number": 52,
@@ -1118,14 +1118,14 @@
       "access": "rw",
       "read_only": false,
       "need_reboot": false,
-      "writable_stop": false,
+      "writable_stop": true,
       "unit": "",
       "decimals": 0,
       "lower_limit": 0,
       "upper_limit": 65535,
       "default_value": 2,
       "backup": true,
-      "eeprom_index": 0
+      "eeprom_index": 9
     },
     {
       "number": 56,
@@ -1141,11 +1141,11 @@
       "writable_stop": true,
       "unit": "",
       "decimals": 0,
-      "lower_limit": 0,
-      "upper_limit": 65535,
+      "lower_limit": 1,
+      "upper_limit": 253,
       "default_value": 1,
       "backup": true,
-      "eeprom_index": 1
+      "eeprom_index": 10
     },
     {
       "number": 57,
@@ -1163,9 +1163,9 @@
       "decimals": 0,
       "lower_limit": 0,
       "upper_limit": 65535,
-      "default_value": 1280,
+      "default_value": 1000,
       "backup": true,
-      "eeprom_index": 2
+      "eeprom_index": 11
     },
     {
       "number": 58,
@@ -1223,9 +1223,9 @@
       "decimals": 0,
       "lower_limit": 0,
       "upper_limit": 65535,
-      "default_value": 512,
+      "default_value": 0,
       "backup": true,
-      "eeprom_index": 3
+      "eeprom_index": 12
     },
     {
       "number": 61,
@@ -1343,7 +1343,7 @@
       "decimals": 0,
       "lower_limit": 0,
       "upper_limit": 65535,
-      "default_value": 0,
+      "default_value": 1001,
       "backup": false,
       "eeprom_index": null
     },
@@ -1363,7 +1363,7 @@
       "decimals": 0,
       "lower_limit": 0,
       "upper_limit": 65535,
-      "default_value": 0,
+      "default_value": 1001,
       "backup": false,
       "eeprom_index": null
     },
@@ -1383,7 +1383,7 @@
       "decimals": 0,
       "lower_limit": -32768,
       "upper_limit": 32767,
-      "default_value": 0,
+      "default_value": 1000,
       "backup": false,
       "eeprom_index": null
     },
@@ -1403,7 +1403,7 @@
       "decimals": 0,
       "lower_limit": 0,
       "upper_limit": 65535,
-      "default_value": 0,
+      "default_value": 1000,
       "backup": false,
       "eeprom_index": null
     },
@@ -1423,7 +1423,7 @@
       "decimals": 0,
       "lower_limit": 0,
       "upper_limit": 65535,
-      "default_value": 500,
+      "default_value": 1000,
       "backup": false,
       "eeprom_index": null
     },
@@ -1443,9 +1443,9 @@
       "decimals": 0,
       "lower_limit": 0,
       "upper_limit": 65535,
-      "default_value": 500,
-      "backup": false,
-      "eeprom_index": null
+      "default_value": 1000,
+      "backup": true,
+      "eeprom_index": 13
     },
     {
       "number": 72,
@@ -1463,9 +1463,9 @@
       "decimals": 0,
       "lower_limit": 0,
       "upper_limit": 65535,
-      "default_value": 500,
-      "backup": false,
-      "eeprom_index": null
+      "default_value": 1000,
+      "backup": true,
+      "eeprom_index": 14
     },
     {
       "number": 73,
@@ -1483,7 +1483,7 @@
       "decimals": 0,
       "lower_limit": 0,
       "upper_limit": 65535,
-      "default_value": 500,
+      "default_value": 1000,
       "backup": false,
       "eeprom_index": null
     },
@@ -1503,7 +1503,7 @@
       "decimals": 0,
       "lower_limit": 0,
       "upper_limit": 65535,
-      "default_value": 500,
+      "default_value": 1000,
       "backup": false,
       "eeprom_index": null
     },
@@ -1523,9 +1523,9 @@
       "decimals": 0,
       "lower_limit": 0,
       "upper_limit": 65535,
-      "default_value": 500,
-      "backup": false,
-      "eeprom_index": null
+      "default_value": 1000,
+      "backup": true,
+      "eeprom_index": 15
     },
     {
       "number": 76,
@@ -1543,9 +1543,9 @@
       "decimals": 0,
       "lower_limit": 0,
       "upper_limit": 65535,
-      "default_value": 500,
-      "backup": false,
-      "eeprom_index": null
+      "default_value": 1000,
+      "backup": true,
+      "eeprom_index": 16
     },
     {
       "number": 77,
@@ -1563,9 +1563,9 @@
       "decimals": 0,
       "lower_limit": 0,
       "upper_limit": 65535,
-      "default_value": 500,
-      "backup": false,
-      "eeprom_index": null
+      "default_value": 1000,
+      "backup": true,
+      "eeprom_index": 17
     },
     {
       "number": 78,
@@ -1583,9 +1583,9 @@
       "decimals": 0,
       "lower_limit": -2147483648,
       "upper_limit": 2147483647,
-      "default_value": 0,
-      "backup": false,
-      "eeprom_index": null
+      "default_value": 1000,
+      "backup": true,
+      "eeprom_index": 18
     },
     {
       "number": 79,
@@ -1603,9 +1603,9 @@
       "decimals": 0,
       "lower_limit": -2147483648,
       "upper_limit": 2147483647,
-      "default_value": 3300,
-      "backup": false,
-      "eeprom_index": null
+      "default_value": 1000,
+      "backup": true,
+      "eeprom_index": 19
     },
     {
       "number": 80,
@@ -1623,7 +1623,7 @@
       "decimals": 0,
       "lower_limit": 0,
       "upper_limit": 65535,
-      "default_value": 1,
+      "default_value": 1000,
       "backup": false,
       "eeprom_index": null
     },
@@ -1643,7 +1643,7 @@
       "decimals": 0,
       "lower_limit": 0,
       "upper_limit": 65535,
-      "default_value": 0,
+      "default_value": 1000,
       "backup": false,
       "eeprom_index": null
     },
@@ -1663,7 +1663,7 @@
       "decimals": 0,
       "lower_limit": 0,
       "upper_limit": 4294967295,
-      "default_value": 500,
+      "default_value": 1000,
       "backup": false,
       "eeprom_index": null
     },
@@ -1683,7 +1683,7 @@
       "decimals": 0,
       "lower_limit": 0,
       "upper_limit": 65535,
-      "default_value": 500,
+      "default_value": 1000,
       "backup": false,
       "eeprom_index": null
     },
@@ -1703,7 +1703,7 @@
       "decimals": 0,
       "lower_limit": 0,
       "upper_limit": 65535,
-      "default_value": 1,
+      "default_value": 1000,
       "backup": false,
       "eeprom_index": null
     },
@@ -1823,7 +1823,7 @@
       "decimals": 0,
       "lower_limit": 0,
       "upper_limit": 65535,
-      "default_value": 0,
+      "default_value": 1000,
       "backup": false,
       "eeprom_index": null
     },
@@ -1843,7 +1843,7 @@
       "decimals": 0,
       "lower_limit": 0,
       "upper_limit": 65535,
-      "default_value": 1,
+      "default_value": 1000,
       "backup": false,
       "eeprom_index": null
     },
@@ -1863,7 +1863,7 @@
       "decimals": 0,
       "lower_limit": -2147483648,
       "upper_limit": 2147483647,
-      "default_value": 1200,
+      "default_value": 1000,
       "backup": false,
       "eeprom_index": null
     },
@@ -1883,7 +1883,7 @@
       "decimals": 0,
       "lower_limit": -2147483648,
       "upper_limit": 2147483647,
-      "default_value": 0,
+      "default_value": 1000,
       "backup": false,
       "eeprom_index": null
     },
@@ -1903,7 +1903,7 @@
       "decimals": 0,
       "lower_limit": 0,
       "upper_limit": 65535,
-      "default_value": 0,
+      "default_value": 1000,
       "backup": false,
       "eeprom_index": null
     },
@@ -2265,7 +2265,7 @@
       "upper_limit": 65535,
       "default_value": 2560,
       "backup": true,
-      "eeprom_index": 4
+      "eeprom_index": 20
     },
     {
       "number": 113,
@@ -2405,7 +2405,7 @@
       "upper_limit": 2147483647,
       "default_value": 0,
       "backup": true,
-      "eeprom_index": 5
+      "eeprom_index": 21
     },
     {
       "number": 120,
@@ -2421,11 +2421,11 @@
       "writable_stop": false,
       "unit": "",
       "decimals": 0,
-      "lower_limit": -444,
-      "upper_limit": 1000,
-      "default_value": 666,
+      "lower_limit": -2147483648,
+      "upper_limit": 2147483647,
+      "default_value": -2000000000,
       "backup": true,
-      "eeprom_index": 6
+      "eeprom_index": 22
     },
     {
       "number": 121,
@@ -2441,11 +2441,11 @@
       "writable_stop": false,
       "unit": "",
       "decimals": 0,
-      "lower_limit": -444,
-      "upper_limit": 1000,
-      "default_value": 666,
+      "lower_limit": -2147483648,
+      "upper_limit": 2147483647,
+      "default_value": 2000000000,
       "backup": true,
-      "eeprom_index": 7
+      "eeprom_index": 23
     },
     {
       "number": 122,
@@ -2465,7 +2465,7 @@
       "upper_limit": 255,
       "default_value": 0,
       "backup": true,
-      "eeprom_index": 8
+      "eeprom_index": 24
     },
     {
       "number": 123,
@@ -2485,7 +2485,7 @@
       "upper_limit": 4294967295,
       "default_value": 7882313,
       "backup": true,
-      "eeprom_index": 9
+      "eeprom_index": 25
     },
     {
       "number": 124,
@@ -2505,7 +2505,7 @@
       "upper_limit": 4294967295,
       "default_value": 13056,
       "backup": true,
-      "eeprom_index": 10
+      "eeprom_index": 26
     },
     {
       "number": 125,
@@ -2525,7 +2525,7 @@
       "upper_limit": 4294967295,
       "default_value": 341145,
       "backup": true,
-      "eeprom_index": 11
+      "eeprom_index": 27
     },
     {
       "number": 126,
@@ -2545,7 +2545,7 @@
       "upper_limit": 4294967295,
       "default_value": 275355477,
       "backup": true,
-      "eeprom_index": 12
+      "eeprom_index": 28
     },
     {
       "number": 127,
@@ -2565,7 +2565,7 @@
       "upper_limit": 4294967295,
       "default_value": 275355477,
       "backup": true,
-      "eeprom_index": 13
+      "eeprom_index": 29
     },
     {
       "number": 128,
@@ -2605,7 +2605,7 @@
       "upper_limit": 127,
       "default_value": 0,
       "backup": true,
-      "eeprom_index": 14
+      "eeprom_index": 30
     },
     {
       "number": 130,
@@ -2625,7 +2625,7 @@
       "upper_limit": 4294967295,
       "default_value": 0,
       "backup": true,
-      "eeprom_index": 15
+      "eeprom_index": 31
     },
     {
       "number": 131,
@@ -2645,7 +2645,7 @@
       "upper_limit": 4294967295,
       "default_value": 0,
       "backup": true,
-      "eeprom_index": 16
+      "eeprom_index": 32
     },
     {
       "number": 132,
@@ -2665,7 +2665,7 @@
       "upper_limit": 4294967295,
       "default_value": 0,
       "backup": true,
-      "eeprom_index": 17
+      "eeprom_index": 33
     },
     {
       "number": 133,
@@ -2685,7 +2685,7 @@
       "upper_limit": 32767,
       "default_value": 0,
       "backup": true,
-      "eeprom_index": 18
+      "eeprom_index": 34
     },
     {
       "number": 134,

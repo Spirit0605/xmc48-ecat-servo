@@ -471,7 +471,7 @@ const PRM_ATTR_T pmDef_SynErrCouLim = {
  ****************************************************************************/
 /* 字符串默认字节：固定长度，可能不含结尾 NUL；按 DataLength 复制 */
 static const UINT8 pmDefault_FirInf[6] = {
-    0x76, 0x32, 0x2E, 0x30, 0x2E, 0x31,
+    0x76, 0x32, 0x2E, 0x30, 0x2E, 0x33,
 };
 
 static void *pmGetPtr_FirInf(UINT16 ArrayIdx, void *AxParam)
@@ -1588,11 +1588,11 @@ const PRM_ATTR_T pmDef_SpeLooKp = {
     .Reserved            = 0                         , /* 保留位 */
     .AccessViaSsc        = 1                         , /* 1 已配置 SSC 专用读或写函数 */
     .DataLength          = 4                         , /* 参数长度：字节 */
-    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .eepromIndex         = 0                         , /* B/S 含 B 时的保存条目编号，否则不可保存 */
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
     .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .DefaultValue        = { .Integer = INT32_C(1638) }, /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_SpeLooKp         , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -1622,11 +1622,11 @@ const PRM_ATTR_T pmDef_SpeLooKi = {
     .Reserved            = 0                         , /* 保留位 */
     .AccessViaSsc        = 1                         , /* 1 已配置 SSC 专用读或写函数 */
     .DataLength          = 4                         , /* 参数长度：字节 */
-    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .eepromIndex         = 1                         , /* B/S 含 B 时的保存条目编号，否则不可保存 */
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
     .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .DefaultValue        = { .Integer = INT32_C(1) } , /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_SpeLooKi         , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -1656,7 +1656,7 @@ const PRM_ATTR_T pmDef_SpeLooKpSta = {
     .Reserved            = 0                         , /* 保留位 */
     .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
     .DataLength          = 4                         , /* 参数长度：字节 */
-    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .eepromIndex         = 2                         , /* B/S 含 B 时的保存条目编号，否则不可保存 */
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
     .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
@@ -1690,7 +1690,7 @@ const PRM_ATTR_T pmDef_SpeLooKiSta = {
     .Reserved            = 0                         , /* 保留位 */
     .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
     .DataLength          = 4                         , /* 参数长度：字节 */
-    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .eepromIndex         = 3                         , /* B/S 含 B 时的保存条目编号，否则不可保存 */
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
     .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
@@ -1724,7 +1724,7 @@ const PRM_ATTR_T pmDef_PosLooKp = {
     .Reserved            = 0                         , /* 保留位 */
     .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
     .DataLength          = 4                         , /* 参数长度：字节 */
-    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .eepromIndex         = 4                         , /* B/S 含 B 时的保存条目编号，否则不可保存 */
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
     .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
@@ -1758,7 +1758,7 @@ const PRM_ATTR_T pmDef_PosLooKi = {
     .Reserved            = 0                         , /* 保留位 */
     .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
     .DataLength          = 4                         , /* 参数长度：字节 */
-    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .eepromIndex         = 5                         , /* B/S 含 B 时的保存条目编号，否则不可保存 */
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
     .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
@@ -1792,7 +1792,7 @@ const PRM_ATTR_T pmDef_PosLooKp2 = {
     .Reserved            = 0                         , /* 保留位 */
     .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
     .DataLength          = 4                         , /* 参数长度：字节 */
-    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .eepromIndex         = 6                         , /* B/S 含 B 时的保存条目编号，否则不可保存 */
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
     .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
@@ -1826,7 +1826,7 @@ const PRM_ATTR_T pmDef_PosLooKi2 = {
     .Reserved            = 0                         , /* 保留位 */
     .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
     .DataLength          = 4                         , /* 参数长度：字节 */
-    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .eepromIndex         = 7                         , /* B/S 含 B 时的保存条目编号，否则不可保存 */
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
     .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
@@ -1860,7 +1860,7 @@ const PRM_ATTR_T pmDef_CurLooQKp = {
     .Reserved            = 0                         , /* 保留位 */
     .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
     .DataLength          = 4                         , /* 参数长度：字节 */
-    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .eepromIndex         = 8                         , /* B/S 含 B 时的保存条目编号，否则不可保存 */
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
     .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
@@ -1991,12 +1991,12 @@ const PRM_ATTR_T pmDef_ConAut = {
     .Sign                = 0                         , /* 1 有符号，0 无符号 */
     .ReadOnly            = 0                         , /* 1 只读，仍需 SSC 权限检查 */
     .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
-    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .WritableStop        = 1                         , /* 1 停机修改，0 任意状态 */
     .Decimals            = 0                         , /* 小数位数；单位：未配置 */
     .Reserved            = 0                         , /* 保留位 */
     .AccessViaSsc        = 1                         , /* 1 已配置 SSC 专用读或写函数 */
     .DataLength          = 2                         , /* 参数长度：字节 */
-    .eepromIndex         = 0                         , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .eepromIndex         = 9                         , /* B/S 含 B 时的保存条目编号，否则不可保存 */
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = INT32_C(65535)            , /* 设置上限 */
@@ -2030,10 +2030,10 @@ const PRM_ATTR_T pmDef_CanNodAdd = {
     .Reserved            = 0                         , /* 保留位 */
     .AccessViaSsc        = 1                         , /* 1 已配置 SSC 专用读或写函数 */
     .DataLength          = 2                         , /* 参数长度：字节 */
-    .eepromIndex         = 1                         , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .eepromIndex         = 10                        , /* B/S 含 B 时的保存条目编号，否则不可保存 */
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
-    .LowerLimit          = INT32_C(0)                , /* 设置下限 */
-    .UpperLimit          = INT32_C(65535)            , /* 设置上限 */
+    .LowerLimit          = INT32_C(1)                , /* 设置下限 */
+    .UpperLimit          = INT32_C(253)              , /* 设置上限 */
     .DefaultValue        = { .Integer = INT32_C(1) } , /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_CanNodAdd        , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
@@ -2064,11 +2064,11 @@ const PRM_ATTR_T pmDef_CanConTim = {
     .Reserved            = 0                         , /* 保留位 */
     .AccessViaSsc        = 1                         , /* 1 已配置 SSC 专用读或写函数 */
     .DataLength          = 2                         , /* 参数长度：字节 */
-    .eepromIndex         = 2                         , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .eepromIndex         = 11                        , /* B/S 含 B 时的保存条目编号，否则不可保存 */
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = INT32_C(65535)            , /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(1280) }, /* 整数默认值，不自动覆盖 RAM */
+    .DefaultValue        = { .Integer = INT32_C(1000) }, /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_CanConTim        , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -2166,11 +2166,11 @@ const PRM_ATTR_T pmDef_CanFeePer = {
     .Reserved            = 0                         , /* 保留位 */
     .AccessViaSsc        = 1                         , /* 1 已配置 SSC 专用读或写函数 */
     .DataLength          = 2                         , /* 参数长度：字节 */
-    .eepromIndex         = 3                         , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .eepromIndex         = 12                        , /* B/S 含 B 时的保存条目编号，否则不可保存 */
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = INT32_C(65535)            , /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(512) }, /* 整数默认值，不自动覆盖 RAM */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_CanFeePer        , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -2374,7 +2374,7 @@ const PRM_ATTR_T pmDef_TriMod = {
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = INT32_C(65535)            , /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .DefaultValue        = { .Integer = INT32_C(1001) }, /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_TriMod           , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -2408,7 +2408,7 @@ const PRM_ATTR_T pmDef_TriConCom = {
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = INT32_C(65535)            , /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .DefaultValue        = { .Integer = INT32_C(1001) }, /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_TriConCom        , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -2442,7 +2442,7 @@ const PRM_ATTR_T pmDef_TriJogDir = {
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = -INT32_C(32768)           , /* 设置下限 */
     .UpperLimit          = INT32_C(32767)            , /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .DefaultValue        = { .Integer = INT32_C(1000) }, /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_TriJogDir        , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -2476,7 +2476,7 @@ const PRM_ATTR_T pmDef_TriHea = {
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = INT32_C(65535)            , /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .DefaultValue        = { .Integer = INT32_C(1000) }, /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_TriHea           , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -2510,7 +2510,7 @@ const PRM_ATTR_T pmDef_TriJogTarSpe = {
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = INT32_C(65535)            , /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(500) }, /* 整数默认值，不自动覆盖 RAM */
+    .DefaultValue        = { .Integer = INT32_C(1000) }, /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_TriJogTarSpe     , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -2540,11 +2540,11 @@ const PRM_ATTR_T pmDef_TriJogAccTim = {
     .Reserved            = 0                         , /* 保留位 */
     .AccessViaSsc        = 1                         , /* 1 已配置 SSC 专用读或写函数 */
     .DataLength          = 2                         , /* 参数长度：字节 */
-    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .eepromIndex         = 13                        , /* B/S 含 B 时的保存条目编号，否则不可保存 */
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = INT32_C(65535)            , /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(500) }, /* 整数默认值，不自动覆盖 RAM */
+    .DefaultValue        = { .Integer = INT32_C(1000) }, /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_TriJogAccTim     , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -2574,11 +2574,11 @@ const PRM_ATTR_T pmDef_TriJogDecTim = {
     .Reserved            = 0                         , /* 保留位 */
     .AccessViaSsc        = 1                         , /* 1 已配置 SSC 专用读或写函数 */
     .DataLength          = 2                         , /* 参数长度：字节 */
-    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .eepromIndex         = 14                        , /* B/S 含 B 时的保存条目编号，否则不可保存 */
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = INT32_C(65535)            , /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(500) }, /* 整数默认值，不自动覆盖 RAM */
+    .DefaultValue        = { .Integer = INT32_C(1000) }, /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_TriJogDecTim     , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -2612,7 +2612,7 @@ const PRM_ATTR_T pmDef_TriJogMaxSpe = {
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = INT32_C(65535)            , /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(500) }, /* 整数默认值，不自动覆盖 RAM */
+    .DefaultValue        = { .Integer = INT32_C(1000) }, /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_TriJogMaxSpe     , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -2646,7 +2646,7 @@ const PRM_ATTR_T pmDef_TriPtpSpe = {
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = INT32_C(65535)            , /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(500) }, /* 整数默认值，不自动覆盖 RAM */
+    .DefaultValue        = { .Integer = INT32_C(1000) }, /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_TriPtpSpe        , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -2676,11 +2676,11 @@ const PRM_ATTR_T pmDef_TriPtpAccTim = {
     .Reserved            = 0                         , /* 保留位 */
     .AccessViaSsc        = 1                         , /* 1 已配置 SSC 专用读或写函数 */
     .DataLength          = 2                         , /* 参数长度：字节 */
-    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .eepromIndex         = 15                        , /* B/S 含 B 时的保存条目编号，否则不可保存 */
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = INT32_C(65535)            , /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(500) }, /* 整数默认值，不自动覆盖 RAM */
+    .DefaultValue        = { .Integer = INT32_C(1000) }, /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_TriPtpAccTim     , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -2710,11 +2710,11 @@ const PRM_ATTR_T pmDef_TriPtpDecTim = {
     .Reserved            = 0                         , /* 保留位 */
     .AccessViaSsc        = 1                         , /* 1 已配置 SSC 专用读或写函数 */
     .DataLength          = 2                         , /* 参数长度：字节 */
-    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .eepromIndex         = 16                        , /* B/S 含 B 时的保存条目编号，否则不可保存 */
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = INT32_C(65535)            , /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(500) }, /* 整数默认值，不自动覆盖 RAM */
+    .DefaultValue        = { .Integer = INT32_C(1000) }, /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_TriPtpDecTim     , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -2744,11 +2744,11 @@ const PRM_ATTR_T pmDef_TriInPosWaiTim = {
     .Reserved            = 0                         , /* 保留位 */
     .AccessViaSsc        = 1                         , /* 1 已配置 SSC 专用读或写函数 */
     .DataLength          = 2                         , /* 参数长度：字节 */
-    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .eepromIndex         = 17                        , /* B/S 含 B 时的保存条目编号，否则不可保存 */
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = INT32_C(65535)            , /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(500) }, /* 整数默认值，不自动覆盖 RAM */
+    .DefaultValue        = { .Integer = INT32_C(1000) }, /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_TriInPosWaiTim   , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -2778,11 +2778,11 @@ const PRM_ATTR_T pmDef_TriPosTar = {
     .Reserved            = 0                         , /* 保留位 */
     .AccessViaSsc        = 1                         , /* 1 已配置 SSC 专用读或写函数 */
     .DataLength          = 4                         , /* 参数长度：字节 */
-    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .eepromIndex         = 18                        , /* B/S 含 B 时的保存条目编号，否则不可保存 */
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
     .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .DefaultValue        = { .Integer = INT32_C(1000) }, /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_TriPosTar        , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -2812,11 +2812,11 @@ const PRM_ATTR_T pmDef_TriPosTar_510E_00 = {
     .Reserved            = 0                         , /* 保留位 */
     .AccessViaSsc        = 1                         , /* 1 已配置 SSC 专用读或写函数 */
     .DataLength          = 4                         , /* 参数长度：字节 */
-    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .eepromIndex         = 19                        , /* B/S 含 B 时的保存条目编号，否则不可保存 */
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
     .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(3300) }, /* 整数默认值，不自动覆盖 RAM */
+    .DefaultValue        = { .Integer = INT32_C(1000) }, /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_TriPosTar_510E_00, /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -2850,7 +2850,7 @@ const PRM_ATTR_T pmDef_TriCycCou = {
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = INT32_C(65535)            , /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(1) } , /* 整数默认值，不自动覆盖 RAM */
+    .DefaultValue        = { .Integer = INT32_C(1000) }, /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_TriCycCou        , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -2884,7 +2884,7 @@ const PRM_ATTR_T pmDef_TriPtpTasTyp = {
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = INT32_C(65535)            , /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .DefaultValue        = { .Integer = INT32_C(1000) }, /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_TriPtpTasTyp     , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -2918,7 +2918,7 @@ const PRM_ATTR_T pmDef_TriPosWin = {
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = (int32_t)UINT32_C(4294967295), /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(500) }, /* 整数默认值，不自动覆盖 RAM */
+    .DefaultValue        = { .Integer = INT32_C(1000) }, /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_TriPosWin        , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -2952,7 +2952,7 @@ const PRM_ATTR_T pmDef_TriInPosStaTim = {
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = INT32_C(65535)            , /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(500) }, /* 整数默认值，不自动覆盖 RAM */
+    .DefaultValue        = { .Integer = INT32_C(1000) }, /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_TriInPosStaTim   , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -2986,7 +2986,7 @@ const PRM_ATTR_T pmDef_TriVelWin = {
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = INT32_C(65535)            , /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(1) } , /* 整数默认值，不自动覆盖 RAM */
+    .DefaultValue        = { .Integer = INT32_C(1000) }, /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_TriVelWin        , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -3020,7 +3020,7 @@ const PRM_ATTR_T pmDef_TriSta = {
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = INT32_C(65535)            , /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .DefaultValue        = { .Integer = INT32_C(1000) }, /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_TriSta           , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -3054,7 +3054,7 @@ const PRM_ATTR_T pmDef_TriActEna = {
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = INT32_C(65535)            , /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .DefaultValue        = { .Integer = INT32_C(1000) }, /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_TriActEna        , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -3088,7 +3088,7 @@ const PRM_ATTR_T pmDef_TriCurTar = {
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = INT32_C(65535)            , /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .DefaultValue        = { .Integer = INT32_C(1000) }, /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_TriCurTar        , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -3122,7 +3122,7 @@ const PRM_ATTR_T pmDef_TriRemCyc = {
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = INT32_C(65535)            , /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .DefaultValue        = { .Integer = INT32_C(1000) }, /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_TriRemCyc        , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -3156,7 +3156,7 @@ const PRM_ATTR_T pmDef_TriErr = {
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = INT32_C(65535)            , /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .DefaultValue        = { .Integer = INT32_C(1000) }, /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_TriErr           , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -3190,7 +3190,7 @@ const PRM_ATTR_T pmDef_TriEncCalMod = {
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = INT32_C(65535)            , /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .DefaultValue        = { .Integer = INT32_C(1000) }, /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_TriEncCalMod     , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -3224,7 +3224,7 @@ const PRM_ATTR_T pmDef_TriEncSpiEna = {
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = INT32_C(65535)            , /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(1) } , /* 整数默认值，不自动覆盖 RAM */
+    .DefaultValue        = { .Integer = INT32_C(1000) }, /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_TriEncSpiEna     , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -3258,7 +3258,7 @@ const PRM_ATTR_T pmDef_TriVfUd = {
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
     .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(1200) }, /* 整数默认值，不自动覆盖 RAM */
+    .DefaultValue        = { .Integer = INT32_C(1000) }, /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_TriVfUd          , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -3292,7 +3292,7 @@ const PRM_ATTR_T pmDef_TriVfUq = {
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
     .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .DefaultValue        = { .Integer = INT32_C(1000) }, /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_TriVfUq          , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -3326,7 +3326,7 @@ const PRM_ATTR_T pmDef_TriVfCom = {
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = INT32_C(65535)            , /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .DefaultValue        = { .Integer = INT32_C(1000) }, /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_TriVfCom         , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -3360,7 +3360,7 @@ const PRM_ATTR_T pmDef_CanTriVfAct = {
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = INT32_C(65535)            , /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .DefaultValue        = { .Integer = INT32_C(1000) }, /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_CanTriVfAct      , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -3934,7 +3934,7 @@ const PRM_ATTR_T pmDef_PosWinTim = {
     .Reserved            = 0                         , /* 保留位 */
     .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
     .DataLength          = 2                         , /* 参数长度：字节 */
-    .eepromIndex         = 4                         , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .eepromIndex         = 20                        , /* B/S 含 B 时的保存条目编号，否则不可保存 */
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = INT32_C(65535)            , /* 设置上限 */
@@ -4172,7 +4172,7 @@ const PRM_ATTR_T pmDef_HomOff = {
     .Reserved            = 0                         , /* 保留位 */
     .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
     .DataLength          = 4                         , /* 参数长度：字节 */
-    .eepromIndex         = 5                         , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .eepromIndex         = 21                        , /* B/S 含 B 时的保存条目编号，否则不可保存 */
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
     .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
@@ -4206,11 +4206,11 @@ const PRM_ATTR_T pmDef_MinPosLim = {
     .Reserved            = 0                         , /* 保留位 */
     .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
     .DataLength          = 4                         , /* 参数长度：字节 */
-    .eepromIndex         = 6                         , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .eepromIndex         = 22                        , /* B/S 含 B 时的保存条目编号，否则不可保存 */
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
-    .LowerLimit          = -INT32_C(444)             , /* 设置下限 */
-    .UpperLimit          = INT32_C(1000)             , /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(666) }, /* 整数默认值，不自动覆盖 RAM */
+    .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
+    .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
+    .DefaultValue        = { .Integer = -INT32_C(2000000000) }, /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_MinPosLim        , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -4240,11 +4240,11 @@ const PRM_ATTR_T pmDef_MaxPosLim = {
     .Reserved            = 0                         , /* 保留位 */
     .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
     .DataLength          = 4                         , /* 参数长度：字节 */
-    .eepromIndex         = 7                         , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .eepromIndex         = 23                        , /* B/S 含 B 时的保存条目编号，否则不可保存 */
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
-    .LowerLimit          = -INT32_C(444)             , /* 设置下限 */
-    .UpperLimit          = INT32_C(1000)             , /* 设置上限 */
-    .DefaultValue        = { .Integer = INT32_C(666) }, /* 整数默认值，不自动覆盖 RAM */
+    .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
+    .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(2000000000) }, /* 整数默认值，不自动覆盖 RAM */
     .GetRamPtrCallback   = pmGetPtr_MaxPosLim        , /* 参数 RAM 地址回调 */
     .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
 };
@@ -4274,7 +4274,7 @@ const PRM_ATTR_T pmDef_Pol = {
     .Reserved            = 0                         , /* 保留位 */
     .AccessViaSsc        = 1                         , /* 1 已配置 SSC 专用读或写函数 */
     .DataLength          = 1                         , /* 参数长度：字节 */
-    .eepromIndex         = 8                         , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .eepromIndex         = 24                        , /* B/S 含 B 时的保存条目编号，否则不可保存 */
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = INT32_C(255)              , /* 设置上限 */
@@ -4308,7 +4308,7 @@ const PRM_ATTR_T pmDef_MaxProVel = {
     .Reserved            = 0                         , /* 保留位 */
     .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
     .DataLength          = 4                         , /* 参数长度：字节 */
-    .eepromIndex         = 9                         , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .eepromIndex         = 25                        , /* B/S 含 B 时的保存条目编号，否则不可保存 */
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = (int32_t)UINT32_C(4294967295), /* 设置上限 */
@@ -4342,7 +4342,7 @@ const PRM_ATTR_T pmDef_MaxMotSpe = {
     .Reserved            = 0                         , /* 保留位 */
     .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
     .DataLength          = 4                         , /* 参数长度：字节 */
-    .eepromIndex         = 10                        , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .eepromIndex         = 26                        , /* B/S 含 B 时的保存条目编号，否则不可保存 */
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = (int32_t)UINT32_C(4294967295), /* 设置上限 */
@@ -4376,7 +4376,7 @@ const PRM_ATTR_T pmDef_ProVel = {
     .Reserved            = 0                         , /* 保留位 */
     .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
     .DataLength          = 4                         , /* 参数长度：字节 */
-    .eepromIndex         = 11                        , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .eepromIndex         = 27                        , /* B/S 含 B 时的保存条目编号，否则不可保存 */
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = (int32_t)UINT32_C(4294967295), /* 设置上限 */
@@ -4410,7 +4410,7 @@ const PRM_ATTR_T pmDef_ProAcc = {
     .Reserved            = 0                         , /* 保留位 */
     .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
     .DataLength          = 4                         , /* 参数长度：字节 */
-    .eepromIndex         = 12                        , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .eepromIndex         = 28                        , /* B/S 含 B 时的保存条目编号，否则不可保存 */
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = (int32_t)UINT32_C(4294967295), /* 设置上限 */
@@ -4444,7 +4444,7 @@ const PRM_ATTR_T pmDef_ProDec = {
     .Reserved            = 0                         , /* 保留位 */
     .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
     .DataLength          = 4                         , /* 参数长度：字节 */
-    .eepromIndex         = 13                        , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .eepromIndex         = 29                        , /* B/S 含 B 时的保存条目编号，否则不可保存 */
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = (int32_t)UINT32_C(4294967295), /* 设置上限 */
@@ -4512,7 +4512,7 @@ const PRM_ATTR_T pmDef_HomMet = {
     .Reserved            = 0                         , /* 保留位 */
     .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
     .DataLength          = 1                         , /* 参数长度：字节 */
-    .eepromIndex         = 14                        , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .eepromIndex         = 30                        , /* B/S 含 B 时的保存条目编号，否则不可保存 */
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = -INT32_C(128)             , /* 设置下限 */
     .UpperLimit          = INT32_C(127)              , /* 设置上限 */
@@ -4546,7 +4546,7 @@ const PRM_ATTR_T pmDef_SpeDurSeaForSwi = {
     .Reserved            = 0                         , /* 保留位 */
     .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
     .DataLength          = 4                         , /* 参数长度：字节 */
-    .eepromIndex         = 15                        , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .eepromIndex         = 31                        , /* B/S 含 B 时的保存条目编号，否则不可保存 */
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = (int32_t)UINT32_C(4294967295), /* 设置上限 */
@@ -4580,7 +4580,7 @@ const PRM_ATTR_T pmDef_SpeDurSeaForZer = {
     .Reserved            = 0                         , /* 保留位 */
     .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
     .DataLength          = 4                         , /* 参数长度：字节 */
-    .eepromIndex         = 16                        , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .eepromIndex         = 32                        , /* B/S 含 B 时的保存条目编号，否则不可保存 */
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = (int32_t)UINT32_C(4294967295), /* 设置上限 */
@@ -4614,7 +4614,7 @@ const PRM_ATTR_T pmDef_HomAcc = {
     .Reserved            = 0                         , /* 保留位 */
     .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
     .DataLength          = 4                         , /* 参数长度：字节 */
-    .eepromIndex         = 17                        , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .eepromIndex         = 33                        , /* B/S 含 B 时的保存条目编号，否则不可保存 */
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = INT32_C(0)                , /* 设置下限 */
     .UpperLimit          = (int32_t)UINT32_C(4294967295), /* 设置上限 */
@@ -4648,7 +4648,7 @@ const PRM_ATTR_T pmDef_TorOff = {
     .Reserved            = 0                         , /* 保留位 */
     .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
     .DataLength          = 2                         , /* 参数长度：字节 */
-    .eepromIndex         = 18                        , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .eepromIndex         = 34                        , /* B/S 含 B 时的保存条目编号，否则不可保存 */
     .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
     .LowerLimit          = -INT32_C(32768)           , /* 设置下限 */
     .UpperLimit          = INT32_C(32767)            , /* 设置上限 */

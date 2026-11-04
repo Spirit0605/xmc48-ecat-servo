@@ -2773,7 +2773,7 @@
 								<Type>UINT</Type>
 								<BitSize>16</BitSize>
 								<Info>
-									<DefaultData>E803</DefaultData>
+									<DefaultData>E903</DefaultData>
 								</Info>
 								<Flags>
 									<Access>rw</Access>
@@ -2786,7 +2786,7 @@
 								<Type>UINT</Type>
 								<BitSize>16</BitSize>
 								<Info>
-									<DefaultData>E803</DefaultData>
+									<DefaultData>E903</DefaultData>
 								</Info>
 								<Flags>
 									<Access>rw</Access>
