@@ -7,6 +7,15 @@
 #define PRM_CONTROL_H
 #include "PrmAccess.h"
 
+/* 固件调用来源，与0x5000取值对应；0表示旧接口未提供来源。 */
+typedef enum
+{
+    PRM_CONTROL_SOURCE_UNSPECIFIED = 0,
+    PRM_CONTROL_SOURCE_CAN = 1,
+    PRM_CONTROL_SOURCE_ETHERCAT = 2,
+    PRM_CONTROL_SOURCE_USB = 3
+} PRM_CONTROL_SOURCE_E;
+
 /*
  * 按 PrmTbl 中的参数编号读写，Number 从 0 开始，不是 0x607E 这样的对象索引。
  * Value 指向参数数据，Length 必须等于该参数在对象字典中的字节数。
@@ -18,6 +27,9 @@ PRM_ACCESS_STATUS PrmControlReadByNo(UINT16 Number, void *Value, UINT16 Length,
                                     const void *ExpectedRam);
 PRM_ACCESS_STATUS PrmControlWriteByNo(UINT16 Number, const void *Value, UINT16 Length,
                                      const void *ExpectedRam);
+/* 试运行写入必须由通信适配层传入真实来源；这里只受理请求，不运行电机任务。 */
+PRM_ACCESS_STATUS PrmControlWriteFromByNo(PRM_CONTROL_SOURCE_E Source, UINT16 Number,
+    const void *Value, UINT16 Length, const void *ExpectedRam);
 /* 仅 backup 参数：先校验 RAM 和候选保存记录，再写 RAM、提交 EEPROM。
  * 另要求 EtherCAT 退出 OP。保存失败尝试恢复旧 RAM，返回 SAVE_FAILED；
  * 恢复失败返回 ROLLBACK。Flash 实际结果仍须重启读取核对，不自动重试。

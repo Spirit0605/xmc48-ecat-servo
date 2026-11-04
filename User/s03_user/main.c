@@ -44,6 +44,7 @@
 #include "h03_user\customer_interface.h"
 #include "PrmUsbVcom.h"
 #include "PrmControl.h"
+#include "PrmTrial.h"
 #include "PrmStore.h"
 #include "h02_app/motor_SetRunMode.h"
 
@@ -84,7 +85,7 @@ volatile uint8_t classb_error; // for debug watch
 /******************************************************************************/
 /* Local variable definitions ('static')                                      */
 /******************************************************************************/
-static uint8_t Systick1msFlag = 0; // systick 1ms timer cycle flag
+static volatile uint8_t Systick1msFlag = 0; // ISR置位，主循环读取
 static uint8_t Systick100msCnt = 0; // systick 100ms timer cycle flag
 static uint8_t WDT_TimerFlag = 0; // watch dog timer cycle flag
 static uint8_t s_u8EcatEepromDirty = 0U;
@@ -255,6 +256,7 @@ int main(void) // XMC4800-2048
     /* 整组恢复失败时不自动交给外部控制源；存储状态仍可通过 USB 读取。 */
     ControlAuthority0x5000 = MOTOR_CONTROL_AUTHORITY_NONE;
   }
+  PrmTrial_Initialize(); /* 清除动作请求，配置参数保留恢复后的字典值。 */
   INTERRUPT_Enable(&INTERRUPT_M0_Ctrl); //enable PWM interrupt
   #if(MOTOR0_TRAP_EN == TRUE)   
   	INTERRUPT_Enable(&INTERRUPT_M0_Trap); //enable Trap interrupt
@@ -342,6 +344,7 @@ int main(void) // XMC4800-2048
 	if(Systick1msFlag == 1) 
 	{
 		Systick1msFlag = 0;
+		PrmTrial_ControlTask1ms(); /* 参数写入先完成；任务仅在主循环每1ms推进。 */
 		
 		/* class B clcok 1ms counter */
 		#if defined (__ICCARM__)

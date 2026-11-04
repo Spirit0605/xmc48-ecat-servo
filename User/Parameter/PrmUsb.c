@@ -450,7 +450,7 @@ static PRM_USB_STATUS prmUsbWriteParameter(const PRM_USB_FRAME *pRequest,
     }
     memcpy(Value.Bytes, pRequest->Payload + 6U, Length);
     Result = prmUsbAccessStatus(Operation == 0U ?
-        PrmControlWriteByNo(ParamNo, Value.Bytes, Length, pExpectedRam) :
+        PrmControlWriteFromByNo(PRM_CONTROL_SOURCE_USB, ParamNo, Value.Bytes, Length, pExpectedRam) :
         PrmControlWriteAndSaveByNo(ParamNo, Value.Bytes, Length, pExpectedRam));
     if (Result != PRM_USB_OK)
     {

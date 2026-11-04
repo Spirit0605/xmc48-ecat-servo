@@ -2146,6 +2146,9 @@
             <name>$PROJ_DIR$\User\Parameter\PrmControl.c</name>
         </file>
         <file>
+            <name>$PROJ_DIR$\User\Parameter\PrmTrial.c</name>
+        </file>
+        <file>
             <name>$PROJ_DIR$\User\Parameter\PrmStore.c</name>
         </file>
         <file>

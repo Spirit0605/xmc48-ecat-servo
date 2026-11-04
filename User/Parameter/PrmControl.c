@@ -6,6 +6,7 @@
  */
 #include "PrmControl.h"
 #include "PrmStore.h"
+#include "PrmTrial.h"
 #include "cia402appl.h"
 #include "h02_app/motor_ctrl.h"
 #include "h02_app/motor_SetRunMode.h"
@@ -50,7 +51,7 @@ static PRM_ACCESS_STATUS PrmControlValidate(const PRM_ATTR_T *Attribute, const v
         {
             return PRM_ACCESS_UNSUPPORTED;
         }
-        return UnsignedValue <= MOTOR_CONTROL_AUTHORITY_ETHERCAT ? PRM_ACCESS_OK : PRM_ACCESS_RANGE;
+        return UnsignedValue <= PRM_TRIAL_AUTHORITY_USB ? PRM_ACCESS_OK : PRM_ACCESS_RANGE;
     case 0x607D:
         /* 修改一端限位时，RAM 中的另一端也必须仍然构成有效区间。 */
         Other = PrmAccessFind(0x607DU, Attribute->SubIndex == 1U ? 2U : 1U);
@@ -145,6 +146,17 @@ static PRM_ACCESS_STATUS PrmControlCheckSave(const PRM_ATTR_T *Attribute,
     const void *Value, PRM_STORE_ERROR *Error)
 {
     PRM_ACCESS_STATUS Result = PrmControlCheckWrite(Attribute, Value, Error);
+    /* 持久记录目前只支持0/2；USB控制权3只在本次上电会话使用。 */
+    if (Result == PRM_ACCESS_OK && Attribute->Index == 0x5000U)
+    {
+        UINT16 Authority;
+        memcpy(&Authority, Value, sizeof(Authority));
+        if (Authority == PRM_TRIAL_AUTHORITY_USB)
+        {
+            *Error = PRM_STORE_ERROR_NOT_SAVEABLE;
+            return PRM_ACCESS_UNSUPPORTED;
+        }
+    }
     if (Result == PRM_ACCESS_OK && Attribute->eepromIndex == PRM_EEPROM_INDEX_NONE)
     {
         *Error = PRM_STORE_ERROR_NOT_SAVEABLE;
@@ -153,9 +165,36 @@ static PRM_ACCESS_STATUS PrmControlCheckSave(const PRM_ATTR_T *Attribute,
     return Result;
 }
 
+/* 试运行的配置与运行请求共用PrmAccess；此处只补来源、功能和配置停机检查。 */
+static PRM_ACCESS_STATUS PrmControlWriteTrial(PRM_ACCESS *Access,
+    PRM_CONTROL_SOURCE_E Source, const void *Value, UINT16 Length)
+{
+    UINT16 Index = Access->Attribute->Index;
+    UINT16 Command = PRM_TRIAL_COMMAND_NONE;
+    PRM_ACCESS_STATUS Result;
+    if (Access->Attribute->ReadOnly) return PRM_ACCESS_READ_ONLY;
+    Result = PrmAccessCheck(Access->Attribute, Value, Length);
+    if (Result != PRM_ACCESS_OK) return Result;
+    if (Source != PRM_CONTROL_SOURCE_USB && Source != PRM_CONTROL_SOURCE_CAN)
+        return PRM_ACCESS_UNSUPPORTED;
+    if ((UINT16)Source != ControlAuthority0x5000) return PRM_ACCESS_CONDITION;
+    Result = PrmTrial_CheckWrite(Index, Value, Length);
+    if (Result != PRM_ACCESS_OK) return Result;
+    if (Index == 0x5101U) memcpy(&Command, Value, sizeof(Command));
+    if (Index == 0x5100U || (Index >= 0x5105U && Index <= 0x5113U) ||
+        (Index == 0x5101U && Command == PRM_TRIAL_COMMAND_APPLY))
+    {
+        if (!PrmControlIsStopped(PrmControlContext.Axis)) return PRM_ACCESS_STATE;
+    }
+    Result = PrmAccessWrite(Access, Value, Length);
+    if (Result == PRM_ACCESS_OK && Index == 0x5103U)
+        PrmTrial_NotifyHeartbeatWrite();
+    return Result;
+}
+
 /* 保存期间可读状态，但不接收第二个写请求，保证候选快照不被其他请求覆盖。 */
 static PRM_ACCESS_STATUS PrmControlAccess(UINT16 Number, void *Value, UINT16 Length,
-                                         const void *Expected, BOOL Write, BOOL Save)
+    const void *Expected, BOOL Write, BOOL Save, PRM_CONTROL_SOURCE_E Source)
 {
     PRM_ACCESS Access;
     PRM_ACCESS_STATUS Result;
@@ -178,6 +217,11 @@ static PRM_ACCESS_STATUS PrmControlAccess(UINT16 Number, void *Value, UINT16 Len
     {
         SscLegacySnapshot_Update();
         Result = PrmAccessRead(&Access, Value, Length);
+    }
+    else if (Access.Attribute->Index >= 0x5100U && Access.Attribute->Index <= 0x511FU)
+    {
+        /* 本阶段仅开放试运行RAM；动作和心跳不进入EEPROM保存路径。 */
+        Result = Save ? PRM_ACCESS_UNSUPPORTED : PrmControlWriteTrial(&Access, Source, Value, Length);
     }
     else if (Access.Attribute->Index == 0x500AU)
     {
@@ -215,16 +259,21 @@ static PRM_ACCESS_STATUS PrmControlAccess(UINT16 Number, void *Value, UINT16 Len
 }
 PRM_ACCESS_STATUS PrmControlReadByNo(UINT16 Number, void *Value, UINT16 Length, const void *Expected)
 {
-    return PrmControlAccess(Number, Value, Length, Expected, FALSE, FALSE);
+    return PrmControlAccess(Number, Value, Length, Expected, FALSE, FALSE, PRM_CONTROL_SOURCE_UNSPECIFIED);
 }
 PRM_ACCESS_STATUS PrmControlWriteByNo(UINT16 Number, const void *Value, UINT16 Length, const void *Expected)
 {
-    return PrmControlAccess(Number, (void *)Value, Length, Expected, TRUE, FALSE);
+    return PrmControlAccess(Number, (void *)Value, Length, Expected, TRUE, FALSE, PRM_CONTROL_SOURCE_UNSPECIFIED);
+}
+PRM_ACCESS_STATUS PrmControlWriteFromByNo(PRM_CONTROL_SOURCE_E Source, UINT16 Number,
+    const void *Value, UINT16 Length, const void *ExpectedRam)
+{
+    return PrmControlAccess(Number, (void *)Value, Length, ExpectedRam, TRUE, FALSE, Source);
 }
 PRM_ACCESS_STATUS PrmControlWriteAndSaveByNo(UINT16 Number, const void *Value,
                                            UINT16 Length, const void *Expected)
 {
-    return PrmControlAccess(Number, (void *)Value, Length, Expected, TRUE, TRUE);
+    return PrmControlAccess(Number, (void *)Value, Length, Expected, TRUE, TRUE, PRM_CONTROL_SOURCE_UNSPECIFIED);
 }
 PRM_ACCESS_STATUS PrmControlRead(UINT16 Index, UINT8 SubIndex, void *Value, UINT16 Length, const void *Expected)
 {

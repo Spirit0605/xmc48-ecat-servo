@@ -11,6 +11,7 @@
 #include "PrmSsc.h"
 #include "PrmStore.h"
 #include "PrmControl.h"
+#include "PrmTrial.h"
 #include "h02_app/BrakeControl.h"
 #include "h02_app/motor_ctrl.h"
 #include "h02_app/motor_Ecat2Ctrl.h"
@@ -229,7 +230,7 @@ static void serviceTests(void)
         if (trial && node && authority)
         {
             writeRequest(trial->ParamNo, PRM_USB_TYPE_U16, 2, 2);
-            CHECK(dispatch() == PRM_USB_UNSUPPORTED && TrialControlCommand0x5101 == savedTrial);
+            CHECK(dispatch() == PRM_USB_CONDITION && TrialControlCommand0x5101 == savedTrial);
             writeRequest(node->ParamNo, PRM_USB_TYPE_U16, 2, 3);
             CHECK(dispatch() == PRM_USB_UNSUPPORTED && CANNodeAddress0x5001 == savedNode);
             writeRequest(authority->ParamNo, PRM_USB_TYPE_U16, 2, 1);
@@ -765,7 +766,7 @@ static void storeTests(void)
     /* 非法长度及越界值不得触发提交；待执行 CiA402 动作也不允许保存。 */
     testEmptyStore();
     Commits = testStore.Commits;
-    writeRequest(authority->ParamNo, PRM_USB_TYPE_U16, 2U, 3U);
+    writeRequest(authority->ParamNo, PRM_USB_TYPE_U16, 2U, 4U);
     request.Payload[0] = 1U;
     CHECK(dispatch() == PRM_USB_OUT_OF_RANGE && ControlAuthority0x5000 == 2U);
     writeRequest(pol->ParamNo, PRM_USB_TYPE_U8, 2U, 0x40U);
@@ -943,6 +944,129 @@ static void stateMachineTests(void)
     }
 }
 
+/* 本阶段只验证服务/周期接线；运动执行未开放，不模拟使能成功。 */
+static UINT8 trialWrite16(UINT16 Index, UINT16 Value)
+{
+    const PRM_ATTR_T *Attribute = PrmAccessFind(Index, 0);
+    CHECK(Attribute != NULL);
+    if (!Attribute) return PRM_USB_INVALID_PARAM;
+    writeRequest(Attribute->ParamNo,
+        Index == 0x5102U ? PRM_USB_TYPE_S16 : PRM_USB_TYPE_U16, 2, Value);
+    return dispatch();
+}
+
+static void trialServiceTests(void)
+{
+    const PRM_ATTR_T *Mode = PrmAccessFind(0x5100, 0);
+    const PRM_ATTR_T *Heartbeat = PrmAccessFind(0x5103, 0);
+    const PRM_ATTR_T *Authority = PrmAccessFind(0x5000, 0);
+    UINT16 Value, Readback, Mailbox[1];
+    unsigned i, Commits;
+    CHECK(Mode && Heartbeat && Authority);
+    if (!Mode || !Heartbeat || !Authority) return;
+    testEmptyStore();
+    CHECK(CiA402_Init() == 0);
+    Motor0_stcRunPar.u8Status = MOTOR_STOP;
+    Motor0_stcRunPar.u32ErrorType = 0;
+    Set_RunMode = RUN_MODE;
+    Set_CtrlMode = NONE_MODE;
+    ControlAuthority0x5000 = 0;
+    PrmTrial_Initialize();
+    CHECK(TrialMode0x5100 == 0 && TrialControlCommand0x5101 == 0 &&
+          TrialJogDirection0x5102 == 0 && TrialHeartbeat0x5103 == 0);
+    CHECK(TrialStatus0x5114 == PRM_TRIAL_STATUS_INIT && TrialActualEnable0x5115 == 0);
+
+    /* 显式接管USB会话后才能写试运行参数；CAN控制权仍未开放。 */
+    CHECK(trialWrite16(0x5100, 1) == PRM_USB_CONDITION && TrialMode0x5100 == 0);
+    CHECK(trialWrite16(0x5000, 3) == PRM_USB_OK && ControlAuthority0x5000 == 3);
+    CHECK(trialWrite16(0x5100, 3) == PRM_USB_OUT_OF_RANGE && TrialMode0x5100 == 0);
+    CHECK(trialWrite16(0x5100, 1) == PRM_USB_OK);
+    CHECK(trialWrite16(0x5105, 345) == PRM_USB_OK && TrialJogTargetSpeed0x5105 == 345);
+    CHECK(trialWrite16(0x5106, 100) == PRM_USB_OK);
+    CHECK(trialWrite16(0x5107, 100) == PRM_USB_OK);
+    CHECK(trialWrite16(0x5108, 1000) == PRM_USB_OK);
+    CHECK(trialWrite16(0x5110, 2) == PRM_USB_OUT_OF_RANGE);
+    Value = 2;
+    CHECK(PrmControlWriteFromByNo(PRM_CONTROL_SOURCE_CAN, Mode->ParamNo,
+        &Value, 2, NULL) == PRM_ACCESS_CONDITION && TrialMode0x5100 == 1);
+    CHECK(PrmControlWriteFromByNo(PRM_CONTROL_SOURCE_ETHERCAT, Mode->ParamNo,
+        &Value, 2, NULL) == PRM_ACCESS_UNSUPPORTED);
+    CHECK(PrmControlWriteByNo(Mode->ParamNo, &Value, 2, NULL) == PRM_ACCESS_UNSUPPORTED);
+    nAlStatus = STATE_PREOP;
+    Mailbox[0] = SWAPWORD(2);
+    CHECK(PrmSscWrite(0x5100, 0, 2, Mailbox, FALSE) != 0 && TrialMode0x5100 == 1);
+    CHECK(PrmControlReadByNo(Mode->ParamNo, &Readback, 2, NULL) == PRM_ACCESS_OK && Readback == 1);
+
+    /* APPLY为一次检查请求；成功应答不等于已经执行周期。 */
+    CHECK(trialWrite16(0x5101, PRM_TRIAL_COMMAND_APPLY) == PRM_USB_OK);
+    CHECK(TrialControlCommand0x5101 == PRM_TRIAL_COMMAND_APPLY);
+    PrmTrial_ControlTask1ms();
+    CHECK(TrialControlCommand0x5101 == 0 && TrialStatus0x5114 == PRM_TRIAL_STATUS_WAIT_ENABLE);
+    CHECK(TrialError0x5118 == PRM_TRIAL_ERROR_NONE);
+    PrmTrial_ControlTask1ms();
+    CHECK(TrialStatus0x5114 == PRM_TRIAL_STATUS_WAIT_ENABLE && Motor0_stcRunPar.u8Status == MOTOR_STOP);
+
+    /* 轴使能/电机运行时配置拒写，但心跳仍按写事件接收，包括同值和回绕。 */
+    LocalAxes[0].bAxisFunctionEnabled = TRUE;
+    CHECK(trialWrite16(0x5105, 346) == PRM_USB_CONDITION && TrialJogTargetSpeed0x5105 == 345);
+    CHECK(trialWrite16(0x5103, 7) == PRM_USB_OK && TrialHeartbeat0x5103 == 7);
+    CHECK(trialWrite16(0x5103, 7) == PRM_USB_OK && TrialHeartbeat0x5103 == 7);
+    LocalAxes[0].bAxisFunctionEnabled = FALSE;
+    Motor0_stcRunPar.u8Status = MOTOR_RUNNING;
+    CHECK(trialWrite16(0x5105, 346) == PRM_USB_CONDITION && TrialJogTargetSpeed0x5105 == 345);
+    CHECK(trialWrite16(0x5103, 65535) == PRM_USB_OK);
+    CHECK(trialWrite16(0x5103, 0) == PRM_USB_OK && TrialHeartbeat0x5103 == 0);
+    Motor0_stcRunPar.u8Status = MOTOR_STOP;
+    Value = 8;
+    CHECK(PrmControlWriteFromByNo(PRM_CONTROL_SOURCE_USB, Heartbeat->ParamNo,
+        &Value, 1, NULL) == PRM_ACCESS_LENGTH && TrialHeartbeat0x5103 == 0);
+    CHECK(PrmControlWriteFromByNo(PRM_CONTROL_SOURCE_USB, Heartbeat->ParamNo,
+        &Value, 2, &TrialMode0x5100) == PRM_ACCESS_STORAGE && TrialHeartbeat0x5103 == 0);
+    CHECK(PrmControlWriteFromByNo(PRM_CONTROL_SOURCE_CAN, Heartbeat->ParamNo,
+        &Value, 2, NULL) == PRM_ACCESS_CONDITION && TrialHeartbeat0x5103 == 0);
+
+    CHECK(trialWrite16(0x5114, 5) == PRM_USB_READ_ONLY);
+    CHECK(trialWrite16(0x5119, 1) == PRM_USB_UNSUPPORTED);
+    CHECK(trialWrite16(0x5101, 99) == PRM_USB_OUT_OF_RANGE);
+    CHECK(trialWrite16(0x5101, PRM_TRIAL_COMMAND_ENABLE) == PRM_USB_UNSUPPORTED);
+    CHECK(trialWrite16(0x5101, PRM_TRIAL_COMMAND_START) == PRM_USB_UNSUPPORTED);
+    CHECK(trialWrite16(0x5102, 2) == PRM_USB_OUT_OF_RANGE);
+    CHECK(trialWrite16(0x5102, 1) == PRM_USB_UNSUPPORTED);
+    CHECK(trialWrite16(0x5102, 0xFFFF) == PRM_USB_UNSUPPORTED);
+    CHECK(trialWrite16(0x5102, 0) == PRM_USB_OK && TrialJogDirection0x5102 == 0);
+    CHECK(TrialControlCommand0x5101 == 0);
+
+    /* 周期本身也挡住未接入的ENABLE/START，不能借直接改RAM启动旧路径。 */
+    TrialControlCommand0x5101 = PRM_TRIAL_COMMAND_ENABLE;
+    PrmTrial_ControlTask1ms();
+    CHECK(TrialControlCommand0x5101 == 0 && TrialError0x5118 == PRM_TRIAL_ERROR_NOT_IMPLEMENTED);
+    TrialControlCommand0x5101 = PRM_TRIAL_COMMAND_START;
+    PrmTrial_ControlTask1ms();
+    CHECK(TrialControlCommand0x5101 == 0 && TrialError0x5118 == PRM_TRIAL_ERROR_NOT_IMPLEMENTED);
+    for (i = 0; i < 1100; ++i) PrmTrial_ControlTask1ms();
+    CHECK(TrialActualEnable0x5115 == 0 && Motor0_stcRunPar.u8Status == MOTOR_STOP && Set_CtrlMode == NONE_MODE);
+
+    /* 本阶段的试运行RAM和USB控制权不进入持久记录。 */
+    Commits = testStore.Commits;
+    CHECK(testSave(Mode, PRM_USB_TYPE_U16, 1) == PRM_USB_UNSUPPORTED);
+    CHECK(testSave(Authority, PRM_USB_TYPE_U16, 3) == PRM_USB_UNSUPPORTED);
+    CHECK(testStore.Commits == Commits && ControlAuthority0x5000 == 3);
+    CHECK(trialWrite16(0x5000, 0) == PRM_USB_OK);
+    PrmTrial_ControlTask1ms();
+    CHECK(TrialStatus0x5114 == PRM_TRIAL_STATUS_INIT);
+
+    /* 其他控制源运行/故障时，本任务只复位自身，不发停机。 */
+    ControlAuthority0x5000 = 2;
+    Set_RunMode = RUN_MODE;
+    Motor0_stcRunPar.u8Status = MOTOR_RUNNING;
+    Motor0_stcRunPar.u32ErrorType = 1;
+    PrmTrial_ControlTask1ms();
+    CHECK(Set_RunMode == RUN_MODE && Motor0_stcRunPar.u8Status == MOTOR_RUNNING);
+    Motor0_stcRunPar.u8Status = MOTOR_STOP;
+    Motor0_stcRunPar.u32ErrorType = 0;
+    printf("USB_TRIAL_SERVICE_TESTS state=%u actual_enable=%u\n", TrialStatus0x5114, TrialActualEnable0x5115);
+}
+
 int main(void)
 {
     CHECK(COE_ObjDictionaryInit() == 0);
@@ -953,6 +1077,7 @@ int main(void)
     monitorTests();
     storeTests();
     stateMachineTests();
+    trialServiceTests();
     printf("USB_PRM_TESTS checks=%u failures=%u\n", checks, failures);
     return failures ? 1 : 0;
 }
