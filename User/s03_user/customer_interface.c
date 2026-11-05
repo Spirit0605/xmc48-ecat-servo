@@ -125,9 +125,9 @@ float ui_M0_f32ShortTestTimeUs = 2.0;      // (us), > dead time; test motor u,v,
 #elif (MOTOR_TYPE == MOTOR_TYPE_30NM) /* 30 Nm: Rphase=0.3798 ohm, Ld/Lq about 261.11 uH, fc=1.1 kHz */
 #define M0_CURRENT_PI_KP  1.80466f
 #define M0_CURRENT_PI_KI  0.13125f
-#elif (MOTOR_TYPE == MOTOR_TYPE_28NM) /* 28 Nm：Rphase=0.2025 ohm, Ld/Lq(phase) about 180 uH, fc=1.5 kHz */
-#define M0_CURRENT_PI_KP  1.80466f
-#define M0_CURRENT_PI_KI  0.13125f
+#elif (MOTOR_TYPE == MOTOR_TYPE_28NM) /* 28 Nm：Rphase=0.2025 ohm, Ld/Lq(phase) about 180 uH, fc=1.1 kHz */
+#define M0_CURRENT_PI_KP  1.244f
+#define M0_CURRENT_PI_KI  0.07f
 #elif (MOTOR_TYPE == MOTOR_TYPE_45NM) /* 45 Nm：暂用30 Nm电流PI，非本型号带宽标定值。 */
 #define M0_CURRENT_PI_KP  1.80466f
 #define M0_CURRENT_PI_KI  0.13125f
