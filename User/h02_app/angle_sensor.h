@@ -38,7 +38,7 @@
 typedef struct
 {
 	//Angle 
-	int32_t i32AngleSensorValue;// the MT6825 value, Q18 angle
+	int32_t i32AngleSensorValue;// the MT6825 value, Q18 angle，MU200Q19，移位后是Q15
 	int32_t i32AngleSensorValuePre;//the previous MT6825 value, Q18 angle
 	int32_t i32AngleValueInterval;//the interval value between AngleSensorValue and AngleSensorValuePre
 	float   fAngleSensorValue;//the float MT6825 value, 0-360 degree
@@ -46,7 +46,7 @@ typedef struct
 
 	int32_t i32AngleSensorValue1;// the MT6816 value, Q18 angle
 	int32_t i32CycleCalValue;
-	int32_t i32MechAngleValue;// the calculate mechanical angle, Q22 format, Q22(1)=360°
+	int32_t i32MechAngleValue;// the calculate mechanical angle, Q22 format, Q22(1)=360°。这里注释不太对，应该是Q19格式的
 	int32_t i32AngleSensorValueQ14;// the MT6825 value, Q18 angle
 	//Speed
 	int32_t i32Q8_SpeedCalculateHz;//the calculated motor running speed, unit: Hz in Q8 format

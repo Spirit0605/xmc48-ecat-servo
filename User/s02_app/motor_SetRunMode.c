@@ -154,11 +154,11 @@ void Motor_SetBrakePositionHold(int32_t target_position)
   Motor_Pp2Reset();
   Motor0_SetPositionSpeedPiProgress(1.0f);
   if (Set_CtrlMode != FOC_POS)
-    Motor0_ResetPositionPidState();
+    Motor0_ResetPositionPidState();//从其他模式切入位置环时，保证位置环PI从干净状态开始
 
   /* 保留零速控制建立的速度PI积分，实现无扰切入位置保持。 */
   Set_CtrlMode = FOC_POS;
-  Set_MechPos = (float)target_position / 524288.0f;
+  Set_MechPos = (float)target_position / 524288.0f;//强制当前角度为给定位置
   Motor0_u8PosModeTargetValid = 1U;
 }
 #endif
@@ -261,7 +261,7 @@ static void Motor_ApplySpeedMode(void)
   Motor0_stcRunPar.u8SpeedPiEn = 1;     //开速度环
   Motor0_stcRunPar.u8ChangeSpeedEn = Motor0_u8SpeedRampRequest;
   /* PP会缩小公共速度上限；纯速度模式必须恢复电机配置上限。 */
-  Motor0_stcRunPar.i32CmdSpdRpmMax = ui_M0_i32SpdRpmMax;
+  Motor0_stcRunPar.i32CmdSpdRpmMax = ui_M0_i32SpdRpmMax;//4400*256
   Motor0_stcAngleSensor.i32PosCtrlEn = 0;//位置环禁止
 
   /* 先按现有速度上限钳位，再转Q8；负速度用乘法，避免负数左移。 */
@@ -284,8 +284,8 @@ static void Motor_ApplyPositionMode(void)
 
   if(Motor0_u8PosModeEnabledLast == 0)
   {
-    Motor0_ResetPositionPidState();
-    if(Motor0_u8PosModeTargetValid == 0)
+    Motor0_ResetPositionPidState();//上一刻不是位置模式，重置位置PID状态
+    if(Motor0_u8PosModeTargetValid == 0)//目标位置还未被设置
     {
       Motor0_stcPosSet.i32PosAngleTargetValue = Motor0_stcAngleSensor.i32MechAngleValue;
       /* 首次进入先保持当前点，随后仍允许Debug修改Set_MechPos。 */
@@ -997,7 +997,7 @@ static int32_t Motor_Pp1CalcVirtualTarget(int32_t actual_position)
   /* 位置PI输出=P+I，反推P时扣除已有积分，避免积分抵消纠偏或推高速度。
    * 先换成Q19误差再取整，保留不足1 rpm的规划精度。 */
   pos_error_q19 = (int64_t)((speed_cmd_rpm -
-                   (float)Motor0_stcPidQ15_PosReg.i32_Iout) * 131072.0f / (float)kp);
+                   (float)Motor0_stcPidQ15_PosReg.i32_Iout) * 131072.0f / (float)kp);//131072=2^17
   virtual_target = (int64_t)actual_position + pos_error_q19;
 
   if(Motor0_stcPpPlan1.direction > 0)
@@ -1460,7 +1460,7 @@ static void Motor_Pp2ApplyPosition(int32_t actual_position)
   if (reached != 0U && plan->target_reached == 0U)
   {
     Motor0_stcPidQ15_PosReg.i32_Iout = 0;
-    Motor0_stcPidQ15_PosReg.i32QN_Iout = 0;
+    Motor0_stcPidQ15_PosReg.i32QN_Iout = 0; 
   }
   plan->target_reached = reached;
   g_u8PpTargetReached = reached;
@@ -1659,7 +1659,7 @@ void Motor_SetCstTarget(int32_t TargetTorque)
 /* ==================== 停机与命令复位 ==================== */
 uint8_t Motor_CommandStop()
 {
-  Motor_Pp2Reset();
+  Motor_Pp2Reset();//重置点位运动规划
   if(Motor0_stcRunPar.u8Status == MOTOR_RUNNING)
   {
       Set_RunMode = 2;//进入停机模式(自由停机)

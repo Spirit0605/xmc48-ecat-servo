@@ -134,15 +134,15 @@ uint8_t Motor_BrakeNeedsTorqueHold(void)
 /* 已锁紧：收到松闸请求后锁存位置，进入开闸准备。 */
 static void Motor_BrakeStateEngaged(uint8_t release_request)
 {
-  DIGITAL_IO_SetOutputLow(&BK_IO);
-  if (release_request != 0U)
+  DIGITAL_IO_SetOutputLow(&BK_IO);//抱闸控制引脚拉低
+  if (release_request != 0U)//检测到松闸
   {
     /* Latch once, never follow a drifting load with the hold target. */
     Motor0_u8BrakeCalibrationCycle =
         (Set_RunMode == ZERO_ALIGN_MODE) ? 1U : 0U;
     Motor0_i32BrakeHoldPosition = Motor0_stcAngleSensor.i32MechAngleValue;
     Motor0_u16BrakeTimerMs = BRAKE_MAGNETIZE_TIME_MS;
-    Motor0_eBrakeState = MOTOR_BRAKE_MAGNETIZING;
+    Motor0_eBrakeState = MOTOR_BRAKE_MAGNETIZING;//下周期进入下一个阶段
     if (Motor_BrakeOwnsPositionHold() != 0U)
       Motor_SetBrakePositionHold(Motor0_i32BrakeHoldPosition);
   }
@@ -168,7 +168,7 @@ static void Motor_BrakeStateMagnetizing(uint8_t release_request)
     /* 功率级或位置环未接管时保持锁紧，并重新要求连续50 ms励磁。 */
     Motor0_u16BrakeTimerMs = BRAKE_MAGNETIZE_TIME_MS;
   }
-  else if ((Motor0_u16BrakeTimerMs == 0U) || (--Motor0_u16BrakeTimerMs == 0U))
+  else if ((Motor0_u16BrakeTimerMs == 0U) || (--Motor0_u16BrakeTimerMs == 0U))//位置环接管后才开始倒计时50ms
   {
     DIGITAL_IO_SetOutputHigh(&BK_IO);
     Motor0_u16BrakeTimerMs = BRAKE_RELEASE_DELAY_MS;
@@ -184,7 +184,7 @@ static void Motor_BrakeStateReleasing(uint8_t release_request)
     Motor_SetBrakePositionHold(Motor0_i32BrakeHoldPosition);
   if (release_request == 0U)
   {
-    Motor_BrakeStartStopping();
+    Motor_BrakeStartStopping();//出现关闸请求时减速到0再关闸
   }
   else if ((Motor0_u16BrakeTimerMs == 0U) || (--Motor0_u16BrakeTimerMs == 0U))
     Motor0_eBrakeState = MOTOR_BRAKE_RELEASED;
@@ -196,7 +196,7 @@ static void Motor_BrakeStateReleased(uint8_t release_request)
   DIGITAL_IO_SetOutputHigh(&BK_IO);
   if (release_request == 0U)
   {
-    Motor_BrakeStartStopping();
+    Motor_BrakeStartStopping();//有落闸信号时，执行开始停机函数
   }
 }
 
@@ -220,7 +220,7 @@ static void Motor_BrakeStateStopping(uint8_t release_request, int32_t speed_rpm)
     Motor_CommandStop();
 
   if (Motor0_u16BrakeTimerMs != 0U)
-    Motor0_u16BrakeTimerMs--;
+    Motor0_u16BrakeTimerMs--;//这里没起作用
 
   if ((speed_rpm <= BRAKE_ENGAGE_SPEED_RPM) &&
       (speed_rpm >= -BRAKE_ENGAGE_SPEED_RPM))
@@ -282,28 +282,28 @@ void Motor_BrakeManager1ms(void)
   uint8_t release_request;
   int32_t speed_rpm = (Motor0_stcAngleSensor.i32Q8_SpeedCalculateHz * 60) >> 8;
 
-  if (Set_RunMode == ZERO_ALIGN_MODE)
+  if (Set_RunMode == ZERO_ALIGN_MODE)             //（1）零位对齐强制松闸
     release_request = 1U;
-  else if (Motor0_u8EthercatBrakeActive != 0U)
+  else if (Motor0_u8EthercatBrakeActive != 0U)    //（2）EtherCAT接管
     release_request = Motor0_u8EthercatBrakeRelease;
-  else
+  else                                            //（3）本地控制（CAN/Debug）
     release_request = ((sBrakeCtrl != 0U) || (g_u8BkCtrl != 0U)) ? 1U : 0U;
 
   /* Fault has priority over calibration, speed confirmation and all delays.
    * This commands engagement immediately; mechanical closure still takes time. */
-  if (Motor0_stcRunPar.u32ErrorType != ERROR_NONE)
+  if (Motor0_stcRunPar.u32ErrorType != ERROR_NONE)//（4）故障强制取消
   {
-    DIGITAL_IO_SetOutputLow(&BK_IO);
+    DIGITAL_IO_SetOutputLow(&BK_IO);//故障直接关闸
     Motor0_u16BrakeTimerMs = 0U;
     Motor0_u16BrakeLowSpeedMs = 0U;
     Motor0_u8BrakeCalibrationCycle = 0U;
     Motor0_eBrakeState = MOTOR_BRAKE_ENGAGED;
-    Motor_CommandStop();
+    Motor_CommandStop();//清控制模式
     return;
   }
 
   /* SDO只取消释放请求，减速、保持、低速确认和落闸仍走原状态机。 */
-  if ((Motor0_u8EthercatBrakeActive != 0U) && (Motor0_u8EthercatBrakeControl == 0U))
+  if ((Motor0_u8EthercatBrakeActive != 0U) && (Motor0_u8EthercatBrakeControl == 0U))//（5）SDO只取消释放
     release_request = 0U;
 
   switch (Motor0_eBrakeState)

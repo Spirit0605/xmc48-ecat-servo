@@ -54,41 +54,48 @@ __RAM_FUNC void Pid_Pos(int32_t Error, stc_pid_t *pstcPid, uint8_t Qn)
 {
     int64_t proportional, integral, increment, output;
     const int64_t scale = (int64_t)1 << Qn;
+    int64_t outmax_q19, outmin_q19, ioutmax_q19, ioutmin_q19;    
+
+    /* 临时把输出 Q0 限幅升到 Q19，用于本函数比较，不写回结构体 */
+    outmax_q19  = (int64_t)pstcPid->i32_OutMax  << 19;
+    outmin_q19  = -((int64_t)pstcPid->i32_OutMax  << 19);
+    ioutmax_q19 = (int64_t)pstcPid->i32_IOutMax << 19;
+    ioutmin_q19 = -((int64_t)pstcPid->i32_IOutMax  << 19);
 
     // 1. 保存当前误差
     pstcPid->i32_E0 = Error;
 
     // 2. 误差限幅（防止积分过大）
-    if (pstcPid->i32_E0 > pstcPid->i32_E0Max)
+    if (pstcPid->i32_E0 > pstcPid->i32_E0Max)              
     {
         pstcPid->i32_E0 = pstcPid->i32_E0Max;
     }
     else if (pstcPid->i32_E0 < pstcPid->i32_E0Min)
     {
-        pstcPid->i32_E0 = pstcPid->i32_E0Min;
+        pstcPid->i32_E0 = pstcPid->i32_E0Min; 
     }
 
     // 3. 比例项计算 P = Kp * Error / 32768 (Q15)
-    proportional = (int64_t)pstcPid->i32_E0 * pstcPid->i32QN_Kp / scale;
+    proportional = (int64_t)pstcPid->i32_E0 * pstcPid->i32QN_Kp / scale;     //得到Q19格式+防溢出
     pstcPid->i32_Pout = proportional > INT32_MAX ? INT32_MAX :
         (proportional < INT32_MIN ? INT32_MIN : (int32_t)proportional);
 
     // 4. 积分项计算（高精度累加 + 整数提取）
     /* 先扩位再乘加，保留原除法向零取整和积分余数。 */
     integral = (int64_t)pstcPid->i32QN_Iout +
-        (int64_t)pstcPid->i32QN_Ki * pstcPid->i32_E0;
-    increment = integral / scale;
-    pstcPid->i32QN_Iout = (int32_t)(integral - increment * scale);
-    integral = (int64_t)pstcPid->i32_Iout + increment;
+        (int64_t)pstcPid->i32QN_Ki * pstcPid->i32_E0;//上次的积分余数+本次的积分增量
+    increment = integral / scale;                    //本次积分整数
+    pstcPid->i32QN_Iout = (int32_t)(integral - increment * scale);//本次积分余数
+    integral = (int64_t)pstcPid->i32_Iout + increment;            //积分项输出=上次输出+本次积分整数（Q19）
 
     // 5. 积分限幅（抗积分饱和）
-    if (integral > pstcPid->i32_IOutMax)
+    if (integral > ioutmax_q19)          
     {
-        pstcPid->i32_Iout = pstcPid->i32_IOutMax;
+        pstcPid->i32_Iout = (int32_t)(ioutmax_q19);
     }
-    else if (integral < pstcPid->i32_IOutMin)
+    else if (integral < ioutmin_q19)
     {
-        pstcPid->i32_Iout = pstcPid->i32_IOutMin;
+        pstcPid->i32_Iout = (int32_t)(ioutmin_q19);
     }
     else
     {
@@ -99,13 +106,13 @@ __RAM_FUNC void Pid_Pos(int32_t Error, stc_pid_t *pstcPid, uint8_t Qn)
     output = proportional + pstcPid->i32_Iout;
 
     // 7. 总输出限幅（保护电机/驱动器）
-    if (output > pstcPid->i32_OutMax)
+    if (output > outmax_q19)
     {
-        pstcPid->i32_Out = pstcPid->i32_OutMax;
+        pstcPid->i32_Out = (int32_t)outmax_q19;
     }
-    else if (output < pstcPid->i32_OutMin)
+    else if (output < outmin_q19)
     {
-        pstcPid->i32_Out = pstcPid->i32_OutMin;
+        pstcPid->i32_Out = (int32_t)outmin_q19;
     }
     else
     {

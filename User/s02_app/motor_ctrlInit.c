@@ -491,10 +491,10 @@ void Motor0_PidInit(void)
     Motor0_stcPidQ15_SpdReg.i32_E0Min = Q8(-200); //-10hz
 
 	Motor0_SpdLoopCtrl.u8IsrCnt = 0;
-	Motor0_SpdLoopCtrl.u8IsrDiv = ui_M0_u8SpdPiIsrDiv;
+	Motor0_SpdLoopCtrl.u8IsrDiv = ui_M0_u8SpdPiIsrDiv;//1
 	
 	Motor0_PosLoopCtrl.u8IsrCnt = 0;
-	Motor0_PosLoopCtrl.u8IsrDiv = ui_M0_u8PosPiIsrDiv;
+	Motor0_PosLoopCtrl.u8IsrDiv = ui_M0_u8PosPiIsrDiv;//20
 
 	Motor0_stcPidQ15_PosReg.i32QN_Kp = Q15(ui_M0_f32PosKp);
     Motor0_stcPidQ15_PosReg.i32QN_Ki = Q15(ui_M0_f32PosKi);
@@ -509,7 +509,7 @@ void Motor0_PidInit(void)
     Motor0_stcPidQ15_PosReg.i32_IOutMin = -(ui_M0_i32SpdRpmMax >> 8);
     Motor0_stcPidQ15_PosReg.i32_E0 = 0;
     Motor0_stcPidQ15_PosReg.i32_E1 = 0;
-    Motor0_stcPidQ15_PosReg.i32_E0Max = 209716;////Q19(0.4) = 209716// /Q2后放大4倍，保持相近的有效限幅
+    Motor0_stcPidQ15_PosReg.i32_E0Max = 209716;////Q19(0.4) = 209716
     Motor0_stcPidQ15_PosReg.i32_E0Min = -209716;//0;
 }
 

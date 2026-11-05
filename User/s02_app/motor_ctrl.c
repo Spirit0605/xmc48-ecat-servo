@@ -144,7 +144,7 @@ void Motor0_SpeedEstimateInit(void)
 /* FOC速度反馈入口：选定测速值后，仍使用原一阶滤波器。 */
 __RAM_FUNC void Motor0_SpeedHzLpf(void)
 {
-	/* 新值未形成完整窗口或检测异常时回退旧值，沿用同一滤波器。 */
+	/* 新值未形成完整窗口或检测异常时回退旧值，沿用同一滤波器。 */ //(条件1 && 条件2 && (条件3 || 条件4)) ? 1 : 0;
 	Motor0_u8SpeedEstimateActive = (s_u8SpeedEstimateUseNew != 0U &&
 		Motor0_stcSpeedEstimator.u8Initialized != 0U &&
 		(Motor0_stcSpeedEstimator.u8Status == SPEED_EST_VALID ||
@@ -402,8 +402,8 @@ static float Spd_PID_para_Linear(float run_para, float start_para)
 	{
 		float progress = s_f32PositionSpeedPiProgress;
 		if (Motor0_stcRunPar.u8StartupCompleteFlag != 1 || progress >= 1.0f)
-			return run_para;
-		return start_para + (run_para - start_para) * progress;
+			return run_para;                       //启动未完成/规划进度已达终点
+		return start_para + (run_para - start_para) * progress;//启动已完成/规划运动正在进行
 	}
 
 	/* 按命令进度调增益，减速、换向保留完整制动增益。 */
@@ -412,11 +412,11 @@ static float Spd_PID_para_Linear(float run_para, float start_para)
 		((Motor0_stcRunPar.i32Q8_TargetSpeedWmHz < 0) !=
 		 (Motor0_stcRunPar.i32Q8_CmdSpdHz < 0)))
 	{
-		return run_para;
+		return run_para;//减速、换向、制动时使用大增益
 	}
 
 	return start_para + (run_para - start_para) *
-		   (float)target_hz_q8 / (float)cmd_hz_q8;
+		   (float)target_hz_q8 / (float)cmd_hz_q8; 
 }
 
 /* ==================== 速度环 ==================== */
@@ -585,32 +585,32 @@ __RAM_FUNC void Motor0_SpdReg(void)
 /* ==================== 位置环 ==================== */
 
 /* PP2先叠加规划速度，再统一限速；饱和时撤回本周期同向积分。 */
-static __RAM_FUNC int32_t Motor0_PositionSpeedCommand(int32_t error)
+static __RAM_FUNC int32_t Motor0_PositionSpeedCommand(int32_t error)//希望ruturnQ8格式数据
 {
 	stc_pid_t *pid = &Motor0_stcPidQ15_PosReg;
-	int32_t feedforward_q8 = s_i32PositionSpeedFfQ8;
-	int32_t integral = pid->i32_Iout;
-	int32_t remainder = pid->i32QN_Iout;
+	int32_t feedforward_q8 = s_i32PositionSpeedFfQ8;//速度前馈
+	int32_t integral = pid->i32_Iout;              //当前积分输出值
+	int32_t remainder = pid->i32QN_Iout;           //积分余数
 	int64_t command_q8;
 	int64_t max_q8 = (int64_t)pid->i32_OutMax * 256;
 	int64_t min_q8 = (int64_t)pid->i32_OutMin * 256;
 
-	Pid_Pos(error, pid, 15);
+	Pid_Pos(error, pid, 15);//位置环PI，返回Q19格式速度值
 	if (feedforward_q8 == 0)
-		return pid->i32_Out * 256;
+		return pid->i32_Out / 2048;              //Q19→Q8,2048=2^11
 
 	/* P+I与前馈共同使用速度预算，允许位置PI反向纠偏。 */
-	command_q8 = ((int64_t)pid->i32_Pout + pid->i32_Iout) * 256 + feedforward_q8;
+	command_q8 = (((int64_t)pid->i32_Pout + pid->i32_Iout) / 2048) + feedforward_q8;//PI输出+速度前馈
 	if ((command_q8 > max_q8 && error > 0) ||
-	    (command_q8 < min_q8 && error < 0))
+	    (command_q8 < min_q8 && error < 0))                            //速度命令超速且PI还在加剧推进
 	{
-		LIMIT_VAL_TO_SCOPE(integral, pid->i32_IOutMax, pid->i32_IOutMin);
+		LIMIT_VAL_TO_SCOPE(integral, pid->i32_IOutMax << 19,  -(pid->i32_IOutMax << 19));//恢复积分值到调用Pid_Pos之前
 		pid->i32_Iout = integral;
 		pid->i32QN_Iout = remainder;
-		command_q8 = ((int64_t)pid->i32_Pout + integral) * 256 + feedforward_q8;
+		command_q8 = (((int64_t)pid->i32_Pout + integral)  / 2048) + feedforward_q8;//用恢复后的积分计算命令
 	}
-	LIMIT_VAL_TO_SCOPE(command_q8, max_q8, min_q8);
-	pid->i32_Out = (int32_t)((command_q8 - feedforward_q8) / 256);
+	LIMIT_VAL_TO_SCOPE(command_q8, max_q8, min_q8);                //不用回滚直接钳位
+	pid->i32_Out = (int32_t)((command_q8 - feedforward_q8)  * 2048); //Q8→Q19
 	return (int32_t)command_q8;
 }
 
@@ -626,17 +626,17 @@ __RAM_FUNC void Motor0_PosReg(void)
 		Motor0_stcPidQ15_SpdReg.i32QN_Kp = Q15(Spd_PID_para_Linear(ui_M0_f32spdKp_pos, ui_M0_f32spdKp_start));
 		Motor0_stcPidQ15_SpdReg.i32QN_Ki = Q24(Spd_PID_para_Linear(ui_M0_f32spdKi_pos, ui_M0_f32spdKi_start));
 		Motor0_PosLoopCtrl.u8IsrCnt++;
-		if(Motor0_PosLoopCtrl.u8IsrCnt >= Motor0_PosLoopCtrl.u8IsrDiv)
+		if(Motor0_PosLoopCtrl.u8IsrCnt >= Motor0_PosLoopCtrl.u8IsrDiv)//>=20
 		{
 			Motor0_PosLoopCtrl.u8IsrCnt = 0;
 
 			int32_t TempPosError =
 			(int32_t)(((int64_t)Motor0_stcPosSet.i32PosAngleTargetValue -
-			Motor0_stcAngleSensor.i32MechAngleValue) / 4); // Q19位置差缩小4倍后送位置PI
+			Motor0_stcAngleSensor.i32MechAngleValue)); // Q19格式
 
-			Motor0_stcRunPar.i32CmdSpdRpm = Motor0_PositionSpeedCommand(TempPosError);
+			Motor0_stcRunPar.i32CmdSpdRpm = Motor0_PositionSpeedCommand(TempPosError);//Q8
 			Motor0_stcRunPar.i32Q8_CmdSpdHz = Motor0_stcRunPar.i32CmdSpdRpm / 60;
-			Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Motor0_stcRunPar.i32Q8_CmdSpdHz;
+			Motor0_stcRunPar.i32Q8_TargetSpeedWmHz = Motor0_stcRunPar.i32Q8_CmdSpdHz;//得到速度环目标速度
 
 		}
 	}
@@ -644,7 +644,7 @@ __RAM_FUNC void Motor0_PosReg(void)
 
 /* ==================== FOC内部步骤 ==================== */
 
-/* 读取编码器，处理SPI重接管及新旧测速对比。 */
+/* 读取编码器，处理SPI重接管及新旧测速对比。 *///读取编码器，计算机械角度、电角度、速度反馈
 static __RAM_FUNC void Motor0_UpdateEncoderFeedback(void)
 {
 #if (MOTOR_ENCODER_SPI_ENABLE != 0U)
@@ -669,7 +669,7 @@ static __RAM_FUNC void Motor0_UpdateEncoderFeedback(void)
 				Read_MultiRound_Angle(Motor0_stcAngleSensor.i32PosAngleValue,
 					&Motor0_stcAngleSensor.i32PosRound);
 			Motor0_stcAngleSensor.i32AngleSensorValuePre =
-				Motor0_stcAngleSensor.i32AngleSensorValue;
+				Motor0_stcAngleSensor.i32AngleSensorValue;//移位后Q15
 			Motor0_stcAngleSensor.i32AngleValueInterval = 0;
 			Motor0_stcAngleSensor.i32SpeedIntervalSum = 0;
 			Motor0_stcAngleSensor.i32SpeedCnt = 0;
@@ -684,13 +684,13 @@ static __RAM_FUNC void Motor0_UpdateEncoderFeedback(void)
 		else
 		{
 			Motor0_stcAngleSensor.i32MechAngleValue =
-			Read_MultiRound_Angle(Motor0_stcAngleSensor.i32PosAngleValue, &Motor0_stcAngleSensor.i32PosRound);
-			AngleSensor_SpeedCalculate(&Motor0_stcAngleSensor);
+			Read_MultiRound_Angle(Motor0_stcAngleSensor.i32PosAngleValue, &Motor0_stcAngleSensor.i32PosRound);//多圈位置更新
+			AngleSensor_SpeedCalculate(&Motor0_stcAngleSensor);//速度计算
 			if ((Motor0_u8SpeedEstimateCompareEn != 0U || s_u8SpeedEstimateUseNew != 0U) &&
 			    Motor0_stcRunPar.i32Q0_Vbus > 20)
 			{
 				int64_t difference;
-				SpeedEstimator_Update(&Motor0_stcSpeedEstimator, MU200, DWT->CYCCNT);
+				SpeedEstimator_Update(&Motor0_stcSpeedEstimator, MU200, DWT->CYCCNT);//基于DWT计数器的高精度M/T混合速度估计法
 				difference = (int64_t)Motor0_stcSpeedEstimator.i32Q8_Speed -
 					Motor0_stcAngleSensor.i32Q8_SpeedCalculateHz;
 				if (difference > INT32_MAX) difference = INT32_MAX;
@@ -943,7 +943,7 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 
 	if(Motor0_stcRunPar.u8ControlDoingFlag == TRUE)
 	{
-		Motor0_ThetaGen();//角度生成+sin/cos计算
+		Motor0_ThetaGen();//电角度生成+sin/cos计算
 		Park(&Motor0_stcIab, &Motor0_stcIdq);
 
 		Motor0_SpeedHzLpf();//速度反馈选择+滤波
