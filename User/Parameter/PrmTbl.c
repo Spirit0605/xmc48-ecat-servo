@@ -467,11 +467,11 @@ const PRM_ATTR_T pmDef_SynErrCouLim = {
 /****************************************************************************
  * 0x2000:01 : Firmware Information / Firmware Info 1
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 119
+ * Source: Profile row 145
  ****************************************************************************/
 /* 字符串默认字节：固定长度，可能不含结尾 NUL；按 DataLength 复制 */
 static const UINT8 pmDefault_FirInf[6] = {
-    0x76, 0x32, 0x2E, 0x30, 0x2E, 0x33,
+    0x76, 0x32, 0x2E, 0x30, 0x2E, 0x34,
 };
 
 static void *pmGetPtr_FirInf(UINT16 ArrayIdx, void *AxParam)
@@ -506,7 +506,7 @@ const PRM_ATTR_T pmDef_FirInf = {
 /****************************************************************************
  * 0x2000:02 : Firmware Information / Firmware Info 2
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 120
+ * Source: Profile row 146
  ****************************************************************************/
 /* 字符串默认字节：固定长度，可能不含结尾 NUL；按 DataLength 复制 */
 static const UINT8 pmDefault_FirInf_2000_02[6] = {
@@ -545,7 +545,7 @@ const PRM_ATTR_T pmDef_FirInf_2000_02 = {
 /****************************************************************************
  * 0x2000:03 : Firmware Information / Firmware Info 3
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 121
+ * Source: Profile row 147
  ****************************************************************************/
 /* 字符串默认字节：固定长度，可能不含结尾 NUL；按 DataLength 复制 */
 static const UINT8 pmDefault_FirInf_2000_03[6] = {
@@ -584,7 +584,7 @@ const PRM_ATTR_T pmDef_FirInf_2000_03 = {
 /****************************************************************************
  * 0x2000:04 : Firmware Information / Firmware Info 4
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 122
+ * Source: Profile row 148
  ****************************************************************************/
 /* 字符串默认字节：固定长度，可能不含结尾 NUL；按 DataLength 复制 */
 static const UINT8 pmDefault_FirInf_2000_04[6] = {
@@ -623,7 +623,7 @@ const PRM_ATTR_T pmDef_FirInf_2000_04 = {
 /****************************************************************************
  * 0x2000:05 : Firmware Information / Firmware Info 5
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 123
+ * Source: Profile row 149
  ****************************************************************************/
 /* 字符串默认字节：固定长度，可能不含结尾 NUL；按 DataLength 复制 */
 static const UINT8 pmDefault_FirInf_2000_05[6] = {
@@ -662,7 +662,7 @@ const PRM_ATTR_T pmDef_FirInf_2000_05 = {
 /****************************************************************************
  * 0x2000:06 : Firmware Information / Firmware Info 6
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 124
+ * Source: Profile row 150
  ****************************************************************************/
 /* 字符串默认字节：固定长度，可能不含结尾 NUL；按 DataLength 复制 */
 static const UINT8 pmDefault_FirInf_2000_06[6] = {
@@ -701,7 +701,7 @@ const PRM_ATTR_T pmDef_FirInf_2000_06 = {
 /****************************************************************************
  * 0x2000:07 : Firmware Information / Firmware Info 7
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 125
+ * Source: Profile row 151
  ****************************************************************************/
 /* 字符串默认字节：固定长度，可能不含结尾 NUL；按 DataLength 复制 */
 static const UINT8 pmDefault_FirInf_2000_07[6] = {
@@ -740,7 +740,7 @@ const PRM_ATTR_T pmDef_FirInf_2000_07 = {
 /****************************************************************************
  * 0x2000:08 : Firmware Information / Firmware Info 8
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 126
+ * Source: Profile row 152
  ****************************************************************************/
 /* 字符串默认字节：固定长度，可能不含结尾 NUL；按 DataLength 复制 */
 static const UINT8 pmDefault_FirInf_2000_08[6] = {
@@ -779,7 +779,7 @@ const PRM_ATTR_T pmDef_FirInf_2000_08 = {
 /****************************************************************************
  * 0x2000:09 : Firmware Information / Firmware Info 9
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 127
+ * Source: Profile row 153
  ****************************************************************************/
 /* 字符串默认字节：固定长度，可能不含结尾 NUL；按 DataLength 复制 */
 static const UINT8 pmDefault_FirInf_2000_09[6] = {
@@ -818,7 +818,7 @@ const PRM_ATTR_T pmDef_FirInf_2000_09 = {
 /****************************************************************************
  * 0x2001:00 : SelfCheck Status
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 129
+ * Source: Profile row 155
  ****************************************************************************/
 static void *pmGetPtr_SelSta(UINT16 ArrayIdx, void *AxParam)
 {
@@ -852,7 +852,7 @@ const PRM_ATTR_T pmDef_SelSta = {
 /****************************************************************************
  * 0x2008:00 : Encoder Raw Value
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 130
+ * Source: Profile row 156
  ****************************************************************************/
 static void *pmGetPtr_EncRawVal(UINT16 ArrayIdx, void *AxParam)
 {
@@ -886,7 +886,7 @@ const PRM_ATTR_T pmDef_EncRawVal = {
 /****************************************************************************
  * 0x2009:00 : MultiTurn Rounds
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 131
+ * Source: Profile row 157
  ****************************************************************************/
 static void *pmGetPtr_MulRou(UINT16 ArrayIdx, void *AxParam)
 {
@@ -920,7 +920,7 @@ const PRM_ATTR_T pmDef_MulRou = {
 /****************************************************************************
  * 0x200A:00 : Motor Temperature
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 132
+ * Source: Profile row 158
  ****************************************************************************/
 static void *pmGetPtr_MotTem(UINT16 ArrayIdx, void *AxParam)
 {
@@ -954,7 +954,7 @@ const PRM_ATTR_T pmDef_MotTem = {
 /****************************************************************************
  * 0x200B:00 : Board Temperature
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 133
+ * Source: Profile row 159
  ****************************************************************************/
 static void *pmGetPtr_BoaTem(UINT16 ArrayIdx, void *AxParam)
 {
@@ -988,7 +988,7 @@ const PRM_ATTR_T pmDef_BoaTem = {
 /****************************************************************************
  * 0x200C:00 : DC Bus Voltage
  * UNIT: V; decimals: 1
- * Source: Profile row 134
+ * Source: Profile row 160
  ****************************************************************************/
 static void *pmGetPtr_DcBusVol(UINT16 ArrayIdx, void *AxParam)
 {
@@ -1022,7 +1022,7 @@ const PRM_ATTR_T pmDef_DcBusVol = {
 /****************************************************************************
  * 0x200D:00 : Motor Power
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 135
+ * Source: Profile row 161
  ****************************************************************************/
 static void *pmGetPtr_MotPow(UINT16 ArrayIdx, void *AxParam)
 {
@@ -1056,7 +1056,7 @@ const PRM_ATTR_T pmDef_MotPow = {
 /****************************************************************************
  * 0x2010:00 : Zero Point Offset
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 136
+ * Source: Profile row 162
  ****************************************************************************/
 static void *pmGetPtr_ZerPoiOff(UINT16 ArrayIdx, void *AxParam)
 {
@@ -1090,7 +1090,7 @@ const PRM_ATTR_T pmDef_ZerPoiOff = {
 /****************************************************************************
  * 0x2011:00 : Position Control Mode
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 137
+ * Source: Profile row 163
  ****************************************************************************/
 static void *pmGetPtr_PosConMod(UINT16 ArrayIdx, void *AxParam)
 {
@@ -1124,7 +1124,7 @@ const PRM_ATTR_T pmDef_PosConMod = {
 /****************************************************************************
  * 0x2012:00 : Phase Sequence Dir
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 138
+ * Source: Profile row 164
  ****************************************************************************/
 static void *pmGetPtr_PhaSeqDir(UINT16 ArrayIdx, void *AxParam)
 {
@@ -1158,7 +1158,7 @@ const PRM_ATTR_T pmDef_PhaSeqDir = {
 /****************************************************************************
  * 0x2013:00 : Brake Control
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 139
+ * Source: Profile row 165
  ****************************************************************************/
 static void *pmGetPtr_BraCon(UINT16 ArrayIdx, void *AxParam)
 {
@@ -1192,7 +1192,7 @@ const PRM_ATTR_T pmDef_BraCon = {
 /****************************************************************************
  * 0x2014:00 : Over Voltage Threshold
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 140
+ * Source: Profile row 166
  ****************************************************************************/
 static void *pmGetPtr_OveVolThr(UINT16 ArrayIdx, void *AxParam)
 {
@@ -1226,7 +1226,7 @@ const PRM_ATTR_T pmDef_OveVolThr = {
 /****************************************************************************
  * 0x2015:00 : Under Voltage Threshold
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 141
+ * Source: Profile row 167
  ****************************************************************************/
 static void *pmGetPtr_UndVolThr(UINT16 ArrayIdx, void *AxParam)
 {
@@ -1260,7 +1260,7 @@ const PRM_ATTR_T pmDef_UndVolThr = {
 /****************************************************************************
  * 0x2016:00 : Fault Count
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 142
+ * Source: Profile row 168
  ****************************************************************************/
 static void *pmGetPtr_FauCou(UINT16 ArrayIdx, void *AxParam)
 {
@@ -1294,7 +1294,7 @@ const PRM_ATTR_T pmDef_FauCou = {
 /****************************************************************************
  * 0x2017:00 : Fault Retry Limit
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 143
+ * Source: Profile row 169
  ****************************************************************************/
 static void *pmGetPtr_FauRetLim(UINT16 ArrayIdx, void *AxParam)
 {
@@ -1328,7 +1328,7 @@ const PRM_ATTR_T pmDef_FauRetLim = {
 /****************************************************************************
  * 0x2018:00 : Elec Angle Calibrate
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 144
+ * Source: Profile row 170
  ****************************************************************************/
 static void *pmGetPtr_EleAngCal(UINT16 ArrayIdx, void *AxParam)
 {
@@ -1362,7 +1362,7 @@ const PRM_ATTR_T pmDef_EleAngCal = {
 /****************************************************************************
  * 0x2020:00 : Electrical Angle
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 145
+ * Source: Profile row 171
  ****************************************************************************/
 static void *pmGetPtr_EleAng(UINT16 ArrayIdx, void *AxParam)
 {
@@ -1396,7 +1396,7 @@ const PRM_ATTR_T pmDef_EleAng = {
 /****************************************************************************
  * 0x2021:00 : Iq Reference
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 146
+ * Source: Profile row 172
  ****************************************************************************/
 static void *pmGetPtr_IqRef(UINT16 ArrayIdx, void *AxParam)
 {
@@ -1430,7 +1430,7 @@ const PRM_ATTR_T pmDef_IqRef = {
 /****************************************************************************
  * 0x2022:00 : Id Reference
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 147
+ * Source: Profile row 173
  ****************************************************************************/
 static void *pmGetPtr_IdRef(UINT16 ArrayIdx, void *AxParam)
 {
@@ -1464,7 +1464,7 @@ const PRM_ATTR_T pmDef_IdRef = {
 /****************************************************************************
  * 0x2023:00 : Speed Hz
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 148
+ * Source: Profile row 174
  ****************************************************************************/
 static void *pmGetPtr_SpeHz(UINT16 ArrayIdx, void *AxParam)
 {
@@ -1498,7 +1498,7 @@ const PRM_ATTR_T pmDef_SpeHz = {
 /****************************************************************************
  * 0x2024:00 : Position Loop Out RPM
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 149
+ * Source: Profile row 175
  ****************************************************************************/
 static void *pmGetPtr_PosLooOutRpm(UINT16 ArrayIdx, void *AxParam)
 {
@@ -1532,7 +1532,7 @@ const PRM_ATTR_T pmDef_PosLooOutRpm = {
 /****************************************************************************
  * 0x2025:00 : Speed Loop Output
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 150
+ * Source: Profile row 176
  ****************************************************************************/
 static void *pmGetPtr_SpeLooOut(UINT16 ArrayIdx, void *AxParam)
 {
@@ -1566,7 +1566,7 @@ const PRM_ATTR_T pmDef_SpeLooOut = {
 /****************************************************************************
  * 0x2030:00 : Speed Loop Kp
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 151
+ * Source: Profile row 177
  ****************************************************************************/
 static void *pmGetPtr_SpeLooKp(UINT16 ArrayIdx, void *AxParam)
 {
@@ -1600,7 +1600,7 @@ const PRM_ATTR_T pmDef_SpeLooKp = {
 /****************************************************************************
  * 0x2031:00 : Speed Loop Ki
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 152
+ * Source: Profile row 178
  ****************************************************************************/
 static void *pmGetPtr_SpeLooKi(UINT16 ArrayIdx, void *AxParam)
 {
@@ -1634,7 +1634,7 @@ const PRM_ATTR_T pmDef_SpeLooKi = {
 /****************************************************************************
  * 0x2032:00 : Speed Loop Kp Startup
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 153
+ * Source: Profile row 179
  ****************************************************************************/
 static void *pmGetPtr_SpeLooKpSta(UINT16 ArrayIdx, void *AxParam)
 {
@@ -1668,7 +1668,7 @@ const PRM_ATTR_T pmDef_SpeLooKpSta = {
 /****************************************************************************
  * 0x2033:00 : Speed Loop Ki Startup
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 154
+ * Source: Profile row 180
  ****************************************************************************/
 static void *pmGetPtr_SpeLooKiSta(UINT16 ArrayIdx, void *AxParam)
 {
@@ -1702,7 +1702,7 @@ const PRM_ATTR_T pmDef_SpeLooKiSta = {
 /****************************************************************************
  * 0x2034:00 : Position Loop Kp
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 155
+ * Source: Profile row 181
  ****************************************************************************/
 static void *pmGetPtr_PosLooKp(UINT16 ArrayIdx, void *AxParam)
 {
@@ -1736,7 +1736,7 @@ const PRM_ATTR_T pmDef_PosLooKp = {
 /****************************************************************************
  * 0x2035:00 : Position Loop Ki
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 156
+ * Source: Profile row 182
  ****************************************************************************/
 static void *pmGetPtr_PosLooKi(UINT16 ArrayIdx, void *AxParam)
 {
@@ -1770,7 +1770,7 @@ const PRM_ATTR_T pmDef_PosLooKi = {
 /****************************************************************************
  * 0x2036:00 : Position Loop Kp2
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 157
+ * Source: Profile row 183
  ****************************************************************************/
 static void *pmGetPtr_PosLooKp2(UINT16 ArrayIdx, void *AxParam)
 {
@@ -1804,7 +1804,7 @@ const PRM_ATTR_T pmDef_PosLooKp2 = {
 /****************************************************************************
  * 0x2037:00 : Position Loop Ki2
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 158
+ * Source: Profile row 184
  ****************************************************************************/
 static void *pmGetPtr_PosLooKi2(UINT16 ArrayIdx, void *AxParam)
 {
@@ -1838,7 +1838,7 @@ const PRM_ATTR_T pmDef_PosLooKi2 = {
 /****************************************************************************
  * 0x2038:00 : Current Loop Q Kp
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 159
+ * Source: Profile row 185
  ****************************************************************************/
 static void *pmGetPtr_CurLooQKp(UINT16 ArrayIdx, void *AxParam)
 {
@@ -1872,7 +1872,7 @@ const PRM_ATTR_T pmDef_CurLooQKp = {
 /****************************************************************************
  * 0x2039:00 : Current Loop Q Ki
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 160
+ * Source: Profile row 186
  ****************************************************************************/
 static void *pmGetPtr_CurLooQKi(UINT16 ArrayIdx, void *AxParam)
 {
@@ -1906,7 +1906,7 @@ const PRM_ATTR_T pmDef_CurLooQKi = {
 /****************************************************************************
  * 0x2040:00 : Iq Loop Vq Output
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 161
+ * Source: Profile row 187
  ****************************************************************************/
 static void *pmGetPtr_IqLooVqOut(UINT16 ArrayIdx, void *AxParam)
 {
@@ -1940,7 +1940,7 @@ const PRM_ATTR_T pmDef_IqLooVqOut = {
 /****************************************************************************
  * 0x2050:00 : I2t Overload Accum
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 162
+ * Source: Profile row 188
  ****************************************************************************/
 static void *pmGetPtr_I2tOveAcc(UINT16 ArrayIdx, void *AxParam)
 {
@@ -1974,7 +1974,7 @@ const PRM_ATTR_T pmDef_I2tOveAcc = {
 /****************************************************************************
  * 0x5000:00 : Control Authority
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 169
+ * Source: Profile row 195
  ****************************************************************************/
 static void *pmGetPtr_ConAut(UINT16 ArrayIdx, void *AxParam)
 {
@@ -2008,7 +2008,7 @@ const PRM_ATTR_T pmDef_ConAut = {
 /****************************************************************************
  * 0x5001:00 : CAN Node Address
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 170
+ * Source: Profile row 196
  ****************************************************************************/
 static void *pmGetPtr_CanNodAdd(UINT16 ArrayIdx, void *AxParam)
 {
@@ -2042,7 +2042,7 @@ const PRM_ATTR_T pmDef_CanNodAdd = {
 /****************************************************************************
  * 0x5002:00 : CAN Control Timeout
  * UNIT: ms; decimals: 0
- * Source: Profile row 171
+ * Source: Profile row 197
  ****************************************************************************/
 static void *pmGetPtr_CanConTim(UINT16 ArrayIdx, void *AxParam)
 {
@@ -2076,7 +2076,7 @@ const PRM_ATTR_T pmDef_CanConTim = {
 /****************************************************************************
  * 0x5003:00 : CAN Receive Counter
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 172
+ * Source: Profile row 198
  ****************************************************************************/
 static void *pmGetPtr_CanRecCou(UINT16 ArrayIdx, void *AxParam)
 {
@@ -2110,7 +2110,7 @@ const PRM_ATTR_T pmDef_CanRecCou = {
 /****************************************************************************
  * 0x5004:00 : CAN Feedback Request
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 173
+ * Source: Profile row 199
  ****************************************************************************/
 static void *pmGetPtr_CanFeeReq(UINT16 ArrayIdx, void *AxParam)
 {
@@ -2144,7 +2144,7 @@ const PRM_ATTR_T pmDef_CanFeeReq = {
 /****************************************************************************
  * 0x5005:00 : CAN Feedback Period
  * UNIT: ms; decimals: 0
- * Source: Profile row 174
+ * Source: Profile row 200
  ****************************************************************************/
 static void *pmGetPtr_CanFeePer(UINT16 ArrayIdx, void *AxParam)
 {
@@ -2178,7 +2178,7 @@ const PRM_ATTR_T pmDef_CanFeePer = {
 /****************************************************************************
  * 0x5009:00 : Parameter Store Status
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 175
+ * Source: Profile row 201
  ****************************************************************************/
 static void *pmGetPtr_ParStoSta(UINT16 ArrayIdx, void *AxParam)
 {
@@ -2212,7 +2212,7 @@ const PRM_ATTR_T pmDef_ParStoSta = {
 /****************************************************************************
  * 0x500A:00 : Parameter Store Command
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 176
+ * Source: Profile row 202
  ****************************************************************************/
 static void *pmGetPtr_ParStoCom(UINT16 ArrayIdx, void *AxParam)
 {
@@ -2246,7 +2246,7 @@ const PRM_ATTR_T pmDef_ParStoCom = {
 /****************************************************************************
  * 0x500B:00 : Restore Defaults Command
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 177
+ * Source: Profile row 203
  ****************************************************************************/
 static void *pmGetPtr_ResDefCom(UINT16 ArrayIdx, void *AxParam)
 {
@@ -2280,7 +2280,7 @@ const PRM_ATTR_T pmDef_ResDefCom = {
 /****************************************************************************
  * 0x5010:00 : Electrical Alignment State
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 178
+ * Source: Profile row 204
  ****************************************************************************/
 static void *pmGetPtr_EleAliSta(UINT16 ArrayIdx, void *AxParam)
 {
@@ -2314,7 +2314,7 @@ const PRM_ATTR_T pmDef_EleAliSta = {
 /****************************************************************************
  * 0x5011:00 : Electrical Angle Offset
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 179
+ * Source: Profile row 205
  ****************************************************************************/
 static void *pmGetPtr_EleAngOff(UINT16 ArrayIdx, void *AxParam)
 {
@@ -2348,7 +2348,7 @@ const PRM_ATTR_T pmDef_EleAngOff = {
 /****************************************************************************
  * 0x5100:00 : Trial Mode
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 180
+ * Source: Profile row 206
  ****************************************************************************/
 static void *pmGetPtr_TriMod(UINT16 ArrayIdx, void *AxParam)
 {
@@ -2382,7 +2382,7 @@ const PRM_ATTR_T pmDef_TriMod = {
 /****************************************************************************
  * 0x5101:00 : Trial Control Command
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 181
+ * Source: Profile row 207
  ****************************************************************************/
 static void *pmGetPtr_TriConCom(UINT16 ArrayIdx, void *AxParam)
 {
@@ -2416,7 +2416,7 @@ const PRM_ATTR_T pmDef_TriConCom = {
 /****************************************************************************
  * 0x5102:00 : Trial Jog Direction
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 182
+ * Source: Profile row 208
  ****************************************************************************/
 static void *pmGetPtr_TriJogDir(UINT16 ArrayIdx, void *AxParam)
 {
@@ -2450,7 +2450,7 @@ const PRM_ATTR_T pmDef_TriJogDir = {
 /****************************************************************************
  * 0x5103:00 : Trial Heartbeat
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 183
+ * Source: Profile row 209
  ****************************************************************************/
 static void *pmGetPtr_TriHea(UINT16 ArrayIdx, void *AxParam)
 {
@@ -2484,7 +2484,7 @@ const PRM_ATTR_T pmDef_TriHea = {
 /****************************************************************************
  * 0x5105:00 : Trial Jog Target Speed
  * UNIT: rpm; decimals: 0
- * Source: Profile row 184
+ * Source: Profile row 210
  ****************************************************************************/
 static void *pmGetPtr_TriJogTarSpe(UINT16 ArrayIdx, void *AxParam)
 {
@@ -2518,7 +2518,7 @@ const PRM_ATTR_T pmDef_TriJogTarSpe = {
 /****************************************************************************
  * 0x5106:00 : Trial Jog Acceleration Time
  * UNIT: ms; decimals: 0
- * Source: Profile row 185
+ * Source: Profile row 211
  ****************************************************************************/
 static void *pmGetPtr_TriJogAccTim(UINT16 ArrayIdx, void *AxParam)
 {
@@ -2552,7 +2552,7 @@ const PRM_ATTR_T pmDef_TriJogAccTim = {
 /****************************************************************************
  * 0x5107:00 : Trial Jog Deceleration Time
  * UNIT: ms; decimals: 0
- * Source: Profile row 186
+ * Source: Profile row 212
  ****************************************************************************/
 static void *pmGetPtr_TriJogDecTim(UINT16 ArrayIdx, void *AxParam)
 {
@@ -2586,7 +2586,7 @@ const PRM_ATTR_T pmDef_TriJogDecTim = {
 /****************************************************************************
  * 0x5108:00 : Trial Jog Max Speed
  * UNIT: rpm; decimals: 0
- * Source: Profile row 187
+ * Source: Profile row 213
  ****************************************************************************/
 static void *pmGetPtr_TriJogMaxSpe(UINT16 ArrayIdx, void *AxParam)
 {
@@ -2620,7 +2620,7 @@ const PRM_ATTR_T pmDef_TriJogMaxSpe = {
 /****************************************************************************
  * 0x5109:00 : Trial Ptp Speed
  * UNIT: rpm; decimals: 0
- * Source: Profile row 188
+ * Source: Profile row 214
  ****************************************************************************/
 static void *pmGetPtr_TriPtpSpe(UINT16 ArrayIdx, void *AxParam)
 {
@@ -2654,7 +2654,7 @@ const PRM_ATTR_T pmDef_TriPtpSpe = {
 /****************************************************************************
  * 0x510A:00 : Trial Ptp Acceleration Time
  * UNIT: ms; decimals: 0
- * Source: Profile row 189
+ * Source: Profile row 215
  ****************************************************************************/
 static void *pmGetPtr_TriPtpAccTim(UINT16 ArrayIdx, void *AxParam)
 {
@@ -2688,7 +2688,7 @@ const PRM_ATTR_T pmDef_TriPtpAccTim = {
 /****************************************************************************
  * 0x510B:00 : Trial Ptp Deceleration Time
  * UNIT: ms; decimals: 0
- * Source: Profile row 190
+ * Source: Profile row 216
  ****************************************************************************/
 static void *pmGetPtr_TriPtpDecTim(UINT16 ArrayIdx, void *AxParam)
 {
@@ -2722,7 +2722,7 @@ const PRM_ATTR_T pmDef_TriPtpDecTim = {
 /****************************************************************************
  * 0x510C:00 : Trial In Position Wait Time
  * UNIT: ms; decimals: 0
- * Source: Profile row 191
+ * Source: Profile row 217
  ****************************************************************************/
 static void *pmGetPtr_TriInPosWaiTim(UINT16 ArrayIdx, void *AxParam)
 {
@@ -2756,7 +2756,7 @@ const PRM_ATTR_T pmDef_TriInPosWaiTim = {
 /****************************************************************************
  * 0x510D:00 : Trial Position Target1
  * UNIT: count; decimals: 0
- * Source: Profile row 192
+ * Source: Profile row 218
  ****************************************************************************/
 static void *pmGetPtr_TriPosTar(UINT16 ArrayIdx, void *AxParam)
 {
@@ -2790,7 +2790,7 @@ const PRM_ATTR_T pmDef_TriPosTar = {
 /****************************************************************************
  * 0x510E:00 : Trial Position Target2
  * UNIT: count; decimals: 0
- * Source: Profile row 193
+ * Source: Profile row 219
  ****************************************************************************/
 static void *pmGetPtr_TriPosTar_510E_00(UINT16 ArrayIdx, void *AxParam)
 {
@@ -2824,7 +2824,7 @@ const PRM_ATTR_T pmDef_TriPosTar_510E_00 = {
 /****************************************************************************
  * 0x510F:00 : Trial Cycle Count
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 194
+ * Source: Profile row 220
  ****************************************************************************/
 static void *pmGetPtr_TriCycCou(UINT16 ArrayIdx, void *AxParam)
 {
@@ -2858,7 +2858,7 @@ const PRM_ATTR_T pmDef_TriCycCou = {
 /****************************************************************************
  * 0x5110:00 : Trial Ptp Task Type
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 195
+ * Source: Profile row 221
  ****************************************************************************/
 static void *pmGetPtr_TriPtpTasTyp(UINT16 ArrayIdx, void *AxParam)
 {
@@ -2892,7 +2892,7 @@ const PRM_ATTR_T pmDef_TriPtpTasTyp = {
 /****************************************************************************
  * 0x5111:00 : Trial Position Window
  * UNIT: count; decimals: 0
- * Source: Profile row 196
+ * Source: Profile row 222
  ****************************************************************************/
 static void *pmGetPtr_TriPosWin(UINT16 ArrayIdx, void *AxParam)
 {
@@ -2926,7 +2926,7 @@ const PRM_ATTR_T pmDef_TriPosWin = {
 /****************************************************************************
  * 0x5112:00 : Trial In Position Stable Time
  * UNIT: ms; decimals: 0
- * Source: Profile row 197
+ * Source: Profile row 223
  ****************************************************************************/
 static void *pmGetPtr_TriInPosStaTim(UINT16 ArrayIdx, void *AxParam)
 {
@@ -2960,7 +2960,7 @@ const PRM_ATTR_T pmDef_TriInPosStaTim = {
 /****************************************************************************
  * 0x5113:00 : Trial Velocity Window
  * UNIT: rpm; decimals: 0
- * Source: Profile row 198
+ * Source: Profile row 224
  ****************************************************************************/
 static void *pmGetPtr_TriVelWin(UINT16 ArrayIdx, void *AxParam)
 {
@@ -2994,7 +2994,7 @@ const PRM_ATTR_T pmDef_TriVelWin = {
 /****************************************************************************
  * 0x5114:00 : Trial Status
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 199
+ * Source: Profile row 225
  ****************************************************************************/
 static void *pmGetPtr_TriSta(UINT16 ArrayIdx, void *AxParam)
 {
@@ -3028,7 +3028,7 @@ const PRM_ATTR_T pmDef_TriSta = {
 /****************************************************************************
  * 0x5115:00 : Trial Actual Enable
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 200
+ * Source: Profile row 226
  ****************************************************************************/
 static void *pmGetPtr_TriActEna(UINT16 ArrayIdx, void *AxParam)
 {
@@ -3062,7 +3062,7 @@ const PRM_ATTR_T pmDef_TriActEna = {
 /****************************************************************************
  * 0x5116:00 : Trial Current Target
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 201
+ * Source: Profile row 227
  ****************************************************************************/
 static void *pmGetPtr_TriCurTar(UINT16 ArrayIdx, void *AxParam)
 {
@@ -3096,7 +3096,7 @@ const PRM_ATTR_T pmDef_TriCurTar = {
 /****************************************************************************
  * 0x5117:00 : Trial Remaining Cycles
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 202
+ * Source: Profile row 228
  ****************************************************************************/
 static void *pmGetPtr_TriRemCyc(UINT16 ArrayIdx, void *AxParam)
 {
@@ -3130,7 +3130,7 @@ const PRM_ATTR_T pmDef_TriRemCyc = {
 /****************************************************************************
  * 0x5118:00 : Trial Error
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 203
+ * Source: Profile row 229
  ****************************************************************************/
 static void *pmGetPtr_TriErr(UINT16 ArrayIdx, void *AxParam)
 {
@@ -3164,7 +3164,7 @@ const PRM_ATTR_T pmDef_TriErr = {
 /****************************************************************************
  * 0x5119:00 : Trial Encoder Calibration Mode
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 204
+ * Source: Profile row 230
  ****************************************************************************/
 static void *pmGetPtr_TriEncCalMod(UINT16 ArrayIdx, void *AxParam)
 {
@@ -3198,7 +3198,7 @@ const PRM_ATTR_T pmDef_TriEncCalMod = {
 /****************************************************************************
  * 0x511A:00 : Trial Encoder Spi Enable
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 205
+ * Source: Profile row 231
  ****************************************************************************/
 static void *pmGetPtr_TriEncSpiEna(UINT16 ArrayIdx, void *AxParam)
 {
@@ -3232,7 +3232,7 @@ const PRM_ATTR_T pmDef_TriEncSpiEna = {
 /****************************************************************************
  * 0x511B:00 : Trial Vf Ud
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 206
+ * Source: Profile row 232
  ****************************************************************************/
 static void *pmGetPtr_TriVfUd(UINT16 ArrayIdx, void *AxParam)
 {
@@ -3266,7 +3266,7 @@ const PRM_ATTR_T pmDef_TriVfUd = {
 /****************************************************************************
  * 0x511D:00 : Trial Vf Uq
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 208
+ * Source: Profile row 234
  ****************************************************************************/
 static void *pmGetPtr_TriVfUq(UINT16 ArrayIdx, void *AxParam)
 {
@@ -3300,7 +3300,7 @@ const PRM_ATTR_T pmDef_TriVfUq = {
 /****************************************************************************
  * 0x511E:00 : Trial Vf Command
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 209
+ * Source: Profile row 235
  ****************************************************************************/
 static void *pmGetPtr_TriVfCom(UINT16 ArrayIdx, void *AxParam)
 {
@@ -3334,7 +3334,7 @@ const PRM_ATTR_T pmDef_TriVfCom = {
 /****************************************************************************
  * 0x511F:00 : CAN Trial Vf Actual
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 210
+ * Source: Profile row 236
  ****************************************************************************/
 static void *pmGetPtr_CanTriVfAct(UINT16 ArrayIdx, void *AxParam)
 {
@@ -3366,9 +3366,1267 @@ const PRM_ATTR_T pmDef_CanTriVfAct = {
 };
 
 /****************************************************************************
+ * 0x5200:01 : Position Loop Monitor / Position Reference
+ * UNIT: raw; decimals: 0
+ * Source: Profile row 242
+ ****************************************************************************/
+static void *pmGetPtr_PosRef(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &PositionLoopMonitor0x5200.PositionReference;
+}
+
+const PRM_ATTR_T pmDef_PosRef = {
+    .ParamNo             = 96                        , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5200                    , /* 对象索引 */
+    .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
+    .SubIndex            = 1                         , /* 对象子索引 */
+    .Sign                = 1                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 0                         , /* 小数位数；单位：raw */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
+    .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_PosRef           , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5200:02 : Position Loop Monitor / Position Actual
+ * UNIT: raw; decimals: 0
+ * Source: Profile row 243
+ ****************************************************************************/
+static void *pmGetPtr_PosAct(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &PositionLoopMonitor0x5200.PositionActual;
+}
+
+const PRM_ATTR_T pmDef_PosAct = {
+    .ParamNo             = 97                        , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5200                    , /* 对象索引 */
+    .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
+    .SubIndex            = 2                         , /* 对象子索引 */
+    .Sign                = 1                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 0                         , /* 小数位数；单位：raw */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
+    .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_PosAct           , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5200:03 : Position Loop Monitor / Position Error
+ * UNIT: raw; decimals: 0
+ * Source: Profile row 244
+ ****************************************************************************/
+static void *pmGetPtr_PosErr(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &PositionLoopMonitor0x5200.PositionError;
+}
+
+const PRM_ATTR_T pmDef_PosErr = {
+    .ParamNo             = 98                        , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5200                    , /* 对象索引 */
+    .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
+    .SubIndex            = 3                         , /* 对象子索引 */
+    .Sign                = 1                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 0                         , /* 小数位数；单位：raw */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
+    .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_PosErr           , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5200:04 : Position Loop Monitor / Velocity Output
+ * UNIT: raw; decimals: 0
+ * Source: Profile row 245
+ ****************************************************************************/
+static void *pmGetPtr_VelOut(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &PositionLoopMonitor0x5200.VelocityOutput;
+}
+
+const PRM_ATTR_T pmDef_VelOut = {
+    .ParamNo             = 99                        , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5200                    , /* 对象索引 */
+    .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
+    .SubIndex            = 4                         , /* 对象子索引 */
+    .Sign                = 1                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 0                         , /* 小数位数；单位：raw */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
+    .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_VelOut           , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5201:01 : Speed Loop Monitor / Speed Reference
+ * UNIT: raw; decimals: 0
+ * Source: Profile row 248
+ ****************************************************************************/
+static void *pmGetPtr_SpeRef(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &SpeedLoopMonitor0x5201.SpeedReference;
+}
+
+const PRM_ATTR_T pmDef_SpeRef = {
+    .ParamNo             = 100                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5201                    , /* 对象索引 */
+    .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
+    .SubIndex            = 1                         , /* 对象子索引 */
+    .Sign                = 1                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 0                         , /* 小数位数；单位：raw */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
+    .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_SpeRef           , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5201:02 : Speed Loop Monitor / Speed Actual
+ * UNIT: raw; decimals: 0
+ * Source: Profile row 249
+ ****************************************************************************/
+static void *pmGetPtr_SpeAct(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &SpeedLoopMonitor0x5201.SpeedActual;
+}
+
+const PRM_ATTR_T pmDef_SpeAct = {
+    .ParamNo             = 101                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5201                    , /* 对象索引 */
+    .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
+    .SubIndex            = 2                         , /* 对象子索引 */
+    .Sign                = 1                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 0                         , /* 小数位数；单位：raw */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
+    .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_SpeAct           , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5201:03 : Speed Loop Monitor / Speed Error
+ * UNIT: raw; decimals: 0
+ * Source: Profile row 250
+ ****************************************************************************/
+static void *pmGetPtr_SpeErr(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &SpeedLoopMonitor0x5201.SpeedError;
+}
+
+const PRM_ATTR_T pmDef_SpeErr = {
+    .ParamNo             = 102                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5201                    , /* 对象索引 */
+    .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
+    .SubIndex            = 3                         , /* 对象子索引 */
+    .Sign                = 1                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 0                         , /* 小数位数；单位：raw */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
+    .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_SpeErr           , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5201:04 : Speed Loop Monitor / Speed Pi Output
+ * UNIT: raw; decimals: 0
+ * Source: Profile row 251
+ ****************************************************************************/
+static void *pmGetPtr_SpePiOut(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &SpeedLoopMonitor0x5201.SpeedPiOutput;
+}
+
+const PRM_ATTR_T pmDef_SpePiOut = {
+    .ParamNo             = 103                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5201                    , /* 对象索引 */
+    .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
+    .SubIndex            = 4                         , /* 对象子索引 */
+    .Sign                = 1                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 0                         , /* 小数位数；单位：raw */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
+    .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_SpePiOut         , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5201:05 : Speed Loop Monitor / Iq Reference
+ * UNIT: raw; decimals: 0
+ * Source: Profile row 252
+ ****************************************************************************/
+static void *pmGetPtr_IqRef_5201_05(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &SpeedLoopMonitor0x5201.IqReference;
+}
+
+const PRM_ATTR_T pmDef_IqRef_5201_05 = {
+    .ParamNo             = 104                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5201                    , /* 对象索引 */
+    .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
+    .SubIndex            = 5                         , /* 对象子索引 */
+    .Sign                = 1                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 0                         , /* 小数位数；单位：raw */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
+    .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_IqRef_5201_05    , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5202:01 : Id Loop Monitor / Id Reference
+ * UNIT: raw; decimals: 0
+ * Source: Profile row 255
+ ****************************************************************************/
+static void *pmGetPtr_IdRef_5202_01(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &IdLoopMonitor0x5202.IdReference;
+}
+
+const PRM_ATTR_T pmDef_IdRef_5202_01 = {
+    .ParamNo             = 105                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5202                    , /* 对象索引 */
+    .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
+    .SubIndex            = 1                         , /* 对象子索引 */
+    .Sign                = 1                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 0                         , /* 小数位数；单位：raw */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
+    .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_IdRef_5202_01    , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5202:02 : Id Loop Monitor / Id Actual
+ * UNIT: raw; decimals: 0
+ * Source: Profile row 256
+ ****************************************************************************/
+static void *pmGetPtr_IdAct(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &IdLoopMonitor0x5202.IdActual;
+}
+
+const PRM_ATTR_T pmDef_IdAct = {
+    .ParamNo             = 106                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5202                    , /* 对象索引 */
+    .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
+    .SubIndex            = 2                         , /* 对象子索引 */
+    .Sign                = 1                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 0                         , /* 小数位数；单位：raw */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
+    .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_IdAct            , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5202:03 : Id Loop Monitor / Id Error
+ * UNIT: raw; decimals: 0
+ * Source: Profile row 257
+ ****************************************************************************/
+static void *pmGetPtr_IdErr(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &IdLoopMonitor0x5202.IdError;
+}
+
+const PRM_ATTR_T pmDef_IdErr = {
+    .ParamNo             = 107                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5202                    , /* 对象索引 */
+    .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
+    .SubIndex            = 3                         , /* 对象子索引 */
+    .Sign                = 1                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 0                         , /* 小数位数；单位：raw */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
+    .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_IdErr            , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5202:04 : Id Loop Monitor / Vd Output
+ * UNIT: raw; decimals: 0
+ * Source: Profile row 258
+ ****************************************************************************/
+static void *pmGetPtr_VdOut(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &IdLoopMonitor0x5202.VdOutput;
+}
+
+const PRM_ATTR_T pmDef_VdOut = {
+    .ParamNo             = 108                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5202                    , /* 对象索引 */
+    .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
+    .SubIndex            = 4                         , /* 对象子索引 */
+    .Sign                = 1                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 0                         , /* 小数位数；单位：raw */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
+    .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_VdOut            , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5203:01 : Iq Loop Monitor / Iq Reference
+ * UNIT: raw; decimals: 0
+ * Source: Profile row 261
+ ****************************************************************************/
+static void *pmGetPtr_IqRef_5203_01(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &IqLoopMonitor0x5203.IqReference;
+}
+
+const PRM_ATTR_T pmDef_IqRef_5203_01 = {
+    .ParamNo             = 109                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5203                    , /* 对象索引 */
+    .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
+    .SubIndex            = 1                         , /* 对象子索引 */
+    .Sign                = 1                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 0                         , /* 小数位数；单位：raw */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
+    .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_IqRef_5203_01    , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5203:02 : Iq Loop Monitor / Iq Actual
+ * UNIT: raw; decimals: 0
+ * Source: Profile row 262
+ ****************************************************************************/
+static void *pmGetPtr_IqAct(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &IqLoopMonitor0x5203.IqActual;
+}
+
+const PRM_ATTR_T pmDef_IqAct = {
+    .ParamNo             = 110                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5203                    , /* 对象索引 */
+    .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
+    .SubIndex            = 2                         , /* 对象子索引 */
+    .Sign                = 1                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 0                         , /* 小数位数；单位：raw */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
+    .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_IqAct            , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5203:03 : Iq Loop Monitor / Iq Error
+ * UNIT: raw; decimals: 0
+ * Source: Profile row 263
+ ****************************************************************************/
+static void *pmGetPtr_IqErr(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &IqLoopMonitor0x5203.IqError;
+}
+
+const PRM_ATTR_T pmDef_IqErr = {
+    .ParamNo             = 111                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5203                    , /* 对象索引 */
+    .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
+    .SubIndex            = 3                         , /* 对象子索引 */
+    .Sign                = 1                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 0                         , /* 小数位数；单位：raw */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
+    .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_IqErr            , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5203:04 : Iq Loop Monitor / Vq Output
+ * UNIT: raw; decimals: 0
+ * Source: Profile row 264
+ ****************************************************************************/
+static void *pmGetPtr_VqOut(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &IqLoopMonitor0x5203.VqOutput;
+}
+
+const PRM_ATTR_T pmDef_VqOut = {
+    .ParamNo             = 112                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5203                    , /* 对象索引 */
+    .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
+    .SubIndex            = 4                         , /* 对象子索引 */
+    .Sign                = 1                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 0                         , /* 小数位数；单位：raw */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
+    .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_VqOut            , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5204:01 : Torque Control Monitor / Torque Reference
+ * UNIT: N·m; decimals: 3
+ * Source: Profile row 267
+ ****************************************************************************/
+static void *pmGetPtr_TorRef(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &TorqueControlMonitor0x5204.TorqueReference;
+}
+
+const PRM_ATTR_T pmDef_TorRef = {
+    .ParamNo             = 113                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5204                    , /* 对象索引 */
+    .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
+    .SubIndex            = 1                         , /* 对象子索引 */
+    .Sign                = 1                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 3                         , /* 小数位数；单位：N·m */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
+    .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_TorRef           , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5204:02 : Torque Control Monitor / Torque Sensor Actual
+ * UNIT: N·m; decimals: 3
+ * Source: Profile row 268
+ ****************************************************************************/
+static void *pmGetPtr_TorSenAct(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &TorqueControlMonitor0x5204.TorqueSensorActual;
+}
+
+const PRM_ATTR_T pmDef_TorSenAct = {
+    .ParamNo             = 114                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5204                    , /* 对象索引 */
+    .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
+    .SubIndex            = 2                         , /* 对象子索引 */
+    .Sign                = 1                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 3                         , /* 小数位数；单位：N·m */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
+    .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_TorSenAct        , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5204:03 : Torque Control Monitor / Torque Estimated
+ * UNIT: N·m; decimals: 3
+ * Source: Profile row 269
+ ****************************************************************************/
+static void *pmGetPtr_TorEst(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &TorqueControlMonitor0x5204.TorqueEstimated;
+}
+
+const PRM_ATTR_T pmDef_TorEst = {
+    .ParamNo             = 115                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5204                    , /* 对象索引 */
+    .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
+    .SubIndex            = 3                         , /* 对象子索引 */
+    .Sign                = 1                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 3                         , /* 小数位数；单位：N·m */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
+    .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_TorEst           , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5204:04 : Torque Control Monitor / Torque Correction Iq
+ * UNIT: raw; decimals: 0
+ * Source: Profile row 270
+ ****************************************************************************/
+static void *pmGetPtr_TorCorIq(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &TorqueControlMonitor0x5204.TorqueCorrectionIq;
+}
+
+const PRM_ATTR_T pmDef_TorCorIq = {
+    .ParamNo             = 116                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5204                    , /* 对象索引 */
+    .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
+    .SubIndex            = 4                         , /* 对象子索引 */
+    .Sign                = 1                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 0                         , /* 小数位数；单位：raw */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
+    .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_TorCorIq         , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5204:05 : Torque Control Monitor / Torque Status
+ * UNIT: bitmask; decimals: 0
+ * Source: Profile row 271
+ ****************************************************************************/
+static void *pmGetPtr_TorSta(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &TorqueControlMonitor0x5204.TorqueStatus;
+}
+
+const PRM_ATTR_T pmDef_TorSta = {
+    .ParamNo             = 117                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5204                    , /* 对象索引 */
+    .DataType            = DEFTYPE_UNSIGNED32        , /* 数据类型：UDINT */
+    .SubIndex            = 5                         , /* 对象子索引 */
+    .Sign                = 0                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 0                         , /* 小数位数；单位：bitmask */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = INT32_C(0)                , /* 设置下限 */
+    .UpperLimit          = (int32_t)UINT32_C(4294967295), /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_TorSta           , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5205:01 : Current Feedback Monitor / Phase U Current
+ * UNIT: raw; decimals: 0
+ * Source: Profile row 274
+ ****************************************************************************/
+static void *pmGetPtr_PhaUCur(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &CurrentFeedbackMonitor0x5205.PhaseUCurrent;
+}
+
+const PRM_ATTR_T pmDef_PhaUCur = {
+    .ParamNo             = 118                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5205                    , /* 对象索引 */
+    .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
+    .SubIndex            = 1                         , /* 对象子索引 */
+    .Sign                = 1                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 0                         , /* 小数位数；单位：raw */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
+    .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_PhaUCur          , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5205:02 : Current Feedback Monitor / Phase V Current
+ * UNIT: raw; decimals: 0
+ * Source: Profile row 275
+ ****************************************************************************/
+static void *pmGetPtr_PhaVCur(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &CurrentFeedbackMonitor0x5205.PhaseVCurrent;
+}
+
+const PRM_ATTR_T pmDef_PhaVCur = {
+    .ParamNo             = 119                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5205                    , /* 对象索引 */
+    .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
+    .SubIndex            = 2                         , /* 对象子索引 */
+    .Sign                = 1                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 0                         , /* 小数位数；单位：raw */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
+    .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_PhaVCur          , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5205:03 : Current Feedback Monitor / Phase W Current
+ * UNIT: raw; decimals: 0
+ * Source: Profile row 276
+ ****************************************************************************/
+static void *pmGetPtr_PhaWCur(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &CurrentFeedbackMonitor0x5205.PhaseWCurrent;
+}
+
+const PRM_ATTR_T pmDef_PhaWCur = {
+    .ParamNo             = 120                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5205                    , /* 对象索引 */
+    .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
+    .SubIndex            = 3                         , /* 对象子索引 */
+    .Sign                = 1                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 0                         , /* 小数位数；单位：raw */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
+    .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_PhaWCur          , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5205:04 : Current Feedback Monitor / Alpha Current
+ * UNIT: raw; decimals: 0
+ * Source: Profile row 277
+ ****************************************************************************/
+static void *pmGetPtr_AlpCur(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &CurrentFeedbackMonitor0x5205.AlphaCurrent;
+}
+
+const PRM_ATTR_T pmDef_AlpCur = {
+    .ParamNo             = 121                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5205                    , /* 对象索引 */
+    .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
+    .SubIndex            = 4                         , /* 对象子索引 */
+    .Sign                = 1                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 0                         , /* 小数位数；单位：raw */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
+    .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_AlpCur           , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5205:05 : Current Feedback Monitor / Beta Current
+ * UNIT: raw; decimals: 0
+ * Source: Profile row 278
+ ****************************************************************************/
+static void *pmGetPtr_BetCur(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &CurrentFeedbackMonitor0x5205.BetaCurrent;
+}
+
+const PRM_ATTR_T pmDef_BetCur = {
+    .ParamNo             = 122                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5205                    , /* 对象索引 */
+    .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
+    .SubIndex            = 5                         , /* 对象子索引 */
+    .Sign                = 1                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 0                         , /* 小数位数；单位：raw */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
+    .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_BetCur           , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5206:01 : Encoder Angle Monitor / Electrical Angle
+ * UNIT: raw; decimals: 0
+ * Source: Profile row 281
+ ****************************************************************************/
+static void *pmGetPtr_EleAng_5206_01(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &EncoderAngleMonitor0x5206.ElectricalAngle;
+}
+
+const PRM_ATTR_T pmDef_EleAng_5206_01 = {
+    .ParamNo             = 123                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5206                    , /* 对象索引 */
+    .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
+    .SubIndex            = 1                         , /* 对象子索引 */
+    .Sign                = 1                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 0                         , /* 小数位数；单位：raw */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
+    .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_EleAng_5206_01   , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5206:02 : Encoder Angle Monitor / Motor Encoder Single Turn
+ * UNIT: count; decimals: 0
+ * Source: Profile row 282
+ ****************************************************************************/
+static void *pmGetPtr_MotEncSinTur(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &EncoderAngleMonitor0x5206.MotorEncoderSingleTurn;
+}
+
+const PRM_ATTR_T pmDef_MotEncSinTur = {
+    .ParamNo             = 124                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5206                    , /* 对象索引 */
+    .DataType            = DEFTYPE_UNSIGNED32        , /* 数据类型：UDINT */
+    .SubIndex            = 2                         , /* 对象子索引 */
+    .Sign                = 0                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 0                         , /* 小数位数；单位：count */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = INT32_C(0)                , /* 设置下限 */
+    .UpperLimit          = (int32_t)UINT32_C(4294967295), /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_MotEncSinTur     , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5206:03 : Encoder Angle Monitor / Output Encoder Single Turn
+ * UNIT: count; decimals: 0
+ * Source: Profile row 283
+ ****************************************************************************/
+static void *pmGetPtr_OutEncSinTur(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &EncoderAngleMonitor0x5206.OutputEncoderSingleTurn;
+}
+
+const PRM_ATTR_T pmDef_OutEncSinTur = {
+    .ParamNo             = 125                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5206                    , /* 对象索引 */
+    .DataType            = DEFTYPE_UNSIGNED32        , /* 数据类型：UDINT */
+    .SubIndex            = 3                         , /* 对象子索引 */
+    .Sign                = 0                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 0                         , /* 小数位数；单位：count */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = INT32_C(0)                , /* 设置下限 */
+    .UpperLimit          = (int32_t)UINT32_C(4294967295), /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_OutEncSinTur     , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5206:04 : Encoder Angle Monitor / Multi Turn Rounds
+ * UNIT: rev; decimals: 0
+ * Source: Profile row 284
+ ****************************************************************************/
+static void *pmGetPtr_MulTurRou(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &EncoderAngleMonitor0x5206.MultiTurnRounds;
+}
+
+const PRM_ATTR_T pmDef_MulTurRou = {
+    .ParamNo             = 126                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5206                    , /* 对象索引 */
+    .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
+    .SubIndex            = 4                         , /* 对象子索引 */
+    .Sign                = 1                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 0                         , /* 小数位数；单位：rev */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
+    .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_MulTurRou        , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5207:01 : Voltage Modulation Monitor / Alpha Voltage Reference
+ * UNIT: raw; decimals: 0
+ * Source: Profile row 287
+ ****************************************************************************/
+static void *pmGetPtr_AlpVolRef(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &VoltageModulationMonitor0x5207.AlphaVoltageReference;
+}
+
+const PRM_ATTR_T pmDef_AlpVolRef = {
+    .ParamNo             = 127                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5207                    , /* 对象索引 */
+    .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
+    .SubIndex            = 1                         , /* 对象子索引 */
+    .Sign                = 1                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 0                         , /* 小数位数；单位：raw */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
+    .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_AlpVolRef        , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5207:02 : Voltage Modulation Monitor / Beta Voltage Reference
+ * UNIT: raw; decimals: 0
+ * Source: Profile row 288
+ ****************************************************************************/
+static void *pmGetPtr_BetVolRef(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &VoltageModulationMonitor0x5207.BetaVoltageReference;
+}
+
+const PRM_ATTR_T pmDef_BetVolRef = {
+    .ParamNo             = 128                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5207                    , /* 对象索引 */
+    .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
+    .SubIndex            = 2                         , /* 对象子索引 */
+    .Sign                = 1                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 0                         , /* 小数位数；单位：raw */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
+    .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_BetVolRef        , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5207:03 : Voltage Modulation Monitor / Dc Bus Voltage
+ * UNIT: raw; decimals: 0
+ * Source: Profile row 289
+ ****************************************************************************/
+static void *pmGetPtr_DcBusVol_5207_03(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &VoltageModulationMonitor0x5207.DcBusVoltage;
+}
+
+const PRM_ATTR_T pmDef_DcBusVol_5207_03 = {
+    .ParamNo             = 129                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5207                    , /* 对象索引 */
+    .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
+    .SubIndex            = 3                         , /* 对象子索引 */
+    .Sign                = 1                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 0                         , /* 小数位数；单位：raw */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = (-INT32_C(2147483647) - INT32_C(1)), /* 设置下限 */
+    .UpperLimit          = INT32_C(2147483647)       , /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_DcBusVol_5207_03 , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5207:04 : Voltage Modulation Monitor / Phase U On Count
+ * UNIT: tick; decimals: 0
+ * Source: Profile row 290
+ ****************************************************************************/
+static void *pmGetPtr_PhaUOnCou(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &VoltageModulationMonitor0x5207.PhaseUOnCount;
+}
+
+const PRM_ATTR_T pmDef_PhaUOnCou = {
+    .ParamNo             = 130                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5207                    , /* 对象索引 */
+    .DataType            = DEFTYPE_UNSIGNED32        , /* 数据类型：UDINT */
+    .SubIndex            = 4                         , /* 对象子索引 */
+    .Sign                = 0                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 0                         , /* 小数位数；单位：tick */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = INT32_C(0)                , /* 设置下限 */
+    .UpperLimit          = (int32_t)UINT32_C(4294967295), /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_PhaUOnCou        , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5207:05 : Voltage Modulation Monitor / Phase V On Count
+ * UNIT: tick; decimals: 0
+ * Source: Profile row 291
+ ****************************************************************************/
+static void *pmGetPtr_PhaVOnCou(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &VoltageModulationMonitor0x5207.PhaseVOnCount;
+}
+
+const PRM_ATTR_T pmDef_PhaVOnCou = {
+    .ParamNo             = 131                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5207                    , /* 对象索引 */
+    .DataType            = DEFTYPE_UNSIGNED32        , /* 数据类型：UDINT */
+    .SubIndex            = 5                         , /* 对象子索引 */
+    .Sign                = 0                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 0                         , /* 小数位数；单位：tick */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = INT32_C(0)                , /* 设置下限 */
+    .UpperLimit          = (int32_t)UINT32_C(4294967295), /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_PhaVOnCou        , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
+ * 0x5207:06 : Voltage Modulation Monitor / Phase W On Count
+ * UNIT: tick; decimals: 0
+ * Source: Profile row 292
+ ****************************************************************************/
+static void *pmGetPtr_PhaWOnCou(UINT16 ArrayIdx, void *AxParam)
+{
+    (void)AxParam;                     /* Single-axis context */
+    if (ArrayIdx != 0) return NULL;    /* Scalar element index */
+    return &VoltageModulationMonitor0x5207.PhaseWOnCount;
+}
+
+const PRM_ATTR_T pmDef_PhaWOnCou = {
+    .ParamNo             = 132                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .Index               = 0x5207                    , /* 对象索引 */
+    .DataType            = DEFTYPE_UNSIGNED32        , /* 数据类型：UDINT */
+    .SubIndex            = 6                         , /* 对象子索引 */
+    .Sign                = 0                         , /* 1 有符号，0 无符号 */
+    .ReadOnly            = 1                         , /* 1 只读，仍需 SSC 权限检查 */
+    .NeedReboot          = 0                         , /* 1 重上电，0 立即 */
+    .WritableStop        = 0                         , /* 1 停机修改，0 任意状态 */
+    .Decimals            = 0                         , /* 小数位数；单位：tick */
+    .Reserved            = 0                         , /* 保留位 */
+    .AccessViaSsc        = 0                         , /* 1 已配置 SSC 专用读或写函数 */
+    .DataLength          = 4                         , /* 参数长度：字节 */
+    .eepromIndex         = PRM_EEPROM_INDEX_NONE     , /* B/S 含 B 时的保存条目编号，否则不可保存 */
+    .PnNumber            = 0x0000                    , /* 可选内部编号；是否配置以 PrmPnTbl 为准 */
+    .LowerLimit          = INT32_C(0)                , /* 设置下限 */
+    .UpperLimit          = (int32_t)UINT32_C(4294967295), /* 设置上限 */
+    .DefaultValue        = { .Integer = INT32_C(0) } , /* 整数默认值，不自动覆盖 RAM */
+    .GetRamPtrCallback   = pmGetPtr_PhaWOnCou        , /* 参数 RAM 地址回调 */
+    .PrmCalCallback      = NULL                      , /* 计算/生效回调 */
+};
+
+/****************************************************************************
  * 0x603F:00 : Error Code
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 226
+ * Source: Profile row 312
  ****************************************************************************/
 static void *pmGetPtr_ErrCod(UINT16 ArrayIdx, void *AxParam)
 {
@@ -3378,7 +4636,7 @@ static void *pmGetPtr_ErrCod(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_ErrCod = {
-    .ParamNo             = 96                        , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 133                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x603F                    , /* 对象索引 */
     .DataType            = DEFTYPE_UNSIGNED16        , /* 数据类型：UINT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -3402,7 +4660,7 @@ const PRM_ATTR_T pmDef_ErrCod = {
 /****************************************************************************
  * 0x6040:00 : Control word
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 228
+ * Source: Profile row 314
  ****************************************************************************/
 static void *pmGetPtr_ConWor(UINT16 ArrayIdx, void *AxParam)
 {
@@ -3412,7 +4670,7 @@ static void *pmGetPtr_ConWor(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_ConWor = {
-    .ParamNo             = 97                        , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 134                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x6040                    , /* 对象索引 */
     .DataType            = DEFTYPE_UNSIGNED16        , /* 数据类型：UINT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -3436,7 +4694,7 @@ const PRM_ATTR_T pmDef_ConWor = {
 /****************************************************************************
  * 0x6041:00 : Statusword
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 230
+ * Source: Profile row 316
  ****************************************************************************/
 static void *pmGetPtr_Sta(UINT16 ArrayIdx, void *AxParam)
 {
@@ -3446,7 +4704,7 @@ static void *pmGetPtr_Sta(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_Sta = {
-    .ParamNo             = 98                        , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 135                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x6041                    , /* 对象索引 */
     .DataType            = DEFTYPE_UNSIGNED16        , /* 数据类型：UINT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -3470,7 +4728,7 @@ const PRM_ATTR_T pmDef_Sta = {
 /****************************************************************************
  * 0x605A:00 : Quick stop option code
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 232
+ * Source: Profile row 318
  ****************************************************************************/
 static void *pmGetPtr_QuiStoOptCod(UINT16 ArrayIdx, void *AxParam)
 {
@@ -3480,7 +4738,7 @@ static void *pmGetPtr_QuiStoOptCod(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_QuiStoOptCod = {
-    .ParamNo             = 99                        , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 136                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x605A                    , /* 对象索引 */
     .DataType            = DEFTYPE_INTEGER16         , /* 数据类型：INT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -3504,7 +4762,7 @@ const PRM_ATTR_T pmDef_QuiStoOptCod = {
 /****************************************************************************
  * 0x605B:00 : Shutdown option code
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 234
+ * Source: Profile row 320
  ****************************************************************************/
 static void *pmGetPtr_ShuOptCod(UINT16 ArrayIdx, void *AxParam)
 {
@@ -3514,7 +4772,7 @@ static void *pmGetPtr_ShuOptCod(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_ShuOptCod = {
-    .ParamNo             = 100                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 137                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x605B                    , /* 对象索引 */
     .DataType            = DEFTYPE_INTEGER16         , /* 数据类型：INT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -3538,7 +4796,7 @@ const PRM_ATTR_T pmDef_ShuOptCod = {
 /****************************************************************************
  * 0x605C:00 : Disable operation option code
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 236
+ * Source: Profile row 322
  ****************************************************************************/
 static void *pmGetPtr_DisOpeOptCod(UINT16 ArrayIdx, void *AxParam)
 {
@@ -3548,7 +4806,7 @@ static void *pmGetPtr_DisOpeOptCod(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_DisOpeOptCod = {
-    .ParamNo             = 101                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 138                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x605C                    , /* 对象索引 */
     .DataType            = DEFTYPE_INTEGER16         , /* 数据类型：INT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -3572,7 +4830,7 @@ const PRM_ATTR_T pmDef_DisOpeOptCod = {
 /****************************************************************************
  * 0x605D:00 : Halt Option Code
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 237
+ * Source: Profile row 323
  ****************************************************************************/
 static void *pmGetPtr_HalOptCod(UINT16 ArrayIdx, void *AxParam)
 {
@@ -3582,7 +4840,7 @@ static void *pmGetPtr_HalOptCod(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_HalOptCod = {
-    .ParamNo             = 102                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 139                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x605D                    , /* 对象索引 */
     .DataType            = DEFTYPE_INTEGER16         , /* 数据类型：INT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -3606,7 +4864,7 @@ const PRM_ATTR_T pmDef_HalOptCod = {
 /****************************************************************************
  * 0x605E:00 : Fault reaction option code
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 238
+ * Source: Profile row 324
  ****************************************************************************/
 static void *pmGetPtr_FauReaOptCod(UINT16 ArrayIdx, void *AxParam)
 {
@@ -3616,7 +4874,7 @@ static void *pmGetPtr_FauReaOptCod(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_FauReaOptCod = {
-    .ParamNo             = 103                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 140                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x605E                    , /* 对象索引 */
     .DataType            = DEFTYPE_INTEGER16         , /* 数据类型：INT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -3640,7 +4898,7 @@ const PRM_ATTR_T pmDef_FauReaOptCod = {
 /****************************************************************************
  * 0x6060:00 : Modes of operation
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 240
+ * Source: Profile row 326
  ****************************************************************************/
 static void *pmGetPtr_ModOfOpe(UINT16 ArrayIdx, void *AxParam)
 {
@@ -3650,7 +4908,7 @@ static void *pmGetPtr_ModOfOpe(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_ModOfOpe = {
-    .ParamNo             = 104                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 141                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x6060                    , /* 对象索引 */
     .DataType            = DEFTYPE_INTEGER8          , /* 数据类型：SINT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -3674,7 +4932,7 @@ const PRM_ATTR_T pmDef_ModOfOpe = {
 /****************************************************************************
  * 0x6061:00 : Modes of operation display
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 242
+ * Source: Profile row 328
  ****************************************************************************/
 static void *pmGetPtr_ModOfOpeDis(UINT16 ArrayIdx, void *AxParam)
 {
@@ -3684,7 +4942,7 @@ static void *pmGetPtr_ModOfOpeDis(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_ModOfOpeDis = {
-    .ParamNo             = 105                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 142                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x6061                    , /* 对象索引 */
     .DataType            = DEFTYPE_INTEGER8          , /* 数据类型：SINT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -3708,7 +4966,7 @@ const PRM_ATTR_T pmDef_ModOfOpeDis = {
 /****************************************************************************
  * 0x6062:00 : Position Demand Value
  * UNIT: Posunit; decimals: 0
- * Source: Profile row 244
+ * Source: Profile row 330
  ****************************************************************************/
 static void *pmGetPtr_PosDemVal(UINT16 ArrayIdx, void *AxParam)
 {
@@ -3718,7 +4976,7 @@ static void *pmGetPtr_PosDemVal(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_PosDemVal = {
-    .ParamNo             = 106                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 143                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x6062                    , /* 对象索引 */
     .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -3742,7 +5000,7 @@ const PRM_ATTR_T pmDef_PosDemVal = {
 /****************************************************************************
  * 0x6063:00 : Position Actual Internal Value
  * UNIT: Inc; decimals: 0
- * Source: Profile row 246
+ * Source: Profile row 332
  ****************************************************************************/
 static void *pmGetPtr_PosActIntVal(UINT16 ArrayIdx, void *AxParam)
 {
@@ -3752,7 +5010,7 @@ static void *pmGetPtr_PosActIntVal(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_PosActIntVal = {
-    .ParamNo             = 107                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 144                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x6063                    , /* 对象索引 */
     .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -3776,7 +5034,7 @@ const PRM_ATTR_T pmDef_PosActIntVal = {
 /****************************************************************************
  * 0x6064:00 : Position actual value
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 248
+ * Source: Profile row 334
  ****************************************************************************/
 static void *pmGetPtr_PosActVal(UINT16 ArrayIdx, void *AxParam)
 {
@@ -3786,7 +5044,7 @@ static void *pmGetPtr_PosActVal(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_PosActVal = {
-    .ParamNo             = 108                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 145                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x6064                    , /* 对象索引 */
     .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -3810,7 +5068,7 @@ const PRM_ATTR_T pmDef_PosActVal = {
 /****************************************************************************
  * 0x6065:00 : Following error window
  * UNIT: Posunit; decimals: 0
- * Source: Profile row 250
+ * Source: Profile row 336
  ****************************************************************************/
 static void *pmGetPtr_FolErrWin(UINT16 ArrayIdx, void *AxParam)
 {
@@ -3820,7 +5078,7 @@ static void *pmGetPtr_FolErrWin(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_FolErrWin = {
-    .ParamNo             = 109                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 146                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x6065                    , /* 对象索引 */
     .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -3844,7 +5102,7 @@ const PRM_ATTR_T pmDef_FolErrWin = {
 /****************************************************************************
  * 0x6066:00 : Following Error Time Out
  * UNIT: ms; decimals: 0
- * Source: Profile row 252
+ * Source: Profile row 338
  ****************************************************************************/
 static void *pmGetPtr_FolErrTimOut(UINT16 ArrayIdx, void *AxParam)
 {
@@ -3854,7 +5112,7 @@ static void *pmGetPtr_FolErrTimOut(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_FolErrTimOut = {
-    .ParamNo             = 110                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 147                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x6066                    , /* 对象索引 */
     .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -3878,7 +5136,7 @@ const PRM_ATTR_T pmDef_FolErrTimOut = {
 /****************************************************************************
  * 0x6067:00 : SubIndex 000
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 254
+ * Source: Profile row 340
  ****************************************************************************/
 static void *pmGetPtr_Sub(UINT16 ArrayIdx, void *AxParam)
 {
@@ -3888,7 +5146,7 @@ static void *pmGetPtr_Sub(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_Sub = {
-    .ParamNo             = 111                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 148                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x6067                    , /* 对象索引 */
     .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -3912,7 +5170,7 @@ const PRM_ATTR_T pmDef_Sub = {
 /****************************************************************************
  * 0x6068:00 : Position Window Time
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 255
+ * Source: Profile row 341
  ****************************************************************************/
 static void *pmGetPtr_PosWinTim(UINT16 ArrayIdx, void *AxParam)
 {
@@ -3922,7 +5180,7 @@ static void *pmGetPtr_PosWinTim(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_PosWinTim = {
-    .ParamNo             = 112                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 149                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x6068                    , /* 对象索引 */
     .DataType            = DEFTYPE_UNSIGNED16        , /* 数据类型：UINT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -3946,7 +5204,7 @@ const PRM_ATTR_T pmDef_PosWinTim = {
 /****************************************************************************
  * 0x606C:00 : Velocity Actual Value
  * UNIT: Posunit/s; decimals: 0
- * Source: Profile row 256
+ * Source: Profile row 342
  ****************************************************************************/
 static void *pmGetPtr_VelActVal(UINT16 ArrayIdx, void *AxParam)
 {
@@ -3956,7 +5214,7 @@ static void *pmGetPtr_VelActVal(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_VelActVal = {
-    .ParamNo             = 113                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 150                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x606C                    , /* 对象索引 */
     .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -3980,7 +5238,7 @@ const PRM_ATTR_T pmDef_VelActVal = {
 /****************************************************************************
  * 0x6071:00 : Target Torque Value
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 257
+ * Source: Profile row 343
  ****************************************************************************/
 static void *pmGetPtr_TarTorVal(UINT16 ArrayIdx, void *AxParam)
 {
@@ -3990,7 +5248,7 @@ static void *pmGetPtr_TarTorVal(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_TarTorVal = {
-    .ParamNo             = 114                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 151                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x6071                    , /* 对象索引 */
     .DataType            = DEFTYPE_INTEGER16         , /* 数据类型：INT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -4014,7 +5272,7 @@ const PRM_ATTR_T pmDef_TarTorVal = {
 /****************************************************************************
  * 0x6072:00 : Max Torque
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 258
+ * Source: Profile row 344
  ****************************************************************************/
 static void *pmGetPtr_MaxTor(UINT16 ArrayIdx, void *AxParam)
 {
@@ -4024,7 +5282,7 @@ static void *pmGetPtr_MaxTor(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_MaxTor = {
-    .ParamNo             = 115                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 152                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x6072                    , /* 对象索引 */
     .DataType            = DEFTYPE_UNSIGNED16        , /* 数据类型：UINT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -4048,7 +5306,7 @@ const PRM_ATTR_T pmDef_MaxTor = {
 /****************************************************************************
  * 0x6077:00 : Torque actual value
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 259
+ * Source: Profile row 345
  ****************************************************************************/
 static void *pmGetPtr_TorActVal(UINT16 ArrayIdx, void *AxParam)
 {
@@ -4058,7 +5316,7 @@ static void *pmGetPtr_TorActVal(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_TorActVal = {
-    .ParamNo             = 116                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 153                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x6077                    , /* 对象索引 */
     .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -4082,7 +5340,7 @@ const PRM_ATTR_T pmDef_TorActVal = {
 /****************************************************************************
  * 0x6078:00 : Current Actual Value
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 260
+ * Source: Profile row 346
  ****************************************************************************/
 static void *pmGetPtr_CurActVal(UINT16 ArrayIdx, void *AxParam)
 {
@@ -4092,7 +5350,7 @@ static void *pmGetPtr_CurActVal(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_CurActVal = {
-    .ParamNo             = 117                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 154                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x6078                    , /* 对象索引 */
     .DataType            = DEFTYPE_INTEGER16         , /* 数据类型：INT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -4116,7 +5374,7 @@ const PRM_ATTR_T pmDef_CurActVal = {
 /****************************************************************************
  * 0x607A:00 : Target position
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 261
+ * Source: Profile row 347
  ****************************************************************************/
 static void *pmGetPtr_TarPos(UINT16 ArrayIdx, void *AxParam)
 {
@@ -4126,7 +5384,7 @@ static void *pmGetPtr_TarPos(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_TarPos = {
-    .ParamNo             = 118                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 155                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x607A                    , /* 对象索引 */
     .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -4150,7 +5408,7 @@ const PRM_ATTR_T pmDef_TarPos = {
 /****************************************************************************
  * 0x607C:00 : Home Offset
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 262
+ * Source: Profile row 348
  ****************************************************************************/
 static void *pmGetPtr_HomOff(UINT16 ArrayIdx, void *AxParam)
 {
@@ -4160,7 +5418,7 @@ static void *pmGetPtr_HomOff(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_HomOff = {
-    .ParamNo             = 119                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 156                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x607C                    , /* 对象索引 */
     .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -4184,7 +5442,7 @@ const PRM_ATTR_T pmDef_HomOff = {
 /****************************************************************************
  * 0x607D:01 : Software position limit / Min position limit
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 266
+ * Source: Profile row 352
  ****************************************************************************/
 static void *pmGetPtr_MinPosLim(UINT16 ArrayIdx, void *AxParam)
 {
@@ -4194,7 +5452,7 @@ static void *pmGetPtr_MinPosLim(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_MinPosLim = {
-    .ParamNo             = 120                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 157                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x607D                    , /* 对象索引 */
     .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
     .SubIndex            = 1                         , /* 对象子索引 */
@@ -4218,7 +5476,7 @@ const PRM_ATTR_T pmDef_MinPosLim = {
 /****************************************************************************
  * 0x607D:02 : Software position limit / Max position limit
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 267
+ * Source: Profile row 353
  ****************************************************************************/
 static void *pmGetPtr_MaxPosLim(UINT16 ArrayIdx, void *AxParam)
 {
@@ -4228,7 +5486,7 @@ static void *pmGetPtr_MaxPosLim(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_MaxPosLim = {
-    .ParamNo             = 121                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 158                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x607D                    , /* 对象索引 */
     .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
     .SubIndex            = 2                         , /* 对象子索引 */
@@ -4252,7 +5510,7 @@ const PRM_ATTR_T pmDef_MaxPosLim = {
 /****************************************************************************
  * 0x607E:00 : Polarity
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 263
+ * Source: Profile row 349
  ****************************************************************************/
 static void *pmGetPtr_Pol(UINT16 ArrayIdx, void *AxParam)
 {
@@ -4262,7 +5520,7 @@ static void *pmGetPtr_Pol(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_Pol = {
-    .ParamNo             = 122                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 159                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x607E                    , /* 对象索引 */
     .DataType            = DEFTYPE_UNSIGNED8         , /* 数据类型：USINT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -4286,7 +5544,7 @@ const PRM_ATTR_T pmDef_Pol = {
 /****************************************************************************
  * 0x607F:00 : Max Profile Velocity
  * UNIT: Posunit; decimals: 0
- * Source: Profile row 264
+ * Source: Profile row 350
  ****************************************************************************/
 static void *pmGetPtr_MaxProVel(UINT16 ArrayIdx, void *AxParam)
 {
@@ -4296,7 +5554,7 @@ static void *pmGetPtr_MaxProVel(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_MaxProVel = {
-    .ParamNo             = 123                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 160                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x607F                    , /* 对象索引 */
     .DataType            = DEFTYPE_UNSIGNED32        , /* 数据类型：UDINT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -4320,7 +5578,7 @@ const PRM_ATTR_T pmDef_MaxProVel = {
 /****************************************************************************
  * 0x6080:00 : Max Motor Speed
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 268
+ * Source: Profile row 354
  ****************************************************************************/
 static void *pmGetPtr_MaxMotSpe(UINT16 ArrayIdx, void *AxParam)
 {
@@ -4330,7 +5588,7 @@ static void *pmGetPtr_MaxMotSpe(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_MaxMotSpe = {
-    .ParamNo             = 124                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 161                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x6080                    , /* 对象索引 */
     .DataType            = DEFTYPE_UNSIGNED32        , /* 数据类型：UDINT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -4354,7 +5612,7 @@ const PRM_ATTR_T pmDef_MaxMotSpe = {
 /****************************************************************************
  * 0x6081:00 : Profile Velocity
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 269
+ * Source: Profile row 355
  ****************************************************************************/
 static void *pmGetPtr_ProVel(UINT16 ArrayIdx, void *AxParam)
 {
@@ -4364,7 +5622,7 @@ static void *pmGetPtr_ProVel(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_ProVel = {
-    .ParamNo             = 125                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 162                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x6081                    , /* 对象索引 */
     .DataType            = DEFTYPE_UNSIGNED32        , /* 数据类型：UDINT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -4388,7 +5646,7 @@ const PRM_ATTR_T pmDef_ProVel = {
 /****************************************************************************
  * 0x6083:00 : Profile Acceleration
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 270
+ * Source: Profile row 356
  ****************************************************************************/
 static void *pmGetPtr_ProAcc(UINT16 ArrayIdx, void *AxParam)
 {
@@ -4398,7 +5656,7 @@ static void *pmGetPtr_ProAcc(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_ProAcc = {
-    .ParamNo             = 126                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 163                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x6083                    , /* 对象索引 */
     .DataType            = DEFTYPE_UNSIGNED32        , /* 数据类型：UDINT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -4422,7 +5680,7 @@ const PRM_ATTR_T pmDef_ProAcc = {
 /****************************************************************************
  * 0x6084:00 : Profile Deceleration
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 271
+ * Source: Profile row 357
  ****************************************************************************/
 static void *pmGetPtr_ProDec(UINT16 ArrayIdx, void *AxParam)
 {
@@ -4432,7 +5690,7 @@ static void *pmGetPtr_ProDec(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_ProDec = {
-    .ParamNo             = 127                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 164                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x6084                    , /* 对象索引 */
     .DataType            = DEFTYPE_UNSIGNED32        , /* 数据类型：UDINT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -4456,7 +5714,7 @@ const PRM_ATTR_T pmDef_ProDec = {
 /****************************************************************************
  * 0x6085:00 : Quick stop deceleration
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 272
+ * Source: Profile row 358
  ****************************************************************************/
 static void *pmGetPtr_QuiStoDec(UINT16 ArrayIdx, void *AxParam)
 {
@@ -4466,7 +5724,7 @@ static void *pmGetPtr_QuiStoDec(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_QuiStoDec = {
-    .ParamNo             = 128                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 165                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x6085                    , /* 对象索引 */
     .DataType            = DEFTYPE_UNSIGNED32        , /* 数据类型：UDINT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -4490,7 +5748,7 @@ const PRM_ATTR_T pmDef_QuiStoDec = {
 /****************************************************************************
  * 0x6098:00 : Homing Method
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 273
+ * Source: Profile row 359
  ****************************************************************************/
 static void *pmGetPtr_HomMet(UINT16 ArrayIdx, void *AxParam)
 {
@@ -4500,7 +5758,7 @@ static void *pmGetPtr_HomMet(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_HomMet = {
-    .ParamNo             = 129                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 166                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x6098                    , /* 对象索引 */
     .DataType            = DEFTYPE_INTEGER8          , /* 数据类型：SINT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -4524,7 +5782,7 @@ const PRM_ATTR_T pmDef_HomMet = {
 /****************************************************************************
  * 0x6099:01 : Homing Speeds / Speed During Search For Switch
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 275
+ * Source: Profile row 361
  ****************************************************************************/
 static void *pmGetPtr_SpeDurSeaForSwi(UINT16 ArrayIdx, void *AxParam)
 {
@@ -4534,7 +5792,7 @@ static void *pmGetPtr_SpeDurSeaForSwi(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_SpeDurSeaForSwi = {
-    .ParamNo             = 130                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 167                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x6099                    , /* 对象索引 */
     .DataType            = DEFTYPE_UNSIGNED32        , /* 数据类型：UDINT */
     .SubIndex            = 1                         , /* 对象子索引 */
@@ -4558,7 +5816,7 @@ const PRM_ATTR_T pmDef_SpeDurSeaForSwi = {
 /****************************************************************************
  * 0x6099:02 : Homing Speeds / Speed During Search For Zero
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 276
+ * Source: Profile row 362
  ****************************************************************************/
 static void *pmGetPtr_SpeDurSeaForZer(UINT16 ArrayIdx, void *AxParam)
 {
@@ -4568,7 +5826,7 @@ static void *pmGetPtr_SpeDurSeaForZer(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_SpeDurSeaForZer = {
-    .ParamNo             = 131                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 168                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x6099                    , /* 对象索引 */
     .DataType            = DEFTYPE_UNSIGNED32        , /* 数据类型：UDINT */
     .SubIndex            = 2                         , /* 对象子索引 */
@@ -4592,7 +5850,7 @@ const PRM_ATTR_T pmDef_SpeDurSeaForZer = {
 /****************************************************************************
  * 0x609A:00 : Homing Acceleration
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 277
+ * Source: Profile row 363
  ****************************************************************************/
 static void *pmGetPtr_HomAcc(UINT16 ArrayIdx, void *AxParam)
 {
@@ -4602,7 +5860,7 @@ static void *pmGetPtr_HomAcc(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_HomAcc = {
-    .ParamNo             = 132                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 169                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x609A                    , /* 对象索引 */
     .DataType            = DEFTYPE_UNSIGNED32        , /* 数据类型：UDINT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -4626,7 +5884,7 @@ const PRM_ATTR_T pmDef_HomAcc = {
 /****************************************************************************
  * 0x60B2:00 : Torque Offset
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 278
+ * Source: Profile row 364
  ****************************************************************************/
 static void *pmGetPtr_TorOff(UINT16 ArrayIdx, void *AxParam)
 {
@@ -4636,7 +5894,7 @@ static void *pmGetPtr_TorOff(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_TorOff = {
-    .ParamNo             = 133                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 170                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x60B2                    , /* 对象索引 */
     .DataType            = DEFTYPE_INTEGER16         , /* 数据类型：INT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -4660,7 +5918,7 @@ const PRM_ATTR_T pmDef_TorOff = {
 /****************************************************************************
  * 0x60C2:01 : Interpolation time period / Interpolation time period value
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 281
+ * Source: Profile row 367
  ****************************************************************************/
 static void *pmGetPtr_IntTimPerVal(UINT16 ArrayIdx, void *AxParam)
 {
@@ -4670,7 +5928,7 @@ static void *pmGetPtr_IntTimPerVal(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_IntTimPerVal = {
-    .ParamNo             = 134                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 171                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x60C2                    , /* 对象索引 */
     .DataType            = DEFTYPE_UNSIGNED8         , /* 数据类型：USINT */
     .SubIndex            = 1                         , /* 对象子索引 */
@@ -4694,7 +5952,7 @@ const PRM_ATTR_T pmDef_IntTimPerVal = {
 /****************************************************************************
  * 0x60C2:02 : Interpolation time period / Interpolation time index
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 282
+ * Source: Profile row 368
  ****************************************************************************/
 static void *pmGetPtr_IntTimInd(UINT16 ArrayIdx, void *AxParam)
 {
@@ -4704,7 +5962,7 @@ static void *pmGetPtr_IntTimInd(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_IntTimInd = {
-    .ParamNo             = 135                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 172                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x60C2                    , /* 对象索引 */
     .DataType            = DEFTYPE_INTEGER8          , /* 数据类型：SINT */
     .SubIndex            = 2                         , /* 对象子索引 */
@@ -4728,7 +5986,7 @@ const PRM_ATTR_T pmDef_IntTimInd = {
 /****************************************************************************
  * 0x60FC:00 : Position Demand Internal Value
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 279
+ * Source: Profile row 365
  ****************************************************************************/
 static void *pmGetPtr_PosDemIntVal(UINT16 ArrayIdx, void *AxParam)
 {
@@ -4738,7 +5996,7 @@ static void *pmGetPtr_PosDemIntVal(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_PosDemIntVal = {
-    .ParamNo             = 136                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 173                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x60FC                    , /* 对象索引 */
     .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -4762,7 +6020,7 @@ const PRM_ATTR_T pmDef_PosDemIntVal = {
 /****************************************************************************
  * 0x60FF:00 : Target velocity
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 284
+ * Source: Profile row 370
  ****************************************************************************/
 static void *pmGetPtr_TarVel(UINT16 ArrayIdx, void *AxParam)
 {
@@ -4772,7 +6030,7 @@ static void *pmGetPtr_TarVel(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_TarVel = {
-    .ParamNo             = 137                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 174                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x60FF                    , /* 对象索引 */
     .DataType            = DEFTYPE_INTEGER32         , /* 数据类型：DINT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -4796,7 +6054,7 @@ const PRM_ATTR_T pmDef_TarVel = {
 /****************************************************************************
  * 0x6502:00 : Supported drive modes
  * UNIT: (not specified); decimals: unspecified
- * Source: Profile row 286
+ * Source: Profile row 372
  ****************************************************************************/
 static void *pmGetPtr_SupDriMod(UINT16 ArrayIdx, void *AxParam)
 {
@@ -4806,7 +6064,7 @@ static void *pmGetPtr_SupDriMod(UINT16 ArrayIdx, void *AxParam)
 }
 
 const PRM_ATTR_T pmDef_SupDriMod = {
-    .ParamNo             = 138                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
+    .ParamNo             = 175                       , /* 当前参数库版本内的连续序号，等于 PrmTbl 下标 */
     .Index               = 0x6502                    , /* 对象索引 */
     .DataType            = DEFTYPE_UNSIGNED32        , /* 数据类型：UDINT */
     .SubIndex            = 0                         , /* 对象子索引 */
@@ -4925,6 +6183,43 @@ const PRM_TBL_ENTRY_T PrmTbl[] = {
     { 0x511D, 0, &pmDef_TriVfUq }, /* Trial Vf Uq */
     { 0x511E, 0, &pmDef_TriVfCom }, /* Trial Vf Command */
     { 0x511F, 0, &pmDef_CanTriVfAct }, /* CAN Trial Vf Actual */
+    { 0x5200, 1, &pmDef_PosRef }, /* Position Reference */
+    { 0x5200, 2, &pmDef_PosAct }, /* Position Actual */
+    { 0x5200, 3, &pmDef_PosErr }, /* Position Error */
+    { 0x5200, 4, &pmDef_VelOut }, /* Velocity Output */
+    { 0x5201, 1, &pmDef_SpeRef }, /* Speed Reference */
+    { 0x5201, 2, &pmDef_SpeAct }, /* Speed Actual */
+    { 0x5201, 3, &pmDef_SpeErr }, /* Speed Error */
+    { 0x5201, 4, &pmDef_SpePiOut }, /* Speed Pi Output */
+    { 0x5201, 5, &pmDef_IqRef_5201_05 }, /* Iq Reference */
+    { 0x5202, 1, &pmDef_IdRef_5202_01 }, /* Id Reference */
+    { 0x5202, 2, &pmDef_IdAct }, /* Id Actual */
+    { 0x5202, 3, &pmDef_IdErr }, /* Id Error */
+    { 0x5202, 4, &pmDef_VdOut }, /* Vd Output */
+    { 0x5203, 1, &pmDef_IqRef_5203_01 }, /* Iq Reference */
+    { 0x5203, 2, &pmDef_IqAct }, /* Iq Actual */
+    { 0x5203, 3, &pmDef_IqErr }, /* Iq Error */
+    { 0x5203, 4, &pmDef_VqOut }, /* Vq Output */
+    { 0x5204, 1, &pmDef_TorRef }, /* Torque Reference */
+    { 0x5204, 2, &pmDef_TorSenAct }, /* Torque Sensor Actual */
+    { 0x5204, 3, &pmDef_TorEst }, /* Torque Estimated */
+    { 0x5204, 4, &pmDef_TorCorIq }, /* Torque Correction Iq */
+    { 0x5204, 5, &pmDef_TorSta }, /* Torque Status */
+    { 0x5205, 1, &pmDef_PhaUCur }, /* Phase U Current */
+    { 0x5205, 2, &pmDef_PhaVCur }, /* Phase V Current */
+    { 0x5205, 3, &pmDef_PhaWCur }, /* Phase W Current */
+    { 0x5205, 4, &pmDef_AlpCur }, /* Alpha Current */
+    { 0x5205, 5, &pmDef_BetCur }, /* Beta Current */
+    { 0x5206, 1, &pmDef_EleAng_5206_01 }, /* Electrical Angle */
+    { 0x5206, 2, &pmDef_MotEncSinTur }, /* Motor Encoder Single Turn */
+    { 0x5206, 3, &pmDef_OutEncSinTur }, /* Output Encoder Single Turn */
+    { 0x5206, 4, &pmDef_MulTurRou }, /* Multi Turn Rounds */
+    { 0x5207, 1, &pmDef_AlpVolRef }, /* Alpha Voltage Reference */
+    { 0x5207, 2, &pmDef_BetVolRef }, /* Beta Voltage Reference */
+    { 0x5207, 3, &pmDef_DcBusVol_5207_03 }, /* Dc Bus Voltage */
+    { 0x5207, 4, &pmDef_PhaUOnCou }, /* Phase U On Count */
+    { 0x5207, 5, &pmDef_PhaVOnCou }, /* Phase V On Count */
+    { 0x5207, 6, &pmDef_PhaWOnCou }, /* Phase W On Count */
     { 0x603F, 0, &pmDef_ErrCod }, /* Error Code */
     { 0x6040, 0, &pmDef_ConWor }, /* Control word */
     { 0x6041, 0, &pmDef_Sta }, /* Statusword */

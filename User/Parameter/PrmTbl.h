@@ -197,6 +197,80 @@ extern const PRM_ATTR_T pmDef_TriVfUq;
 extern const PRM_ATTR_T pmDef_TriVfCom;
 /* 0x511F:00 : CAN Trial Vf Actual */
 extern const PRM_ATTR_T pmDef_CanTriVfAct;
+/* 0x5200:01 : Position Reference */
+extern const PRM_ATTR_T pmDef_PosRef;
+/* 0x5200:02 : Position Actual */
+extern const PRM_ATTR_T pmDef_PosAct;
+/* 0x5200:03 : Position Error */
+extern const PRM_ATTR_T pmDef_PosErr;
+/* 0x5200:04 : Velocity Output */
+extern const PRM_ATTR_T pmDef_VelOut;
+/* 0x5201:01 : Speed Reference */
+extern const PRM_ATTR_T pmDef_SpeRef;
+/* 0x5201:02 : Speed Actual */
+extern const PRM_ATTR_T pmDef_SpeAct;
+/* 0x5201:03 : Speed Error */
+extern const PRM_ATTR_T pmDef_SpeErr;
+/* 0x5201:04 : Speed Pi Output */
+extern const PRM_ATTR_T pmDef_SpePiOut;
+/* 0x5201:05 : Iq Reference */
+extern const PRM_ATTR_T pmDef_IqRef_5201_05;
+/* 0x5202:01 : Id Reference */
+extern const PRM_ATTR_T pmDef_IdRef_5202_01;
+/* 0x5202:02 : Id Actual */
+extern const PRM_ATTR_T pmDef_IdAct;
+/* 0x5202:03 : Id Error */
+extern const PRM_ATTR_T pmDef_IdErr;
+/* 0x5202:04 : Vd Output */
+extern const PRM_ATTR_T pmDef_VdOut;
+/* 0x5203:01 : Iq Reference */
+extern const PRM_ATTR_T pmDef_IqRef_5203_01;
+/* 0x5203:02 : Iq Actual */
+extern const PRM_ATTR_T pmDef_IqAct;
+/* 0x5203:03 : Iq Error */
+extern const PRM_ATTR_T pmDef_IqErr;
+/* 0x5203:04 : Vq Output */
+extern const PRM_ATTR_T pmDef_VqOut;
+/* 0x5204:01 : Torque Reference */
+extern const PRM_ATTR_T pmDef_TorRef;
+/* 0x5204:02 : Torque Sensor Actual */
+extern const PRM_ATTR_T pmDef_TorSenAct;
+/* 0x5204:03 : Torque Estimated */
+extern const PRM_ATTR_T pmDef_TorEst;
+/* 0x5204:04 : Torque Correction Iq */
+extern const PRM_ATTR_T pmDef_TorCorIq;
+/* 0x5204:05 : Torque Status */
+extern const PRM_ATTR_T pmDef_TorSta;
+/* 0x5205:01 : Phase U Current */
+extern const PRM_ATTR_T pmDef_PhaUCur;
+/* 0x5205:02 : Phase V Current */
+extern const PRM_ATTR_T pmDef_PhaVCur;
+/* 0x5205:03 : Phase W Current */
+extern const PRM_ATTR_T pmDef_PhaWCur;
+/* 0x5205:04 : Alpha Current */
+extern const PRM_ATTR_T pmDef_AlpCur;
+/* 0x5205:05 : Beta Current */
+extern const PRM_ATTR_T pmDef_BetCur;
+/* 0x5206:01 : Electrical Angle */
+extern const PRM_ATTR_T pmDef_EleAng_5206_01;
+/* 0x5206:02 : Motor Encoder Single Turn */
+extern const PRM_ATTR_T pmDef_MotEncSinTur;
+/* 0x5206:03 : Output Encoder Single Turn */
+extern const PRM_ATTR_T pmDef_OutEncSinTur;
+/* 0x5206:04 : Multi Turn Rounds */
+extern const PRM_ATTR_T pmDef_MulTurRou;
+/* 0x5207:01 : Alpha Voltage Reference */
+extern const PRM_ATTR_T pmDef_AlpVolRef;
+/* 0x5207:02 : Beta Voltage Reference */
+extern const PRM_ATTR_T pmDef_BetVolRef;
+/* 0x5207:03 : Dc Bus Voltage */
+extern const PRM_ATTR_T pmDef_DcBusVol_5207_03;
+/* 0x5207:04 : Phase U On Count */
+extern const PRM_ATTR_T pmDef_PhaUOnCou;
+/* 0x5207:05 : Phase V On Count */
+extern const PRM_ATTR_T pmDef_PhaVOnCou;
+/* 0x5207:06 : Phase W On Count */
+extern const PRM_ATTR_T pmDef_PhaWOnCou;
 /* 0x603F:00 : Error Code */
 extern const PRM_ATTR_T pmDef_ErrCod;
 /* 0x6040:00 : Control word */

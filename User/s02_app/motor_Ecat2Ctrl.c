@@ -3,6 +3,10 @@
 #include "h02_app\motor_ctrl.h"
 #include "SSC\Src\cia402appl.h"
 #include "SSC\Src\union402appl.h"
+#include <math.h>
+
+/* motor_ctrl.c中的方向处理后19bit电机编码器值。 */
+extern int32_t MU200;
 
 /* 文件内部宏定义：PP指令、CST限速与力矩传感器修正。 */
 #define CIA402_PP_NEW_SET_POINT_MASK          0x0010U
@@ -70,6 +74,10 @@ static uint8_t s_u8CstSpeedRegActive = 0;         // CST已接管速度调节
 static int8_t s_i8CstSpeedRegDirection = 0;       // CST限速方向
 static uint8_t brake_hold_active = 0U;           // 上周期等待抱闸释放，用于退出保持
 static uint8_t operation_enabled_last = 0U;      // 上周期402使能，用于无扰接管
+
+/* 仅用于0x5204监控：保存限流后、力传修正前的转矩目标。 */
+static int32_t s_i32MonitorTorqueTargetIqQ8 = 0;
+static uint8_t s_u8MonitorTorqueTargetUpdated = 0U;
 
 uint8_t Motor0_u8TorqueSensorControlActive = 0U;  // 力传辅助修正生效
 int32_t Motor0_i32Q8TorqueSensorCorrectionIq = 0; // 力传附加电流，Q8 A
@@ -565,6 +573,8 @@ static uint8_t Motor_TorqueSpeedHoldRequired(uint32_t max_speed, int32_t iq_targ
 
 void Motor_ResetTorqueControl(void)
 {
+    s_i32MonitorTorqueTargetIqQ8 = 0;
+    s_u8MonitorTorqueTargetUpdated = 0U;
     CiA402_ResetTorqueSensorControl();
     CiA402_ResetCstSpeedGovernor();
 }
@@ -588,6 +598,9 @@ void Motor_ApplyTorqueControl(int32_t iq_target, int32_t iq_max,
     else if(iq_target < -iq_max)
         iq_target = -iq_max;
 
+    /* 监控保存原转矩请求，不把力传附加电流反算进目标转矩。 */
+    s_i32MonitorTorqueTargetIqQ8 = iq_target;
+    s_u8MonitorTorqueTargetUpdated = 1U;
     iq_target = CiA402_ApplyTorqueSensorControl(iq_target, iq_max);
 
     if((internal_speed_rpm > 0U) &&
@@ -1201,6 +1214,123 @@ UINT16 Motor_MapFaultToCia402(void)
     return cia402ErrorCode;
 }
 
+/* ==================== 0x5200~0x5207环路监控 ==================== */
+/* 误差先用64位相减，避免极限位置或反馈值导致有符号溢出。 */
+static int32_t Motor_MonitorClampI32(int64_t value)
+{
+    if (value > 2147483647LL) return 2147483647L;
+    if (value < (-2147483647LL - 1LL)) return (-2147483647L - 1L);
+    return (int32_t)value;
+}
+
+/* 转矩编码为0.001 N·m；半值远离零取整，饱和后再转换为整数。 */
+static int32_t Motor_MonitorRoundI32(double value)
+{
+    if (value != value) return 0; /* NaN没有有效测量值。 */
+    if (value >= 2147483647.0) return 2147483647L;
+    if (value <= -2147483648.0) return (-2147483647L - 1L);
+    return (int32_t)(value >= 0.0 ? value + 0.5 : value - 0.5);
+}
+
+static void Motor_UpdateLoopMonitorObjects(void)
+{
+    /* 每对给定/反馈先复制到局部值，派生误差与公布值保持一致。
+     * 此入口按反馈周期采样，不表示全部字段来自同一个FOC周期。 */
+    int32_t position_reference = Motor0_stcPosSet.i32PosAngleTargetValue;
+    int32_t position_actual = Motor0_stcAngleSensor.i32MechAngleValue;
+    int32_t speed_reference = Motor0_stcRunPar.i32Q8_TargetSpeedWmHz;
+    int32_t speed_actual = Motor0_stcRunPar.i32Q8_EstimWmHzf;
+    int32_t id_reference = Motor0_stcIdqRef.i32Q8_Xd;
+    int32_t id_actual = Motor0_stcIdq.i32Q8_Xd;
+    int32_t iq_reference = Motor0_stcIdqRef.i32Q8_Xq;
+    int32_t iq_actual = Motor0_stcIdq.i32Q8_Xq;
+    int32_t torque_target_iq = s_i32MonitorTorqueTargetIqQ8;
+    uint8_t torque_target_updated = s_u8MonitorTorqueTargetUpdated;
+    uint32_t torque_status = 0U;
+    double torque_sensor_nm = (double)TorqueSensor.fTorqueNm;
+    uint8_t cst_target_valid = (uint8_t)(torque_target_updated != 0U &&
+        ControlAuthority0x5000 == MOTOR_CONTROL_AUTHORITY_ETHERCAT &&
+        ModesOfOperationDisplay0x6061 == CYCLIC_SYNC_TORQUE_MODE);
+
+    /* 没有本反馈周期新目标时，不把旧CST目标继续标成有效。 */
+    s_u8MonitorTorqueTargetUpdated = 0U;
+
+    /* 0x5200：位置为原始Q19圈，最终速度输出为Q8 rpm。 */
+    PositionLoopMonitor0x5200.PositionReference = position_reference;
+    PositionLoopMonitor0x5200.PositionActual = position_actual;
+    PositionLoopMonitor0x5200.PositionError = Motor_MonitorClampI32(
+        (int64_t)position_reference - position_actual);
+    PositionLoopMonitor0x5200.VelocityOutput = Motor0_stcRunPar.i32CmdSpdRpm;
+
+    /* 0x5201：速度为Q8机械Hz，PI输出及Iq参考为Q8 A。 */
+    SpeedLoopMonitor0x5201.SpeedReference = speed_reference;
+    SpeedLoopMonitor0x5201.SpeedActual = speed_actual;
+    SpeedLoopMonitor0x5201.SpeedError = Motor_MonitorClampI32(
+        (int64_t)speed_reference - speed_actual);
+    SpeedLoopMonitor0x5201.SpeedPiOutput = Motor0_stcPidQ15_SpdReg.i32_Out;
+    SpeedLoopMonitor0x5201.IqReference = iq_reference;
+
+    /* 0x5202/0x5203：电流为Q8 A，电压为矢量限幅后的Q8 V。 */
+    IdLoopMonitor0x5202.IdReference = id_reference;
+    IdLoopMonitor0x5202.IdActual = id_actual;
+    IdLoopMonitor0x5202.IdError = Motor_MonitorClampI32(
+        (int64_t)id_reference - id_actual);
+    IdLoopMonitor0x5202.VdOutput = Motor0_stcVdqRef.i32Q8_Xd;
+    IqLoopMonitor0x5203.IqReference = iq_reference;
+    IqLoopMonitor0x5203.IqActual = iq_actual;
+    IqLoopMonitor0x5203.IqError = Motor_MonitorClampI32(
+        (int64_t)iq_reference - iq_actual);
+    IqLoopMonitor0x5203.VqOutput = Motor0_stcVdqRef.i32Q8_Xq;
+
+    /* 0x5204：转矩统一为0.001 N·m，修正电流保持Q8 A。 */
+    TorqueControlMonitor0x5204.TorqueReference = cst_target_valid != 0U ?
+        Motor_MonitorRoundI32((double)torque_target_iq *
+            (double)Iq2Torque_Factor * (1000.0 / 256.0)) : 0;
+    TorqueControlMonitor0x5204.TorqueSensorActual = 0;
+#if (TorqueSensorEnable == 1U)
+    if (TorqueSensor.u8Valid != 0U && isfinite(torque_sensor_nm))
+    {
+        torque_status |= 0x00000001UL;
+        TorqueControlMonitor0x5204.TorqueSensorActual =
+            Motor_MonitorRoundI32(torque_sensor_nm * 1000.0);
+    }
+    if (TorqueSensor.u8ChannelMismatch != 0U)
+        torque_status |= 0x00000002UL;
+#endif
+    if (Motor0_u8TorqueSensorControlActive != 0U)
+        torque_status |= 0x00000004UL;
+    if (cst_target_valid != 0U)
+        torque_status |= 0x00000008UL;
+    TorqueControlMonitor0x5204.TorqueEstimated = Motor_MonitorRoundI32(
+        (double)CV0_stcLimit.i32Q8_Iqf *
+        (double)Iq2Torque_Factor * (1000.0 / 256.0));
+    TorqueControlMonitor0x5204.TorqueCorrectionIq =
+        Motor0_i32Q8TorqueSensorCorrectionIq;
+    TorqueControlMonitor0x5204.TorqueStatus = torque_status;
+
+    /* 0x5205：三相及Clarke变换后的电流，均为Q8 A。 */
+    CurrentFeedbackMonitor0x5205.PhaseUCurrent = Motor0_stcIuvw.i32Q8_Xu;
+    CurrentFeedbackMonitor0x5205.PhaseVCurrent = Motor0_stcIuvw.i32Q8_Xv;
+    CurrentFeedbackMonitor0x5205.PhaseWCurrent = Motor0_stcIuvw.i32Q8_Xw;
+    CurrentFeedbackMonitor0x5205.AlphaCurrent = Motor0_stcIab.i32Q8_Xa;
+    CurrentFeedbackMonitor0x5205.BetaCurrent = Motor0_stcIab.i32Q8_Xb;
+
+    /* 0x5206：Q22电角度、19bit单圈原值及输出侧累计圈数。 */
+    EncoderAngleMonitor0x5206.ElectricalAngle = Motor0_stcRunPar.i32Q22_ElecAngle;
+    EncoderAngleMonitor0x5206.MotorEncoderSingleTurn = (uint32_t)MU200;
+    EncoderAngleMonitor0x5206.OutputEncoderSingleTurn =
+        (uint32_t)Motor0_stcAngleSensor.i32PosAngleValue;
+    EncoderAngleMonitor0x5206.MultiTurnRounds = Motor0_stcAngleSensor.i32PosRound;
+
+    /* 0x5207：Q8 V电压与PWM定时器导通计数。 */
+    VoltageModulationMonitor0x5207.AlphaVoltageReference = Motor0_stcVabRef.i32Q8_Xa;
+    VoltageModulationMonitor0x5207.BetaVoltageReference = Motor0_stcVabRef.i32Q8_Xb;
+    VoltageModulationMonitor0x5207.DcBusVoltage = Motor0_stcRunPar.i32Q8_Vbus;
+    VoltageModulationMonitor0x5207.PhaseUOnCount = Motor0_stcSvmCalc.u16Uon;
+    VoltageModulationMonitor0x5207.PhaseVOnCount = Motor0_stcSvmCalc.u16Von;
+    VoltageModulationMonitor0x5207.PhaseWOnCount = Motor0_stcSvmCalc.u16Won;
+}
+
 /////////////////////////////////////////////////////////////////////////////////////////
 /**QXZ.030079——260629
  \brief    将电机实时数据同步到厂商自定义 SDO 对象 (0x2001~0x2023)
@@ -1253,5 +1383,7 @@ void ManufacturerObj_Update(void)
     /* 0x2040：q轴电流PI输出Vq，Q8电压。 */
     sVqOut         = Motor0_stcPidQ12_IqReg.i32_Out;
     sI2tAccum      = Motor0_stcProtectOverload.i32Accum;
+
+    Motor_UpdateLoopMonitorObjects();
 }
 

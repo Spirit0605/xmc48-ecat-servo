@@ -244,15 +244,39 @@ PROTO TOBJ1601 _0x1601RxPdoMapping0x1601
 * \brief Object entry descriptions<br>
 * <br>
 * SubIndex 0<br>
-* SubIndex 1 - map control word<br>
-* SubIndex 2 - map target velocity<br>
-* SubIndex 3 - add 16bit padding to get an 32Bit object/process data structure<br>
+* SubIndex 1<br>
+* SubIndex 2<br>
+* SubIndex 3<br>
+* SubIndex 4<br>
+* SubIndex 5<br>
+* SubIndex 6<br>
+* SubIndex 7<br>
+* SubIndex 8<br>
+* SubIndex 9<br>
+* SubIndex 10<br>
+* SubIndex 11<br>
+* SubIndex 12<br>
+* SubIndex 13<br>
+* SubIndex 14<br>
+* SubIndex 15<br>
 */
 OBJCONST TSDOINFOENTRYDESC    OBJMEM asEntryDesc0x1602[] = {
 { DEFTYPE_UNSIGNED8 , 0x8 , ACCESS_READ | ACCESS_WRITE_PREOP },
-{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }, /* Subindex1 - map control word */
-{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }, /* Subindex2 - map target velocity */
-{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }}; /* Subindex3 - add 16bit padding to get an 32Bit object/process data structure */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }, /* Subindex1 */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }, /* Subindex2 */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }, /* Subindex3 */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }, /* Subindex4 */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }, /* Subindex5 */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }, /* Subindex6 */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }, /* Subindex7 */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }, /* Subindex8 */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }, /* Subindex9 */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }, /* Subindex10 */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }, /* Subindex11 */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }, /* Subindex12 */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }, /* Subindex13 */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }, /* Subindex14 */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }}; /* Subindex15 */
 
 /**
 * \brief Object/Entry names
@@ -260,7 +284,19 @@ OBJCONST TSDOINFOENTRYDESC    OBJMEM asEntryDesc0x1602[] = {
 OBJCONST UCHAR OBJMEM aName0x1602[] = "0x1602RxPdoMapping\000"
 "SubIndex 001\000"
 "SubIndex 002\000"
-"SubIndex 003\000\377";
+"SubIndex 003\000"
+"SubIndex 004\000"
+"SubIndex 005\000"
+"SubIndex 006\000"
+"SubIndex 007\000"
+"SubIndex 008\000"
+"SubIndex 009\000"
+"SubIndex 010\000"
+"SubIndex 011\000"
+"SubIndex 012\000"
+"SubIndex 013\000"
+"SubIndex 014\000"
+"SubIndex 015\000\377";
 #endif //#ifdef _OBJD_
 
 #ifndef _DEXA_SERVO_DRIVE_OBJECTS_H_
@@ -269,9 +305,21 @@ OBJCONST UCHAR OBJMEM aName0x1602[] = "0x1602RxPdoMapping\000"
 */
 typedef struct OBJ_STRUCT_PACKED_START {
 UINT16 u16SubIndex0;
-UINT32 SI1; /* Subindex1 - map control word */
-UINT32 SI2; /* Subindex2 - map target velocity */
-UINT32 SI3; /* Subindex3 - add 16bit padding to get an 32Bit object/process data structure */
+UINT32 SI1; /* Subindex1 -  */
+UINT32 SI2; /* Subindex2 -  */
+UINT32 SI3; /* Subindex3 -  */
+UINT32 SI4; /* Subindex4 -  */
+UINT32 SI5; /* Subindex5 -  */
+UINT32 SI6; /* Subindex6 -  */
+UINT32 SI7; /* Subindex7 -  */
+UINT32 SI8; /* Subindex8 -  */
+UINT32 SI9; /* Subindex9 -  */
+UINT32 SI10; /* Subindex10 -  */
+UINT32 SI11; /* Subindex11 -  */
+UINT32 SI12; /* Subindex12 -  */
+UINT32 SI13; /* Subindex13 -  */
+UINT32 SI14; /* Subindex14 -  */
+UINT32 SI15; /* Subindex15 -  */
 } OBJ_STRUCT_PACKED_END
 TOBJ1602;
 #endif //#ifndef _DEXA_SERVO_DRIVE_OBJECTS_H_
@@ -281,7 +329,7 @@ TOBJ1602;
 */
 PROTO TOBJ1602 _0x1602RxPdoMapping0x1602
 #if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
-={3,0x60400010,0x60FF0020,0x00000010}
+={0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}
 #endif
 ;
 /** @}*/
@@ -511,15 +559,39 @@ PROTO TOBJ1A01 _0x1A01TxPdoMapping0x1A01
 * \brief Object entry descriptions<br>
 * <br>
 * SubIndex 0<br>
-* SubIndex 1 - map control word<br>
-* SubIndex 2 - map actual position<br>
-* SubIndex 3 - add 16bit padding to get an 32Bit object/process data structure<br>
+* SubIndex 1<br>
+* SubIndex 2<br>
+* SubIndex 3<br>
+* SubIndex 4<br>
+* SubIndex 5<br>
+* SubIndex 6<br>
+* SubIndex 7<br>
+* SubIndex 8<br>
+* SubIndex 9<br>
+* SubIndex 10<br>
+* SubIndex 11<br>
+* SubIndex 12<br>
+* SubIndex 13<br>
+* SubIndex 14<br>
+* SubIndex 15<br>
 */
 OBJCONST TSDOINFOENTRYDESC    OBJMEM asEntryDesc0x1A02[] = {
 { DEFTYPE_UNSIGNED8 , 0x8 , ACCESS_READ | ACCESS_WRITE_PREOP },
-{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }, /* Subindex1 - map control word */
-{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }, /* Subindex2 - map actual position */
-{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }}; /* Subindex3 - add 16bit padding to get an 32Bit object/process data structure */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }, /* Subindex1 */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }, /* Subindex2 */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }, /* Subindex3 */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }, /* Subindex4 */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }, /* Subindex5 */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }, /* Subindex6 */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }, /* Subindex7 */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }, /* Subindex8 */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }, /* Subindex9 */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }, /* Subindex10 */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }, /* Subindex11 */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }, /* Subindex12 */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }, /* Subindex13 */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }, /* Subindex14 */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | ACCESS_WRITE_PREOP }}; /* Subindex15 */
 
 /**
 * \brief Object/Entry names
@@ -527,7 +599,19 @@ OBJCONST TSDOINFOENTRYDESC    OBJMEM asEntryDesc0x1A02[] = {
 OBJCONST UCHAR OBJMEM aName0x1A02[] = "0x1A02TxPdoMapping\000"
 "SubIndex 001\000"
 "SubIndex 002\000"
-"SubIndex 003\000\377";
+"SubIndex 003\000"
+"SubIndex 004\000"
+"SubIndex 005\000"
+"SubIndex 006\000"
+"SubIndex 007\000"
+"SubIndex 008\000"
+"SubIndex 009\000"
+"SubIndex 010\000"
+"SubIndex 011\000"
+"SubIndex 012\000"
+"SubIndex 013\000"
+"SubIndex 014\000"
+"SubIndex 015\000\377";
 #endif //#ifdef _OBJD_
 
 #ifndef _DEXA_SERVO_DRIVE_OBJECTS_H_
@@ -536,9 +620,21 @@ OBJCONST UCHAR OBJMEM aName0x1A02[] = "0x1A02TxPdoMapping\000"
 */
 typedef struct OBJ_STRUCT_PACKED_START {
 UINT16 u16SubIndex0;
-UINT32 SI1; /* Subindex1 - map control word */
-UINT32 SI2; /* Subindex2 - map actual position */
-UINT32 SI3; /* Subindex3 - add 16bit padding to get an 32Bit object/process data structure */
+UINT32 SI1; /* Subindex1 -  */
+UINT32 SI2; /* Subindex2 -  */
+UINT32 SI3; /* Subindex3 -  */
+UINT32 SI4; /* Subindex4 -  */
+UINT32 SI5; /* Subindex5 -  */
+UINT32 SI6; /* Subindex6 -  */
+UINT32 SI7; /* Subindex7 -  */
+UINT32 SI8; /* Subindex8 -  */
+UINT32 SI9; /* Subindex9 -  */
+UINT32 SI10; /* Subindex10 -  */
+UINT32 SI11; /* Subindex11 -  */
+UINT32 SI12; /* Subindex12 -  */
+UINT32 SI13; /* Subindex13 -  */
+UINT32 SI14; /* Subindex14 -  */
+UINT32 SI15; /* Subindex15 -  */
 } OBJ_STRUCT_PACKED_END
 TOBJ1A02;
 #endif //#ifndef _DEXA_SERVO_DRIVE_OBJECTS_H_
@@ -548,7 +644,7 @@ TOBJ1A02;
 */
 PROTO TOBJ1A02 _0x1A02TxPdoMapping0x1A02
 #if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
-={3,0x60410010,0x60640020,0x00000010}
+={10,0x52000120,0x52000220,0x52010120,0x52010220,0x52030120,0x52030220,0x52020120,0x52020220,0x52030420,0x52020420,0,0,0,0,0}
 #endif
 ;
 /** @}*/
@@ -727,7 +823,7 @@ TOBJ2000;
 */
 PROTO TOBJ2000 FirmwareInformation0x2000
 #if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
-={9,"v2.0.3","v1.0.0","v1.0.0","v1.0.0","v1.0.0","v1.0.0","v1.0.0","v1.0.0","v1.0.0"}
+={9,"v2.0.4","v1.0.0","v1.0.0","v1.0.0","v1.0.0","v1.0.0","v1.0.0","v1.0.0","v1.0.0"}
 #endif
 ;
 /** @}*/
@@ -2939,6 +3035,514 @@ PROTO UINT16 CANTrialVfActual0x511F
 
 
 /******************************************************************************
+*                    Object 0x5200 : Position Loop Monitor
+******************************************************************************/
+/**
+* \addtogroup 0x5200 0x5200 | Position Loop Monitor
+* @{
+* \brief Object 0x5200 (Position Loop Monitor) definition
+*/
+#ifdef _OBJD_
+/**
+* \brief Object entry descriptions<br>
+* <br>
+* SubIndex 0<br>
+* SubIndex 1 - Position Reference<br>
+* SubIndex 2 - Position Actual<br>
+* SubIndex 3 - Position Error<br>
+* SubIndex 4 - Velocity Output<br>
+*/
+OBJCONST TSDOINFOENTRYDESC    OBJMEM asEntryDesc0x5200[] = {
+{ DEFTYPE_UNSIGNED8 , 0x8 , ACCESS_READ },
+{ DEFTYPE_INTEGER32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }, /* Subindex1 - Position Reference */
+{ DEFTYPE_INTEGER32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }, /* Subindex2 - Position Actual */
+{ DEFTYPE_INTEGER32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }, /* Subindex3 - Position Error */
+{ DEFTYPE_INTEGER32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }}; /* Subindex4 - Velocity Output */
+
+/**
+* \brief Object/Entry names
+*/
+OBJCONST UCHAR OBJMEM aName0x5200[] = "Position Loop Monitor\000"
+"Position Reference\000"
+"Position Actual\000"
+"Position Error\000"
+"Velocity Output\000\377";
+#endif //#ifdef _OBJD_
+
+#ifndef _DEXA_SERVO_DRIVE_OBJECTS_H_
+/**
+* \brief Object structure
+*/
+typedef struct OBJ_STRUCT_PACKED_START {
+UINT16 u16SubIndex0;
+INT32 PositionReference; /* Subindex1 - Position Reference */
+INT32 PositionActual; /* Subindex2 - Position Actual */
+INT32 PositionError; /* Subindex3 - Position Error */
+INT32 VelocityOutput; /* Subindex4 - Velocity Output */
+} OBJ_STRUCT_PACKED_END
+TOBJ5200;
+#endif //#ifndef _DEXA_SERVO_DRIVE_OBJECTS_H_
+
+/**
+* \brief Object variable
+*/
+PROTO TOBJ5200 PositionLoopMonitor0x5200
+#if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
+={4,0x00000000,0x00000000,0x00000000,0x00000000}
+#endif
+;
+/** @}*/
+
+
+
+/******************************************************************************
+*                    Object 0x5201 : Speed Loop Monitor
+******************************************************************************/
+/**
+* \addtogroup 0x5201 0x5201 | Speed Loop Monitor
+* @{
+* \brief Object 0x5201 (Speed Loop Monitor) definition
+*/
+#ifdef _OBJD_
+/**
+* \brief Object entry descriptions<br>
+* <br>
+* SubIndex 0<br>
+* SubIndex 1 - Speed Reference<br>
+* SubIndex 2 - Speed Actual<br>
+* SubIndex 3 - Speed Error<br>
+* SubIndex 4 - Speed Pi Output<br>
+* SubIndex 5 - Iq Reference<br>
+*/
+OBJCONST TSDOINFOENTRYDESC    OBJMEM asEntryDesc0x5201[] = {
+{ DEFTYPE_UNSIGNED8 , 0x8 , ACCESS_READ },
+{ DEFTYPE_INTEGER32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }, /* Subindex1 - Speed Reference */
+{ DEFTYPE_INTEGER32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }, /* Subindex2 - Speed Actual */
+{ DEFTYPE_INTEGER32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }, /* Subindex3 - Speed Error */
+{ DEFTYPE_INTEGER32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }, /* Subindex4 - Speed Pi Output */
+{ DEFTYPE_INTEGER32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }}; /* Subindex5 - Iq Reference */
+
+/**
+* \brief Object/Entry names
+*/
+OBJCONST UCHAR OBJMEM aName0x5201[] = "Speed Loop Monitor\000"
+"Speed Reference\000"
+"Speed Actual\000"
+"Speed Error\000"
+"Speed Pi Output\000"
+"Iq Reference\000\377";
+#endif //#ifdef _OBJD_
+
+#ifndef _DEXA_SERVO_DRIVE_OBJECTS_H_
+/**
+* \brief Object structure
+*/
+typedef struct OBJ_STRUCT_PACKED_START {
+UINT16 u16SubIndex0;
+INT32 SpeedReference; /* Subindex1 - Speed Reference */
+INT32 SpeedActual; /* Subindex2 - Speed Actual */
+INT32 SpeedError; /* Subindex3 - Speed Error */
+INT32 SpeedPiOutput; /* Subindex4 - Speed Pi Output */
+INT32 IqReference; /* Subindex5 - Iq Reference */
+} OBJ_STRUCT_PACKED_END
+TOBJ5201;
+#endif //#ifndef _DEXA_SERVO_DRIVE_OBJECTS_H_
+
+/**
+* \brief Object variable
+*/
+PROTO TOBJ5201 SpeedLoopMonitor0x5201
+#if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
+={5,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000}
+#endif
+;
+/** @}*/
+
+
+
+/******************************************************************************
+*                    Object 0x5202 : Id Loop Monitor
+******************************************************************************/
+/**
+* \addtogroup 0x5202 0x5202 | Id Loop Monitor
+* @{
+* \brief Object 0x5202 (Id Loop Monitor) definition
+*/
+#ifdef _OBJD_
+/**
+* \brief Object entry descriptions<br>
+* <br>
+* SubIndex 0<br>
+* SubIndex 1 - Id Reference<br>
+* SubIndex 2 - Id Actual<br>
+* SubIndex 3 - Id Error<br>
+* SubIndex 4 - Vd Output<br>
+*/
+OBJCONST TSDOINFOENTRYDESC    OBJMEM asEntryDesc0x5202[] = {
+{ DEFTYPE_UNSIGNED8 , 0x8 , ACCESS_READ },
+{ DEFTYPE_INTEGER32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }, /* Subindex1 - Id Reference */
+{ DEFTYPE_INTEGER32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }, /* Subindex2 - Id Actual */
+{ DEFTYPE_INTEGER32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }, /* Subindex3 - Id Error */
+{ DEFTYPE_INTEGER32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }}; /* Subindex4 - Vd Output */
+
+/**
+* \brief Object/Entry names
+*/
+OBJCONST UCHAR OBJMEM aName0x5202[] = "Id Loop Monitor\000"
+"Id Reference\000"
+"Id Actual\000"
+"Id Error\000"
+"Vd Output\000\377";
+#endif //#ifdef _OBJD_
+
+#ifndef _DEXA_SERVO_DRIVE_OBJECTS_H_
+/**
+* \brief Object structure
+*/
+typedef struct OBJ_STRUCT_PACKED_START {
+UINT16 u16SubIndex0;
+INT32 IdReference; /* Subindex1 - Id Reference */
+INT32 IdActual; /* Subindex2 - Id Actual */
+INT32 IdError; /* Subindex3 - Id Error */
+INT32 VdOutput; /* Subindex4 - Vd Output */
+} OBJ_STRUCT_PACKED_END
+TOBJ5202;
+#endif //#ifndef _DEXA_SERVO_DRIVE_OBJECTS_H_
+
+/**
+* \brief Object variable
+*/
+PROTO TOBJ5202 IdLoopMonitor0x5202
+#if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
+={4,0x00000000,0x00000000,0x00000000,0x00000000}
+#endif
+;
+/** @}*/
+
+
+
+/******************************************************************************
+*                    Object 0x5203 : Iq Loop Monitor
+******************************************************************************/
+/**
+* \addtogroup 0x5203 0x5203 | Iq Loop Monitor
+* @{
+* \brief Object 0x5203 (Iq Loop Monitor) definition
+*/
+#ifdef _OBJD_
+/**
+* \brief Object entry descriptions<br>
+* <br>
+* SubIndex 0<br>
+* SubIndex 1 - Iq Reference<br>
+* SubIndex 2 - Iq Actual<br>
+* SubIndex 3 - Iq Error<br>
+* SubIndex 4 - Vq Output<br>
+*/
+OBJCONST TSDOINFOENTRYDESC    OBJMEM asEntryDesc0x5203[] = {
+{ DEFTYPE_UNSIGNED8 , 0x8 , ACCESS_READ },
+{ DEFTYPE_INTEGER32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }, /* Subindex1 - Iq Reference */
+{ DEFTYPE_INTEGER32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }, /* Subindex2 - Iq Actual */
+{ DEFTYPE_INTEGER32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }, /* Subindex3 - Iq Error */
+{ DEFTYPE_INTEGER32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }}; /* Subindex4 - Vq Output */
+
+/**
+* \brief Object/Entry names
+*/
+OBJCONST UCHAR OBJMEM aName0x5203[] = "Iq Loop Monitor\000"
+"Iq Reference\000"
+"Iq Actual\000"
+"Iq Error\000"
+"Vq Output\000\377";
+#endif //#ifdef _OBJD_
+
+#ifndef _DEXA_SERVO_DRIVE_OBJECTS_H_
+/**
+* \brief Object structure
+*/
+typedef struct OBJ_STRUCT_PACKED_START {
+UINT16 u16SubIndex0;
+INT32 IqReference; /* Subindex1 - Iq Reference */
+INT32 IqActual; /* Subindex2 - Iq Actual */
+INT32 IqError; /* Subindex3 - Iq Error */
+INT32 VqOutput; /* Subindex4 - Vq Output */
+} OBJ_STRUCT_PACKED_END
+TOBJ5203;
+#endif //#ifndef _DEXA_SERVO_DRIVE_OBJECTS_H_
+
+/**
+* \brief Object variable
+*/
+PROTO TOBJ5203 IqLoopMonitor0x5203
+#if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
+={4,0x00000000,0x00000000,0x00000000,0x00000000}
+#endif
+;
+/** @}*/
+
+
+
+/******************************************************************************
+*                    Object 0x5204 : Torque Control Monitor
+******************************************************************************/
+/**
+* \addtogroup 0x5204 0x5204 | Torque Control Monitor
+* @{
+* \brief Object 0x5204 (Torque Control Monitor) definition
+*/
+#ifdef _OBJD_
+/**
+* \brief Object entry descriptions<br>
+* <br>
+* SubIndex 0<br>
+* SubIndex 1 - Torque Reference<br>
+* SubIndex 2 - Torque Sensor Actual<br>
+* SubIndex 3 - Torque Estimated<br>
+* SubIndex 4 - Torque Correction Iq<br>
+* SubIndex 5 - Torque Status<br>
+*/
+OBJCONST TSDOINFOENTRYDESC    OBJMEM asEntryDesc0x5204[] = {
+{ DEFTYPE_UNSIGNED8 , 0x8 , ACCESS_READ },
+{ DEFTYPE_INTEGER32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }, /* Subindex1 - Torque Reference */
+{ DEFTYPE_INTEGER32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }, /* Subindex2 - Torque Sensor Actual */
+{ DEFTYPE_INTEGER32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }, /* Subindex3 - Torque Estimated */
+{ DEFTYPE_INTEGER32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }, /* Subindex4 - Torque Correction Iq */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }}; /* Subindex5 - Torque Status */
+
+/**
+* \brief Object/Entry names
+*/
+OBJCONST UCHAR OBJMEM aName0x5204[] = "Torque Control Monitor\000"
+"Torque Reference\000"
+"Torque Sensor Actual\000"
+"Torque Estimated\000"
+"Torque Correction Iq\000"
+"Torque Status\000\377";
+#endif //#ifdef _OBJD_
+
+#ifndef _DEXA_SERVO_DRIVE_OBJECTS_H_
+/**
+* \brief Object structure
+*/
+typedef struct OBJ_STRUCT_PACKED_START {
+UINT16 u16SubIndex0;
+INT32 TorqueReference; /* Subindex1 - Torque Reference */
+INT32 TorqueSensorActual; /* Subindex2 - Torque Sensor Actual */
+INT32 TorqueEstimated; /* Subindex3 - Torque Estimated */
+INT32 TorqueCorrectionIq; /* Subindex4 - Torque Correction Iq */
+UINT32 TorqueStatus; /* Subindex5 - Torque Status */
+} OBJ_STRUCT_PACKED_END
+TOBJ5204;
+#endif //#ifndef _DEXA_SERVO_DRIVE_OBJECTS_H_
+
+/**
+* \brief Object variable
+*/
+PROTO TOBJ5204 TorqueControlMonitor0x5204
+#if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
+={5,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000}
+#endif
+;
+/** @}*/
+
+
+
+/******************************************************************************
+*                    Object 0x5205 : Current Feedback Monitor
+******************************************************************************/
+/**
+* \addtogroup 0x5205 0x5205 | Current Feedback Monitor
+* @{
+* \brief Object 0x5205 (Current Feedback Monitor) definition
+*/
+#ifdef _OBJD_
+/**
+* \brief Object entry descriptions<br>
+* <br>
+* SubIndex 0<br>
+* SubIndex 1 - Phase U Current<br>
+* SubIndex 2 - Phase V Current<br>
+* SubIndex 3 - Phase W Current<br>
+* SubIndex 4 - Alpha Current<br>
+* SubIndex 5 - Beta Current<br>
+*/
+OBJCONST TSDOINFOENTRYDESC    OBJMEM asEntryDesc0x5205[] = {
+{ DEFTYPE_UNSIGNED8 , 0x8 , ACCESS_READ },
+{ DEFTYPE_INTEGER32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }, /* Subindex1 - Phase U Current */
+{ DEFTYPE_INTEGER32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }, /* Subindex2 - Phase V Current */
+{ DEFTYPE_INTEGER32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }, /* Subindex3 - Phase W Current */
+{ DEFTYPE_INTEGER32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }, /* Subindex4 - Alpha Current */
+{ DEFTYPE_INTEGER32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }}; /* Subindex5 - Beta Current */
+
+/**
+* \brief Object/Entry names
+*/
+OBJCONST UCHAR OBJMEM aName0x5205[] = "Current Feedback Monitor\000"
+"Phase U Current\000"
+"Phase V Current\000"
+"Phase W Current\000"
+"Alpha Current\000"
+"Beta Current\000\377";
+#endif //#ifdef _OBJD_
+
+#ifndef _DEXA_SERVO_DRIVE_OBJECTS_H_
+/**
+* \brief Object structure
+*/
+typedef struct OBJ_STRUCT_PACKED_START {
+UINT16 u16SubIndex0;
+INT32 PhaseUCurrent; /* Subindex1 - Phase U Current */
+INT32 PhaseVCurrent; /* Subindex2 - Phase V Current */
+INT32 PhaseWCurrent; /* Subindex3 - Phase W Current */
+INT32 AlphaCurrent; /* Subindex4 - Alpha Current */
+INT32 BetaCurrent; /* Subindex5 - Beta Current */
+} OBJ_STRUCT_PACKED_END
+TOBJ5205;
+#endif //#ifndef _DEXA_SERVO_DRIVE_OBJECTS_H_
+
+/**
+* \brief Object variable
+*/
+PROTO TOBJ5205 CurrentFeedbackMonitor0x5205
+#if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
+={5,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000}
+#endif
+;
+/** @}*/
+
+
+
+/******************************************************************************
+*                    Object 0x5206 : Encoder Angle Monitor
+******************************************************************************/
+/**
+* \addtogroup 0x5206 0x5206 | Encoder Angle Monitor
+* @{
+* \brief Object 0x5206 (Encoder Angle Monitor) definition
+*/
+#ifdef _OBJD_
+/**
+* \brief Object entry descriptions<br>
+* <br>
+* SubIndex 0<br>
+* SubIndex 1 - Electrical Angle<br>
+* SubIndex 2 - Motor Encoder Single Turn<br>
+* SubIndex 3 - Output Encoder Single Turn<br>
+* SubIndex 4 - Multi Turn Rounds<br>
+*/
+OBJCONST TSDOINFOENTRYDESC    OBJMEM asEntryDesc0x5206[] = {
+{ DEFTYPE_UNSIGNED8 , 0x8 , ACCESS_READ },
+{ DEFTYPE_INTEGER32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }, /* Subindex1 - Electrical Angle */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }, /* Subindex2 - Motor Encoder Single Turn */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }, /* Subindex3 - Output Encoder Single Turn */
+{ DEFTYPE_INTEGER32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }}; /* Subindex4 - Multi Turn Rounds */
+
+/**
+* \brief Object/Entry names
+*/
+OBJCONST UCHAR OBJMEM aName0x5206[] = "Encoder Angle Monitor\000"
+"Electrical Angle\000"
+"Motor Encoder Single Turn\000"
+"Output Encoder Single Turn\000"
+"Multi Turn Rounds\000\377";
+#endif //#ifdef _OBJD_
+
+#ifndef _DEXA_SERVO_DRIVE_OBJECTS_H_
+/**
+* \brief Object structure
+*/
+typedef struct OBJ_STRUCT_PACKED_START {
+UINT16 u16SubIndex0;
+INT32 ElectricalAngle; /* Subindex1 - Electrical Angle */
+UINT32 MotorEncoderSingleTurn; /* Subindex2 - Motor Encoder Single Turn */
+UINT32 OutputEncoderSingleTurn; /* Subindex3 - Output Encoder Single Turn */
+INT32 MultiTurnRounds; /* Subindex4 - Multi Turn Rounds */
+} OBJ_STRUCT_PACKED_END
+TOBJ5206;
+#endif //#ifndef _DEXA_SERVO_DRIVE_OBJECTS_H_
+
+/**
+* \brief Object variable
+*/
+PROTO TOBJ5206 EncoderAngleMonitor0x5206
+#if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
+={4,0x00000000,0x00000000,0x00000000,0x00000000}
+#endif
+;
+/** @}*/
+
+
+
+/******************************************************************************
+*                    Object 0x5207 : Voltage Modulation Monitor
+******************************************************************************/
+/**
+* \addtogroup 0x5207 0x5207 | Voltage Modulation Monitor
+* @{
+* \brief Object 0x5207 (Voltage Modulation Monitor) definition
+*/
+#ifdef _OBJD_
+/**
+* \brief Object entry descriptions<br>
+* <br>
+* SubIndex 0<br>
+* SubIndex 1 - Alpha Voltage Reference<br>
+* SubIndex 2 - Beta Voltage Reference<br>
+* SubIndex 3 - Dc Bus Voltage<br>
+* SubIndex 4 - Phase U On Count<br>
+* SubIndex 5 - Phase V On Count<br>
+* SubIndex 6 - Phase W On Count<br>
+*/
+OBJCONST TSDOINFOENTRYDESC    OBJMEM asEntryDesc0x5207[] = {
+{ DEFTYPE_UNSIGNED8 , 0x8 , ACCESS_READ },
+{ DEFTYPE_INTEGER32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }, /* Subindex1 - Alpha Voltage Reference */
+{ DEFTYPE_INTEGER32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }, /* Subindex2 - Beta Voltage Reference */
+{ DEFTYPE_INTEGER32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }, /* Subindex3 - Dc Bus Voltage */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }, /* Subindex4 - Phase U On Count */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }, /* Subindex5 - Phase V On Count */
+{ DEFTYPE_UNSIGNED32 , 0x20 , ACCESS_READ | OBJACCESS_TXPDOMAPPING }}; /* Subindex6 - Phase W On Count */
+
+/**
+* \brief Object/Entry names
+*/
+OBJCONST UCHAR OBJMEM aName0x5207[] = "Voltage Modulation Monitor\000"
+"Alpha Voltage Reference\000"
+"Beta Voltage Reference\000"
+"Dc Bus Voltage\000"
+"Phase U On Count\000"
+"Phase V On Count\000"
+"Phase W On Count\000\377";
+#endif //#ifdef _OBJD_
+
+#ifndef _DEXA_SERVO_DRIVE_OBJECTS_H_
+/**
+* \brief Object structure
+*/
+typedef struct OBJ_STRUCT_PACKED_START {
+UINT16 u16SubIndex0;
+INT32 AlphaVoltageReference; /* Subindex1 - Alpha Voltage Reference */
+INT32 BetaVoltageReference; /* Subindex2 - Beta Voltage Reference */
+INT32 DcBusVoltage; /* Subindex3 - Dc Bus Voltage */
+UINT32 PhaseUOnCount; /* Subindex4 - Phase U On Count */
+UINT32 PhaseVOnCount; /* Subindex5 - Phase V On Count */
+UINT32 PhaseWOnCount; /* Subindex6 - Phase W On Count */
+} OBJ_STRUCT_PACKED_END
+TOBJ5207;
+#endif //#ifndef _DEXA_SERVO_DRIVE_OBJECTS_H_
+
+/**
+* \brief Object variable
+*/
+PROTO TOBJ5207 VoltageModulationMonitor0x5207
+#if defined(_DEXA_SERVO_DRIVE_) && (_DEXA_SERVO_DRIVE_ == 1)
+={6,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000,0x00000000}
+#endif
+;
+/** @}*/
+
+
+
+/******************************************************************************
 *                    Object 0x603F : Error Code
 ******************************************************************************/
 /**
@@ -4352,13 +4956,13 @@ TOBJECT    OBJMEM ApplicationObjDic[] = {
 /* Object 0x1601 */
 {NULL , NULL ,  0x1601 , {DEFTYPE_PDOMAPPING , 15 | (OBJCODE_REC << 8)} , asEntryDesc0x1601 , aName0x1601 , &_0x1601RxPdoMapping0x1601 , NULL , NULL , 0x0000 },
 /* Object 0x1602 */
-{NULL , NULL ,  0x1602 , {DEFTYPE_PDOMAPPING , 3 | (OBJCODE_REC << 8)} , asEntryDesc0x1602 , aName0x1602 , &_0x1602RxPdoMapping0x1602 , NULL , NULL , 0x0000 },
+{NULL , NULL ,  0x1602 , {DEFTYPE_PDOMAPPING , 15 | (OBJCODE_REC << 8)} , asEntryDesc0x1602 , aName0x1602 , &_0x1602RxPdoMapping0x1602 , NULL , NULL , 0x0000 },
 /* Object 0x1A00 */
 {NULL , NULL ,  0x1A00 , {DEFTYPE_PDOMAPPING , 15 | (OBJCODE_REC << 8)} , asEntryDesc0x1A00 , aName0x1A00 , &_0x1A00TxPdoMapping0x1A00 , NULL , NULL , 0x0000 },
 /* Object 0x1A01 */
 {NULL , NULL ,  0x1A01 , {DEFTYPE_PDOMAPPING , 15 | (OBJCODE_REC << 8)} , asEntryDesc0x1A01 , aName0x1A01 , &_0x1A01TxPdoMapping0x1A01 , NULL , NULL , 0x0000 },
 /* Object 0x1A02 */
-{NULL , NULL ,  0x1A02 , {DEFTYPE_PDOMAPPING , 3 | (OBJCODE_REC << 8)} , asEntryDesc0x1A02 , aName0x1A02 , &_0x1A02TxPdoMapping0x1A02 , NULL , NULL , 0x0000 },
+{NULL , NULL ,  0x1A02 , {DEFTYPE_PDOMAPPING , 15 | (OBJCODE_REC << 8)} , asEntryDesc0x1A02 , aName0x1A02 , &_0x1A02TxPdoMapping0x1A02 , NULL , NULL , 0x0000 },
 /* Object 0x1C12 */
 {NULL , NULL ,  0x1C12 , {DEFTYPE_UNSIGNED16 , 2 | (OBJCODE_ARR << 8)} , asEntryDesc0x1C12 , aName0x1C12 , &sRxPDOassign , NULL , NULL , 0x0000 },
 /* Object 0x1C13 */
@@ -4517,6 +5121,22 @@ TOBJECT    OBJMEM ApplicationObjDic[] = {
 {NULL , NULL ,  0x511E , {DEFTYPE_UNSIGNED16 , 0 | (OBJCODE_VAR << 8)} , &sEntryDesc0x511E , aName0x511E , &TrialVfCommand0x511E , NULL , PrmSscWrite , 0x0000 },
 /* Object 0x511F */
 {NULL , NULL ,  0x511F , {DEFTYPE_UNSIGNED16 , 0 | (OBJCODE_VAR << 8)} , &sEntryDesc0x511F , aName0x511F , &CANTrialVfActual0x511F , NULL , NULL , 0x0000 },
+/* Object 0x5200 */
+{NULL , NULL ,  0x5200 , {DEFTYPE_RECORD , 4 | (OBJCODE_REC << 8)} , asEntryDesc0x5200 , aName0x5200 , &PositionLoopMonitor0x5200 , NULL , NULL , 0x0000 },
+/* Object 0x5201 */
+{NULL , NULL ,  0x5201 , {DEFTYPE_RECORD , 5 | (OBJCODE_REC << 8)} , asEntryDesc0x5201 , aName0x5201 , &SpeedLoopMonitor0x5201 , NULL , NULL , 0x0000 },
+/* Object 0x5202 */
+{NULL , NULL ,  0x5202 , {DEFTYPE_RECORD , 4 | (OBJCODE_REC << 8)} , asEntryDesc0x5202 , aName0x5202 , &IdLoopMonitor0x5202 , NULL , NULL , 0x0000 },
+/* Object 0x5203 */
+{NULL , NULL ,  0x5203 , {DEFTYPE_RECORD , 4 | (OBJCODE_REC << 8)} , asEntryDesc0x5203 , aName0x5203 , &IqLoopMonitor0x5203 , NULL , NULL , 0x0000 },
+/* Object 0x5204 */
+{NULL , NULL ,  0x5204 , {DEFTYPE_RECORD , 5 | (OBJCODE_REC << 8)} , asEntryDesc0x5204 , aName0x5204 , &TorqueControlMonitor0x5204 , NULL , NULL , 0x0000 },
+/* Object 0x5205 */
+{NULL , NULL ,  0x5205 , {DEFTYPE_RECORD , 5 | (OBJCODE_REC << 8)} , asEntryDesc0x5205 , aName0x5205 , &CurrentFeedbackMonitor0x5205 , NULL , NULL , 0x0000 },
+/* Object 0x5206 */
+{NULL , NULL ,  0x5206 , {DEFTYPE_RECORD , 4 | (OBJCODE_REC << 8)} , asEntryDesc0x5206 , aName0x5206 , &EncoderAngleMonitor0x5206 , NULL , NULL , 0x0000 },
+/* Object 0x5207 */
+{NULL , NULL ,  0x5207 , {DEFTYPE_RECORD , 6 | (OBJCODE_REC << 8)} , asEntryDesc0x5207 , aName0x5207 , &VoltageModulationMonitor0x5207 , NULL , NULL , 0x0000 },
 /* Object 0x603F */
 {NULL , NULL ,  0x603F , {DEFTYPE_UNSIGNED16 , 0 | (OBJCODE_VAR << 8)} , &sEntryDesc0x603F , aName0x603F , &ErrorCode0x603F , NULL , NULL , 0x0000 },
 /* Object 0x6040 */
