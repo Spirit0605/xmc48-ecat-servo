@@ -153,7 +153,7 @@ V4.00 APPL 6: The main function was split in MainInit and MainLoop
 /*ECATCHANGE_END(V5.13) CIA402 3*/
 #include "cia402appl.h"
 
-#include "eeprom.h"
+#include "../Generated/eeprom.h"
 
 #undef SET_EEPROM_PTR
 
@@ -932,7 +932,9 @@ void MainLoop(void)
        /*ECATCHANGE_START(V5.13) CIA402 4*/
        /*decouple CIA402 state machine from ESM*/
        /*ECATCHANGE_END(V5.13) CIA402 4*/
-        CiA402_StateMachine();
+        /* CAN/USB轴只由主循环1ms本地入口推进，不能在这里重复调用。 */
+        if (!CiA402_IsLocalControlSource())
+            CiA402_StateMachine();
 
     if (pAPPL_MainLoop != NULL)
     {

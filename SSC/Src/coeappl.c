@@ -132,7 +132,7 @@ V4.00 ECAT 1: The handling of the Sync Manager Parameter was included according 
 /*Add Application specific Objects*/
 /*ECATCHANGE_START(V5.13) CIA402 3*/
 /*ECATCHANGE_END(V5.13) CIA402 3*/
-#include "cia402appl.h"
+#include "../Generated/DexaServoDrive.h"
 
 
 #undef _OBJD_
@@ -141,6 +141,12 @@ V4.00 ECAT 1: The handling of the Sync Manager Parameter was included according 
 ------    Backup Parameter
 ------
 -----------------------------------------------------------------------------------------*/
+/* the following functions are defined in this file */
+void         InitDefaultEntries(void);
+void         LoadBackupEntries(void);
+void         StoreBackupEntries(void);
+void         LoadDefaultEntries(void);
+
 
 /*-----------------------------------------------------------------------------------------
 ------
@@ -243,6 +249,131 @@ OBJCONST TSDOINFOENTRYDESC    OBJMEM sEntryDesc0x100A = {DEFTYPE_VISIBLESTRING,B
 OBJCONST UCHAR OBJMEM aName0x100A[] = "Manufacturer Software version";
 
 
+/*---------------------------------------------
+-    0x1010
+-----------------------------------------------*/
+
+/**
+ * \brief 0x1010 (Store parameters) variable to handle the object data
+ */
+TOBJ1010 sStoreparameters = {0x01, {0x00}};
+
+/**
+ * \brief 0x1010 (Store parameters) entry descriptions
+ */
+OBJCONST TSDOINFOENTRYDESC    OBJMEM asEntryDesc0x1010[] = {
+   {DEFTYPE_UNSIGNED8, 0x08, ACCESS_READ},
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}};
+
+/**
+ * \brief 0x1010 (Store parameters) object name (for the entry "SubIndex XXX" will be returned)
+ */
+OBJCONST UCHAR OBJMEM aName0x1010[] = "Store parameters";
+
+
+/////////////////////////////////////////////////////////////////////////////////////////
+/**
+ \param     index                    index of the requested object.
+ \param     subindex                subindex of the requested object.
+ \param    dataSize                received data size of the SDO Download
+ \param    pData                    Pointer to the buffer where the written data can be copied from
+ \param    bCompleteAccess    Indicates if a complete write of all subindices of the
+                                     object shall be done or not
+
+ \return    result of the write operation (0 (success) or an abort code (ABORTIDX_.... defined in
+            sdosrv.h))
+
+ \brief    This function writes the object 0x1010
+*////////////////////////////////////////////////////////////////////////////////////////
+
+UINT8 Write0x1010( UINT16 index, UINT8 subindex, UINT32 dataSize, UINT16 MBXMEM * pData, UINT8 bCompleteAccess )
+{
+    
+   if ( bCompleteAccess )
+   {
+      /* Complete Access is not supported for object 0x1010 */
+      return ABORTIDX_UNSUPPORTED_ACCESS;
+   }
+
+   if ( subindex == 0 )
+   {
+      /* Subindex 0 is not writable */
+      return ABORTIDX_READ_ONLY_ENTRY;
+   }
+
+   if ( pData[0] == 0x6173 && pData[1] == 0x6576 )
+   {
+      /* Save the backup entries */
+      StoreBackupEntries();
+   }
+   else
+   {
+      return ABORTIDX_VALUE_EXCEEDED;
+   }
+   return 0;
+}
+
+/*---------------------------------------------
+-    0x1011
+-----------------------------------------------*/
+
+/**
+ * \brief 0x1011 (Restore default parameters) variable to handle the object data
+ */
+TOBJ1011 sRestoredefaultparameters = {0x01, {0x01}};
+
+/**
+ * \brief 0x1011 (Restore default parameters) entry descriptions
+ */
+OBJCONST TSDOINFOENTRYDESC    OBJMEM asEntryDesc0x1011[] = {
+   {DEFTYPE_UNSIGNED8, 0x08, ACCESS_READ},
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READWRITE}};
+
+/**
+ * \brief 0x1011 (Restore default parameters) object name 
+ */
+OBJCONST UCHAR OBJMEM aName0x1011[] = "Restore default parameters";
+
+/**
+ \param     index                    index of the requested object.
+ \param     subindex                subindex of the requested object.
+ \param    dataSize                received data size of the SDO Download
+ \param    pData                    Pointer to the buffer where the written data can be copied from
+ \param    bCompleteAccess    Indicates if a complete write of all subindices of the
+                                     object shall be done or not
+
+ \return    result of the write operation (0 (success) or an abort code (ABORTIDX_.... defined in
+            sdosrv.h))
+
+ \brief    This function writes the object 0x1011
+*/
+UINT8 Write0x1011( UINT16 index, UINT8 subindex, UINT32 dataSize, UINT16 MBXMEM * pData, UINT8 bCompleteAccess )
+{
+    
+   if ( bCompleteAccess )
+   {
+      /* Complete Access is not supported for object 0x1011 */
+      return ABORTIDX_UNSUPPORTED_ACCESS;
+   }
+
+   if ( subindex == 0 )
+   {
+      /* Subindex 0 is not writable */
+      return ABORTIDX_READ_ONLY_ENTRY;
+   }
+
+   if ( pData[0] == 0x6F6C && pData[1] == 0x6461 )
+   {
+      /* Load the defaults for all backup entries */
+      LoadDefaultEntries();
+   }
+   else
+   {
+      return ABORTIDX_VALUE_EXCEEDED;
+   }
+   return 0;
+}
+
 
 
 /*---------------------------------------------
@@ -276,6 +407,30 @@ OBJCONST TSDOINFOENTRYDESC    OBJMEM asEntryDesc0x1018[] = {
 OBJCONST UCHAR OBJMEM aName0x1018[] = "Identity Object\000Vendor ID\000Product Code\000Revision Number\000Serial Number\000\377";
 
 
+/*ECATCHANGE_START(V5.13) COE6*/
+/**
+ * \brief 0x10F0 (Backup parameter handling) variable to handle the object data
+ */
+TOBJ10F0 sBackupparameterhandling = {2, 0x00,0};
+
+
+/**
+ * \brief 0x10F0 (Backup parameter handling) entry descriptions
+ * 
+ * Subindex 000
+ * SubIndex 001: Checksum
+ * SubIndex 002: Backup Parameter Changed
+ */
+OBJCONST TSDOINFOENTRYDESC    OBJMEM asEntryDesc0x10F0[] = {
+   {DEFTYPE_UNSIGNED8, 0x8, ACCESS_READ },
+   {DEFTYPE_UNSIGNED32, 0x20, ACCESS_READ},
+   {DEFTYPE_BOOLEAN, 0x01, ACCESS_READWRITE | OBJACCESS_BACKUP | OBJACCESS_TXPDOMAPPING} };
+
+/**
+ * \brief 0x10F0 (Backup parameter handling) object name
+ */
+OBJCONST UCHAR OBJMEM aName0x10F0[] = "Backup parameter handling\000Checksum\000Backup Parameter Changed\000\377";
+/*ECATCHANGE_END(V5.13) COE6*/
 
 /*---------------------------------------------
 -    0x10F1
@@ -513,8 +668,16 @@ TOBJECT    OBJMEM GenObjDic[] = {
    {NULL,NULL,  0x1009, {DEFTYPE_VISIBLESTRING, 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x1009, aName0x1009, acHardwareversion, NULL, NULL, 0x0000 },
    /* Object 0x100A */
    {NULL,NULL,  0x100A, {DEFTYPE_VISIBLESTRING, 0 | (OBJCODE_VAR << 8)}, &sEntryDesc0x100A, aName0x100A, acSoftwareversion, NULL, NULL, 0x0000 },
+   /* Object 0x1010 */
+   {NULL,NULL,  0x1010, {DEFTYPE_UNSIGNED32, 1 | (OBJCODE_ARR << 8)}, asEntryDesc0x1010, aName0x1010, &sStoreparameters, NULL, Write0x1010, 0x0000 },
+   /* Object 0x1011 */
+   {NULL,NULL,  0x1011, {DEFTYPE_UNSIGNED32, 1 | (OBJCODE_ARR << 8)}, asEntryDesc0x1011, aName0x1011, &sRestoredefaultparameters, NULL, Write0x1011, 0x0000 },
    /* Object 0x1018 */
    {NULL,NULL,  0x1018, {DEFTYPE_IDENTITY, 4 | (OBJCODE_REC << 8)}, asEntryDesc0x1018, aName0x1018, &sIdentity, NULL, NULL, 0x0000 },
+   /*ECATCHANGE_START(V5.13) COE6*/
+    /* Object 0x10F0 */
+   {NULL,NULL,  0x10F0, {DEFTYPE_RECORD, 2 | (OBJCODE_REC << 8)}, asEntryDesc0x10F0, aName0x10F0, &sBackupparameterhandling, NULL, NULL, 0x0000 },
+   /*ECATCHANGE_END(V5.13) COE6*/
     /* Object 0x10F1 */
    {NULL,NULL,  0x10F1, {DEFTYPE_RECORD, 2 | (OBJCODE_REC << 8)}, asEntryDesc0x10F1, aName0x10F1, &sErrorSettings, NULL, NULL, 0x0000 },
     /* Object 0x10F8 */
@@ -546,6 +709,191 @@ OBJCONST TOBJECT OBJMEM * COE_GetObjectDictionary(void)
     return (OBJCONST TOBJECT OBJMEM *) ObjDicList;
 }
 
+/////////////////////////////////////////////////////////////////////////////////////////
+/**
+
+ \brief    This function initialize the non-volatile memory with the default values
+         of all backup entries
+*////////////////////////////////////////////////////////////////////////////////////////
+
+void InitDefaultEntries(void)
+{
+    if(ObjDicList != NULL)
+    {
+
+    OBJCONST TOBJECT OBJMEM * pObjEntry = (OBJCONST TOBJECT OBJMEM *) ObjDicList;
+
+    /* call the microcontroller specific function to store the actual values of the Non-Volatile Memory as Default data */
+    EE_ResetFlashData();
+    /* we make a loop over all objects */
+    while (pObjEntry!= NULL)
+    {
+        if (pObjEntry->NonVolatileOffset != 0)
+        {
+            UINT8 maxSi = ((pObjEntry->ObjDesc.ObjFlags & OBJFLAGS_MAXSUBINDEXMASK) >> OBJFLAGS_MAXSUBINDEXSHIFT);
+            UINT8 objCode = (pObjEntry->ObjDesc.ObjFlags & OBJFLAGS_OBJCODEMASK) >> OBJFLAGS_OBJCODESHIFT;
+
+            /* object contains backup entries, in this example we store the complete object
+               in non-volatile memory */
+
+            /*The full object size (including gaps based on the used platform/compiler) is needed*/
+            UINT32 size = (UINT32)OBJ_GetEntryOffset(maxSi, pObjEntry);
+
+
+            if(objCode == OBJCODE_REC)
+            {
+                size += pObjEntry->pEntryDesc[maxSi].BitLength;
+            }
+            else if (objCode == OBJCODE_ARR)
+            {
+                size += pObjEntry->pEntryDesc[1].BitLength;
+            }
+/*ECATCHANGE_START(V5.13) COE2*/
+            else if (objCode == OBJCODE_VAR)
+            {
+                size = pObjEntry->pEntryDesc[0].BitLength;
+            }
+/*ECATCHANGE_END(V5.13) COE2*/
+            size = BIT2WORD(size);
+
+
+            /* call the microcontroller specific function to store the data in the non-volatile memory */
+            EE_WriteWordsToNonVolatileMemory(pObjEntry->NonVolatileOffset,(UINT16 *) pObjEntry->pVarPtr, (UINT16) size);
+        }
+        pObjEntry = (TOBJECT OBJMEM *) pObjEntry->pNext;
+    }
+    /* call the microcontroller specific function to store the actual values of the Non-Volatile Memory as Default data */
+    EE_StoreDefaultData();
+    }
+}
+
+/////////////////////////////////////////////////////////////////////////////////////////
+/**
+
+ \brief    This function loads all backup entries from the non-volatile memory
+*////////////////////////////////////////////////////////////////////////////////////////
+
+void LoadBackupEntries(void)
+{
+    if(ObjDicList != NULL)
+    {
+
+    OBJCONST TOBJECT OBJMEM * pObjEntry = (OBJCONST TOBJECT OBJMEM *) ObjDicList;
+
+    /* we make a loop over all objects */
+    while (pObjEntry!= NULL)
+    {
+        if (pObjEntry->NonVolatileOffset != 0)
+        {
+            /* object contains backup entries */
+            UINT8 maxSubindex = (pObjEntry->ObjDesc.ObjFlags & OBJFLAGS_MAXSUBINDEXMASK) >> OBJFLAGS_MAXSUBINDEXSHIFT;
+/*ECATCHANGE_START(V5.13) COE1*/
+            UINT16 i;
+/*ECATCHANGE_END(V5.13) COE1*/
+
+            for (i = 0; i <= maxSubindex; i++)
+            {
+                /* get the corresponding entry description */
+                OBJCONST TSDOINFOENTRYDESC OBJMEM *pEntry = OBJ_GetEntryDesc(pObjEntry, (UINT8)i);
+
+                if (pEntry->ObjAccess & OBJACCESS_BACKUP)
+                {
+                    /* entry is a backup entry */
+                    UINT16 wordOffset = OBJ_GetEntryOffset((UINT8)i, pObjEntry) >> 4;
+
+                    UINT16 wordSize = BIT2WORD(pEntry->BitLength);
+
+                    /* call the microcontroller specific function to load the data from the non-volatile memory */
+                    EE_ReadWordsFromNonVolatileMemory(&((UINT16 *) pObjEntry->pVarPtr)[wordOffset], pObjEntry->NonVolatileOffset+wordOffset, wordSize);
+                }
+            }
+        }
+        pObjEntry = (TOBJECT OBJMEM *) pObjEntry->pNext;
+    }
+    }
+}
+
+/////////////////////////////////////////////////////////////////////////////////////////
+/**
+
+ \brief    This function stores all backup entries in the non-volatile memory
+*////////////////////////////////////////////////////////////////////////////////////////
+
+void StoreBackupEntries(void)
+{
+    if(ObjDicList != NULL)
+    {
+    OBJCONST TOBJECT OBJMEM * pObjEntry = (OBJCONST TOBJECT OBJMEM *) ObjDicList;
+    /* we make a loop over all objects */
+    while (pObjEntry!= NULL)
+    {
+        if (pObjEntry->NonVolatileOffset != 0)
+        {
+            /* object contains backup entries */
+            UINT8 maxSubindex = (pObjEntry->ObjDesc.ObjFlags & OBJFLAGS_MAXSUBINDEXMASK) >> OBJFLAGS_MAXSUBINDEXSHIFT;
+/*ECATCHANGE_START(V5.13) COE1*/
+            UINT16 i;
+/*ECATCHANGE_END(V5.13) COE1*/
+
+            for (i = 0; i <= maxSubindex; i++)
+            {
+                /* get the corresponding entry description */
+                OBJCONST TSDOINFOENTRYDESC OBJMEM *pEntry = OBJ_GetEntryDesc(pObjEntry, (UINT8)i);
+
+                if (pEntry->ObjAccess & OBJACCESS_BACKUP)
+                {
+                    /* entry is a backup entry */
+                    UINT16 wordOffset = OBJ_GetEntryOffset((UINT8)i, pObjEntry) >> 4;
+
+                    UINT16 wordSize = BIT2WORD(pEntry->BitLength);
+
+                    /* call the microcontroller specific function to store the data in the non-volatile memory
+                       and store the checksum in backup parameter checksum object */
+                    sBackupparameterhandling.u32Checksum = EE_WriteWordsToNonVolatileMemory(pObjEntry->NonVolatileOffset+wordOffset, &((UINT16 *) pObjEntry->pVarPtr)[wordOffset], wordSize);
+                }
+            }
+        }
+        pObjEntry = (TOBJECT OBJMEM *) pObjEntry->pNext;
+    }
+    }
+}
+
+/////////////////////////////////////////////////////////////////////////////////////////
+/**
+
+ \brief    This function load the defaults of all backup parameters
+*////////////////////////////////////////////////////////////////////////////////////////
+
+void LoadDefaultEntries(void)
+{
+    /* call the microcontroller specific function to store the defaults of the backup parameters */
+    EE_LoadDefaultData();
+    /* load the backup parameters in RAM from the non-volatile memory */
+    LoadBackupEntries();
+}
+
+/////////////////////////////////////////////////////////////////////////////////////////
+/**
+ \param     subindex                subindex of the requested object.
+ \param     pObjEntry            handle to the dictionary object returned by
+                                     OBJ_GetObjectHandle which was called before
+
+ \brief    This function is called when a backup entry is written that the values
+            can be stored in a non-volatile memory
+*////////////////////////////////////////////////////////////////////////////////////////
+
+void COE_WriteBackupEntry(UINT8 subindex, OBJCONST TOBJECT OBJMEM * pObjEntry)
+{
+    /* get the offset of the entry in the object's variable */
+    UINT16 wordOffset = OBJ_GetEntryOffset(subindex, pObjEntry) >> 4;
+
+    OBJCONST TSDOINFOENTRYDESC OBJMEM *pEntry =   OBJ_GetEntryDesc(pObjEntry, subindex);
+    UINT16 wordSize = BIT2WORD(pEntry->BitLength);
+
+    /* call the microcontroller specific function to store the data in the non-volatile memory
+       and store the checksum in backup parameter checksum object */
+    sBackupparameterhandling.u32Checksum = EE_WriteWordsToNonVolatileMemory(pObjEntry->NonVolatileOffset+wordOffset, &((UINT16 MBXMEM *) pObjEntry->pVarPtr)[wordOffset], wordSize);
+}
 
 /////////////////////////////////////////////////////////////////////////////////////////
 /**
@@ -692,6 +1040,17 @@ void COE_ObjInit(void)
 
     pSdoSegData = NULL;
 
+    /* check, if we have to initialize the default data of the backup entries in the non-volatile memory */
+    if ( !EE_IsDefaultDataInitialized() )
+    {
+        /* the default data in the non-volatile memory has to be initialized */
+        InitDefaultEntries();
+    }
+
+    /* load the backup entries from the non-volatile memory */
+    LoadBackupEntries();
+    /* initialize the backup parameter checksum object */
+    sBackupparameterhandling.u32Checksum = EE_GetChecksum();
 
     {
         UINT32 EscFeature = 0;

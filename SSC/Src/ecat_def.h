@@ -296,7 +296,7 @@ USE_SINGLE_PDO_MAPPING_ENTRY_DESCR: If this setting is set a PDO mapping entry d
 BACKUP_PARAMETER_SUPPORTED: If this switch is set, then the functions in the application example to load and<br>
 store backup parameter will be compiled. Furthermore, COE_SUPPORTED shall be set. */
 #ifndef BACKUP_PARAMETER_SUPPORTED
-#define BACKUP_PARAMETER_SUPPORTED                0 //This define was already evaluated by ET9300 Project Handler(V. 1.5.3.0)!
+#define BACKUP_PARAMETER_SUPPORTED                1 //This define was already evaluated by ET9300 Project Handler(V. 1.5.3.0)!
 #endif
 
 /** 
@@ -922,19 +922,19 @@ SERIAL_NUMBER: Object 0x1018 SI4 (EtherCAT product serial number) */
 /** 
 DEVICE_PROFILE_TYPE: Slave device type (Object 0x1000)  */
 #ifndef DEVICE_PROFILE_TYPE
-#define DEVICE_PROFILE_TYPE                       0x00000402
+#define DEVICE_PROFILE_TYPE                       0x00000192
 #endif
 
 /** 
 DEVICE_NAME: Name of the slave device (Object 0x1008) */
 #ifndef DEVICE_NAME
-#define DEVICE_NAME                               "UNIONT_Cia402"
+#define DEVICE_NAME                               "DexaServoDrive"
 #endif
 
 /** 
 DEVICE_NAME_LEN: Length of 'DEVICE_NAME' without '\0' */
 #ifndef DEVICE_NAME_LEN
-#define DEVICE_NAME_LEN                           0xD
+#define DEVICE_NAME_LEN                           0xE
 #endif
 
 /** 
@@ -949,39 +949,16 @@ DEVICE_HW_VERSION_LEN: Length of 'DEVICE_HW_VERSION' without '\0' */
 #define DEVICE_HW_VERSION_LEN                     0x3
 #endif
 
-/* CAN发布版本：修改这三个十进制数（0..255，无后缀），独立于0x100A日期短码。 */
-#define  DEVICE_SW_VERSION_FOR_CAN_major    0
-#define  DEVICE_SW_VERSION_FOR_CAN_minor    0
-#define  DEVICE_SW_VERSION_FOR_CAN_patch    9
-
-#if (DEVICE_SW_VERSION_FOR_CAN_major < 0) || (DEVICE_SW_VERSION_FOR_CAN_major > 255) || \
-    (DEVICE_SW_VERSION_FOR_CAN_minor < 0) || (DEVICE_SW_VERSION_FOR_CAN_minor > 255) || \
-    (DEVICE_SW_VERSION_FOR_CAN_patch < 0) || (DEVICE_SW_VERSION_FOR_CAN_patch > 255)
-#error Firmware version components must be in 0..255
-#endif
-
-/* Keep the existing CAN layout: major/minor/patch/reserved (reserved = 0). */
-#define DEVICE_SW_VERSION_FOR_CAN_VALUE \
-    (((DEVICE_SW_VERSION_FOR_CAN_major + 0UL) << 24) | \
-     ((DEVICE_SW_VERSION_FOR_CAN_minor + 0UL) << 16) | \
-     ((DEVICE_SW_VERSION_FOR_CAN_patch + 0UL) << 8))
-
-#define DEVICE_SW_VERSION_STRINGIFY_IMPL(value) #value
-#define DEVICE_SW_VERSION_STRINGIFY(value) DEVICE_SW_VERSION_STRINGIFY_IMPL(value)
-
-/**
+/** 
 DEVICE_SW_VERSION: Software version of the slave device (Object 0x100A) */
 #ifndef DEVICE_SW_VERSION
-#define DEVICE_SW_VERSION            \
-    DEVICE_SW_VERSION_STRINGIFY(DEVICE_SW_VERSION_FOR_CAN_major) "." \
-    DEVICE_SW_VERSION_STRINGIFY(DEVICE_SW_VERSION_FOR_CAN_minor) "." \
-    DEVICE_SW_VERSION_STRINGIFY(DEVICE_SW_VERSION_FOR_CAN_patch)
+#define DEVICE_SW_VERSION                         "1.0.5"
 #endif
 
 /** 
 DEVICE_SW_VERSION_LEN: Length of 'DEVICE_SW_VERSION' without '\0' */
 #ifndef DEVICE_SW_VERSION_LEN
-#define DEVICE_SW_VERSION_LEN                     (sizeof(DEVICE_SW_VERSION) - 1U)
+#define DEVICE_SW_VERSION_LEN                     0x5
 #endif
 
 /** 

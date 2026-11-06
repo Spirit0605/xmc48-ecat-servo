@@ -72,6 +72,7 @@
 
 ## 功能概览
 
+- USB CDC 直连调试：支持设备握手、参数读写/保存、状态监视，配套 Dexa Drive Tool V3.1.0；协议和使用方法见 [`TOOLS/USBProtocol/README.md`](TOOLS/USBProtocol/README.md)。
 - EtherCAT 从站通信，使用 DAVE `ECAT_SSC` APP 生成的底层适配代码。
 - CiA402 伺服对象模型与状态机，入口位于 `SSC/Src/cia402appl.c`。
 - 支持 PP、PV、CSP、CSV、CST 等常见驱动模式的目标值下发与底层控制接口转换。

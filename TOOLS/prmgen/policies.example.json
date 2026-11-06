@@ -1,0 +1,12 @@
+{
+  "defaults": {},
+  "entries": [
+    {
+      "Index": "0x2017",
+      "SI": 0,
+      "Reboot": 0,
+      "WRITABLE_STOP": 1,
+      "UNIT": "1 次"
+    }
+  ]
+}

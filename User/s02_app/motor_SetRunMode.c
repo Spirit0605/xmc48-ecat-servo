@@ -11,7 +11,6 @@
 #include "h02_app\limitation.h"
 #include "h02_app\Motor_startup.h"
 #include "h02_app\motor_ctrl.h"
-#include "h02_app\f_funcCode.h"
 #include "h02_app\speed_set.h"
 #include "h02_app\position_set.h"
 #include "h02_app\protect.h"
@@ -426,8 +425,8 @@ uint8_t Motor_CanRequestElecAngleCalibration(void)
 
   return ((Motor0_u8EncoderSpiActive != 0U) &&
           (Motor0_u8EncoderSpiSyncPending == 0U) &&
-          (fc_controlAuthority == MOTOR_CONTROL_AUTHORITY_CAN ||
-           fc_controlAuthority == MOTOR_CONTROL_AUTHORITY_ETHERCAT) &&
+          (ControlAuthority0x5000 == MOTOR_CONTROL_AUTHORITY_CAN ||
+           ControlAuthority0x5000 == MOTOR_CONTROL_AUTHORITY_ETHERCAT) &&
           Set_RunMode == RUN_MODE &&
           Set_CtrlMode == NONE_MODE &&
           Motor0_stcRunPar.u8Status == MOTOR_STOP &&
@@ -435,7 +434,7 @@ uint8_t Motor_CanRequestElecAngleCalibration(void)
           Motor0_stcRunPar.u32ErrorType == ERROR_NONE &&
           LocalAxes[0].i16State != STATE_OPERATION_ENABLED &&
           LocalAxes[0].bAxisFunctionEnabled == FALSE &&
-          (LocalAxes[0].Objects.objControlWord & 0x0008U) == 0U &&
+          (ControlWord0x6040 & 0x0008U) == 0U &&
           Motor0_u8ElecAlignState != MOTOR_ELEC_ALIGN_RUNNING &&
           Motor0_u8EthercatBrakeControl != 0U &&
           Motor_BrakeIsEngaged() != 0U &&
@@ -450,7 +449,7 @@ uint8_t Motor_RequestElecAngleCalibration(void)
       (Motor_CanRequestElecAngleCalibration() == 0U))
     return 0U;
 
-  s_u16AlignAuthority = fc_controlAuthority;
+  s_u16AlignAuthority = ControlAuthority0x5000;
   Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_REQUESTED;
   sElecCalib = 1U;
   return 1U;
@@ -502,7 +501,7 @@ static void Motor_ProcessCalibrationRequest(void)
   {
       if ((Motor_CanRequestElecAngleCalibration() == 0U) ||
           ((Motor0_u8ElecAlignState == MOTOR_ELEC_ALIGN_REQUESTED) &&
-           (fc_controlAuthority != s_u16AlignAuthority)))
+           (ControlAuthority0x5000 != s_u16AlignAuthority)))
       {
           sElecCalib = 0U;
           Motor0_u8ElecAlignState = MOTOR_ELEC_ALIGN_FAILED;
@@ -510,7 +509,7 @@ static void Motor_ProcessCalibrationRequest(void)
       else
       {
           EleAngle_ResetProgress();
-          s_u16AlignAuthority = fc_controlAuthority;
+          s_u16AlignAuthority = ControlAuthority0x5000;
           s_u8RuntimeAlignActive = 1U;
           s_u16AlignDebugClose = CIA402_Debug_Close;
           s_i32AlignOldOffset = ui_M0_i32AngleSenOffsetAngleCW;
@@ -523,10 +522,10 @@ static void Motor_ProcessCalibrationRequest(void)
   if ((s_u8RuntimeAlignActive != 0U) &&
       ((sElecCalib != 2U) ||
        (Motor0_stcRunPar.u32ErrorType != ERROR_NONE) ||
-       (fc_controlAuthority != s_u16AlignAuthority) ||
+       (ControlAuthority0x5000 != s_u16AlignAuthority) ||
        (LocalAxes[0].i16State == STATE_OPERATION_ENABLED) ||
        (LocalAxes[0].bAxisFunctionEnabled != FALSE) ||
-       ((LocalAxes[0].Objects.objControlWord & 0x0008U) != 0U) ||
+       ((ControlWord0x6040 & 0x0008U) != 0U) ||
        (Motor0_u8EthercatBrakeControl == 0U)))
   {
       s_u8RuntimeAlignActive = 0U;
