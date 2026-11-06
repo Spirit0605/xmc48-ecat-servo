@@ -5125,10 +5125,10 @@
                 <name>$PROJ_DIR$\User\h01_module\pid.h</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\User\h01_module\speed_estimator.h</name>
+                <name>$PROJ_DIR$\User\h01_module\single_shunt.h</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\User\h01_module\single_shunt.h</name>
+                <name>$PROJ_DIR$\User\h01_module\speed_estimator.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\User\h01_module\svpwm.h</name>
@@ -5156,9 +5156,6 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\User\h02_app\motor_SetRunMode.h</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\User\h02_app\BrakeControl.h</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\User\h02_app\motor_startup.h</name>
@@ -5221,6 +5218,9 @@
         <group>
             <name>s02_app</name>
             <file>
+                <name>$PROJ_DIR$\User\s02_app\BrakeControl.c</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\User\s02_app\adc_sample.c</name>
             </file>
             <file>
@@ -5237,9 +5237,6 @@
             </file>
             <file>
                 <name>$PROJ_DIR$\User\s02_app\motor_SetRunMode.c</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\User\s02_app\BrakeControl.c</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\User\s02_app\position_set.c</name>

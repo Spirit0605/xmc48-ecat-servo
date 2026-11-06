@@ -220,7 +220,7 @@ int main(void) // XMC4800-2048
 #ifdef CIA402
   CiA402_Init();
 #endif
-  APPL_GenerateMapping(&nPdInputSize, &nPdOutputSize);
+  APPL_GenerateMapping(&nPdInputSize, &nPdOutputSize);//计算PDO输入输出大小
 
   if (status != DAVE_STATUS_SUCCESS)
   {
@@ -239,7 +239,7 @@ int main(void) // XMC4800-2048
   //XMC_MATH_Enable();    //clock enable
  // MATH->GLBCON = 0x00U; //no MATH result chaining is selected
   
-  PWM_M0_TimerInit();
+  PWM_M0_TimerInit();// 初始化电机定时器和参数
   Motor0_InitPar();
 #if (MOTOR_ENCODER_SPI_ENABLE != 0U)
   AngleSensorMU200_Init();
@@ -263,7 +263,7 @@ int main(void) // XMC4800-2048
   	INTERRUPT_Enable(&INTERRUPT_M0_Trap); //enable Trap interrupt
   #endif
   //INTERRUPT_Enable(&INTERRUPT_UART);
-  __enable_irq();
+  __enable_irq(); //开总中断
   
   //XMC_UART_CH_Start(UART_CONFIG_0.channel);
   //TSE_Calibration_Init();
@@ -376,10 +376,10 @@ int main(void) // XMC4800-2048
 	//Uart_Communicate();
 	
 	/* read background ADC channel value */
-	ADC_M0_ReadBackGroundChannel();
+	ADC_M0_ReadBackGroundChannel();   //读ADC采样值
 
 	/* 1ms systick timer event for low priority foc function */
-	Timer0_Event();
+	Timer0_Event();//1ms、5ms、50ms定时器事件，轮询调用
 	TorqueSensor_FlashTask();
 	
 	/* user set speed command variable: Motor0_stcRunPar.i32CmdSpdRpm */

@@ -111,10 +111,10 @@ __RAM_FUNC void Timer_Trigger(void) //call in 1ms timer event
 ** \param [in] none
 ** \retval	 
 *******************************************************************************/
-void Timer0_Event(void)
+void Timer0_Event(void)//轮询，每个主循环调用一次
 {
 	//AverSpd_Calc_Div(&Motor0_stcAverSpd);
-	if(TRUE == Timer_stcTrigger.cT1ms) 
+	if(TRUE == Timer_stcTrigger.cT1ms) //1ms任务
 	{
 		Timer_stcTrigger.cT1ms = FALSE;
 		if(Motor0_stcRunPar.u8ControlDoingFlag == TRUE)
@@ -125,21 +125,21 @@ void Timer0_Event(void)
 	                Motor0_stcPidQ12_IqReg.i32_Out, &Motor0_stcIdqRef.i32Q8_Xd,
 	                Motor0_stcRunPar.u8RunningStage, Motor0_stcRunPar.i32SpdRpmLpf);*/
 			}
-	        Motor0_SpeedTask1ms();
+	        Motor0_SpeedTask1ms();//目标速度进行更新/计算处理（功率限速/斜坡爬升）
 			Motor0_SpeedRpmLpf();
 		}
 		Motor0_StopTimerDec();
-		Motor_BrakeManager1ms();
+		Motor_BrakeManager1ms();//抱闸状态机
 		Motor0_MechZeroDebugTask();//机械零点设置
-		CV0_LimitCtrl();
+		CV0_LimitCtrl();     //根据Vbus、Vdq、温度来计算电流环PI输出上下限、Vqmax、iqmax
 		// Protect_DcVoltage(Motor0_stcRunPar.i32Q0_Vbus, &Motor0_stcProtectDc);
 		Protect_DcVoltage0(Motor0_stcRunPar.i32Q0_Vbus, &Motor0_stcProtectDc);
 		Motor_CheckPositionLimit();
-        TorqueSensor_Read();
+        TorqueSensor_Read();//扭矩传感器读取与信号处理
 		EleAngle_Zero_Align();
 //		Vofa_Sendgraph();
 	} 
-	else if(TRUE == Timer_stcTrigger.cT5ms) 
+	else if(TRUE == Timer_stcTrigger.cT5ms) //5ms任务
 	{
 		Timer_stcTrigger.cT5ms = FALSE;
 		if(++Timer_stcTrigger.u8T50msCnt >= 10) 
@@ -148,11 +148,11 @@ void Timer0_Event(void)
 			Timer_stcTrigger.cT50ms = TRUE;
 		}
 		// Protect_OverCurrentErrorClear(&Motor0_stcProtectOc);
-		Protect_OverCurrentErrorClear0(&Motor0_stcProtectOc);
-		Protect_LockRotorErrorClear0(&Motor0_stcProtectLock);
+		Protect_OverCurrentErrorClear0(&Motor0_stcProtectOc);//过流故障自动恢复
+		Protect_LockRotorErrorClear0(&Motor0_stcProtectLock);//缺相故障自动恢复
 		Protect_LosePhaseErrorClear0(&Motor0_stcProtectLose);
 		Motor_PowerFaultClear(&Motor0_stcPowerSpdLimit);
-		LedAlarmFlickControl0(&Motor0_stcLedCtrl);
+		LedAlarmFlickControl0(&Motor0_stcLedCtrl);//LED报警闪烁控制
 	}
 	if(TRUE == Timer_stcTrigger.cT50ms) 
 	{

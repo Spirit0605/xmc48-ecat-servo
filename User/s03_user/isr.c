@@ -80,11 +80,11 @@ __RAM_FUNC void ISR_Motor0MainCtrlHandler(void)
 //			readStatus = SPI_MASTER_Transfer(&SPI_MASTER_1, MU150_tx_buffer, MU150_rx_buffer, 4);
 //        }
         //ADC for Cur
-	ADC_M0_ReadCurrentAd(Motor0_stcSvmGen.i8DualShuntEn, Motor0_stcSvmGen.i8SectorPre);
+	ADC_M0_ReadCurrentAd(Motor0_stcSvmGen.i8DualShuntEn, Motor0_stcSvmGen.i8SectorPre);//ADC寄存器值存数组
 
-        Motor0_SetCtrlMode();//---> Motor0_stcRunPar.u8Status
+        Motor0_SetCtrlMode();//设置控制模式---> Motor0_stcRunPar.u8Status
         
-	Motor0_CtrlProcess();
+	Motor0_CtrlProcess();//主控制过程
 
 	 /*class b: interrupt test and cpu register check */
 	#if defined (__ICCARM__)
