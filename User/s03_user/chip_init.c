@@ -43,6 +43,7 @@
 /* Global variable definitions (declared in header file with ('extern')       */
 /******************************************************************************/
 int16_t  Adc_i16RsltOfAdc[4][8]; //adc result
+uint16_t   Adc_i16RsltOfAdc_raw[3]; 
 int16_t  Adc_i16RsltOf3Shunt[3]; //adc result
 
 uint8_t MU200_tx_init[MU200_SINGLE_RW_BUF_LEN] = {0xB0,0x83};
@@ -720,6 +721,8 @@ __RAM_FUNC void ADC_M0_ReadCurrentAd(uint8_t u8dualShuntSmaleFlag, uint8_t u8Svp
 	#elif(SHUNT_M0_NUM == 2)//电流采样极性反了，需要用4095-ADC值
 		Adc_i16RsltOfAdc[ADC_M0_GRP_U_NUM][ADC_M0_CH_U] = 4095 - XMC_VADC_GROUP_GetResult(ADC_M0_GRP_U, ADC_M0_CH_U);
 		Adc_i16RsltOfAdc[ADC_M0_GRP_W_NUM][ADC_M0_CH_W] = 4095 - XMC_VADC_GROUP_GetResult(ADC_M0_GRP_W, ADC_M0_CH_W);
+		Adc_i16RsltOfAdc_raw[ADC_M0_GRP_U_NUM] =  XMC_VADC_GROUP_GetResult(ADC_M0_GRP_U, ADC_M0_CH_U);
+		Adc_i16RsltOfAdc_raw[ADC_M0_GRP_W_NUM] =  XMC_VADC_GROUP_GetResult(ADC_M0_GRP_W, ADC_M0_CH_W);
 	#else 
 		ADC_M0_ReadShunt3CurrentChannel(u8dualShuntSmaleFlag, u8SvpwmSectorPre);
 	#endif

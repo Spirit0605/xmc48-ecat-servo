@@ -52,6 +52,8 @@
 /* Global variable declarations ('extern', definition in C source)            */
 /******************************************************************************/
 extern int16_t  Adc_i16RsltOfAdc[4][8]; //adc result
+extern uint16_t  Adc_i16RsltOfAdc_raw[3]; 
+
 extern int16_t  Adc_i16RsltOf3Shunt[3];
 extern uint8_t PWM_M0_Status;
 
