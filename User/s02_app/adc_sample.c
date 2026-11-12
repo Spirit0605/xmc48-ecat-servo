@@ -200,6 +200,9 @@ void Adc_M0_OffesetDetect(void)
 ** \param [in] u8SectorPre: for single shunt application
 ** \retval	 none
 *******************************************************************************/
+int32_t i32Q8_Xu_offset_temp = Q8 (0.08);
+int32_t i32Q8_Xw_offset_temp = Q8 (0);
+
 __RAM_FUNC void Adc_M0_CurrentCalculate(uint8_t u8SectorPre)
 {
 	if(Adc_M0_u8Status == SENSOR_RUNNING)
@@ -220,8 +223,8 @@ __RAM_FUNC void Adc_M0_CurrentCalculate(uint8_t u8SectorPre)
 #elif(2 == SHUNT_M0_NUM)
 		if(Motor0_stcRunPar.u8RunDir == CW)
 		{
-			Motor0_stcIuvw.i32Q8_Xu = ((Adc_M0_stcOffset.i32Xu - Adc_i16RsltOfAdc[ADC_M0_GRP_U_NUM][ADC_M0_CH_U]) * Adc_M0_stcSample.i32Q14_CurrentFactor) >> 6;//for sample resister
-			Motor0_stcIuvw.i32Q8_Xw = ((Adc_M0_stcOffset.i32Xw - Adc_i16RsltOfAdc[ADC_M0_GRP_W_NUM][ADC_M0_CH_W]) * Adc_M0_stcSample.i32Q14_CurrentFactor) >> 6;//for sample resister
+			Motor0_stcIuvw.i32Q8_Xu = (((Adc_M0_stcOffset.i32Xu - Adc_i16RsltOfAdc[ADC_M0_GRP_U_NUM][ADC_M0_CH_U]) * Adc_M0_stcSample.i32Q14_CurrentFactor) >> 6) - i32Q8_Xu_offset_temp;//for sample resister
+			Motor0_stcIuvw.i32Q8_Xw = (((Adc_M0_stcOffset.i32Xw - Adc_i16RsltOfAdc[ADC_M0_GRP_W_NUM][ADC_M0_CH_W]) * Adc_M0_stcSample.i32Q14_CurrentFactor) >> 6) - i32Q8_Xw_offset_temp;//for sample resister
 			Motor0_stcIuvw.i32Q8_Xv = -(Motor0_stcIuvw.i32Q8_Xu + Motor0_stcIuvw.i32Q8_Xw);
 		}
 		else
