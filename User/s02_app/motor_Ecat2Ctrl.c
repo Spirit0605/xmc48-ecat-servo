@@ -1263,8 +1263,8 @@ static void Motor_UpdateLoopMonitorObjects(void)
     PositionLoopMonitor0x5200.VelocityOutput = Motor0_stcRunPar.i32CmdSpdRpm;
 
     /* 0x5201：速度为Q8机械Hz，PI输出及Iq参考为Q8 A。 */
-    SpeedLoopMonitor0x5201.SpeedReference = Adc_i16RsltOfAdc_raw[ADC_M0_GRP_U_NUM];
-    SpeedLoopMonitor0x5201.SpeedActual = Adc_i16RsltOfAdc_raw[ADC_M0_GRP_W_NUM];
+    SpeedLoopMonitor0x5201.SpeedReference = speed_reference;
+    SpeedLoopMonitor0x5201.SpeedActual = speed_actual;
     SpeedLoopMonitor0x5201.SpeedError = Motor_MonitorClampI32(
         (int64_t)speed_reference - speed_actual);
     SpeedLoopMonitor0x5201.SpeedPiOutput = Motor0_stcPidQ15_SpdReg.i32_Out;

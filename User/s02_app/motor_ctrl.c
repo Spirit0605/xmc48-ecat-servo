@@ -632,7 +632,7 @@ __RAM_FUNC void Motor0_PosReg(void)
 
 			int32_t TempPosError =
 			(int32_t)(((int64_t)Motor0_stcPosSet.i32PosAngleTargetValue -
-			Motor0_stcAngleSensor.i32MechAngleValue)); // Q19格式
+			Motor0_stcAngleSensor.i32MechAngleValue) / 4); // 现有位置增益按count差/4整定
 
 			Motor0_stcRunPar.i32CmdSpdRpm = Motor0_PositionSpeedCommand(TempPosError);//Q8
 			Motor0_stcRunPar.i32Q8_CmdSpdHz = Motor0_stcRunPar.i32CmdSpdRpm / 60;
