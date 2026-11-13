@@ -585,32 +585,32 @@ __RAM_FUNC void Motor0_SpdReg(void)
 /* ==================== 位置环 ==================== */
 
 /* PP2先叠加规划速度，再统一限速；饱和时撤回本周期同向积分。 */
-static __RAM_FUNC int32_t Motor0_PositionSpeedCommand(int32_t error)//希望ruturnQ8格式数据
+static __RAM_FUNC int32_t Motor0_PositionSpeedCommand(int32_t error)
 {
 	stc_pid_t *pid = &Motor0_stcPidQ15_PosReg;
-	int32_t feedforward_q8 = s_i32PositionSpeedFfQ8;//速度前馈
-	int32_t integral = pid->i32_Iout;              //当前积分输出值
-	int32_t remainder = pid->i32QN_Iout;           //积分余数
+	int32_t feedforward_q8 = s_i32PositionSpeedFfQ8;
+	int32_t integral = pid->i32_Iout;
+	int32_t remainder = pid->i32QN_Iout;
 	int64_t command_q8;
 	int64_t max_q8 = (int64_t)pid->i32_OutMax * 256;
 	int64_t min_q8 = (int64_t)pid->i32_OutMin * 256;
 
-	Pid_Pos(error, pid, 15);//位置环PI，返回Q19格式速度值
+	Pid_Pos(error, pid, 15);
 	if (feedforward_q8 == 0)
-		return pid->i32_Out / 2048;              //Q19→Q8,2048=2^11
+		return pid->i32_Out * 256;
 
 	/* P+I与前馈共同使用速度预算，允许位置PI反向纠偏。 */
-	command_q8 = (((int64_t)pid->i32_Pout + pid->i32_Iout) / 2048) + feedforward_q8;//PI输出+速度前馈
+	command_q8 = ((int64_t)pid->i32_Pout + pid->i32_Iout) * 256 + feedforward_q8;
 	if ((command_q8 > max_q8 && error > 0) ||
-	    (command_q8 < min_q8 && error < 0))                            //速度命令超速且PI还在加剧推进
+	    (command_q8 < min_q8 && error < 0))
 	{
-		LIMIT_VAL_TO_SCOPE(integral, pid->i32_IOutMax << 19,  -(pid->i32_IOutMax << 19));//恢复积分值到调用Pid_Pos之前
+		LIMIT_VAL_TO_SCOPE(integral, pid->i32_IOutMax, pid->i32_IOutMin);
 		pid->i32_Iout = integral;
 		pid->i32QN_Iout = remainder;
-		command_q8 = (((int64_t)pid->i32_Pout + integral)  / 2048) + feedforward_q8;//用恢复后的积分计算命令
+		command_q8 = ((int64_t)pid->i32_Pout + integral) * 256 + feedforward_q8;
 	}
-	LIMIT_VAL_TO_SCOPE(command_q8, max_q8, min_q8);                //不用回滚直接钳位
-	pid->i32_Out = (int32_t)((command_q8 - feedforward_q8)  * 2048); //Q8→Q19
+	LIMIT_VAL_TO_SCOPE(command_q8, max_q8, min_q8);
+	pid->i32_Out = (int32_t)((command_q8 - feedforward_q8) / 256);
 	return (int32_t)command_q8;
 }
 

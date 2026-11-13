@@ -286,7 +286,7 @@ static void CiA402_ApplyLegacyBootDefaults(void)
     ShutdownOptionCode0x605B = DISABLE_DRIVE;
     DisableOperationOptionCode0x605C = SLOW_DOWN_RAMP;
     FaultReactionOptionCode0x605E = QUICKSTOP_RAMP;
-    FollowingErrorWindow0x6065 = 5272;
+    FollowingErrorWindow0x6065 = 200000;
     FollowingErrorTimeOut0x6066 = 80;
     SubIndex0000x6067 = 0;
     PositionWindowTime0x6068 = 2560;
