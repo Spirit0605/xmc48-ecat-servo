@@ -200,7 +200,7 @@ void Adc_M0_OffesetDetect(void)
 ** \param [in] u8SectorPre: for single shunt application
 ** \retval	 none
 *******************************************************************************/
-int32_t i32Q8_Xu_offset_temp = Q8 (0.08);
+int32_t i32Q8_Xu_offset_temp = Q8 (0);//ADC手动纠偏关闭
 int32_t i32Q8_Xw_offset_temp = Q8 (0);
 
 __RAM_FUNC void Adc_M0_CurrentCalculate(uint8_t u8SectorPre)

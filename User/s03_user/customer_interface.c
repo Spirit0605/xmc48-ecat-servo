@@ -156,13 +156,13 @@ float ui_M0_f32spdKp_start   = 0.05f;
 float ui_M0_f32spdKp_pos     = 0.8f;
 float ui_M0_f32spdKi_pos     = 13.0f / 32768.0f;
 float ui_M0_f32RatedTorqueNm = 30.0f;
-#elif (MOTOR_TYPE == MOTOR_TYPE_28NM) /* 28 Nm：暂用30 Nm速度PI，后续独立调参。 */
-float ui_M0_f32spdKi         = 6.0f / 32768.0f;
-float ui_M0_f32spdKp         = 0.4f;
-float ui_M0_f32spdKi_start   = 1.0f / 32768.0f;
+#elif (MOTOR_TYPE == MOTOR_TYPE_28NM) /* 28 Nm */
+float ui_M0_f32spdKi         = 15.0f / 32768.0f;
+float ui_M0_f32spdKp         = 0.35f;
+float ui_M0_f32spdKi_start   = 2.0f / 32768.0f;
 float ui_M0_f32spdKp_start   = 0.05f;
-float ui_M0_f32spdKp_pos     = 0.8f;
-float ui_M0_f32spdKi_pos     = 13.0f / 32768.0f;
+float ui_M0_f32spdKp_pos     = 0.35f;
+float ui_M0_f32spdKi_pos     = 15.0f / 32768.0f;
 float ui_M0_f32RatedTorqueNm = 28.0f;
 #elif (MOTOR_TYPE == MOTOR_TYPE_45NM) /* 45 Nm：暂用30 Nm速度PI，后续独立调参。 */
 float ui_M0_f32spdKi         = 6.0f / 32768.0f;
@@ -176,9 +176,9 @@ float ui_M0_f32RatedTorqueNm = 45.0f;
 
 int32_t ui_M0_i32Q8SpdLow    = Q8(0.5f);    // speed threshold 1, 低速段起点 0.5Hz(30rpm)
 int32_t ui_M0_i32Q8SpdHigh   = Q8(6.74f);   // speed threshold 2, 6.74Hz(404rpm)满增益: 恢复低速段Kp斜率(=0.4时代), 高速封顶0.28
-uint8_t ui_M0_u8SpdPiIsrDiv = 1;        // FOC中断分频：20 kHz / 1 = 20 kHz速度PI
+uint8_t ui_M0_u8SpdPiIsrDiv = 10;        // FOC中断分频：20 kHz / 10 = 2 kHz速度PI
 /* 速度前馈系数(A/Hz)。Q8量纲修正后保持原有实际前馈强度。 */
-float   ui_M0_f32SpdFfK      = 0.1f / 256.0f;
+float   ui_M0_f32SpdFfK      = 0.0f / 256.0f;
 
 /* set position PI*/
 int32_t ui_M0_i32PosPIStartPoint = 32768*4;//if current angle - set angle< the value, will start to control speed
@@ -196,7 +196,7 @@ float ui_M0_f32PosKi         = 0.001f;
 float ui_M0_f32PosKp         = 0.4f;
 #elif (MOTOR_TYPE == MOTOR_TYPE_28NM) /* 28 Nm：暂用30 Nm位置PI。 */
 float ui_M0_f32PosKi         = 0.001f;
-float ui_M0_f32PosKp         = 0.4f;
+float ui_M0_f32PosKp         = 0.5f;
 #elif (MOTOR_TYPE == MOTOR_TYPE_45NM) /* 45 Nm：暂用30 Nm位置PI。 */
 float ui_M0_f32PosKi         = 0.001f;
 float ui_M0_f32PosKp         = 0.4f;

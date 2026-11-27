@@ -582,7 +582,7 @@ void Protect_LockRotorErrorClear0(stc_ProtectLock_t * pstc)
 ** \param [in] pstc: lose phase control structure
 ** \retval	 Motor0_stcRunPar.u32ErrorType
 *******************************************************************************/
-__RAM_FUNC void Protect_LosePhase0(stc_uvw_t stcIuvw, int32_t i32Q8_IqRef, stc_ProtectLosePhase_t* pstc)
+__RAM_FUNC void Protect_LosePhase0(stc_uvw_t stcIuvw, int32_t i32Q8_IqRef, stc_ProtectLosePhase_t* pstc)//缺相保护函数
 {  
 	int32_t temp0;   // min
 	int32_t temp1;   // mid
@@ -681,13 +681,13 @@ __RAM_FUNC void Protect_LosePhase0(stc_uvw_t stcIuvw, int32_t i32Q8_IqRef, stc_P
             {
 				u8LoseDetected = 1;
             }
-            else if((temp1 - temp0) >= temp0)
+            else if((temp1 - temp0) >= temp0)//极度不平衡时
             {
 				u8LoseDetected = 1;
             }
             else
             {
-              if(temp1 < pstc->u16DetectUpLimit && temp0 < pstc->u16DetectUpLimit)
+              if(temp1 < pstc->u16DetectUpLimit && temp0 < pstc->u16DetectUpLimit)//线电流差很小但是总电流RMS很大时, 电流未做工，也判定为缺相
                    if(pstc->i32IqRefAve > pstc->u16DetectUpLimit)
 						u8LoseDetected = 1;
             }

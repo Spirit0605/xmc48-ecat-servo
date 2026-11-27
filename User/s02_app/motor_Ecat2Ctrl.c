@@ -1280,7 +1280,7 @@ static void Motor_UpdateLoopMonitorObjects(void)
     IqLoopMonitor0x5203.IqActual = iq_actual;
     IqLoopMonitor0x5203.IqError = Motor_MonitorClampI32(
         (int64_t)iq_reference - iq_actual);
-    IqLoopMonitor0x5203.VqOutput = Motor0_stcVdqRef.i32Q8_Xq;
+    IqLoopMonitor0x5203.VqOutput = Motor0_stcAngleSensor.i32PosAngleValue;//暂时改为末端编码器数值，在上位机上看编码器曲线
 
     /* 0x5204：转矩统一为0.001 N·m，修正电流保持Q8 A。 */
     TorqueControlMonitor0x5204.TorqueReference = cst_target_valid != 0U ?
