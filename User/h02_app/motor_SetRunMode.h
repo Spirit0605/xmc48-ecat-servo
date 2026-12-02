@@ -1,7 +1,7 @@
 /******************************************************************************
  ** file: motor_ctrl.h
- ** Description: motor control main function extern 
- 
+ ** Description: motor control main function extern
+
  ** History:
  ** - 2016-05-25  1.0.0   First Version
  ******************************************************************************/
@@ -17,29 +17,32 @@
 /*****************************************************************************/
 /* Global pre-processor symbols/macros ('#define')                           */
 /*****************************************************************************/
-#define PP2_JERK_TIME_S  0.020  /* PP2加速度爬升时间，单位s；增大更柔和，必须大于0。 */
+#define PP2_JERK_TIME_S 0.020 /* PP2加速度爬升时间，单位s；增大更柔和，必须大于0。 */
 
 /*****************************************************************************/
 /* Global type definitions ('typedef')                                       */
 /*****************************************************************************/
-typedef enum {
-    NONE_MODE,          // 无效模式
-    VF,                 // 开环控制，控制输出频率及输出电压
-    VPos,               // 开环控制，控制输出位置及输出电压,用于对齐0位
-    Vcl,                // 开环控制，电角度取自编码器
-    FOC_TORQUE,       	// 力矩模式：直接控制输出扭矩
-    FOC_SPEED,        	// 转速模式：控制电机转速（闭环）
-    FOC_POS,     	// 位置模式：控制机械位置（闭环）
+typedef enum
+{
+    NONE_MODE,  // 无效模式
+    VF,         // 开环控制，控制输出频率及输出电压
+    VPos,       // 开环控制，控制输出位置及输出电压,用于对齐0位
+    Vcl,        // 开环控制，电角度取自编码器
+    FOC_TORQUE, // 力矩模式：直接控制输出扭矩
+    FOC_SPEED,  // 转速模式：控制电机转速（闭环）
+    FOC_POS,    // 位置模式：控制机械位置（闭环）
     Reverse
-}CONTROL_MOTOR_TYPE_ENUM;
+} CONTROL_MOTOR_TYPE_ENUM;
 
-typedef enum {
-    RUN_MODE,          // 运行及待机状态
-    ZERO_ALIGN_MODE,   // 零位校准状态
-    STOP_MODE           // 使能停机状态
-}RUN_MOTOR_TYPE_ENUM;
+typedef enum
+{
+    RUN_MODE,        // 运行及待机状态
+    ZERO_ALIGN_MODE, // 零位校准状态
+    STOP_MODE        // 使能停机状态
+} RUN_MOTOR_TYPE_ENUM;
 
-typedef enum {
+typedef enum
+{
     MOTOR_CONTROL_AUTHORITY_NONE = 0U,
     MOTOR_CONTROL_AUTHORITY_CAN = 1U,
     MOTOR_CONTROL_AUTHORITY_ETHERCAT = 2U,
@@ -47,18 +50,19 @@ typedef enum {
 } MOTOR_CONTROL_AUTHORITY_ENUM;
 
 /* 磁极寻相状态，同时供 EtherCAT/CAN 诊断读取。 */
-typedef enum {
+typedef enum
+{
     MOTOR_ELEC_ALIGN_UNCALIBRATED = 0,
-    MOTOR_ELEC_ALIGN_REQUESTED    = 1,
-    MOTOR_ELEC_ALIGN_RUNNING      = 2,
-    MOTOR_ELEC_ALIGN_VALID        = 3,
-    MOTOR_ELEC_ALIGN_FAILED       = 4
+    MOTOR_ELEC_ALIGN_REQUESTED = 1,
+    MOTOR_ELEC_ALIGN_RUNNING = 2,
+    MOTOR_ELEC_ALIGN_VALID = 3,
+    MOTOR_ELEC_ALIGN_FAILED = 4
 } MOTOR_ELEC_ALIGN_STATE_ENUM;
 // typedef struct
 // {
 // //模式
 //     CONTROL_MOTOR_TYPE_ENUM Set_CtrlMode;
-// //开环 
+// //开环
 //     int32_t Set_Ud ;
 //     int32_t Set_Uq ;
 //     float Set_F ;//freq of ele (HZ)
@@ -96,20 +100,20 @@ extern void Motor_ResetControlCommandState(void);
 extern uint8_t Motor_RequestElecAngleCalibration(void);
 extern uint8_t Motor_CanRequestElecAngleCalibration(void);
 
-//ethercat_mode_of_operation(0x6060):pp/vl/pv/tq/./hm/./csp/csv/cst
+// ethercat_mode_of_operation(0x6060):pp/vl/pv/tq/./hm/./csp/csv/cst
 void Motor_SetPpTarget(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_t acc, uint32_t dec);
 void Motor_SetPpTarget0(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_t acc, uint32_t dec);
 void Motor_SetPpTarget1(int32_t TargetPosition, uint32_t ProfileVelocity, uint32_t acc, uint32_t dec);
 /* 七段S型PP；cycle_time_us为实际调用周期，单位us；CAN仍使用PP1。 */
 void Motor_SetPpTarget2(int32_t TargetPosition, double ProfileVelocity, double acc,
-                      double dec, uint32_t cycle_time_us);
+                        double dec, uint32_t cycle_time_us);
 uint8_t Motor_PpTargetReached0(void);
 uint8_t Motor_PpTargetReached1(void);
 uint8_t Motor_PpTargetReached2(void);
-void Motor_SetVlTarget(int32_t TargetVelocity) ;
-void Motor_SetPvTarget(float TargetVelocity,float acc,float dec) ;
-void Motor_SetPtTarget(int32_t TargetTorque)   ;
-void Motor_SetCstTarget(int32_t TargetTorque)  ;
+void Motor_SetVlTarget(int32_t TargetVelocity);
+void Motor_SetPvTarget(float TargetVelocity, float acc, float dec);
+void Motor_SetPtTarget(int32_t TargetTorque);
+void Motor_SetCstTarget(int32_t TargetTorque);
 void Motor_SetCsvTarget(float TargetVelocity);
 void Motor_SetCspTarget(int32_t TargetPosition, uint32_t max_speed_rpm);
 void Motor_StartQuickStop(float deceleration_rpm_s);
@@ -117,5 +121,3 @@ void Motor_StartQuickStop(float deceleration_rpm_s);
 uint8_t Motor_CommandStop();
 
 #endif
-
-

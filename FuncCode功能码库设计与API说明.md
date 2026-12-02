@@ -340,7 +340,7 @@ int16_t Fc_CheckWriteAccess(FC_ID id, uint8_t isRunning);
 ```c
 uint8_t isRunning;
 
-isRunning = (Motor0_stcRunPar.u8Status == MOTOR_STOP) ? 0U : 1U;
+isRunning = (_stcRunPMotor0ar.u8Status == MOTOR_STOP) ? 0U : 1U;
 result = Fc_CheckWriteAccess(id, isRunning);
 ```
 

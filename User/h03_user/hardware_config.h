@@ -187,57 +187,57 @@
 #define RELAY_TRUN_ON_VBUS	0//140  /* only VDC > this settig value, relay can turn on*/
 
 /*******************************************************************************
-** System Error Code: Motor0_stcRunPar.u32FaultCode
+** 系统故障代码：Motor0_stcRunPar.u32FaultCode
 *******************************************************************************/
-#define ERROR_NONE                 0x0000 /** no error                        */
-#define ERROR_LOCK                 0x0001 /** motor lock rotor or lose step   */
-#define ERROR_LOSE                 0x0002 /** motor lose phase                */
-#define ERROR_SWOC                 0x0004 /** motor software over current     */
-#define ERROR_HWOC                 0x0008 /** motor hardware over current     */
-#define ERROR_ADOFFSET             0x0010 /** board AD middle offset          */
-#define ERROR_DCOVER               0x0020 /** board DC bus voltage over       */
-#define ERROR_DCUNDER              0x0040 /** board DC bus voltage under      */
-#define ERROR_IPM_TEMP_OVER        0x0080 /** IPM temp over                   */
-#define ERROR_COM_LOSE             0x0100 /** communicate lose                */
-#define ERROR_POWER_OVER           0x0200 /** motor power over                */
-#define ERROR_MOTORTEMP_OVER	   0x0400 /** motor temperature over          */
-#define ERROR_VAC_UNDER			   0x0800 /** AC voltage under                */
-#define ERROR_CLASSB_ERROR         0x1000 /** class B error                   */
-#define ERROR_AVER_SWOC            0x2000 /** motor software over aver current*/
-#define ERROR_OVER_SPEED           0x4000 /** motor over speed protection     */
-#define ERROR_ANGLE_SENSOR         0x8000 /** angle sensor protection         */
-#define ERROR_OVERLOAD            0x00010000 /** I²t overload protection        */
-#define ERROR_FOLLOWING            0x00020000 /** CiA402 position following error */
-#define ERROR_POSITION_LIMIT       0x00040000 /** 实际位置超出0x607D软件限位 */
-#define ERROR_REPEATED_DC           0      /** DC反复故障锁存(非bit位,独立标志) */
+#define ERROR_NONE                 0x0000     /** 无故障                         */
+#define ERROR_LOCK                 0x0001     /** 电机堵转或失步                 */
+#define ERROR_LOSE                 0x0002     /** 电机缺相                       */
+#define ERROR_SWOC                 0x0004     /** 电机软件过流                   */
+#define ERROR_HWOC                 0x0008     /** 电机硬件过流                   */
+#define ERROR_ADOFFSET             0x0010     /** 电路板 ADC 中点偏移异常        */
+#define ERROR_DCOVER               0x0020     /** 直流母线过压                   */
+#define ERROR_DCUNDER              0x0040     /** 直流母线欠压                   */
+#define ERROR_IPM_TEMP_OVER        0x0080     /** IPM 智能功率模块过温           */
+#define ERROR_COM_LOSE             0x0100     /** 通信丢失                       */
+#define ERROR_POWER_OVER           0x0200     /** 电机功率超限                   */
+#define ERROR_MOTORTEMP_OVER       0x0400     /** 电机温度过高                   */
+#define ERROR_VAC_UNDER            0x0800     /** 交流输入电压欠压               */
+#define ERROR_CLASSB_ERROR         0x1000     /** Class B 安全检测故障           */
+#define ERROR_AVER_SWOC            0x2000     /** 电机软件平均电流过流           */
+#define ERROR_OVER_SPEED           0x4000     /** 电机超速保护                   */
+#define ERROR_ANGLE_SENSOR         0x8000     /** 角度传感器故障保护             */
+#define ERROR_OVERLOAD             0x00010000 /** I²t 过载保护                   */
+#define ERROR_FOLLOWING            0x00020000 /** CiA402 位置跟随误差            */
+#define ERROR_POSITION_LIMIT       0x00040000 /** 实际位置超出0x607D软件限位     */
+#define ERROR_REPEATED_DC          0          /** DC反复故障锁存(非bit位,独立标志) */
 
 /*******************************************************************************
-** System error warning led flick
+** 系统故障警告 LED 闪烁周期
 *******************************************************************************/
-#define ERROR_LOCK_FLICK            2 /** ERROR_LOCK warning led flick cycle */
-#define ERROR_LOSE_FLICK            3 /** ERROR_LOSE led flick cycle         */
-#define ERROR_SWOC_FLICK            4 /** ERROR_SWOC warning led flick cycle */
-#define ERROR_HWOC_FLICK            5 /** ERROR_HWOC warning led flick cycle */
-#define ERROR_ADOFFSET_FLICK        6 /** ERROR_ADOFFSET warning led flick cycle */
-#define ERROR_DCOVER_FLICK          7 /** ERROR_DCOVER warning led flick cycle */
-#define ERROR_DCUNDER_FLICK         8 /** ERROR_DCUNDER warning led flick cycle */
-#define ERROR_IPM_TEMP_OVER_FLICK   9 /** ERROR_IPM_TEMP_OVER warning led flick cycle */
-#define ERROR_COM_LOSE_FLICK        10 /** ERROR_COM_LOSE warning led flick cycle */
-#define ERROR_POWER_OVER_FLICK      11 /** ERROR_POWER_OVER warning led flick cycle */
-#define ERROR_MOTORTEMP_OVER_FLICK	12 /** ERROR_MOTORTEMP warning led flick cycle */
-#define ERROR_VAC_UNDER_FLICK	    13 /** ERROR_VAC_UNDER warning led flick cycle */
-#define ERROR_CLASSB_ERROR_FLICK    14 /** ERROR_CLASSB warning led flick cycle */
+#define ERROR_LOCK_FLICK           2          /** 电机堵转或失步警告灯闪烁周期   */
+#define ERROR_LOSE_FLICK           3          /** 电机缺相警告灯闪烁周期         */
+#define ERROR_SWOC_FLICK           4          /** 软件过流警告灯闪烁周期         */
+#define ERROR_HWOC_FLICK           5          /** 硬件过流警告灯闪烁周期         */
+#define ERROR_ADOFFSET_FLICK       6          /** ADC 中点偏移警告灯闪烁周期     */
+#define ERROR_DCOVER_FLICK         7          /** 直流母线过压警告灯闪烁周期     */
+#define ERROR_DCUNDER_FLICK        8          /** 直流母线欠压警告灯闪烁周期     */
+#define ERROR_IPM_TEMP_OVER_FLICK  9          /** IPM 模块过温警告灯闪烁周期     */
+#define ERROR_COM_LOSE_FLICK       10         /** 通信丢失警告灯闪烁周期         */
+#define ERROR_POWER_OVER_FLICK     11         /** 电机功率超限警告灯闪烁周期     */
+#define ERROR_MOTORTEMP_OVER_FLICK 12         /** 电机过温警告灯闪烁周期         */
+#define ERROR_VAC_UNDER_FLICK      13         /** 交流输入欠压警告灯闪烁周期     */
+#define ERROR_CLASSB_ERROR_FLICK   14         /** Class B 故障警告灯闪烁周期     */
 
 /*******************************************************************************
-** Class B function enable or disable
+** Class B 安全检测功能使能配置
 *******************************************************************************/
-#define IEC60730_EN           FALSE  /** en or dis class B check function     */
+#define IEC60730_EN           FALSE /** 使能或禁用 Class B 安全检测总功能    */
 
-#define IEC60730_FLASH_EN     TRUE  /** en or dis class B flash check function */
-#define IEC60730_RAM_EN       TRUE  /** en or dis class B RAM check function */
-#define IEC60730_REGISTER_EN  TRUE  /** en or dis class B Register check function */
-#define IEC60730_INT_EN       TRUE  /** en or dis class B interrupt check function */
-#define IEC60730_CLOCK_EN     TRUE  /** en or dis class B clock check function */
+#define IEC60730_FLASH_EN     TRUE  /** 使能或禁用 Class B Flash 检测功能    */
+#define IEC60730_RAM_EN       TRUE  /** 使能或禁用 Class B RAM 检测功能      */
+#define IEC60730_REGISTER_EN  TRUE  /** 使能或禁用 Class B 寄存器检测功能    */
+#define IEC60730_INT_EN       TRUE  /** 使能或禁用 Class B 中断检测功能      */
+#define IEC60730_CLOCK_EN     TRUE  /** 使能或禁用 Class B 时钟检测功能      */
 
 
 /*****************************************************************************/
