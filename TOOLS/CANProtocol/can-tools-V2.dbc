@@ -1,0 +1,130 @@
+VERSION ""
+
+
+NS_ :
+
+BS_:
+
+BU_: Vector__XXX
+
+BO_ 2552299264 Scan_Motors: 8 Vector__XXX
+SG_ Var1 : 0|64@1+ (1,0) [0|1.84467440737096E019] "" Vector__XXX
+
+
+BO_ 2619408126 FB_Status: 8 Vector__XXX
+SG_ ECATstatus : 0|4@1+ (1,0) [0|15] "" Vector__XXX
+SG_ DriveState : 4|4@1+ (1,0) [0|15] "" Vector__XXX
+SG_ TEMP1 : 24|8@1+ (1,-50) [-50|205] "℃" Vector__XXX
+SG_ BUSV : 16|8@1+ (1,0) [0|255] "V" Vector__XXX
+SG_ MotorCurrent : 32|16@1- (0.1,0) [-3276.8|3276.7] "A" Vector__XXX
+SG_ ModesOfOperationDisplay : 8|4@1+ (1,0) [0|15] "" Vector__XXX
+SG_ Torque : 48|16@1- (0.1,0) [-3276.8|3276.7] "N" Vector__XXX
+SG_ Set_RunMode : 12|2@1+ (1,0) [0|3] "" Vector__XXX
+SG_ controlAuthority : 14|2@1+ (1,0) [0|3] "" Vector__XXX
+
+
+BO_ 2552299525 FB_Para: 8 Vector__XXX
+SG_ group : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+SG_ Reserved : 16|8@1+ (1,0) [0|255] "" Vector__XXX
+SG_ Status : 28|4@1+ (1,0) [0|15] "" Vector__XXX
+SG_ datatype : 24|4@1+ (1,0) [0|15] "" Vector__XXX
+SG_ Raw_Data : 32|32@1+ (1,0) [0|4294967295] "" Vector__XXX
+SG_ grade : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+
+
+BO_ 2552235264 RC_Para: 8 Vector__XXX
+SG_ group : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+SG_ Reserved : 16|8@1+ (1,0) [0|255] "" Vector__XXX
+SG_ datatype : 24|4@1+ (1,0) [0|15] "" Vector__XXX
+SG_ Reserved_Type : 31|1@1+ (1,0) [0|1] "" Vector__XXX
+SG_ RW : 28|2@1+ (1,0) [0|3] "" Vector__XXX
+SG_ Save_to_EEPROM : 30|1@1+ (1,0) [0|1] "" Vector__XXX
+SG_ Raw_Data : 32|32@1+ (1,0) [0|4294967295] "" Vector__XXX
+SG_ grade : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+
+
+BO_ 2619473662 FB_Position_Velocity: 8 Vector__XXX
+SG_ Position : 0|32@1- (1,0) [-2147483648|2147483647] "ref unit" Vector__XXX
+SG_ Velocity : 32|32@1- (1,0) [-2147483648|2147483647] "ref unit/s" Vector__XXX
+
+
+CM_ BO_ 2552299264 "上位机广播参数请求，忽略所有数据";
+CM_ SG_ 2619408126 ECATstatus "nAlStatus";
+CM_ SG_ 2619408126 ModesOfOperationDisplay "objModesOfOperationDisplay";
+CM_ SG_ 2619408126 controlAuthority "fc_controlAuthority";
+CM_ BO_ 2552299525 "SA=05h 设备向上位机返回参数响应";
+CM_ SG_ 2552299525 group "little-endian; Index=(group<<8)|grade";
+CM_ SG_ 2552299525 Reserved "固定为 0";
+CM_ SG_ 2552299525 Raw_Data "32 位原始位模式，little-endian";
+CM_ BO_ 2552235264 "上位机向 SA=05h 发送参数请求";
+CM_ SG_ 2552235264 group "参数组编号";
+CM_ SG_ 2552235264 Reserved "固定为 0";
+CM_ SG_ 2552235264 Reserved_Type "固定为 0";
+CM_ SG_ 2552235264 Raw_Data "32 位原始位模式，little-endian";
+CM_ SG_ 2552235264 grade "参数编号";
+
+BA_DEF_  "BusType" STRING ;
+BA_DEF_  "ProtocolType" STRING ;
+BA_DEF_ BO_  "VFrameFormat" ENUM  "StandardCAN","ExtendedCAN","reserved","J1939PG" ;
+BA_DEF_ BO_  "GenMsgCycleTime" INT 0 65535;
+BA_DEF_ SG_  "GenSigStartValue" FLOAT -3.4E+038 3.4E+038;
+BA_DEF_ SG_  "SPN" INT ;
+
+BA_DEF_DEF_  "BusType" "CAN";
+BA_DEF_DEF_  "ProtocolType" "J1939";
+BA_DEF_DEF_  "VFrameFormat" "J1939PG";
+BA_DEF_DEF_  "GenMsgCycleTime" 0;
+BA_DEF_DEF_  "GenSigStartValue" 0;
+BA_DEF_DEF_  "SPN" 0;
+
+BA_ "BusType" "CAN";
+BA_ "ProtocolType" "J1939";
+
+BA_ "VFrameFormat" BO_ 2552299264 3;
+BA_ "VFrameFormat" BO_ 2619408126 3;
+BA_ "VFrameFormat" BO_ 2552299525 3;
+BA_ "VFrameFormat" BO_ 2552235264 3;
+BA_ "VFrameFormat" BO_ 2619473662 3;
+
+BA_ "GenMsgCycleTime" BO_ 2619408126 200;
+BA_ "GenMsgCycleTime" BO_ 2619473662 200;
+
+BA_ "GenSigStartValue" SG_ 2552299264 Var1 0;
+BA_ "GenSigStartValue" SG_ 2619408126 ECATstatus 0;
+BA_ "GenSigStartValue" SG_ 2619408126 DriveState 0;
+BA_ "GenSigStartValue" SG_ 2619408126 TEMP1 50;
+BA_ "GenSigStartValue" SG_ 2619408126 BUSV 0;
+BA_ "GenSigStartValue" SG_ 2619408126 MotorCurrent 0;
+BA_ "GenSigStartValue" SG_ 2619408126 ModesOfOperationDisplay 0;
+BA_ "GenSigStartValue" SG_ 2619408126 Torque 0;
+BA_ "GenSigStartValue" SG_ 2619408126 Set_RunMode 0;
+BA_ "GenSigStartValue" SG_ 2619408126 controlAuthority 0;
+BA_ "GenSigStartValue" SG_ 2552299525 group 0;
+BA_ "GenSigStartValue" SG_ 2552299525 Reserved 0;
+BA_ "GenSigStartValue" SG_ 2552299525 Status 0;
+BA_ "GenSigStartValue" SG_ 2552299525 datatype 0;
+BA_ "GenSigStartValue" SG_ 2552299525 Raw_Data 0;
+BA_ "GenSigStartValue" SG_ 2552299525 grade 0;
+BA_ "GenSigStartValue" SG_ 2552235264 group 0;
+BA_ "GenSigStartValue" SG_ 2552235264 Reserved 0;
+BA_ "GenSigStartValue" SG_ 2552235264 datatype 0;
+BA_ "GenSigStartValue" SG_ 2552235264 Reserved_Type 0;
+BA_ "GenSigStartValue" SG_ 2552235264 RW 0;
+BA_ "GenSigStartValue" SG_ 2552235264 Save_to_EEPROM 0;
+BA_ "GenSigStartValue" SG_ 2552235264 Raw_Data 0;
+BA_ "GenSigStartValue" SG_ 2552235264 grade 0;
+BA_ "GenSigStartValue" SG_ 2619473662 Position 0;
+BA_ "GenSigStartValue" SG_ 2619473662 Velocity 0;
+
+VAL_ 2619408126 ECATstatus 1 "INIT" 2 "PreOP" 3 "Boot" 4 "SafeOP" 8 "OP" ;
+VAL_ 2619408126 DriveState 0 "Enable" 1 "Disable" 2 "Fault" ;
+VAL_ 2619408126 ModesOfOperationDisplay 0 "No mode" 1 "Profile Position" 2 "VELOCITY_MODE" 3 "PROFILE_VELOCITY_MODE" 4 "PROFILE_TORQUE_MODE" 5 "" 6 "" 7 "" 8 "CYCLIC_SYNC_POSITION_MODE" 9 "CYCLIC_SYNC_VELOCITY_MODE" 10 "CYCLIC_SYNC_TORQUE_MODE" ;
+VAL_ 2619408126 Set_RunMode 0 "RUN_MODE" 1 "ZERO_ALIGN_MODE" 2 "STOP_MODE" ;
+VAL_ 2619408126 controlAuthority 0 "" 1 "CAN" 2 "EtherCAT" ;
+VAL_ 2552299525 Status 0 "OK" 1 "INVALID_PARAMETER" 2 "INVALID_OPERATION" 3 "TYPE_MISMATCH" 4 "OUT_OF_RANGE" 5 "READ_ONLY" 6 "STOP_REQUIRED" 7 "SAVE_FAILED" 8 "INVALID_OPERATION" 9 "Busy" 10 "Internal_Error" ;
+VAL_ 2552299525 datatype 0 "NONE" 1 "U16" 2 "S16" 3 "U32" 4 "S32" 5 "F32" ;
+VAL_ 2552235264 datatype 0 "NONE" 1 "U16" 2 "S16" 3 "U32" 4 "S32" 5 "F32" ;
+VAL_ 2552235264 RW 0 "Read" 1 "Write" 2 "Reset" ;
+VAL_ 2552235264 Save_to_EEPROM 0 "RAM" 1 "EEPROM" ;
+VAL_ 2552235264 grade 0 "NONE" 1 "U16" 2 "S16" 3 "U32" 4 "S32" 5 "F32" ;
+
