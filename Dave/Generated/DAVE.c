@@ -195,6 +195,11 @@ DAVE_STATUS_t DAVE_Init(void)
   {
 	 /**  Initialization of USBD_VCOM APP instance USBD_VCOM_0 */
 	 init_status = (DAVE_STATUS_t)USBD_VCOM_Init(&USBD_VCOM_0); 
+   } 
+  if (init_status == DAVE_STATUS_SUCCESS)
+  {
+	 /**  Initialization of DMA_CH APP instance DMA_CH_0 */
+	 init_status = (DAVE_STATUS_t)DMA_CH_Init(&DMA_CH_0); 
    }  
   return init_status;
 } /**  End of function DAVE_Init */

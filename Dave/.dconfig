@@ -17,6 +17,8 @@
             <BindMap MUri="port/p/0/pad/3" Proxy="app/PWM_CCU8/2/hwres_port_ch1_out0"/>
             <BindMap MUri="peripheral/cpu/0/nvic/interrupt/19" Proxy="app/INTERRUPT/4/hwres_nvicnode"/>
             <BindMap MUri="port/p/0/pad/0" Proxy="app/PWM_CCU8/2/hwres_port_ch1_out1"/>
+            <BindMap MUri="peripheral/dma8/0/ch/5" Proxy="app/DMA_CH/0/rg_channel"/>
+            <BindMap MUri="peripheral/dma8/0/ch_adv/0" Proxy="app/SPI_MASTER/0/hwres_dma_channel_rx"/>
             <BindMap MUri="port/p/0/pad/2" Proxy="app/PWM_CCU8/0/hwres_port_ch1_out1"/>
             <BindMap MUri="devicepackage/0/e6" Proxy="app/DIGITAL_IO/7/__pin_hwres_port_pin"/>
             <BindMap MUri="port/p/0/pad/5" Proxy="app/PWM_CCU8/0/hwres_port_ch1_out0"/>
@@ -53,6 +55,7 @@
             <BindMap MUri="devicepackage/0/c5" Proxy="app/PWM_CCU8/0/__pin_hwres_port_ch1_out0"/>
             <BindMap MUri="devicepackage/0/d6" Proxy="app/SPI_MASTER/1/__pin_hwres_port_pad_spi_mosi_0"/>
             <BindMap MUri="devicepackage/0/g12" Proxy="app/CAN_NODE/0/__pin_hwres_port_pad_can_rx"/>
+            <BindMap MUri="peripheral/cpu/0/nvic/interrupt/110" Proxy="app/GLOBAL_DMA/1/rg_nvicnodedma"/>
             <BindMap MUri="devicepackage/0/g7" Proxy="app/SPI_MASTER/1/__pin_hwres_port_pad_spi_mosi_1"/>
             <BindMap MUri="peripheral/scu/0/trap/0/sysoscwd" Proxy="app/CLOCK_XMC4/0/hwres_sysoscwd_trap"/>
             <BindMap MUri="peripheral/scu/0/clkctrl/0/sys" Proxy="app/CLOCK_XMC4/0/hwres_sys"/>
@@ -105,11 +108,13 @@
             <BindMap MUri="peripheral/vadc/0/group/1/scan" Proxy="app/VADC_GROUP_CONFIG/1/hwres_vadc_group_scan"/>
             <BindMap MUri="port/p/7/pad/3" Proxy="app/ECAT_SSC/0/hwres_port_pad_p0_txd3"/>
             <BindMap MUri="peripheral/cpu/0/nvic/interrupt/8" Proxy="app/INTERRUPT/0/hwres_nvicnode"/>
+            <BindMap MUri="peripheral/dlr/0/ch/10" Proxy="app/SPI_MASTER/1/hwres_dlr_channel_rx"/>
             <BindMap MUri="port/p/7/pad/8" Proxy="app/ECAT_SSC/0/hwres_port_pad_p0_tx_ena"/>
             <BindMap MUri="peripheral/fce/0/kernel/0" Proxy="app/E_EEPROM_XMC4/0/hwres_fce_slice"/>
             <BindMap MUri="peripheral/vadc/0/group/2/result_adv/2" Proxy="app/VADC_GROUP_CONFIG/2/rarray_hwres_vadc_group_config_result_registers#2"/>
             <BindMap MUri="peripheral/ccu8/0/cc8/1" Proxy="app/PWM_CCU8/1/hwres_ccu8_cc8_slice"/>
             <BindMap MUri="peripheral/vadc/0/group/2/result/4" Proxy="app/VADC_GROUP_CONFIG/2/rarray_hwres_vadc_group_config_result_registers#4"/>
+            <BindMap MUri="peripheral/dma8/0/ch_adv/1" Proxy="app/SPI_MASTER/0/hwres_dma_channel_tx"/>
             <BindMap MUri="peripheral/cpu/0/nvic/interrupt/107" Proxy="app/USBD/0/hwres_usbd_xmc4_node"/>
             <BindMap MUri="peripheral/vadc/0/group/3/ch/6" Proxy="app/VADC_GROUP_CONFIG/3/hwres_vadc_group_ch6"/>
             <BindMap MUri="peripheral/vadc/0/group/3/ch/7" Proxy="app/VADC_GROUP_CONFIG/3/hwres_vadc_group_ch7"/>
@@ -146,6 +151,7 @@
             <BindMap MUri="peripheral/vadc/0/group/0/result_adv/2" Proxy="app/VADC_GROUP_CONFIG/0/rarray_hwres_vadc_group_config_result_registers#2"/>
             <BindMap MUri="peripheral/vadc/0/group/0/result_adv/1" Proxy="app/VADC_GROUP_CONFIG/0/rarray_hwres_vadc_group_config_result_registers#1"/>
             <BindMap MUri="peripheral/vadc/0/group/0/result_adv/0" Proxy="app/VADC_GROUP_CONFIG/0/rarray_hwres_vadc_group_config_result_registers#0"/>
+            <BindMap MUri="peripheral/dlr/0/ch/11" Proxy="app/SPI_MASTER/1/hwres_dlr_channel_tx"/>
             <BindMap MUri="peripheral/scu/0/gcu/ccu4_global_enable/3" Proxy="app/GLOBAL_CCU4/0/hwres_peripheral_scu_gcu_ccu4_global_enable"/>
             <BindMap MUri="peripheral/usic/0/channel/1" Proxy="app/SPI_MASTER/0/hwres_usic_channel"/>
             <BindMap MUri="port/p/7/pad/0" Proxy="app/ECAT_SSC/0/hwres_port_pad_p0_txd0"/>
@@ -216,15 +222,18 @@
             <BindMap MUri="peripheral/vadc/0/group/3/result_filter/7" Proxy="app/VADC_GROUP_CONFIG/3/rarray_hwres_vadc_group_config_result_registers#7"/>
             <BindMap MUri="devicepackage/0/b4" Proxy="app/ECAT_SSC/0/__pin_hwres_port_pad_p1_rxd3"/>
             <BindMap MUri="devicepackage/0/a2" Proxy="app/ECAT_SSC/0/__pin_hwres_port_pad_p1_rxd2"/>
+            <BindMap MUri="peripheral/dlr/0/ch/2" Proxy="app/SPI_MASTER/0/hwres_dlr_channel_rx"/>
             <BindMap MUri="devicepackage/0/b5" Proxy="app/ECAT_SSC/0/__pin_hwres_port_pad_p1_rxd1"/>
             <BindMap MUri="peripheral/vadc/0/group/3/config" Proxy="app/VADC_GLOBAL_CONFIG/0/hwres_vadc_group_3_config"/>
             <BindMap MUri="devicepackage/0/b6" Proxy="app/ECAT_SSC/0/__pin_hwres_port_pad_p1_rxd0"/>
             <BindMap MUri="peripheral/vadc/0/group/3/result/4" Proxy="app/VADC_GROUP_CONFIG/3/rarray_hwres_vadc_group_config_result_registers#4"/>
             <BindMap MUri="peripheral/ccu8/0/global" Proxy="app/GLOBAL_CCU8/0/hwres_peripheral_ccu8_global"/>
+            <BindMap MUri="peripheral/dma4/0/ch/3" Proxy="app/SPI_MASTER/1/hwres_dma_channel_rx"/>
             <BindMap MUri="peripheral/ccu4/3/cc4/3" Proxy="app/TIMER/0/hwres_ccu4_cc4"/>
             <BindMap MUri="peripheral/scu/0/gcu/interrupt/erunmi/4" Proxy="app/EVENT_GENERATOR/0/hwres_scu_gcu_interrupt_erunmi"/>
             <BindMap MUri="port/debug_port/0/pad/0" Proxy="app/CPU_CTRL_XMC4/0/hwres_port_pad_swd_tms"/>
             <BindMap MUri="port/p/2/pad/5" Proxy="app/DIGITAL_IO/5/hwres_port_pin"/>
+            <BindMap MUri="peripheral/dlr/0/ch/5" Proxy="app/SPI_MASTER/0/hwres_dlr_channel_tx"/>
             <BindMap MUri="devicepackage/0/n14" Proxy="app/ECAT_SSC/0/__pin_hwres_port_pad_p0_rxd0"/>
             <BindMap MUri="devicepackage/0/l14" Proxy="app/ECAT_SSC/0/__pin_hwres_port_pad_p0_rxd1"/>
             <BindMap MUri="peripheral/scu/0/clkctrl/0/wdt" Proxy="app/CLOCK_XMC4/0/hwres_wdt"/>
@@ -233,7 +242,9 @@
             <BindMap MUri="devicepackage/0/j14" Proxy="app/ECAT_SSC/0/__pin_hwres_port_pad_p0_rxd3"/>
             <BindMap MUri="peripheral/cpu/0/nvic/interrupt/57" Proxy="app/INTERRUPT/2/hwres_nvicnode"/>
             <BindMap MUri="devicepackage/0/a11" Proxy="app/ECAT_SSC/0/__pin_hwres_port_pad_led_err"/>
+            <BindMap MUri="peripheral/cpu/0/nvic/interrupt/105" Proxy="app/GLOBAL_DMA/0/rg_nvicnodedma"/>
             <BindMap MUri="peripheral/ccu8/0/cc8/2" Proxy="app/PWM_CCU8/2/hwres_ccu8_cc8_slice"/>
+            <BindMap MUri="peripheral/dma4/0/ch/2" Proxy="app/SPI_MASTER/1/hwres_dma_channel_tx"/>
             <BindMap MUri="peripheral/vadc/0/group/3/scan" Proxy="app/VADC_GROUP_CONFIG/3/hwres_vadc_group_scan"/>
             <BindMap MUri="peripheral/vadc/0/group/1/class/0" Proxy="app/VADC_GROUP_CONFIG/1/hwres_vadc_group_class0"/>
             <BindMap MUri="peripheral/vadc/0/group/1/class/1" Proxy="app/VADC_GROUP_CONFIG/1/hwres_vadc_group_class1"/>

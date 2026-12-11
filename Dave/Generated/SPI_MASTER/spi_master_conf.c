@@ -126,7 +126,8 @@ extern void SPI_MASTER_lProtocolHandler(const SPI_MASTER_t * const handle);
 /***********************************************************************************************************************
 * DATA STRUCTURES
 ***********************************************************************************************************************/
-
+void SPI_MASTER_0_DMA_tx_handler(XMC_DMA_CH_EVENT_t event);
+void SPI_MASTER_0_DMA_rx_handler(XMC_DMA_CH_EVENT_t event);
 static SPI_MASTER_STATUS_t SPI_MASTER_0_lInit(void);
 /* Data Transmit pin from SPI_MASTER */
 const SPI_MASTER_GPIO_t SPI_MASTER_0_MOSI = 
@@ -204,20 +205,52 @@ XMC_SPI_CH_CONFIG_t SPI_MASTER_0_Channel_Config =
 };
               
 
+XMC_DMA_CH_CONFIG_t SPI_MASTER_0_dma_ch_tx_config =
+{
+  .src_transfer_width = (uint32_t)XMC_DMA_CH_TRANSFER_WIDTH_8,
+  .dst_transfer_width = (uint32_t)XMC_DMA_CH_TRANSFER_WIDTH_8,
+  .src_address_count_mode = (uint32_t)XMC_DMA_CH_ADDRESS_COUNT_MODE_INCREMENT,
+  .dst_address_count_mode = (uint32_t)XMC_DMA_CH_ADDRESS_COUNT_MODE_NO_CHANGE,
+  .src_burst_length = (uint32_t)XMC_DMA_CH_BURST_LENGTH_8,
+  .dst_burst_length = (uint32_t)XMC_DMA_CH_BURST_LENGTH_1,
+  .transfer_flow = (uint32_t)XMC_DMA_CH_TRANSFER_FLOW_M2P_DMA,
+  .transfer_type = XMC_DMA_CH_TRANSFER_TYPE_SINGLE_BLOCK,
+  .dst_handshaking = XMC_DMA_CH_DST_HANDSHAKING_HARDWARE,
+  .dst_peripheral_request = DMA_PERIPHERAL_REQUEST(5, 10),
+  .enable_interrupt = true
+};
+              
+
+XMC_DMA_CH_CONFIG_t SPI_MASTER_0_dma_ch_rx_config =
+{
+  .src_transfer_width = (uint32_t)XMC_DMA_CH_TRANSFER_WIDTH_8,
+  .dst_transfer_width = (uint32_t)XMC_DMA_CH_TRANSFER_WIDTH_8,
+  .src_address_count_mode = (uint32_t)XMC_DMA_CH_ADDRESS_COUNT_MODE_NO_CHANGE,
+  .dst_address_count_mode = (uint32_t)XMC_DMA_CH_ADDRESS_COUNT_MODE_INCREMENT,
+  .src_burst_length = (uint32_t)XMC_DMA_CH_BURST_LENGTH_1,
+  .dst_burst_length = (uint32_t)XMC_DMA_CH_BURST_LENGTH_8,
+  .transfer_flow = (uint32_t)XMC_DMA_CH_TRANSFER_FLOW_P2M_DMA,
+  .transfer_type = XMC_DMA_CH_TRANSFER_TYPE_SINGLE_BLOCK,
+  .src_handshaking = XMC_DMA_CH_SRC_HANDSHAKING_HARDWARE,
+  .src_peripheral_request = DMA_PERIPHERAL_REQUEST(2, 11),
+  .enable_interrupt = true
+};
+              
+
 const SPI_MASTER_CONFIG_t SPI_MASTER_0_Config  = 
 {
   .channel_config          = &SPI_MASTER_0_Channel_Config,
   .fptr_spi_master_config  = SPI_MASTER_0_lInit,
   /* FIFO configuration */
-  .tx_fifo_size            = (XMC_USIC_CH_FIFO_SIZE_t)XMC_USIC_CH_FIFO_SIZE_16WORDS,
-  .rx_fifo_size            = (XMC_USIC_CH_FIFO_SIZE_t)XMC_USIC_CH_FIFO_SIZE_16WORDS,
+  .tx_fifo_size            = (XMC_USIC_CH_FIFO_SIZE_t)XMC_USIC_CH_FIFO_DISABLED,
+  .rx_fifo_size            = (XMC_USIC_CH_FIFO_SIZE_t)XMC_USIC_CH_FIFO_DISABLED,
   /* Clock Settings */
   .shift_clk_passive_level = XMC_SPI_CH_BRG_SHIFT_CLOCK_PASSIVE_LEVEL_0_DELAY_ENABLED, 
   .slave_select_lines      = (uint8_t)1,
   .leading_trailing_delay  = (uint8_t)1,
   .spi_master_config_mode  = XMC_SPI_CH_MODE_STANDARD, /* spi master initial mode configured mode */
-  .transmit_mode           = SPI_MASTER_TRANSFER_MODE_DIRECT,
-  .receive_mode            = SPI_MASTER_TRANSFER_MODE_DIRECT,
+  .transmit_mode           = SPI_MASTER_TRANSFER_MODE_DMA,
+  .receive_mode            = SPI_MASTER_TRANSFER_MODE_DMA,
    
   .tx_cbhandler            = NULL,
   .rx_cbhandler            = NULL,
@@ -244,7 +277,7 @@ const SPI_MASTER_CONFIG_t SPI_MASTER_0_Config  =
                              },
 
   .tx_sr   = (SPI_MASTER_SR_ID_t)SPI_MASTER_SR_ID_0,
-  .rx_sr   = (SPI_MASTER_SR_ID_t)SPI_MASTER_SR_ID_0,
+  .rx_sr   = (SPI_MASTER_SR_ID_t)SPI_MASTER_SR_ID_1,
 };
                            
 SPI_MASTER_RUNTIME_t SPI_MASTER_0_runtime =
@@ -275,6 +308,11 @@ SPI_MASTER_t SPI_MASTER_0 =
   .channel = XMC_SPI0_CH1, /* USIC channel */
   .config  = &SPI_MASTER_0_Config, /* spi master configuration structure pointer */
   .runtime = &SPI_MASTER_0_runtime,
+  .global_dma = &GLOBAL_DMA_0,  
+  .dma_ch_tx_number = 1U, /* DMA Transmit channel */
+  .dma_ch_tx_config = &SPI_MASTER_0_dma_ch_tx_config,
+  .dma_ch_rx_number = 0U, /* DMA Receive channel */
+  .dma_ch_rx_config = &SPI_MASTER_0_dma_ch_rx_config,
 };
                           
 /*
@@ -286,6 +324,20 @@ static SPI_MASTER_STATUS_t SPI_MASTER_0_lInit(void)
 {
   SPI_MASTER_STATUS_t status;
   status = SPI_MASTER_STATUS_SUCCESS; 
+  status =  (SPI_MASTER_STATUS_t)GLOBAL_DMA_Init(&GLOBAL_DMA_0);
+  if (status == SPI_MASTER_STATUS_SUCCESS)
+  {            
+                            
+  (void)XMC_DMA_CH_Init(XMC_DMA0, 1U, &SPI_MASTER_0_dma_ch_tx_config);
+  /*"Interrupt Settings" configuration for "transmit" and/or "receive"*/
+  XMC_DMA_CH_EnableEvent(XMC_DMA0, 1U, (uint32_t)XMC_DMA_CH_EVENT_TRANSFER_COMPLETE);
+  XMC_DMA_CH_SetEventHandler(XMC_DMA0, 1U, SPI_MASTER_0_DMA_tx_handler);
+                             
+  (void)XMC_DMA_CH_Init(XMC_DMA0, 0U, &SPI_MASTER_0_dma_ch_rx_config);
+  /*"Interrupt Settings" configuration for "transmit" and/or "receive"*/
+  XMC_DMA_CH_EnableEvent(XMC_DMA0, 0U, (uint32_t)XMC_DMA_CH_EVENT_TRANSFER_COMPLETE);
+  XMC_DMA_CH_SetEventHandler(XMC_DMA0, 0U, SPI_MASTER_0_DMA_rx_handler);
+                             
   /* LLD initialization */
   XMC_SPI_CH_Init(XMC_SPI0_CH1, &SPI_MASTER_0_Channel_Config);
                              
@@ -324,25 +376,46 @@ static SPI_MASTER_STATUS_t SPI_MASTER_0_lInit(void)
   XMC_SPI_CH_EnableSlaveSelect(XMC_SPI0_CH1, XMC_SPI_CH_SLAVE_SELECT_0);
 
   XMC_USIC_CH_SetInterruptNodePointer(XMC_SPI0_CH1,
-                                      XMC_USIC_CH_INTERRUPT_NODE_POINTER_PROTOCOL,
+                                      XMC_USIC_CH_INTERRUPT_NODE_POINTER_TRANSMIT_BUFFER,
                                       (uint32_t)SPI_MASTER_SR_ID_0);
+  XMC_USIC_CH_SetInterruptNodePointer(XMC_SPI0_CH1,
+                                      XMC_USIC_CH_INTERRUPT_NODE_POINTER_RECEIVE,
+                                      (uint32_t)SPI_MASTER_SR_ID_1);
+  XMC_USIC_CH_SetInterruptNodePointer(XMC_SPI0_CH1,
+                                      XMC_USIC_CH_INTERRUPT_NODE_POINTER_ALTERNATE_RECEIVE,
+                                      (uint32_t)SPI_MASTER_SR_ID_1);
+  XMC_USIC_CH_SetInterruptNodePointer(XMC_SPI0_CH1,
+                                      XMC_USIC_CH_INTERRUPT_NODE_POINTER_PROTOCOL,
+                                      (uint32_t)SPI_MASTER_SR_ID_2);
             
-  /* Configure transmit FIFO settings */
-  XMC_USIC_CH_TXFIFO_Configure(XMC_SPI0_CH1,
-                               16U,
-                               (XMC_USIC_CH_FIFO_SIZE_t)XMC_USIC_CH_FIFO_SIZE_16WORDS,
-                               1U);
+  XMC_USIC_CH_TriggerServiceRequest(XMC_SPI0_CH1, (uint32_t)SPI_MASTER_SR_ID_0);
+}            
 
-  /* Configure the service interrupt nodes for standard transmit FIFO events */
-               
-  /* Configure receive FIFO settings */
-  XMC_USIC_CH_RXFIFO_Configure(XMC_SPI0_CH1,
-                               0U,
-                               (XMC_USIC_CH_FIFO_SIZE_t)XMC_USIC_CH_FIFO_SIZE_16WORDS,
-                               15U);
-             
   return status;
 }
+/*Transmit ISR*/
+void SPI_MASTER_0_DMA_tx_handler(XMC_DMA_CH_EVENT_t event)
+{
+  if (event == XMC_DMA_CH_EVENT_TRANSFER_COMPLETE)
+  {
+    while(XMC_USIC_CH_GetTransmitBufferStatus(XMC_SPI0_CH1) == XMC_USIC_CH_TBUF_STATUS_BUSY);
+    SPI_MASTER_0.runtime->tx_busy = false;
+  }
+}
+
+/*Receive ISR*/
+void SPI_MASTER_0_DMA_rx_handler(XMC_DMA_CH_EVENT_t event)
+{
+  if (event == XMC_DMA_CH_EVENT_TRANSFER_COMPLETE)
+  {
+    XMC_SPI_CH_DisableEvent(XMC_SPI0_CH1, (uint32_t)((uint32_t)XMC_SPI_CH_EVENT_STANDARD_RECEIVE | (uint32_t)XMC_SPI_CH_EVENT_ALTERNATIVE_RECEIVE));
+    SPI_MASTER_0.runtime->tx_data_dummy = false;
+    SPI_MASTER_0.runtime->rx_data_dummy = true;
+    SPI_MASTER_0.runtime->rx_busy = false;
+  }
+}
+void SPI_MASTER_1_DMA_tx_handler(XMC_DMA_CH_EVENT_t event);
+void SPI_MASTER_1_DMA_rx_handler(XMC_DMA_CH_EVENT_t event);
 static SPI_MASTER_STATUS_t SPI_MASTER_1_lInit(void);
 /* Data Transmit pin from SPI_MASTER */
 const SPI_MASTER_GPIO_t SPI_MASTER_1_MOSI = 
@@ -420,20 +493,52 @@ XMC_SPI_CH_CONFIG_t SPI_MASTER_1_Channel_Config =
 };
               
 
+XMC_DMA_CH_CONFIG_t SPI_MASTER_1_dma_ch_tx_config =
+{
+  .src_transfer_width = (uint32_t)XMC_DMA_CH_TRANSFER_WIDTH_8,
+  .dst_transfer_width = (uint32_t)XMC_DMA_CH_TRANSFER_WIDTH_8,
+  .src_address_count_mode = (uint32_t)XMC_DMA_CH_ADDRESS_COUNT_MODE_INCREMENT,
+  .dst_address_count_mode = (uint32_t)XMC_DMA_CH_ADDRESS_COUNT_MODE_NO_CHANGE,
+  .src_burst_length = (uint32_t)XMC_DMA_CH_BURST_LENGTH_8,
+  .dst_burst_length = (uint32_t)XMC_DMA_CH_BURST_LENGTH_1,
+  .transfer_flow = (uint32_t)XMC_DMA_CH_TRANSFER_FLOW_M2P_DMA,
+  .transfer_type = XMC_DMA_CH_TRANSFER_TYPE_SINGLE_BLOCK,
+  .dst_handshaking = XMC_DMA_CH_DST_HANDSHAKING_HARDWARE,
+  .dst_peripheral_request = DMA_PERIPHERAL_REQUEST(3, 6),
+  .enable_interrupt = true
+};
+              
+
+XMC_DMA_CH_CONFIG_t SPI_MASTER_1_dma_ch_rx_config =
+{
+  .src_transfer_width = (uint32_t)XMC_DMA_CH_TRANSFER_WIDTH_8,
+  .dst_transfer_width = (uint32_t)XMC_DMA_CH_TRANSFER_WIDTH_8,
+  .src_address_count_mode = (uint32_t)XMC_DMA_CH_ADDRESS_COUNT_MODE_NO_CHANGE,
+  .dst_address_count_mode = (uint32_t)XMC_DMA_CH_ADDRESS_COUNT_MODE_INCREMENT,
+  .src_burst_length = (uint32_t)XMC_DMA_CH_BURST_LENGTH_1,
+  .dst_burst_length = (uint32_t)XMC_DMA_CH_BURST_LENGTH_8,
+  .transfer_flow = (uint32_t)XMC_DMA_CH_TRANSFER_FLOW_P2M_DMA,
+  .transfer_type = XMC_DMA_CH_TRANSFER_TYPE_SINGLE_BLOCK,
+  .src_handshaking = XMC_DMA_CH_SRC_HANDSHAKING_HARDWARE,
+  .src_peripheral_request = DMA_PERIPHERAL_REQUEST(2, 6),
+  .enable_interrupt = true
+};
+              
+
 const SPI_MASTER_CONFIG_t SPI_MASTER_1_Config  = 
 {
   .channel_config          = &SPI_MASTER_1_Channel_Config,
   .fptr_spi_master_config  = SPI_MASTER_1_lInit,
   /* FIFO configuration */
-  .tx_fifo_size            = (XMC_USIC_CH_FIFO_SIZE_t)XMC_USIC_CH_FIFO_SIZE_16WORDS,
-  .rx_fifo_size            = (XMC_USIC_CH_FIFO_SIZE_t)XMC_USIC_CH_FIFO_SIZE_16WORDS,
+  .tx_fifo_size            = (XMC_USIC_CH_FIFO_SIZE_t)XMC_USIC_CH_FIFO_DISABLED,
+  .rx_fifo_size            = (XMC_USIC_CH_FIFO_SIZE_t)XMC_USIC_CH_FIFO_DISABLED,
   /* Clock Settings */
-  .shift_clk_passive_level = XMC_SPI_CH_BRG_SHIFT_CLOCK_PASSIVE_LEVEL_0_DELAY_ENABLED, 
+  .shift_clk_passive_level = XMC_SPI_CH_BRG_SHIFT_CLOCK_PASSIVE_LEVEL_1_DELAY_ENABLED, 
   .slave_select_lines      = (uint8_t)1,
   .leading_trailing_delay  = (uint8_t)1,
   .spi_master_config_mode  = XMC_SPI_CH_MODE_STANDARD, /* spi master initial mode configured mode */
-  .transmit_mode           = SPI_MASTER_TRANSFER_MODE_DIRECT,
-  .receive_mode            = SPI_MASTER_TRANSFER_MODE_DIRECT,
+  .transmit_mode           = SPI_MASTER_TRANSFER_MODE_DMA,
+  .receive_mode            = SPI_MASTER_TRANSFER_MODE_DMA,
    
   .tx_cbhandler            = NULL,
   .rx_cbhandler            = NULL,
@@ -459,7 +564,7 @@ const SPI_MASTER_CONFIG_t SPI_MASTER_1_Config  =
                               NULL, NULL
                              },
 
-  .tx_sr   = (SPI_MASTER_SR_ID_t)SPI_MASTER_SR_ID_0,
+  .tx_sr   = (SPI_MASTER_SR_ID_t)SPI_MASTER_SR_ID_1,
   .rx_sr   = (SPI_MASTER_SR_ID_t)SPI_MASTER_SR_ID_0,
 };
                            
@@ -491,6 +596,11 @@ SPI_MASTER_t SPI_MASTER_1 =
   .channel = XMC_SPI2_CH1, /* USIC channel */
   .config  = &SPI_MASTER_1_Config, /* spi master configuration structure pointer */
   .runtime = &SPI_MASTER_1_runtime,
+  .global_dma = &GLOBAL_DMA_1,  
+  .dma_ch_tx_number = 2U, /* DMA Transmit channel */
+  .dma_ch_tx_config = &SPI_MASTER_1_dma_ch_tx_config,
+  .dma_ch_rx_number = 3U, /* DMA Receive channel */
+  .dma_ch_rx_config = &SPI_MASTER_1_dma_ch_rx_config,
 };
                           
 /*
@@ -502,6 +612,20 @@ static SPI_MASTER_STATUS_t SPI_MASTER_1_lInit(void)
 {
   SPI_MASTER_STATUS_t status;
   status = SPI_MASTER_STATUS_SUCCESS; 
+  status =  (SPI_MASTER_STATUS_t)GLOBAL_DMA_Init(&GLOBAL_DMA_1);
+  if (status == SPI_MASTER_STATUS_SUCCESS)
+  {            
+                            
+  (void)XMC_DMA_CH_Init(XMC_DMA1, 2U, &SPI_MASTER_1_dma_ch_tx_config);
+  /*"Interrupt Settings" configuration for "transmit" and/or "receive"*/
+  XMC_DMA_CH_EnableEvent(XMC_DMA1, 2U, (uint32_t)XMC_DMA_CH_EVENT_TRANSFER_COMPLETE);
+  XMC_DMA_CH_SetEventHandler(XMC_DMA1, 2U, SPI_MASTER_1_DMA_tx_handler);
+                             
+  (void)XMC_DMA_CH_Init(XMC_DMA1, 3U, &SPI_MASTER_1_dma_ch_rx_config);
+  /*"Interrupt Settings" configuration for "transmit" and/or "receive"*/
+  XMC_DMA_CH_EnableEvent(XMC_DMA1, 3U, (uint32_t)XMC_DMA_CH_EVENT_TRANSFER_COMPLETE);
+  XMC_DMA_CH_SetEventHandler(XMC_DMA1, 3U, SPI_MASTER_1_DMA_rx_handler);
+                             
   /* LLD initialization */
   XMC_SPI_CH_Init(XMC_SPI2_CH1, &SPI_MASTER_1_Channel_Config);
                              
@@ -515,7 +639,7 @@ static SPI_MASTER_STATUS_t SPI_MASTER_1_lInit(void)
 
   /* Configure the clock polarity and clock delay */
   XMC_SPI_CH_ConfigureShiftClockOutput(XMC_SPI2_CH1,
-                                       XMC_SPI_CH_BRG_SHIFT_CLOCK_PASSIVE_LEVEL_0_DELAY_ENABLED,
+                                       XMC_SPI_CH_BRG_SHIFT_CLOCK_PASSIVE_LEVEL_1_DELAY_ENABLED,
                                        XMC_SPI_CH_BRG_SHIFT_CLOCK_OUTPUT_SCLK);
   /* Configure Leading/Trailing delay */
   XMC_SPI_CH_SetSlaveSelectDelay(XMC_SPI2_CH1, 1U);
@@ -540,22 +664,42 @@ static SPI_MASTER_STATUS_t SPI_MASTER_1_lInit(void)
   XMC_SPI_CH_EnableSlaveSelect(XMC_SPI2_CH1, XMC_SPI_CH_SLAVE_SELECT_0);
 
   XMC_USIC_CH_SetInterruptNodePointer(XMC_SPI2_CH1,
-                                      XMC_USIC_CH_INTERRUPT_NODE_POINTER_PROTOCOL,
+                                      XMC_USIC_CH_INTERRUPT_NODE_POINTER_TRANSMIT_BUFFER,
+                                      (uint32_t)SPI_MASTER_SR_ID_1);
+  XMC_USIC_CH_SetInterruptNodePointer(XMC_SPI2_CH1,
+                                      XMC_USIC_CH_INTERRUPT_NODE_POINTER_RECEIVE,
                                       (uint32_t)SPI_MASTER_SR_ID_0);
+  XMC_USIC_CH_SetInterruptNodePointer(XMC_SPI2_CH1,
+                                      XMC_USIC_CH_INTERRUPT_NODE_POINTER_ALTERNATE_RECEIVE,
+                                      (uint32_t)SPI_MASTER_SR_ID_0);
+  XMC_USIC_CH_SetInterruptNodePointer(XMC_SPI2_CH1,
+                                      XMC_USIC_CH_INTERRUPT_NODE_POINTER_PROTOCOL,
+                                      (uint32_t)SPI_MASTER_SR_ID_2);
             
-  /* Configure transmit FIFO settings */
-  XMC_USIC_CH_TXFIFO_Configure(XMC_SPI2_CH1,
-                               16U,
-                               (XMC_USIC_CH_FIFO_SIZE_t)XMC_USIC_CH_FIFO_SIZE_16WORDS,
-                               1U);
+  XMC_USIC_CH_TriggerServiceRequest(XMC_SPI2_CH1, (uint32_t)SPI_MASTER_SR_ID_1);
+}            
 
-  /* Configure the service interrupt nodes for standard transmit FIFO events */
-               
-  /* Configure receive FIFO settings */
-  XMC_USIC_CH_RXFIFO_Configure(XMC_SPI2_CH1,
-                               0U,
-                               (XMC_USIC_CH_FIFO_SIZE_t)XMC_USIC_CH_FIFO_SIZE_16WORDS,
-                               15U);
-             
   return status;
 }
+/*Transmit ISR*/
+void SPI_MASTER_1_DMA_tx_handler(XMC_DMA_CH_EVENT_t event)
+{
+  if (event == XMC_DMA_CH_EVENT_TRANSFER_COMPLETE)
+  {
+    while(XMC_USIC_CH_GetTransmitBufferStatus(XMC_SPI2_CH1) == XMC_USIC_CH_TBUF_STATUS_BUSY);
+    SPI_MASTER_1.runtime->tx_busy = false;
+  }
+}
+
+/*Receive ISR*/
+void SPI_MASTER_1_DMA_rx_handler(XMC_DMA_CH_EVENT_t event)
+{
+  if (event == XMC_DMA_CH_EVENT_TRANSFER_COMPLETE)
+  {
+    XMC_SPI_CH_DisableEvent(XMC_SPI2_CH1, (uint32_t)((uint32_t)XMC_SPI_CH_EVENT_STANDARD_RECEIVE | (uint32_t)XMC_SPI_CH_EVENT_ALTERNATIVE_RECEIVE));
+    SPI_MASTER_1.runtime->tx_data_dummy = false;
+    SPI_MASTER_1.runtime->rx_data_dummy = true;
+    SPI_MASTER_1.runtime->rx_busy = false;
+  }
+}
+

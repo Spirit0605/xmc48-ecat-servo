@@ -443,7 +443,6 @@ void Motor0_ProtectInit(int32_t sample_freq)
 
 void Motor0_PidInit(void)
 {
-<<<<<<< Updated upstream
     /* ID、IQ、电机速度、位置环 PI 控制器初始化
      * Q12/Q15 表示定点缩放格式以适应定点算术运算。
      */
@@ -474,38 +473,6 @@ void Motor0_PidInit(void)
     Motor0_stcPidQ12_IqReg.i32_E1 = 0;
     Motor0_stcPidQ12_IqReg.i32_E0Max = Q8(20); //2A
     Motor0_stcPidQ12_IqReg.i32_E0Min = Q8(-20);//-2A
-=======
-	/* ID、IQ、电机速度、位置环 PI 控制器初始化
-	 * Q12/Q15 表示定点缩放格式以适应定点算术运算。
-	 */
-	Motor0_stcPidQ12_IdReg.i32QN_Kp = Q12(ui_M0_f32dKp);
-	Motor0_stcPidQ12_IdReg.i32QN_Ki = Q12(ui_M0_f32dKi);
-	Motor0_stcPidQ12_IdReg.i32_Pout = 0;
-	Motor0_stcPidQ12_IdReg.i32_Iout = 0;
-	Motor0_stcPidQ12_IdReg.i32_Out = 0;
-	Motor0_stcPidQ12_IdReg.i32_OutPre = 0;
-	Motor0_stcPidQ12_IdReg.i32QN_Iout = 0;
-	Motor0_stcPidQ12_IdReg.i32_OutMax = Q8(50);
-	Motor0_stcPidQ12_IdReg.i32_OutMin = Q8(-50);
-	Motor0_stcPidQ12_IdReg.i32_E0 = 0;
-	Motor0_stcPidQ12_IdReg.i32_E1 = 0;
-	Motor0_stcPidQ12_IdReg.i32_E0Max = Q8(20.0);  // 20A
-	Motor0_stcPidQ12_IdReg.i32_E0Min = Q8(-20.0); //-20A
-
-	Motor0_stcPidQ12_IqReg.i32QN_Kp = Q12(ui_M0_f32qKp);
-	Motor0_stcPidQ12_IqReg.i32QN_Ki = Q12(ui_M0_f32qKi);
-	Motor0_stcPidQ12_IqReg.i32_Pout = 0;
-	Motor0_stcPidQ12_IqReg.i32_Iout = 0;
-	Motor0_stcPidQ12_IqReg.i32_Out = 0;
-	Motor0_stcPidQ12_IqReg.i32_OutPre = 0;
-	Motor0_stcPidQ12_IqReg.i32QN_Iout = 0;
-	Motor0_stcPidQ12_IqReg.i32_OutMax = Q8(50);
-	Motor0_stcPidQ12_IqReg.i32_OutMin = Q8(-50); // Q8(-24);//-24
-	Motor0_stcPidQ12_IqReg.i32_E0 = 0;
-	Motor0_stcPidQ12_IqReg.i32_E1 = 0;
-	Motor0_stcPidQ12_IqReg.i32_E0Max = Q8(20);	// 20A
-	Motor0_stcPidQ12_IqReg.i32_E0Min = Q8(-20); //-20A
->>>>>>> Stashed changes
 
     Motor0_stcPidQ15_SpdReg.i32QN_Kp = Q15(ui_M0_f32spdKp_start);
     Motor0_stcPidQ15_SpdReg.i32QN_Ki = Q24(ui_M0_f32spdKi_start);
@@ -696,7 +663,6 @@ void Motor0_DeadTimeCompensateInit(int32_t sample_freq)
 ** \retval	none
 *******************************************************************************/
 void Motor0_SpdLpfParInit(int32_t sample_freq)
-<<<<<<< Updated upstream
 {	/* 速度 LPF 参数初始化：
 	 * - SpdHzLpfPar 作为速度环主滤波
 	 * - SpdRpmLpfPar 作为额外 Rpm 滤波
@@ -708,21 +674,6 @@ void Motor0_SpdLpfParInit(int32_t sample_freq)
 	Motor0_stcSpdLpfPar.i32Q12_SpdLpfMax = (Motor0_stcSpdLpfPar.i32Q15_SpdLpfKts*Q8(ui_M0_f32SpdHzFiterCutoffFreqMax))>>11;
 	if(Motor0_stcSpdLpfPar.i32Q12_SpdLpfMin < 1) Motor0_stcSpdLpfPar.i32Q12_SpdLpfMin = 1;
 	if(Motor0_stcSpdLpfPar.i32Q12_SpdLpfMax < 5) Motor0_stcSpdLpfPar.i32Q12_SpdLpfMax = 5;
-=======
-{ /* 速度 LPF 参数初始化：
-   * - SpdHzLpfPar 作为速度环主滤波
-   * - SpdRpmLpfPar 作为额外 Rpm 滤波
-   * - 限制最小/最大值，避免滤波系数跑飞 
-   */
-	Motor0_stcSpdLpfPar.i32Q15_SpdLpfKts = Q15((2.0f * PI * ui_M0_f32SpdHzFiterCutoffFreqRatio / sample_freq) /
-											   (1.0f + 2.0f * PI * ui_M0_f32SpdHzFiterCutoffFreqRatio / sample_freq));
-	Motor0_stcSpdLpfPar.i32Q12_SpdLpfMin = (Motor0_stcSpdLpfPar.i32Q15_SpdLpfKts * Q8(ui_M0_f32SpdHzFiterCutoffFreqMin)) >> 11;
-	Motor0_stcSpdLpfPar.i32Q12_SpdLpfMax = (Motor0_stcSpdLpfPar.i32Q15_SpdLpfKts * Q8(ui_M0_f32SpdHzFiterCutoffFreqMax)) >> 11;
-	if (Motor0_stcSpdLpfPar.i32Q12_SpdLpfMin < 1)
-		Motor0_stcSpdLpfPar.i32Q12_SpdLpfMin = 1;
-	if (Motor0_stcSpdLpfPar.i32Q12_SpdLpfMax < 5)
-		Motor0_stcSpdLpfPar.i32Q12_SpdLpfMax = 5;
->>>>>>> Stashed changes
 
 	Motor0_stcSpdLpfPar.stcSpdHzLpfPar.i32Q20_LowBits = 0;
 	Motor0_stcSpdLpfPar.stcSpdHzLpfPar.i32Q12_LPFK = Motor0_stcSpdLpfPar.i32Q12_SpdLpfMin;

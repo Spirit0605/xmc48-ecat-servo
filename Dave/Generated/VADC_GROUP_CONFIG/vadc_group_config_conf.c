@@ -881,7 +881,7 @@ static const XMC_VADC_CHANNEL_CONFIG_t  VADC3_channel_4_ch_config =
   .use_global_result          = (uint32_t) 0,
   .result_alignment           = (uint32_t) XMC_VADC_RESULT_ALIGN_LEFT,   /* Result alignment - Left Aligned*/
   .broken_wire_detect_channel = (uint32_t) XMC_VADC_CHANNEL_BWDCH_VAGND, /* No Broken wire mode select*/
-  .broken_wire_detect         = (uint32_t) true,           /* CH4断线时向VAGND预充电 */
+  .broken_wire_detect         = (uint32_t) true,          /* Broken wire detection*/
 
 
   .channel_priority           = (bool) false,                        /* Highest Priority: 1 selected*/
@@ -901,29 +901,8 @@ static const XMC_VADC_CHANNEL_CONFIG_t  VADC3_channel_5_ch_config =
   .result_reg_number          = (uint32_t) 5,                           /* GxRES[{result_reg_num}] selected */
   .use_global_result          = (uint32_t) 0,
   .result_alignment           = (uint32_t) XMC_VADC_RESULT_ALIGN_LEFT,   /* Result alignment - Left Aligned*/
-  .broken_wire_detect_channel = (uint32_t) XMC_VADC_CHANNEL_BWDCH_VAREF, /* CH5断线时向VAREF预充电 */
-  .broken_wire_detect         = (uint32_t) true,           /* Broken wire detection*/
-
-
-  .channel_priority           = (bool) false,                        /* Highest Priority: 1 selected*/
-  .alias_channel              = (int8_t) XMC_VADC_CHANNEL_ALIAS_DISABLED,   /* ALIAS is Disabled*/
-};
-
-
-/********************************* {channel_name} ADC Channel configuration structure ********************************/
-static const XMC_VADC_CHANNEL_CONFIG_t  VADC3_channel_6_ch_config =
-{
-  .input_class                = (uint32_t) XMC_VADC_CHANNEL_CONV_GROUP_CLASS0,
-  .lower_boundary_select      = (uint32_t) XMC_VADC_CHANNEL_BOUNDARY_GROUP_BOUND0,
-  .upper_boundary_select      = (uint32_t) XMC_VADC_CHANNEL_BOUNDARY_GROUP_BOUND0,
-  .event_gen_criteria         = (uint32_t) XMC_VADC_CHANNEL_EVGEN_NEVER,
-  .sync_conversion            = (uint32_t) false,                            /* Sync feature disabled*/
-  .alternate_reference        = (uint32_t) XMC_VADC_CHANNEL_REF_INTREF,
-  .result_reg_number          = (uint32_t) 6,                           /* GxRES[{result_reg_num}] selected */
-  .use_global_result          = (uint32_t) 0,
-  .result_alignment           = (uint32_t) XMC_VADC_RESULT_ALIGN_LEFT,   /* Result alignment - Left Aligned*/
   .broken_wire_detect_channel = (uint32_t) XMC_VADC_CHANNEL_BWDCH_VAGND, /* No Broken wire mode select*/
-  .broken_wire_detect         = (uint32_t) false,          /* Broken wire detection*/
+  .broken_wire_detect         = (uint32_t) true,          /* Broken wire detection*/
 
 
   .channel_priority           = (bool) false,                        /* Highest Priority: 1 selected*/
@@ -963,10 +942,6 @@ static const VADC_GROUP_CONFIG_CHANNEL_t VADC3_channel_config[] =
     .ch_handle = &VADC3_channel_5_ch_config
   },
   {
-    .ch_num = (uint8_t) 6,
-    .ch_handle = &VADC3_channel_6_ch_config
-  },
-  {
     .ch_num = (uint8_t) 7,
     .ch_handle = &VADC3_channel_7_ch_config
   },
@@ -986,17 +961,6 @@ static const XMC_VADC_RESULT_CONFIG_t VADC3_result4_config =
 
 /* Channel_5 Result configuration structure*/
 static const XMC_VADC_RESULT_CONFIG_t VADC3_result5_config =
-{
-  .data_reduction_control  = (uint32_t) 0,
-  .post_processing_mode    = (uint32_t) XMC_VADC_DMM_REDUCTION_MODE,
-  .wait_for_read_mode      = (uint32_t) false,
-  .part_of_fifo            = (uint32_t) false ,
-  .event_gen_enable        = false
-};
-
-
-/* Channel_6 Result configuration structure*/
-static const XMC_VADC_RESULT_CONFIG_t VADC3_result6_config =
 {
   .data_reduction_control  = (uint32_t) 0,
   .post_processing_mode    = (uint32_t) XMC_VADC_DMM_REDUCTION_MODE,
@@ -1028,10 +992,6 @@ static const VADC_GROUP_CONFIG_RESULT_REGISTER_t VADC3_result_config[] =
     .res_handle = &VADC3_result5_config
   },
   {
-    .res_reg_num = (uint8_t) 6,
-    .res_handle = &VADC3_result6_config
-  },
-  {
     .res_reg_num = (uint8_t) 7,
     .res_handle = &VADC3_result7_config
   },
@@ -1051,13 +1011,13 @@ static const VADC_GROUP_CONFIG_RESULT_REGISTER_t VADC3_result_config[] =
 /***********************************************************************************************************************
  * VADC_GROUP_CONFIG instance VADC3 code
  **********************************************************************************************************************/
-#define VADC3_NUM_OF_CHANNELS (3U)
-#define VADC3_NUM_OF_RESULT_REGISTERS (3U)
+#define VADC3_NUM_OF_CHANNELS (2U)
+#define VADC3_NUM_OF_RESULT_REGISTERS (2U)
 #define VADC3_ICLASS_0 (0U)
 #define VADC3_ICLASS_1 (1U)
 
 
-#define VADC3_BACKGROUD_SCAN_CHANNELS (112U)
+#define VADC3_BACKGROUD_SCAN_CHANNELS (48U)
 
 /**********************************************************************************************************************/
 VADC_GROUP_CONFIG_STATUS_t VADC3_Init(void)

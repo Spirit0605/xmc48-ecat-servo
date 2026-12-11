@@ -68,16 +68,16 @@
 #define SPI_MASTER_PATCH_VERSION (30U)
 
 /* This is used to disable the code for Transmit handler */
-#define SPI_MASTER_DIRECT_TRANSMIT_MODE  (1U)
+#define SPI_MASTER_DIRECT_TRANSMIT_MODE  (0U)
 
 /* This is used to disable the code for Receive handler */
-#define SPI_MASTER_DIRECT_RECEIVE_MODE   (1U)
+#define SPI_MASTER_DIRECT_RECEIVE_MODE   (0U)
 
 /* This is used to include the dma header file */
-#define SPI_MASTER_DMA_TRANSMIT_MODE     (0U)
+#define SPI_MASTER_DMA_TRANSMIT_MODE     (1U)
 
 /* This is used to include the dma header file */
-#define SPI_MASTER_DMA_RECEIVE_MODE      (0U)
+#define SPI_MASTER_DMA_RECEIVE_MODE      (1U)
 
 /* This is used to include the dma header file */
 #define SPI_MASTER_INTERRUPT_TRANSMIT_MODE     (0U)

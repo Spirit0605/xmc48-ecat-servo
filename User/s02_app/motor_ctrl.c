@@ -98,8 +98,6 @@ uint8_t TorqueSensorZeroWriteOk = 0U;             // 最近一次零点保存校
 static uint8_t s_u8TorqueChannelConfirmCnt = 0U;  // 异常/恢复的连续确认计数
 #endif
 
-<<<<<<< Updated upstream
-=======
 // 编码器周期计数器，用于检测编码器是否异常或丢失
 volatile uint32_t g_encCycles;
 volatile uint32_t g_encMaxCycles;
@@ -113,7 +111,6 @@ volatile uint32_t g_cyc_pwm_out = 0;	// 5. SVPWM + PWM更新 + 触发SPI
 volatile uint32_t g_cyc_only_pwm = 0; // 单独测 Motor0_UpdatePwmOutput() 耗时
 volatile uint32_t g_cyc_spi_trig = 0; // 单独测 EncoderSpi_ParallelTriggerNext() 耗时
 
->>>>>>> Stashed changes
 /* ==================== 外部设置与状态复位 ==================== */
 /* 设置CST速度限制可使用的最大Iq。 */
 void Motor0_SetCstSpeedIqLimit(uint8_t active, int32_t iq_limit_q8)
@@ -259,15 +256,10 @@ __RAM_FUNC void Motor0_ThetaGen(void)
 	int32_t i32_tempAngle;
 	if(Motor0_stcRunPar.u8CloseLoopFlag == 1)
 	{
-<<<<<<< Updated upstream
-		Motor0_stcRunPar.i32Q22_ElecAngle = Motor0_stcAngleSensor.i32Q22_ElecAngleCal;//Motor0_stcPll.i32Q22_Theta;
-
-=======
 		// Motor0_stcRunPar.i32Q22_ElecAngle = Motor0_stcAngleSensor.i32Q22_ElecAngleCal; // Motor0_stcPll.i32Q22_Theta;
 		
 		// 【在这里加偏移量】闭环电角度 = 传感器原始电角度 + 手动微调偏移量
 		Motor0_stcRunPar.i32Q22_ElecAngle = Motor0_stcAngleSensor.i32Q22_ElecAngleCal + g_i32Q22_ElecAngleManualOffset;
->>>>>>> Stashed changes
 	}
 	else
 	{
@@ -678,11 +670,6 @@ __RAM_FUNC void Motor0_PosReg(void)
 	}
 }
 
-<<<<<<< Updated upstream
-/* ==================== FOC内部步骤 ==================== */
-
-/* 读取编码器，处理SPI重接管及新旧测速对比。 *///读取编码器，计算机械角度、电角度、速度反馈
-=======
 // 新增12.10
 /* 【中断开头调用】并行收割上一周期 SPI_MASTER_1(MU200) 和 SPI_MASTER_0(MU128) 已完成的数据 */
 static inline void EncoderSpi_ParallelHarvest(void)
@@ -735,22 +722,14 @@ static void EncoderSpi_SyncInitialValues(void)
 	EncoderSpi_ParallelHarvest();
 }
 
-// 读取编码器，处理SPI重接管及新旧测速对比。
-// 功能：读取编码器 → 计算机械角度、电角度、速度反馈
-//       支持SPI总线被外部主机占用后的重新接管，并对比新旧两种测速方法
->>>>>>> Stashed changes
+/* ==================== FOC内部步骤 ==================== */
+
+/* 读取编码器，处理SPI重接管及新旧测速对比。 *///读取编码器，计算机械角度、电角度、速度反馈
 static __RAM_FUNC void Motor0_UpdateEncoderFeedback(void)
 {
 #if (MOTOR_ENCODER_SPI_ENABLE != 0U)
 	if(Motor0_u8EncoderSpiActive != 0U)
 	{
-
-<<<<<<< Updated upstream
-		if((Motor0_stcRunPar.i32Q0_Vbus > 20) ||
-		   (Motor0_u8EncoderSpiSyncPending != 0U)){     //重新接管SPI时即使母线未上电，也必须读取新位置建立基准
-			MU200 = 524287-/*524287-*/ AngleSensorMU200_Read();    //yqy 编码器方向与电机方向对齐，此乃权宜之计
-			MU128 = AngleSensorMU128_Read();
-=======
 		// 条件：母线电压 > 20V  或  存在待同步标志
 		// （重新接管时即使母线未上电也必须读一次建立基准）
 
@@ -774,7 +753,6 @@ static __RAM_FUNC void Motor0_UpdateEncoderFeedback(void)
 
 			MU200 = 524287 - s_valid_mu200_raw;
 			MU128 = s_valid_mu128_raw;
->>>>>>> Stashed changes
 		}
 
 		Motor0_stcAngleSensor.i32AngleSensorValue = MU200>>4; //原19BIT转15BIT
@@ -1007,13 +985,8 @@ static __RAM_FUNC void Motor0_UpdatePwmOutput(void)
 #if(MOTOR0_MATH_EN == TRUE)
 				  Svm_Calc_hwDiv(&Motor0_stcSvmCalc);
 #else
-<<<<<<< Updated upstream
-				  Svm_Calc(&Motor0_stcSvmCalc);
-	//			   SVPWM(&Motor0_stcSvmCalc);
-=======
 		Svm_Calc(&Motor0_stcSvmCalc);
 		// SVPWM(&Motor0_stcSvmCalc);
->>>>>>> Stashed changes
 #endif
 				Motor0_stcSvmGen.i16Aon = Motor0_stcSvmCalc.u16Uon;
 				Motor0_stcSvmGen.i16Bon = Motor0_stcSvmCalc.u16Von;
@@ -1024,22 +997,13 @@ static __RAM_FUNC void Motor0_UpdatePwmOutput(void)
 				Motor0_stcSvmGen.i8SectorPre = Motor0_stcSvmGen.i8Sector;
 				Motor0_stcSvmGen.i8Sector = Motor0_stcSvmCalc.u16Sector;
 
-<<<<<<< Updated upstream
-#if(SHUNT_M0_NUM == 3)
-				ADC_M0_Trigger(Motor0_stcSvmGen.i8DualShuntEn, Motor0_stcSvmGen.i8SectorPre);
-#endif
-#if(SHUNT_M0_NUM == 1)
-					Motor0_stcSvmGen.i16T1 = Motor0_stcSvmCalc.u16T1;
-					Motor0_stcSvmGen.i16T2 = Motor0_stcSvmCalc.u16T2;
-					SingleShunt(&Motor0_stcSvmGen);
-=======
 #if (SHUNT_M0_NUM == 1)
 		Motor0_stcSvmGen.i16T1 = Motor0_stcSvmCalc.u16T1;
 		Motor0_stcSvmGen.i16T2 = Motor0_stcSvmCalc.u16T2;
 		SingleShunt(&Motor0_stcSvmGen);
-#else if (SHUNT_M0_NUM == 3 || SHUNT_M0_NUM == 2) // 新增双电阻采样判断
+#elif (SHUNT_M0_NUM == 3 || SHUNT_M0_NUM == 2) // 新增双电阻采样判断
 		ADC_M0_Trigger(Motor0_stcSvmGen.i8DualShuntEn, Motor0_stcSvmGen.i8SectorPre);
->>>>>>> Stashed changes
+
 #endif
 			}
 
@@ -1069,13 +1033,9 @@ static __RAM_FUNC void Motor0_UpdateOverloadProtection(void)
 /* FOC入口：采样、编码器、坐标变换、位置/速度/电流环、调制输出。 */
 __RAM_FUNC void Motor0_CtrlProcess(void)
 {
-<<<<<<< Updated upstream
-	if (Motor0_stcRunPar.u8ControlDoingFlag == FALSE)//控制未执行
-=======
 	uint32_t startCycles = DWT->CYCCNT;
 
 	if (Motor0_stcRunPar.u8ControlDoingFlag == FALSE) // 控制未执行
->>>>>>> Stashed changes
 		Motor0_u8SpeedEstimateActive = 0U;
 	Adc_M0_CurrentCalculate(Motor0_stcSvmGen.i8SectorPre);//ADC码值转换为三相电流
 	Clark(&Motor0_stcIuvw, &Motor0_stcIab);
@@ -1123,14 +1083,6 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 		DeadtimeComp_Reset(&Motor0_stcDeadTimeComp);
 
 	Motor0_UpdateOverloadProtection();
-<<<<<<< Updated upstream
-=======
-
-	// 【新增】PWM 已更新完毕，同时触发两路独立 SPI 并行后台读取下一帧
-	if ((Motor0_u8EncoderSpiActive != 0U) && (Motor0_stcRunPar.i32Q0_Vbus > 20))
-	{
-		EncoderSpi_ParallelTriggerNext();
-	}
 
 	uint32_t elapsedCycles = DWT->CYCCNT - startCycles;
 	g_encCycles = elapsedCycles;
@@ -1138,7 +1090,6 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 	{
 		g_encMaxCycles = elapsedCycles;
 	}
->>>>>>> Stashed changes
 }
 
 // __RAM_FUNC void Motor0_CtrlProcess(void)

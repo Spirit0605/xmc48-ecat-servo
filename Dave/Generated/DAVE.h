@@ -76,6 +76,9 @@
 #include "ECAT_SSC/ecat_ssc.h"
   
 
+#include "GLOBAL_DMA/global_dma.h"
+  
+
 #include "SPI_MASTER/spi_master.h"
   
 
@@ -107,6 +110,9 @@
   
 
 #include "USBD_VCOM/usbd_vcom.h"
+  
+
+#include "DMA_CH/dma_ch.h"
   
 	
 
