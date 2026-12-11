@@ -1,0 +1,160 @@
+/******************************************************************************
+** Copyright (c) 2015-2023, Infineon Technologies AG
+** All rights reserved.
+** Compile IDE: DAVE 4.5, IAR8.4 or up
+** Author: IFX ICW Chengdu App Team
+*******************************************************************************/
+/******************************************************************************
+ ** file: speed_set.c
+ ** Description: 处理用户速度指令（rpm），并转换成控制器内部运行参数。
+ **       - 读取 Motor0_stcRunPar.i32CmdSpdRpm
+ **       - 校验方向、范围、停止/启动状态
+ **       - 设置运行状态 Motor0_stcRunPar.u8Status
+ **       - 处理停止、制动、逆向和位置控制相关流程
+ **
+ ** History:
+ ** - 2016-05-25  1.0.0   First Version
+ ******************************************************************************/
+
+/*****************************************************************************/
+/* Include files                                                             */
+/*****************************************************************************/
+#include "h03_user\customer_interface.h"
+#include "h03_user\hardware_config.h"
+#include "h02_app\speed_set.h"
+#include "h02_app\motor_ctrlInit.h"
+#include "h02_app\Timer_Event.h"
+#include "h02_app\angle_sensor.h"
+#include "h02_app\position_set.h"
+
+
+/*****************************************************************************/
+/* Local pre-processor symbols/macros ('#define')                            */
+/*****************************************************************************/
+
+/*****************************************************************************/
+/* Global variable definitions (declared in header file with 'extern')       */
+/*****************************************************************************/
+stc_spdSet_t Motor0_stcSpdSet;
+
+/*****************************************************************************/
+/* Local type definitions ('typedef')                                        */
+/*****************************************************************************/
+
+/*****************************************************************************/
+/* Local variable definitions ('static')                                     */
+/*****************************************************************************/
+
+/*****************************************************************************/
+/* Local function prototypes ('static')                                      */
+/*****************************************************************************/
+
+/*****************************************************************************/
+/* Function implementation - global ('extern') and local ('static')          */
+/*****************************************************************************/
+int32_t debug_reverseHz = 128;
+
+/**
+ * Motor0_SpdSetCmd
+ *
+ * 功能：主速度命令处理入口
+ * 1. 仅当继电器On时生效。
+ * 2. 如果出现故障，强制清零速度相关寄存器，并设置停止状态。
+ * 3. 兼容单方向电机（压缩机、电动工具、水泵）处理，禁止负转。
+ * 4. 处理停止标志、速度命令变更、减速/反向逻辑、速度范围约束。
+ */
+void Motor0_SpdSetCmd(void)
+{
+/* 继电器未闭合时不执行控制 */
+	if(Timer_stcTrigger.cRelayOn == 0) return;
+	
+/* 故障复位：全部速度命令置0，并进入停止阶段 */
+	if(Motor0_stcRunPar.u32ErrorType != ERROR_NONE)
+	{
+		Motor0_stcRunPar.i32Q8_CmdSpdHz = 0;
+		Motor0_stcRunPar.u32CmdSpdRpm = 0;
+		Motor0_stcSpdSet.i32CmdSpd = 0;
+		Motor0_stcSpdSet.cSpdStopBrakeFlag = 0;
+		Motor0_stcSpdSet.cSpdStopInvDirFlag = 0;
+		Motor0_stcSpdSet.i32CommandNotZeroSpdPre = 0;
+		Motor0_stcRunPar.u8StopFlag = 1; //10.29：进入停止标志
+		if(Motor0_stcRunPar.u8Status != MOTOR_STOP)
+		{
+			Motor0_stcRunPar.u8Status = MOTOR_STOPPING;
+		}
+		return;
+	}
+	
+/** stop motor **/
+	/* 主停止信号
+	 * 1）u8StopFlag=1: 发起停止过程。
+	 * 2）停止过程内，速度指令全部清零，定向制动标志恢复正常。
+	 * 3）状态切换为 MOTOR_STOPPING，等待下一个周期状态更新成 MOTOR_STOP。
+	 */
+	if(Motor0_stcRunPar.u8StopFlag == 1)//10.29
+	{
+		Motor0_stcRunPar.i32CmdSpdRpm = 0;
+		Motor0_stcRunPar.u32CmdSpdRpm = 0;
+		Motor0_stcRunPar.i32Q8_CmdSpdHz = 0;
+		Motor0_stcSpdSet.i32CmdSpd = 0;
+		Motor0_stcSpdSet.cSpdStopBrakeFlag = ui_M0_u8StopNormalMode;
+		Motor0_stcSpdSet.cSpdStopInvDirFlag = 0;
+		if(Motor0_stcRunPar.u8Status != MOTOR_STOP)
+		{
+			Motor0_stcRunPar.u8Status = MOTOR_STOPPING;
+			return;
+		}
+	}
+	
+/* 正常速度更新流程（非反向制动状态） */
+	/* 速度限幅：大于最大限值则截断，小于最小限值则提升 */
+	//这里的限幅是绝对值的限幅，正负转都要考虑到，所以先取绝对值进行比较，再根据原符号修正回来
+	uint32_t u32Temp = ABS(Motor0_stcRunPar.i32CmdSpdRpm);
+	if(u32Temp > Motor0_stcRunPar.i32CmdSpdRpmMax) 
+	{
+		u32Temp = Motor0_stcRunPar.i32CmdSpdRpmMax;
+		if(Motor0_stcRunPar.i32CmdSpdRpm > 0)
+		{
+			Motor0_stcRunPar.i32CmdSpdRpm = Motor0_stcRunPar.i32CmdSpdRpmMax;
+		}
+		else if(Motor0_stcRunPar.i32CmdSpdRpm < 0)
+		{
+			Motor0_stcRunPar.i32CmdSpdRpm = -Motor0_stcRunPar.i32CmdSpdRpmMax;
+		}
+	}
+	else if(u32Temp < Motor0_stcRunPar.i32CmdSpdRpmMin) //未超过限幅值
+	{
+		u32Temp = Motor0_stcRunPar.i32CmdSpdRpmMin;
+		if(Motor0_stcRunPar.i32CmdSpdRpm > 0)
+		{
+			Motor0_stcRunPar.i32CmdSpdRpm = u32Temp;
+		}
+		else if(Motor0_stcRunPar.i32CmdSpdRpm < 0)
+		{
+			Motor0_stcRunPar.i32CmdSpdRpm = -u32Temp;
+		}
+	}
+	/* 更新内部无符号目标转速 */
+	Motor0_stcRunPar.u32CmdSpdRpm = ABS(Motor0_stcRunPar.i32CmdSpdRpm);
+	//Motor0_stcSpdSet.i32CmdSpd = Motor0_stcRunPar.i32CmdSpdRpm;
+	Motor0_stcSpdSet.i32CommandNotZeroSpdPre = Motor0_stcRunPar.i32CmdSpdRpm;
+
+	Motor0_stcRunPar.i32Q8_CmdSpdHz = Motor0_stcRunPar.i32CmdSpdRpm/60; // Q8_RPM/60 = Q8_Hz
+	/* 位置模式: 由Motor0_PosReg直接设TargetSpeedWmHz, 主循环不覆盖 */
+	if (Motor0_stcPosSet.i32PosCtrlEn == 1)
+		return;
+
+
+	Motor0_stcSpdSet.i32CmdSpd = Motor0_stcRunPar.i32CmdSpdRpm;//这个是不是多余的
+	Motor0_stcAngleSensor.u8PosStopFlag = 0;// if speed !=0, clear the u8PosStopFlag//这啥用我不知道
+
+
+	/* stop->init: 启动时进入初始化状态 */
+	//YQY.030035 TMD又不是风机凭啥只拿转速指令作为开机条件：每次停机都会进入这个条件，导致状态不断被设置成INIT，一直进入STOPPING状态。应该只在收到指令时进入INIT。
+	// if(Motor0_stcRunPar.u8Status == MOTOR_STOP)
+	// {
+	// 	Motor0_stcRunPar.u8Status = MOTOR_INIT;
+	// } 
+}
+
+/* [] END OF FILE */

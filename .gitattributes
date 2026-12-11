@@ -1,0 +1,3 @@
+# Parameter manifests hash the exact JSON bytes emitted by prmgen.
+User/Parameter/*.json text eol=lf
+TOOLS/prmgen/output/releases/**/*.json text eol=lf
