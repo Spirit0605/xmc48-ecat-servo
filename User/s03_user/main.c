@@ -242,8 +242,13 @@ int main(void) // XMC4800-2048
   PWM_M0_TimerInit();// 初始化电机定时器和参数
   Motor0_InitPar();
 #if (MOTOR_ENCODER_SPI_ENABLE != 0U)
-  AngleSensorMU200_Init();
-  AngleSensorMU128_Init();
+  /* Activation polls raw DMA flags with a bound while IRQs are masked. */
+  if (EncoderSpi_DmaInit() == 0U)
+  {
+    (void)EncoderSpi_BusRelease();
+    Motor0_stcRunPar.u32ErrorType |= ERROR_ANGLE_SENSOR;
+    Motor0_stcRunPar.u32ErrorTypeBack = ERROR_ANGLE_SENSOR;
+  }
 #endif
   TorqueSensor_Init();
   XMC_VADC_GROUP_BackgroundEnableArbitrationSlot(VADC2_GROUP_PTR);  // DAVE生成漏掉: BackgroundDisable后未重新Enable

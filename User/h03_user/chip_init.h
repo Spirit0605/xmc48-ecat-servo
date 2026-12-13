@@ -87,10 +87,25 @@ extern __RAM_FUNC void ADC_M0_ReadCurrentAd(uint8_t u8dualShuntSmaleFlag, uint8_
 extern __RAM_FUNC void ADC_M0_Trigger(uint8_t u8dualShuntSmaleFlag, uint8_t u8SvpwmSector);
 extern void ADC_M0_3ShuntInit(void);
 
-extern int8_t AngleSensorMU200_Init();
-extern int8_t AngleSensorMU128_Init();
-extern int32_t AngleSensorMU200_Read();
-extern int32_t AngleSensorMU128_Read();
+/* A pair is published only after both 32-bit SPI frames have completed. */
+typedef struct
+{
+    int32_t mu200;
+    int32_t mu128;
+    uint32_t triggerCycles;
+} EncoderSpi_Pair_t;
+
+typedef enum
+{
+    ENCODER_SPI_IDLE,      /* no frame requested yet */
+    ENCODER_SPI_READY,
+    ENCODER_SPI_LATE,      /* first missed deadline */
+    ENCODER_SPI_FAULT
+} EncoderSpi_Result_t;
+
+extern uint8_t EncoderSpi_DmaInit(void);
+extern __RAM_FUNC EncoderSpi_Result_t EncoderSpi_TakePair(EncoderSpi_Pair_t *pair);
+extern __RAM_FUNC void EncoderSpi_TriggerNext(void);
 
 /* 编码器 SPI 总线运行时接管/释放。释放后两路 SPI 的全部引脚均为输入高阻。 */
 extern volatile uint8_t Motor0_u8EncoderSpiActive;

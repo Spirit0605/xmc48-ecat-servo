@@ -770,74 +770,231 @@ void ADC_M0_3ShuntInit(void)
 
 
 
-//MU-Series-encoder
-int8_t AngleSensorMU200_Init()
+/* MU128 = USIC0_CH1, MU200 = USIC2_CH1. DAVE configures 8-bit
+ * single-block transfers and the DLR routes.
+ * This driver owns the four channels until the bus is released. */
+#define ENC128_RX        0U
+#define ENC128_TX        1U
+#define ENC200_RX        3U
+#define ENC200_TX        2U
+#define ENC_DMA0_MASK    ((1UL << ENC128_RX) | (1UL << ENC128_TX))
+#define ENC_DMA1_MASK    ((1UL << ENC200_RX) | (1UL << ENC200_TX))
+#define ENC_DLR_MASK     ((1UL << 2) | (1UL << 5) | (1UL << 10) | (1UL << 11))
+#define ENC_SPI_EVENTS   ((uint32_t)XMC_SPI_CH_EVENT_STANDARD_RECEIVE | \
+                          (uint32_t)XMC_SPI_CH_EVENT_ALTERNATIVE_RECEIVE | \
+                          (uint32_t)XMC_SPI_CH_EVENT_RECEIVE_START)
+#define ENC_INIT_POLLS   4096U
+
+#if (MOTOR_ENCODER_SPI_ENABLE != 0U)
+static volatile uint8_t s_encOwnsDma;
+static volatile uint8_t s_encInFlight;
+static uint8_t s_encMissed;
+static uint32_t s_encTriggerCycles;
+volatile uint32_t g_encDmaLateCount;
+volatile uint32_t g_encDmaErrorCount;
+volatile uint32_t g_encDmaPairCount;
+
+static inline uint8_t EncoderSpi_DmaBusy(void)
 {
-    uint32_t retry;
+    return ((GPDMA0->CHENREG & ENC_DMA0_MASK) |
+            (GPDMA1->CHENREG & ENC_DMA1_MASK)) != 0U;
+}
+
+/* Do not acknowledge events from unrelated channels (including DMA0 CH5). */
+static inline void EncoderSpi_ClearDone(void)
+{
+    GPDMA0->CLEARTFR = ENC_DMA0_MASK;
+    GPDMA1->CLEARTFR = ENC_DMA1_MASK;
+    GPDMA0->CLEARBLOCK = ENC_DMA0_MASK;
+    GPDMA1->CLEARBLOCK = ENC_DMA1_MASK;
+}
+
+static inline EncoderSpi_Result_t EncoderSpi_CheckDma(void)
+{
+    uint32_t spi = XMC_SPI_CH_GetStatusFlag(XMC_SPI0_CH1) |
+                   XMC_SPI_CH_GetStatusFlag(XMC_SPI2_CH1);
+    if (((GPDMA0->RAWERR & ENC_DMA0_MASK) != 0U) ||
+        ((GPDMA1->RAWERR & ENC_DMA1_MASK) != 0U) ||
+        ((DLR->OVRSTAT & ENC_DLR_MASK) != 0U) ||
+        ((spi & XMC_SPI_CH_STATUS_FLAG_DATA_LOST_INDICATION) != 0U))
+        return ENCODER_SPI_FAULT;
+
+    if (((GPDMA0->RAWTFR & ENC_DMA0_MASK) != ENC_DMA0_MASK) ||
+        ((GPDMA1->RAWTFR & ENC_DMA1_MASK) != ENC_DMA1_MASK) ||
+        EncoderSpi_DmaBusy() || ((spi & XMC_SPI_CH_STATUS_FLAG_MSLS) != 0U))
+        return ENCODER_SPI_LATE;
+
+    __DMB();
+    return ENCODER_SPI_READY;
+}
+
+/* An abort only requests disable. Never spin on CHENREG in the FOC ISR. */
+static void EncoderSpi_AbortDma(void)
+{
+    Motor0_u8EncoderSpiActive = 0U;
+    Motor0_u8EncoderSpiSyncPending = 1U;
+    if (!s_encOwnsDma)
+        return;
+    XMC_SPI_CH_DisableEvent(XMC_SPI0_CH1, ENC_SPI_EVENTS);
+    XMC_SPI_CH_DisableEvent(XMC_SPI2_CH1, ENC_SPI_EVENTS);
+    GPDMA0->CHENREG = ENC_DMA0_MASK << 8;
+    GPDMA1->CHENREG = ENC_DMA1_MASK << 8;
+    s_encInFlight = 0U;
+    s_encMissed = 0U;
+    s_encOwnsDma = 0U;
+    __DMB();
+}
+
+static void EncoderSpi_PreparePort(SPI_MASTER_t *spi)
+{
+    XMC_DMA_t *dma = spi->global_dma->dma;
+    XMC_USIC_CH_t *ch = spi->channel;
+    uint8_t rx = spi->dma_ch_rx_number;
+    uint8_t tx = spi->dma_ch_tx_number;
+    uint32_t events = (uint32_t)XMC_DMA_CH_EVENT_TRANSFER_COMPLETE |
+                      (uint32_t)XMC_DMA_CH_EVENT_ERROR;
+
+    /* Keep CTLL.INT_EN set for RAWTFR. Mask delivery to the DAVE handlers. */
+    XMC_DMA_CH_DisableEvent(dma, rx, events);
+    XMC_DMA_CH_DisableEvent(dma, tx, events);
+    XMC_DMA_CH_ClearEventStatus(dma, rx, events);
+    XMC_DMA_CH_ClearEventStatus(dma, tx, events);
+    XMC_SPI_CH_DisableEvent(ch, ENC_SPI_EVENTS);
+    (void)XMC_SPI_CH_GetReceivedData(ch);
+    (void)XMC_SPI_CH_GetReceivedData(ch);
+    XMC_SPI_CH_ClearStatusFlag(ch, XMC_SPI_CH_STATUS_FLAG_DATA_LOST_INDICATION);
+    XMC_SPI_CH_SetFrameLength(ch, 16U);
+    XMC_SPI_CH_SetTransmitMode(ch, XMC_SPI_CH_MODE_STANDARD);
+    dma->CH[rx].SAR = (uint32_t)&ch->RBUF;
+    dma->CH[tx].DAR = (uint32_t)&ch->TBUF[XMC_SPI_CH_MODE_STANDARD];
+    XMC_DMA_ClearRequestLine(dma, spi->dma_ch_rx_config->src_peripheral_request & 0x0FU);
+    XMC_DMA_ClearRequestLine(dma, spi->dma_ch_tx_config->dst_peripheral_request & 0x0FU);
+    XMC_SPI_CH_EnableEvent(ch, ENC_SPI_EVENTS);
+    /* Seed once. The last receive-start event supplies the next TX request. */
+    XMC_USIC_CH_TriggerServiceRequest(ch, (uint32_t)spi->config->tx_sr);
+}
+
+static inline void EncoderSpi_EnablePair(void)
+{
+    __DMB();
+    XMC_DMA_CH_Enable(XMC_DMA0, ENC128_RX);
+    XMC_DMA_CH_Enable(XMC_DMA1, ENC200_RX);
+    XMC_DMA_CH_Enable(XMC_DMA1, ENC200_TX);
+    XMC_DMA_CH_Enable(XMC_DMA0, ENC128_TX);
+}
+
+uint8_t EncoderSpi_DmaInit(void)
+{
+    uint32_t retry, poll;
+    Motor0_u8EncoderSpiActive = 0U;
+    Motor0_u8EncoderSpiSyncPending = 1U;
+    /* Do not touch channels that a regenerated DAVE project reassigned. */
+    if ((SPI_MASTER_0.global_dma->dma != XMC_DMA0) ||
+        (SPI_MASTER_1.global_dma->dma != XMC_DMA1) ||
+        (SPI_MASTER_0.dma_ch_rx_number != ENC128_RX) ||
+        (SPI_MASTER_0.dma_ch_tx_number != ENC128_TX) ||
+        (SPI_MASTER_1.dma_ch_rx_number != ENC200_RX) ||
+        (SPI_MASTER_1.dma_ch_tx_number != ENC200_TX) ||
+        EncoderSpi_DmaBusy())
+        return 0U;
+    s_encInFlight = 0U;
+    s_encMissed = 0U;
+    s_encOwnsDma = 1U;
     delay_ms(50);
-    MU200_rx_init[0] = 0U;
+    EncoderSpi_PreparePort(&SPI_MASTER_0);
+    EncoderSpi_PreparePort(&SPI_MASTER_1);
+    DLR->OVRCLR = ENC_DLR_MASK;
+
+    /* Only startup and bus reacquisition may wait. No IRQ is required. */
     for (retry = 0U; retry < ANGLE_SENSOR_INIT_RETRY_MAX; ++retry)
     {
-        if ((!SPI_MASTER_1.runtime->tx_busy) && (!SPI_MASTER_1.runtime->rx_busy) &&
-            (SPI_MASTER_Transfer(&SPI_MASTER_1, MU200_tx_init, MU200_rx_init, 2U) ==
-             SPI_MASTER_STATUS_SUCCESS) &&
-            (MU200_rx_init[0] == MU200_tx_init[0]))
+        EncoderSpi_ClearDone();
+        XMC_DMA0->CH[ENC128_RX].DAR = (uint32_t)MU128_rx_init;
+        XMC_DMA0->CH[ENC128_TX].SAR = (uint32_t)MU128_tx_init;
+        XMC_DMA1->CH[ENC200_RX].DAR = (uint32_t)MU200_rx_init;
+        XMC_DMA1->CH[ENC200_TX].SAR = (uint32_t)MU200_tx_init;
+        XMC_DMA0->CH[ENC128_RX].CTLH = 2U;
+        XMC_DMA0->CH[ENC128_TX].CTLH = 2U;
+        XMC_DMA1->CH[ENC200_RX].CTLH = 2U;
+        XMC_DMA1->CH[ENC200_TX].CTLH = 2U;
+        EncoderSpi_EnablePair();
+        for (poll = 0U; poll < ENC_INIT_POLLS; ++poll)
         {
-            return (int8_t)SPI_MASTER_STATUS_SUCCESS;
+            EncoderSpi_Result_t result = EncoderSpi_CheckDma();
+            if (result == ENCODER_SPI_FAULT)
+                return 0U;
+            if (result == ENCODER_SPI_READY)
+                break;
+        }
+        if (poll == ENC_INIT_POLLS)
+            return 0U;
+        if ((((volatile uint8_t *)MU128_rx_init)[0] == MU128_tx_init[0]) &&
+            (((volatile uint8_t *)MU200_rx_init)[0] == MU200_tx_init[0]))
+        {
+            XMC_SPI_CH_SetFrameLength(XMC_SPI0_CH1, 32U);
+            XMC_SPI_CH_SetFrameLength(XMC_SPI2_CH1, 32U);
+            EncoderSpi_ClearDone();
+            __DMB();
+            Motor0_u8EncoderSpiActive = 1U;
+            return 1U;
         }
     }
-    return (int8_t)SPI_MASTER_STATUS_FAILURE;
+    return 0U;
 }
 
-int32_t AngleSensorMU200_Read()
+__RAM_FUNC void EncoderSpi_TriggerNext(void)
 {
-	int32_t readValue_SPI1;
-//  DIGITAL_IO_SetOutputLow(&SPI1_CS);
-	while (SPI_MASTER_1.runtime->tx_busy || SPI_MASTER_1.runtime->rx_busy) 
-	{
-		;
-	}
-	if (!SPI_MASTER_1.runtime->tx_busy && !SPI_MASTER_1.runtime->rx_busy) {
+    if ((Motor0_u8EncoderSpiActive == 0U) || !s_encOwnsDma || s_encInFlight)
+        return;
 
-			SPI_MASTER_Transfer(&SPI_MASTER_1, MU200_tx_buffer, &MU200_rx_buffer[2], 4);
-//  DIGITAL_IO_SetOutputHigh(&SPI1_CS);
-	}
-	readValue_SPI1 = (((MU200_rx_buffer[3]&0xFF)<<11)|((MU200_rx_buffer[4])<<3)|(MU200_rx_buffer[5]>>5));
-	return readValue_SPI1;
+    /* Single block: restore only incrementing RAM addresses and lengths. */
+    EncoderSpi_ClearDone();
+    XMC_DMA0->CH[ENC128_RX].DAR = (uint32_t)&MU128_rx_buffer[2];
+    XMC_DMA1->CH[ENC200_RX].DAR = (uint32_t)&MU200_rx_buffer[2];
+    XMC_DMA0->CH[ENC128_TX].SAR = (uint32_t)MU128_tx_buffer;
+    XMC_DMA1->CH[ENC200_TX].SAR = (uint32_t)MU200_tx_buffer;
+    XMC_DMA0->CH[ENC128_RX].CTLH = MU128_MULTI_RW_BUF_LEN;
+    XMC_DMA0->CH[ENC128_TX].CTLH = MU128_MULTI_RW_BUF_LEN;
+    XMC_DMA1->CH[ENC200_RX].CTLH = MU200_MULTI_RW_BUF_LEN;
+    XMC_DMA1->CH[ENC200_TX].CTLH = MU200_MULTI_RW_BUF_LEN;
+    s_encInFlight = 1U;
+    s_encTriggerCycles = DWT->CYCCNT;
+    EncoderSpi_EnablePair();
 }
 
-int8_t AngleSensorMU128_Init()
+static inline int32_t EncoderSpi_Decode19(const volatile uint8_t *rx)
 {
-    uint32_t retry;
-    MU128_rx_init[0] = 0U;
-    for (retry = 0U; retry < ANGLE_SENSOR_INIT_RETRY_MAX; ++retry)
+    return ((int32_t)rx[3] << 11) | ((int32_t)rx[4] << 3) | (rx[5] >> 5);
+}
+
+__RAM_FUNC EncoderSpi_Result_t EncoderSpi_TakePair(EncoderSpi_Pair_t *pair)
+{
+    EncoderSpi_Result_t result;
+    if ((Motor0_u8EncoderSpiActive == 0U) || !s_encInFlight)
+        return ENCODER_SPI_IDLE;
+
+    result = EncoderSpi_CheckDma();
+    if (result == ENCODER_SPI_READY)
     {
-        if ((!SPI_MASTER_0.runtime->tx_busy) && (!SPI_MASTER_0.runtime->rx_busy) &&
-            (SPI_MASTER_Transfer(&SPI_MASTER_0, MU128_tx_init, MU128_rx_init, 2U) ==
-             SPI_MASTER_STATUS_SUCCESS) &&
-            (MU128_rx_init[0] == MU128_tx_init[0]))
-        {
-            return (int8_t)SPI_MASTER_STATUS_SUCCESS;
-        }
+        s_encInFlight = 0U;
+        s_encMissed = 0U;
+        pair->mu200 = EncoderSpi_Decode19(MU200_rx_buffer);
+        pair->mu128 = EncoderSpi_Decode19(MU128_rx_buffer);
+        pair->triggerCycles = s_encTriggerCycles;
+        ++g_encDmaPairCount;
+        return ENCODER_SPI_READY;
     }
-    return (int8_t)SPI_MASTER_STATUS_FAILURE;
+    if (result == ENCODER_SPI_LATE)
+    {
+        ++g_encDmaLateCount;
+        if (++s_encMissed < 2U)
+            return ENCODER_SPI_LATE;
+    }
+    ++g_encDmaErrorCount;
+    EncoderSpi_AbortDma();
+    return ENCODER_SPI_FAULT;
 }
-int32_t AngleSensorMU128_Read()
-{
-//  DIGITAL_IO_SetOutputLow(&SPI0_CS);
-	int32_t readValue_SPI0;
-	while (SPI_MASTER_0.runtime->tx_busy || SPI_MASTER_0.runtime->rx_busy) 
-	{
-		;
-	}
-	if (!SPI_MASTER_0.runtime->tx_busy && !SPI_MASTER_0.runtime->rx_busy) {
-
-			SPI_MASTER_Transfer(&SPI_MASTER_0, MU128_tx_buffer, &MU128_rx_buffer[2], 4);
-//  DIGITAL_IO_SetOutputHigh(&SPI0_CS);
-	}
-	readValue_SPI0 = (((MU128_rx_buffer[3]&0xFF)<<11)|((MU128_rx_buffer[4])<<3)|(MU128_rx_buffer[5]>>5));
-	return readValue_SPI0;
-}
+#endif
 
 static void EncoderSpi_SetPinsHighImpedance(const SPI_MASTER_t *handle)
 {
@@ -884,7 +1041,7 @@ uint8_t EncoderSpi_BusRelease(void)
     XMC_SPI_CH_STATUS_t spi1_status;
 
     /* 先阻止电机中断发起下一次传输，再撤销片选并释放引脚。 */
-    Motor0_u8EncoderSpiActive = 0U;
+    EncoderSpi_AbortDma();
     Motor0_u8EncoderSpiSyncPending = 0U;
 
     XMC_SPI_CH_DisableSlaveSelect(SPI_MASTER_0.channel);
@@ -897,7 +1054,7 @@ uint8_t EncoderSpi_BusRelease(void)
     EncoderSpi_ResetRuntime(&SPI_MASTER_1);
     EncoderSpi_SetPinsHighImpedance(&SPI_MASTER_0);
     EncoderSpi_SetPinsHighImpedance(&SPI_MASTER_1);
-    return ((spi0_status == XMC_SPI_CH_STATUS_OK) &&
+    return (!EncoderSpi_DmaBusy() && (spi0_status == XMC_SPI_CH_STATUS_OK) &&
             (spi1_status == XMC_SPI_CH_STATUS_OK)) ? 1U : 0U;
 #endif
 }
@@ -912,20 +1069,18 @@ uint8_t EncoderSpi_BusAcquire(void)
         return 1U;
     }
 
+    if (EncoderSpi_DmaBusy())
+        return 0U;
     EncoderSpi_ResetRuntime(&SPI_MASTER_0);
     EncoderSpi_ResetRuntime(&SPI_MASTER_1);
     if ((SPI_MASTER_Init(&SPI_MASTER_0) != SPI_MASTER_STATUS_SUCCESS) ||
         (SPI_MASTER_Init(&SPI_MASTER_1) != SPI_MASTER_STATUS_SUCCESS) ||
-        (AngleSensorMU200_Init() != (int8_t)SPI_MASTER_STATUS_SUCCESS) ||
-        (AngleSensorMU128_Init() != (int8_t)SPI_MASTER_STATUS_SUCCESS))
+        (EncoderSpi_DmaInit() == 0U))
     {
         (void)EncoderSpi_BusRelease();
         return 0U;
     }
 
-    /* 第一个中断采样只建立新的角度/速度基准，禁止产生虚假速度。 */
-    Motor0_u8EncoderSpiSyncPending = 1U;
-    Motor0_u8EncoderSpiActive = 1U;
     return 1U;
 #endif
 }

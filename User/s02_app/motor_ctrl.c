@@ -80,15 +80,8 @@ stc_SpeedEstimator_t Motor0_stcSpeedEstimator;     // M/T测速状态，输出Q8
 volatile int32_t Motor0_i32SpeedEstimateDiffQ8Hz = 0; // 新测速减旧测速，Q8机械Hz
 int32_t MU200 = 0, MU128 = 0, BIT_MOVE = 0;        // 两路编码器角度及保留调试量
 
-extern SPI_MASTER_t SPI_MASTER_0;
-extern SPI_MASTER_t SPI_MASTER_1;
-extern uint8_t MU200_tx_buffer[];
-extern uint8_t MU200_rx_buffer[];
-extern uint8_t MU128_tx_buffer[];
-extern uint8_t MU128_rx_buffer[];
-
-static int32_t s_valid_mu200_raw = 0;
-static int32_t s_valid_mu128_raw = 0;
+/* DWT cycles from the DMA launch to consumption of a complete pair. */
+volatile uint32_t g_encSampleAgeCycles = 0U;
 
 /* 力矩传感器：读取任务更新，主循环保存零点。 */
 stc_TorqueSensor_t TorqueSensor;                 // 双通道采样、标定及有效性
@@ -670,90 +663,40 @@ __RAM_FUNC void Motor0_PosReg(void)
 	}
 }
 
-// 新增12.10
-/* 【中断开头调用】并行收割上一周期 SPI_MASTER_1(MU200) 和 SPI_MASTER_0(MU128) 已完成的数据 */
-static inline void EncoderSpi_ParallelHarvest(void)
-{
-	if (!SPI_MASTER_1.runtime->tx_busy && !SPI_MASTER_1.runtime->rx_busy)
-	{
-		s_valid_mu200_raw = (((MU200_rx_buffer[3] & 0xFF) << 11) |
-							 (MU200_rx_buffer[4] << 3) |
-							 (MU200_rx_buffer[5] >> 5));
-	}
-
-	if (!SPI_MASTER_0.runtime->tx_busy && !SPI_MASTER_0.runtime->rx_busy)
-	{
-		s_valid_mu128_raw = (((MU128_rx_buffer[3] & 0xFF) << 11) |
-							 (MU128_rx_buffer[4] << 3) |
-							 (MU128_rx_buffer[5] >> 5));
-	}
-}
-
-/* 【中断末尾调用】同时触发两路独立 SPI 启动下一次后台传输 */
-static inline void EncoderSpi_ParallelTriggerNext(void)
-{
-	if (!SPI_MASTER_1.runtime->tx_busy && !SPI_MASTER_1.runtime->rx_busy)
-	{
-		SPI_MASTER_Transfer(&SPI_MASTER_1, MU200_tx_buffer, &MU200_rx_buffer[2], 4);
-	}
-
-	if (!SPI_MASTER_0.runtime->tx_busy && !SPI_MASTER_0.runtime->rx_busy)
-	{
-		SPI_MASTER_Transfer(&SPI_MASTER_0, MU128_tx_buffer, &MU128_rx_buffer[2], 4);
-	}
-}
-
-/* 【首次接管 SPI 总线建基准时调用】同步阻塞读满两个编码器初值（只执行一次） */
-static void EncoderSpi_SyncInitialValues(void)
-{
-	while (SPI_MASTER_1.runtime->tx_busy || SPI_MASTER_1.runtime->rx_busy ||
-		   SPI_MASTER_0.runtime->tx_busy || SPI_MASTER_0.runtime->rx_busy)
-	{
-		;
-	}
-	SPI_MASTER_Transfer(&SPI_MASTER_1, MU200_tx_buffer, &MU200_rx_buffer[2], 4);
-	SPI_MASTER_Transfer(&SPI_MASTER_0, MU128_tx_buffer, &MU128_rx_buffer[2], 4);
-
-	while (SPI_MASTER_1.runtime->tx_busy || SPI_MASTER_1.runtime->rx_busy ||
-		   SPI_MASTER_0.runtime->tx_busy || SPI_MASTER_0.runtime->rx_busy)
-	{
-		;
-	}
-	EncoderSpi_ParallelHarvest();
-}
-
 /* ==================== FOC内部步骤 ==================== */
 
-/* 读取编码器，处理SPI重接管及新旧测速对比。 *///读取编码器，计算机械角度、电角度、速度反馈
-static __RAM_FUNC void Motor0_UpdateEncoderFeedback(void)
+/* 两路同时完成才更新反馈。首帧到达之前保持待同步，漏一拍时保留整对旧值。 */
+static __RAM_FUNC uint8_t Motor0_UpdateEncoderFeedback(void)
 {
 #if (MOTOR_ENCODER_SPI_ENABLE != 0U)
-	if(Motor0_u8EncoderSpiActive != 0U)
+	static uint8_t allowHold;
+	if (Motor0_u8EncoderSpiActive != 0U)
 	{
-		// 条件：母线电压 > 20V  或  存在待同步标志
-		// （重新接管时即使母线未上电也必须读一次建立基准）
+		EncoderSpi_Pair_t pair;
+		EncoderSpi_Result_t status = EncoderSpi_TakePair(&pair);
 
-		// if ((Motor0_stcRunPar.i32Q0_Vbus > 20) || (Motor0_u8EncoderSpiSyncPending != 0U))
-		// {
-		// 	// 读取原始编码器值，并进行方向对齐（取反操作是权宜之计）
-		// 	MU200 = 524287 - /*524287-*/ AngleSensorMU200_Read(); // yqy：编码器方向与电机方向对齐
-		// 	MU128 = AngleSensorMU128_Read();
-		// }
-
-		if (Motor0_stcRunPar.i32Q0_Vbus > 20)
+		if (status == ENCODER_SPI_FAULT)
 		{
-			if (Motor0_u8EncoderSpiSyncPending != 0U)
-			{
-				EncoderSpi_SyncInitialValues();
-			}
-			else
-			{
-				EncoderSpi_ParallelHarvest();
-			}
-
-			MU200 = 524287 - s_valid_mu200_raw;
-			MU128 = s_valid_mu128_raw;
+			Motor0_stcRunPar.u32ErrorType |= ERROR_ANGLE_SENSOR;
+			Motor0_stcRunPar.u32ErrorTypeBack = ERROR_ANGLE_SENSOR;
+			Motor0_stcRunPar.u8PosCompleteFlag = ANGLE_POS_ERROR;
+			Motor0_u8SpeedEstimateActive = 0U;
+			allowHold = 0U;
+			return 0U;
 		}
+		if ((status != ENCODER_SPI_READY) || (Motor0_stcRunPar.i32Q0_Vbus <= 20))
+		{
+			/* 只允许紧接完整帧的一次超时，停采或重新接管后必须等新帧。 */
+			uint8_t usable = (status == ENCODER_SPI_LATE) && (allowHold != 0U) &&
+			                 (Motor0_u8EncoderSpiSyncPending == 0U) &&
+			                 (Motor0_stcRunPar.i32Q0_Vbus > 20);
+			allowHold = 0U;
+			return usable;
+		}
+
+		g_encSampleAgeCycles = DWT->CYCCNT - pair.triggerCycles;
+		MU200 = 524287 - pair.mu200;
+		MU128 = pair.mu128;
 
 		Motor0_stcAngleSensor.i32AngleSensorValue = MU200>>4; //原19BIT转15BIT
 		Motor0_stcAngleSensor.i32PosAngleValue = MU128 ;
@@ -784,11 +727,10 @@ static __RAM_FUNC void Motor0_UpdateEncoderFeedback(void)
 			Motor0_stcAngleSensor.i32MechAngleValue =
 			Read_MultiRound_Angle(Motor0_stcAngleSensor.i32PosAngleValue, &Motor0_stcAngleSensor.i32PosRound);//多圈位置更新
 			AngleSensor_SpeedCalculate(&Motor0_stcAngleSensor);//速度计算
-			if ((Motor0_u8SpeedEstimateCompareEn != 0U || s_u8SpeedEstimateUseNew != 0U) &&
-			    Motor0_stcRunPar.i32Q0_Vbus > 20)
+			if ((Motor0_u8SpeedEstimateCompareEn != 0U) || (s_u8SpeedEstimateUseNew != 0U))
 			{
 				int64_t difference;
-				SpeedEstimator_Update(&Motor0_stcSpeedEstimator, MU200, DWT->CYCCNT);//基于DWT计数器的高精度M/T混合速度估计法
+				SpeedEstimator_Update(&Motor0_stcSpeedEstimator, MU200, pair.triggerCycles);//基于DWT计数器的高精度M/T混合速度估计法
 				difference = (int64_t)Motor0_stcSpeedEstimator.i32Q8_Speed -
 					Motor0_stcAngleSensor.i32Q8_SpeedCalculateHz;
 				if (difference > INT32_MAX) difference = INT32_MAX;
@@ -805,10 +747,13 @@ static __RAM_FUNC void Motor0_UpdateEncoderFeedback(void)
 
 		AngleSensor_ElecAngleLinear(&Motor0_stcAngleFactor,&Motor0_stcAngleSensor);
 		Motor0_stcRunPar.u8PosCompleteFlag = AngleSensor_Position(&Motor0_stcAngleSensor,&Motor0_stcAngleFactor);
+		allowHold = 1U;
+		return 1U;
 	}
 	else
 	{
 		/* 总线已释放给外部主机，禁止使用最后一次编码器反馈。 */
+		allowHold = 0U;
 		Motor0_stcAngleSensor.i32AngleValueInterval = 0;
 		Motor0_stcAngleSensor.i32SpeedIntervalSum = 0;
 		Motor0_stcAngleSensor.i32SpeedCnt = 0;
@@ -825,6 +770,7 @@ static __RAM_FUNC void Motor0_UpdateEncoderFeedback(void)
 	/* VF/VPos must not touch an uninitialized encoder SPI peripheral. */
 	Motor0_stcRunPar.u8PosCompleteFlag = ANGLE_POS_ERROR;
 #endif
+	return 0U;
 }
 
 /* 每四个FOC周期分时执行堵转、缺相、过流和功率计算。 */
@@ -973,8 +919,8 @@ static __RAM_FUNC void Motor0_ApplyDeadtimeCompensation(void)
 /* 计算过调制和SVPWM，更新采样窗口及PWM比较值。 */
 static __RAM_FUNC void Motor0_UpdatePwmOutput(void)
 {
-			if(Motor0_stcStartup.u8DisablePwmFlag == 0)
-			{
+	  if(Motor0_stcStartup.u8DisablePwmFlag == 0)
+	 {
 				Motor0_stcSvmCalc.i32QN_VaIn = Motor0_stcVabRef.i32Q8_Xa;
 				Motor0_stcSvmCalc.i32QN_VbIn = Motor0_stcVabRef.i32Q8_Xb;
 				Motor0_stcSvmCalc.i32QN_VdcIn = Motor0_stcRunPar.i32Q8_Vbus;
@@ -1003,9 +949,9 @@ static __RAM_FUNC void Motor0_UpdatePwmOutput(void)
 		SingleShunt(&Motor0_stcSvmGen);
 #elif (SHUNT_M0_NUM == 3 || SHUNT_M0_NUM == 2) // 新增双电阻采样判断
 		ADC_M0_Trigger(Motor0_stcSvmGen.i8DualShuntEn, Motor0_stcSvmGen.i8SectorPre);
-
+				}
 #endif
-			}
+			
 
 			PWM_M0_UpdateCCBuff(&Motor0_stcSvmGen);
 }
@@ -1040,9 +986,13 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 	Adc_M0_CurrentCalculate(Motor0_stcSvmGen.i8SectorPre);//ADC码值转换为三相电流
 	Clark(&Motor0_stcIuvw, &Motor0_stcIab);
 
-	Motor0_UpdateEncoderFeedback();
+	uint32_t encStart = DWT->CYCCNT;
+	uint8_t encoderValid = Motor0_UpdateEncoderFeedback();
+	g_cyc_enc_update = DWT->CYCCNT - encStart;
 
-	if(Motor0_stcRunPar.u8ControlDoingFlag == TRUE)
+	if ((Motor0_stcRunPar.u8ControlDoingFlag == TRUE) &&
+	    ((Motor0_stcRunPar.u32ErrorType & ERROR_ANGLE_SENSOR) == 0U) &&
+	    ((Motor0_stcRunPar.u8CloseLoopFlag == 0U) || (encoderValid != 0U)))
 	{
 		Motor0_ThetaGen();//电角度生成+sin/cos计算
 		Park(&Motor0_stcIab, &Motor0_stcIdq);
@@ -1080,9 +1030,21 @@ __RAM_FUNC void Motor0_CtrlProcess(void)
 
 	}
 	else
+	{
+		if (Motor0_stcRunPar.u8ControlDoingFlag == TRUE)
+			Motor0_RunProtectionSlot();
 		DeadtimeComp_Reset(&Motor0_stcDeadTimeComp);
+	}
 
 	Motor0_UpdateOverloadProtection();
+
+#if (MOTOR_ENCODER_SPI_ENABLE != 0U)
+	/* 本拍末启动下一对，上一对尚未完成时不改写 DMA 地址。 */
+	encStart = DWT->CYCCNT;
+	if ((Motor0_u8EncoderSpiActive != 0U) && (Motor0_stcRunPar.i32Q0_Vbus > 20))
+		EncoderSpi_TriggerNext();
+	g_cyc_spi_trig = DWT->CYCCNT - encStart;
+#endif
 
 	uint32_t elapsedCycles = DWT->CYCCNT - startCycles;
 	g_encCycles = elapsedCycles;
